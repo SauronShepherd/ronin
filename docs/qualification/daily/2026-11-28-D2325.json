@@ -1,0 +1,42 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2325",
+  "date": "2026-11-28",
+  "status": "PASS_TRINO_PROVIDER_CURRENT_CANDIDATE",
+  "candidate_sha": "dd17a467c65e10177f7d808dd2219e99716feeae",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-candidate Trino provider runtime qualification with pinned external provider image",
+  "commands": {
+    "preflight_not_counted": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_trino_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2325-trino-provider-current-20261128",
+    "qualification": "docker pull trinodb/trino@sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_trino_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2325b-trino-provider-current-20261128"
+  },
+  "result": {
+    "service": "Trino 484",
+    "provider_image": "trinodb/trino@sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f",
+    "tests_expected": 4,
+    "tests_collected": 4,
+    "tests_passed": 4,
+    "tests_failed": 0,
+    "tests_skipped": 0,
+    "cleanup": "PASS",
+    "containers_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2325b-trino-provider-current-20261128",
+  "evidence_sha256": {
+    "qualification.json": "90b054398782c730e3ce3bc2899d78dd2a1ae362e4e977ce89e5a9eaac94789a",
+    "qualification.log": "9b9e649aa057b12010f313196891d29a374c0d73bbc6c93bdb00ad03992c142f",
+    "trino-container.log": "17de346abc504b109649c54632413661aa5e3fced53f5c270f96e6e7236baa1d",
+    "trino-junit.xml": "d5d1ebc10389d438eccb25c46d8a5bd3ea8b89869d00209dd987a74606d84d53",
+    "pytest-timings.json": "ad267838b2bba4f962a8d02d0aa119989bd82fae69bd7d6ba010579785c51a68"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "The first run stopped at provider preflight because the pinned image was absent; it is retained as NOT_PASS and is not counted as functional evidence.",
+    "This validates a local pinned Trino provider runtime, not hosted provider/IAM, indefinite operation, HA or complete P11.",
+    "No historical D83-D2324 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
