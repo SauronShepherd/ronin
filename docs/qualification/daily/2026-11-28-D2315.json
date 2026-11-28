@@ -1,0 +1,41 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2315",
+  "date": "2026-11-28",
+  "status": "PASS_DOCKER_FULL_CURRENT_CANDIDATE",
+  "candidate_sha": "950a1e4c07d83d0a68e2a506d4ecf3c06ea7e2b9",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "full Docker/provider-emulated qualification on current candidate",
+  "commands": {"qualification": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2315-docker-full .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2315-docker-full -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2315-docker-full-current-20261128"},
+  "result": {
+    "docker_integration_passed": 27,
+    "docker_integration_failed": 0,
+    "docker_integration_skipped": 0,
+    "strict_live_passed": 15,
+    "strict_live_failed": 0,
+    "strict_live_skipped": 0,
+    "executed_image_digest": "sha256:966f913b234f48ef802a2427e6145b4e39960e084f00f67f89b310f179a90801",
+    "fixtures": ["PostgreSQL", "Docker worker", "Floci/S3", "Azurite/Azure Blob"],
+    "cleanup": "PASS",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2315-docker-full-current-20261128",
+  "evidence_sha256": {
+    "qualification-summary.json": "7d5476958377c27f84b4b250e477ae605fa4564f327f317deb018c27da7d768e",
+    "docker-cleanup.json": "655963d369a9cdb93ec862f230b232468441f66ab7f60868ce3282a11e49be2c",
+    "docker-qualification.log": "c051cbbfd36cbd26080bdb98116097c158b11cd448956ce415aa8ffdd6d33de3",
+    "docker-pytest-output.log": "60526afba04bfb63d9a7b94cce78c66d108a608104d9f437699dddbefd4a977d",
+    "v01-acceptance-strict.json": "5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c",
+    "v01-acceptance.xml": "fa3292efdc2a6f627bf262155a99bc5e3169b00400de062b875539de2d14793f",
+    "postgres-qualification.log": "5a9b768f66a2bdbf24d917b93ecb42e763bea8c0329e769a7c01233115beeeba",
+    "floci-s3-qualification.log": "8c973fb417448e0bbe8cc272c398bf1e34b6e8f460c6aec92abaf7003e5557b5",
+    "azurite-qualification.log": "f0ce4535d2d750894a7545e2114fb7372bfdf4c1a8321ffe36158c9940a84eb9"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Provider fixtures are local Floci/Azurite emulators, not hosted cloud/IAM certification.", "This bounded Docker qualification does not close complete P11 or release approval; no historical D83-D2314 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
