@@ -1,0 +1,43 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2317",
+  "date": "2026-11-28",
+  "status": "PASS_FLOCI_TERRAFORM_PROVIDER_CURRENT_CANDIDATE",
+  "candidate_sha": "2afc15d90291590c8e276d6e98cb8b6ff0e4bd50",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Floci-compatible provider/object-store Terraform qualification",
+  "commands": {"qualification": "docker run --name ronin-d2317-floci --detach --publish 4566:4566 f5aa8c18302c; python tools/cloud_studio_floci_qualification.py --endpoint http://127.0.0.1:4566 --backend floci --terraform --terraform-executable C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d1753-terraform-bin\\terraform.exe --workspace C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2317-floci-terraform-current-20261128\\workspace --evidence C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2317-floci-terraform-current-20261128\\qualification.json"},
+  "result": {
+    "floci_health": 200,
+    "floci_version": "2.1.0",
+    "terraform_version": "1.13.5",
+    "aws_provider_version": "6.65.0",
+    "validate": "PASS",
+    "plan": "PASS",
+    "apply": "PASS",
+    "refresh": "PASS",
+    "destroy": "PASS",
+    "state_list": "EMPTY",
+    "resources_after_apply": ["s3://qualification-bucket", "sqs://qualification-queue"],
+    "residual_resources_after_destroy": [],
+    "cleanup": "PASS",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2317-floci-terraform-current-20261128",
+  "evidence_sha256": {
+    "qualification.json": "29c649c6939f590d67676eaa9bcbeac4d6127fb80860fdcb233c749686dce902",
+    "workspace/.terraform.lock.hcl": "c4127c840d7d8d8e56195ffcdfac4cdc39cef8415fa927a6d176cb1a9ab932cf",
+    "workspace/main.tf": "3f4ca7660853c434c4b9f66f34bff848d25ccd456ac01df41a4437b01605ab48",
+    "workspace/provider.tf": "25b1009bd0a9faf2e36f5b6b9243bff2c01fb177d27fb54632cdf8cf61a512a0",
+    "workspace/resources.tf": "fec8f8a4232dd7029525bfcda7703ad6b1d87cf383d59ac99c9bc1f09e84ea83",
+    "workspace/terraform.tfstate": "1f2aa71a29593b8df6959d0b7b7dd8e9b32d43dee08fda296d64b750054d0db4",
+    "workspace/terraform.tfstate.backup": "d14ce3ccce1838860372a4fdf0a60c8fd1708e908cb3c169d84026b8095912ed"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Floci is a local compatible emulator; this does not certify AWS/Azure hosted services, cloud IAM or production credentials.", "No historical D83-D2316 evidence is reattributed; this bounded provider lane does not close complete P11 or release."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
