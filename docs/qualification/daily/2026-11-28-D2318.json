@@ -1,0 +1,38 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2318",
+  "date": "2026-11-28",
+  "status": "PASS_PYTHON_POSTGRES_FULL_CURRENT_CANDIDATE",
+  "candidate_sha": "252f61747580593923991c1fc94a51fa0ddda5c0",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "full non-performance Python/PostgreSQL regression on current candidate",
+  "commands": {"qualification": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2318-python-postgres-full-current-20261128"},
+  "result": {
+    "collected": 4801,
+    "passed": 4770,
+    "failed": 0,
+    "skipped": 31,
+    "warnings": 13,
+    "postgres": "postgres:16.4-alpine isolated",
+    "coverage_enabled": true,
+    "cleanup": "PASS",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": [],
+    "skip_classes": ["Docker/live opt-in", "external S3/Azure/OTLP/Trino/SDP/Spark endpoints", "Windows symlink/POSIX limitations"]
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2318-python-postgres-full-current-20261128",
+  "evidence_sha256": {
+    "pytest-output.log": "a45eda51ff0d481d66f23d2c5c660f0c2f2ddd7c1b80f21dbad2c70ccc882289",
+    "pytest-postgres.log": "cc2f6581cdfc0a6cbd6569f3790a9f9e338ae26cb91742002b507a80bde8f042",
+    "pytest-postgres.xml": "db085a5d94ef99058480cf0fef5f0a18198e56ec047db3678113874e24c3f553",
+    "pytest-timings.json": "dc29f0ed93d7255462719593223e3cc43ac1c0db7a5f2e9f5d1365a486d09a6f",
+    "runner-timings.json": "2ccc4e4f4fa42dcbbfc1f2d6c93142121d3992e7a710b5dec77a384054531f94",
+    ".coverage": "531c62c6db85a1cee7a1b1d28382ef37750d28e853c41ee4a6ff3b1ddb716463"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["31 skips remain explicit and unpromoted: opt-in live/Docker, external provider endpoints and Windows/POSIX limitations.", "13 ResourceWarning warnings are recorded by pytest; no test failures. This does not close complete P11 or release and does not reattribute D83-D2317."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
