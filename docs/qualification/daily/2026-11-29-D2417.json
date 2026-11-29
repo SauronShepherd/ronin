@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2417","date":"2026-11-29","status":"PASS_OTLP_COLLECTOR_CURRENT_CANDIDATE",
+  "candidate_sha":"3899119a5c155a87382662d04a5f360cd13731a7","implementation_commit_sha":null,"production_change":false,
+  "scope":"Real OTLP/HTTP traces, metrics and logs qualification against a digest-pinned OpenTelemetry Collector Contrib service.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_otlp_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2417-otlp-current-20261129",
+  "result":{"tests":"1 passed, 0 skipped, 0 failed","collector":"started and ready on loopback","protocol":"OTLP/HTTP","cleanup":"succeeded","elapsed_seconds":21.777},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2417-otlp-current-20261129",
+  "collector_image":"otel/opentelemetry-collector-contrib@sha256:45392d534c1edcc809c2d112394029246bc679d2ae5ea7081414a1fc74f2c621",
+  "evidence_sha256":{"qualification.json":"793680821a75c989e196990f1834b0455b9e7976545fa69a09af97288dc05ec4","collector-config.yaml":"6d631511413384de11d3aed2aa852697ef9c696b5b2bb9b3aefa3464ee89f07f","collector-container.log":"a4677fd13cf7e857d2ade4ebb338e338d34b048f1c708e05dd0803673fee0099","otlp-junit.xml":"011689dd7031b4f5af1d93c03b0fdf8017c96026a32f9894668c60de1cc4690b","pytest-timings.json":"5cf36dff6dcdca6f9f4b4b5f49a8d270ce35fdcdd11c9b60cfe74efca03a4a96","qualification.log":"fdc378d9c08956a491e7413483b2c5b04ad69997cb9741df81a05a65db06afff"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Local digest-pinned collector only; does not certify hosted OTLP, external IAM, complete P11 or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2416.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
