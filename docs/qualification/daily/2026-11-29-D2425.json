@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2425","date":"2026-11-29","status":"PASS_LIVE_PRODUCT_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha":"3e85fb70c1004d4fd2242008fa9a5af6d11ab2a7","implementation_commit_sha":null,"production_change":false,
+  "scope":"Full live product qualification with real PostgreSQL, Redpanda, Ronin API and temporary digest-pinned worker image.",
+  "command":"pwsh -NoProfile -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2425-live-product-postgres-current-20261129 -WorkerImage ronin@sha256:a113e80588136242d57c289e2e056f37795178c5ed6f5ebfece437cfdf9b3549 -StorageBackend postgres -RequestTimeoutSeconds 30",
+  "result":{"playwright":"43 passed, 1 skipped, 0 failed of 44","routes":"25 active, 24 API-backed, 1 UI-only","api_events":"482/482 correlated","api_outcomes":"459 OK, 21 WARN, 2 ERROR preserved by expected scenarios","cleanup":"PASS"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2425-live-product-postgres-current-20261129",
+  "evidence_sha256":{"qualification-summary.json":"076b37fc1c37ee618bf9b3ddcc0079b8b039d958737f58d561b2c339e24c3a95","live-api-traffic.json":"81723d4409f41ead19ca20647c9b2287612b035b1c8dd89779f0470f81ce018e"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Full local live candidate qualification; one case skipped by declared scope and external/provider, indefinite HA and complete P11 release gates remain open."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2424.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
