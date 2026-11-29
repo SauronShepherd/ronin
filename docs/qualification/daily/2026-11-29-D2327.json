@@ -1,0 +1,43 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2327",
+  "date": "2026-11-29",
+  "status": "PASS_EVENT_WORKFLOW_CURRENT_CANDIDATE",
+  "candidate_sha": "4106177ebfb131dcaf873481dab897186f30df50",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-candidate live stream.record event-to-workflow journey with PostgreSQL and single-broker Redpanda",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2327-event-workflow-current-20261129 -StorageBackend postgres -TestGrep 'live streaming event workflow' -RequestTimeoutSeconds 120",
+  "result": {
+    "qualification": "PASS: 1/1 selected Playwright case, 0 skipped, 0 failed in 38.79s",
+    "criterion": "PASS: a committed stream.record triggered the configured workflow event delivery",
+    "runtime": "PASS: real PostgreSQL backend, single Redpanda broker and Ronin API",
+    "api_traffic": "11/11 events correlated, all OK, 0 uncorrelated, 0 unexpected authorization/server/network errors",
+    "application_logs": "13 INFO, 0 WARN/WARNING/ERROR/CRITICAL",
+    "route_audit": "Not run for this focused diagnostic",
+    "worker_image": null,
+    "cleanup": "PASS: broker, PostgreSQL, volume and network removed; browser media cleanup PASS",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2327-event-workflow-current-20261129",
+  "evidence_sha256": {
+    "qualification-summary.json": "d1d15299f2da9ba1b8ea9427253ef02515e26418307bb1d55b5fcf0fdf5c48a6",
+    "browser-live.log": "c89456369c658cbf0c117e8643aa88194e2ad427a1f3ef5f88afb1876505671e",
+    "browser-live.xml": "08e3691e6cf61b0b6b5702a02ce7af77d1afc1444fa93df601f20da86e441cea",
+    "live-api-traffic.json": "a991fce3decbd0264aaf737f82f0c780d8e17c8eb37d8ea3c470d21be948c7c5",
+    "live-server.stderr.log": "9223d96ce66747d0d8764c57aeee54214bd57b66ddb1c89c9115e6de4e08dcdb",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-python-freeze.txt": "c445f635d1792da4cec0efe759bda64c261c6ac49853d31bdc3a5222199f804d",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "Focused bounded single-broker event-workflow evidence; no indefinite operation, RF3/HA, multi-worker or complete P11 claim.",
+    "The runner did not execute the route-wide audit or a worker-backed notebook journey.",
+    "No historical D83-D2326 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
