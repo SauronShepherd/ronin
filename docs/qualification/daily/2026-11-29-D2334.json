@@ -1,0 +1,45 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2334",
+  "date": "2026-11-29",
+  "status": "PASS_POSTGRES_STREAMING_CHECKPOINT_CURRENT_CANDIDATE",
+  "candidate_sha": "6fec8befae0fca8925bcb1c4f290816dab7f41f5",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "focused real PostgreSQL streaming checkpoint/table runtime qualification",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2334-postgres-streaming-checkpoint-current-20261129 -TestPath tests/integration/test_postgres_streaming_checkpoint_real.py",
+  "result": {
+    "qualification": "PASS: 7/7 selected PostgreSQL integration tests, 0 skipped, 0 failed in 3.28s",
+    "cases": [
+      "concurrent duplicate append is idempotent",
+      "append replay and conflict",
+      "mixed-batch conflict rolls back atomically",
+      "checkpoint bundle CAS and reopen",
+      "concurrent CAS fences stale writer",
+      "processor reopens with durable checkpoint",
+      "table reopen replays without duplicate rows"
+    ],
+    "runtime": "PASS: isolated PostgreSQL 16.4-alpine service",
+    "coverage": "Disabled for this focused diagnostic; not full Python/PostgreSQL suite evidence",
+    "cleanup": "PASS: isolated PostgreSQL container and resources removed",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2334-postgres-streaming-checkpoint-current-20261129",
+  "evidence_sha256": {
+    "pytest-output.log": "c6ba3d81d2047bc23a30ed675b98b930fd4c81474b3c255e19e6328716172130",
+    "pytest-postgres.log": "483678a0d067fa9791c2724043522d2aab2431706f932c86197707938bcca913",
+    "pytest-postgres.xml": "2981a199d7cff237036503e347d795a5328bfb10cbc7abb83c05d00fa5ad14ac",
+    "pytest-timings.json": "b92865adc8ed8257286773aaff1e01d642b391af27099eb7a703d8e3f3dde1aa",
+    "runner-timings.json": "b1fc4e9a395a1d68f84570095680e78f8b4037881dfea0ec6d55bf52197cd8f4"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "Focused PostgreSQL streaming diagnostic, not the complete Python/PostgreSQL suite or coverage qualification.",
+    "This validates database checkpoint/table recovery behavior but does not prove indefinite operation, HA/multi-worker or complete P11.",
+    "No historical D83-D2333 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
