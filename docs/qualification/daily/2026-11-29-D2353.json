@@ -1,0 +1,35 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2353",
+  "date": "2026-11-29",
+  "status": "PASS_HELM_KIND_SQLITE_CURRENT_CANDIDATE",
+  "candidate_sha": "aa7077a8c9d20e192278796cbcc46de569473a08",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-candidate Helm/kind SQLite install, upgrade/rollback, restart and persistence qualification",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_helm_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2353-helm-current-20261129 -ImageRef ronin:qualification-d2353-docker-keep -DockerEvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2353-docker-keep-current-20261129 -StorageBackend sqlite",
+  "dependency": {"docker_candidate_sha": "aa7077a8c9d20e192278796cbcc46de569473a08", "docker_strict_acceptance": "15/15", "image_id": "sha256:ee091174bf6c02d81d994f0a45edabe10c7f3ecd5b1ac9764566079cdeab709b"},
+  "result": {
+    "qualification": "PASS: Helm lint, secret boundary, kind install, readiness, upgrade revision 2, rollback revision 1, health/API, persistent job and deployment restart",
+    "health": "HTTP 200; Studio HTTP 200; authorized jobs API HTTP 200",
+    "persistence": "same queued job ID survived pod restart",
+    "postgres_restart_recovery": "not applicable; SQLite backend selected",
+    "cleanup": "PASS: isolated kind cluster removed and retained qualification image removed",
+    "kind_clusters_remaining": [],
+    "qualification_images_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2353-helm-current-20261129",
+  "evidence_sha256": {
+    "helm-qualification.json": "2922e935bf85b1aedaa53e51272c2a8a495b9d33859b8f1b1e3ec897e25a0f56",
+    "helm-qualification.log": "4151e58e2a842ee4abf8cceba04acb9e4c872bf1575be280f18962d04ff85eef",
+    "kubernetes-resources.txt": "218e4037b61f1a955e803799c5681b834013a91fd715842f59825483dd8541ba",
+    "port-forward-error.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "port-forward-restart-error.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "port-forward-restart.log": "42fe35123315a08bb540ef5f410808565964358c05dc12e09fbe561f70de0632",
+    "port-forward.log": "34e3795cea5013da00833160ac2a39caafdd97c6735c6f1b8af9dd331a32dac6"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["SQLite Helm evidence does not qualify PostgreSQL Helm restart recovery, hosted providers, HA or complete P11.", "No historical D83-D2352 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}

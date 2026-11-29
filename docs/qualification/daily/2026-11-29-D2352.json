@@ -1,0 +1,38 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2352",
+  "date": "2026-11-29",
+  "status": "PASS_DOCKER_FULL_AND_STRICT_CURRENT_CANDIDATE",
+  "candidate_sha": "aa7077a8c9d20e192278796cbcc46de569473a08",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-candidate full Docker integration and strict v0.1 acceptance",
+  "command": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2352-docker-current .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2352-docker-current -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2352-docker-current-20261129",
+  "result": {
+    "docker_integration": "PASS: 27/27 tests, 0 skipped, 0 failed",
+    "strict_v01": "PASS: 15/15 live, 0 skipped, 0 xfailed, 0 failed, 0 errors, 0 missing, 0 unexpected",
+    "worker_recovery": "PASS: same-run SIGKILL and PostgreSQL SIGKILL reclaim cases",
+    "fixtures": "PASS: PostgreSQL/Docker worker, Floci/S3 and Azurite/Azure",
+    "worker_image_digest": "sha256:02f027003b8a7ca446f0d58c9a6bfc4035a3b039e1609d0b0dbc18cea4eb418e",
+    "cleanup": "PASS: services, workers, networks, volumes and temporary image removed",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2352-docker-current-20261129",
+  "evidence_sha256": {
+    "azurite-qualification.log": "36cca048d09922694c6639e988d5c5728406070a90fd2bd145f69c56e3ec464e",
+    "docker-cleanup.json": "8ec65b0dc6664a147ae6ef76de75b1166b7dabb376484fd18d1fbc3c1618892e",
+    "docker-pytest-output.log": "d6d0b9f037a7c988ee29d6f695dc2d1f853333044fbe703658b182be3e61ec51",
+    "docker-qualification.log": "60ddef243f315e45ba5cc22493b77dcc35ecab8e379446823640f40a7be7cd4e",
+    "floci-s3-qualification.log": "fab6aa7a0abc6bb29245952179f5a61e8e3d26631de5f6c9cf691051d0ecca2b",
+    "postgres-qualification.log": "564ca9bb92e98d9eccd2d584e25f70c84f9f1b335a839676ad87e710be4b2f7d",
+    "qualification-summary.json": "09d97f7d13dcc7c29074608c800acb032eb87f48dc28e08a26f733f0b2ac73e8",
+    "v01-acceptance-strict.json": "5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c",
+    "v01-acceptance.xml": "f5027dfe98c33292bc925255940f49c1c1e36e7a1397000809904e48c1a7af54"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Docker/strict evidence is bounded and does not close complete P11, hosted certification or release approval.", "No historical D83-D2351 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
