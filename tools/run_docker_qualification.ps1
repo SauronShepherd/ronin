@@ -215,9 +215,16 @@ try {
             throw "Docker image build failed with exit code $LASTEXITCODE"
         }
         $imageWasBuiltFromCheckout = $true
-        $resolvedImageId = Get-DockerImageId $ImageTag
-        if (-not $resolvedImageId) {
+        $builtImageId = Get-DockerImageId $ImageTag
+        if (-not $builtImageId) {
             throw "Docker qualification image did not resolve to an immutable image id"
+        }
+        # Docker Desktop's local multi-platform image ID is a manifest-list
+        # digest that `docker run sha256:...` cannot resolve. The repository
+        # digest remains immutable and is directly runnable on Docker Desktop.
+        $resolvedImageId = (& docker image inspect $ImageTag --format '{{index .RepoDigests 0}}' 2>$null | Out-String).Trim()
+        if ($LASTEXITCODE -ne 0 -or $resolvedImageId -notmatch '^[^@\s]+@sha256:[0-9a-f]{64}$') {
+            throw "Docker qualification image did not resolve to a runnable immutable repository digest"
         }
     }
 

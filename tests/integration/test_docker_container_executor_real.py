@@ -301,8 +301,8 @@ def test_real_docker_records_observed_cpu_and_memory() -> None:
 
 def test_real_docker_isolation_limits_usage_and_cleanup() -> None:
     _EVIDENCE_ROOT.mkdir(parents=True, exist_ok=True)
-    assert _IMAGE.startswith("sha256:")
-    assert len(_IMAGE) == 71
+    assert "@sha256:" in _IMAGE
+    assert len(_IMAGE.rsplit("@sha256:", 1)[1]) == 64
 
     limits = ContainerExecutionLimits(cpus="0.5", memory="128m", pids=32, timeout_seconds=10.0)
     executor = _executor("docker-real-probe", limits)
