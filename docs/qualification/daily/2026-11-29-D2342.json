@@ -1,0 +1,42 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2342",
+  "date": "2026-11-29",
+  "status": "PASS_SUPERVISOR_SOAK_1200S_WORKER_CURRENT_CANDIDATE",
+  "candidate_sha": "f5f9fd2c576ec9abc6e3beb8b112446063c24736",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-candidate live supervisor soak with PostgreSQL and real Docker worker",
+  "command": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2342-live-soak-1200 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2342-live-supervisor-soak-1200-current-20261129 -StorageBackend postgres -WorkerImage ronin:qualification-d2342-live-soak-1200 -TestGrep 'supervisor soak' -SupervisorSoakSeconds 1200 -RequestTimeoutSeconds 240",
+  "result": {
+    "qualification": "PASS: 1/1 selected Playwright case, 0 skipped, 0 failed in 1205.60s",
+    "criterion": "PASS: bounded 1200-second supervisor soak drained while records arrived",
+    "runtime": "PASS: real PostgreSQL backend, single Redpanda broker, Ronin API and Docker worker",
+    "api_traffic": "1219/1219 events correlated, all OK, 0 uncorrelated, 0 unexpected authorization/server/network errors",
+    "worker_image_digest": "sha256:990782ec6cb013bd838fcbba4b710d8338cf7a5b35021fd96334cec9040b484e",
+    "cleanup": "PASS: broker, PostgreSQL, volume, network, worker processes and temporary image removed",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2342-live-supervisor-soak-1200-current-20261129",
+  "evidence_sha256": {
+    "qualification-summary.json": "fc5e8a2551a45a24ad55fff5517d9be925ad3dee882aac15553b29645e4dfc62",
+    "browser-live.log": "d895eff8aa5749f5fb3e966b7d749ce95f890338d8c782087d14df525ad3f4d8",
+    "browser-live.xml": "42c3f0539675cedb88c5a981d4a08d292a539b9ab0d84b347bba42e271111d46",
+    "live-api-traffic.json": "28152965b837dca256405bb2d6dbec38ae99cb0240b3aad3398cf8d5c6458ffc",
+    "live-server.stderr.log": "4037dc8bf890edba6a865a10455b50765d9da9a2d1035735e16ab3e322375db4",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-python-freeze.txt": "2ee0bd5b3676e5041b9653ad87a68c5937497466c19581707bbaefca94f8c8f1",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "Focused bounded 1200-second worker-backed evidence; no indefinite operation, production HA/SLO or complete P11 claim.",
+    "No historical D83-D2341 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
