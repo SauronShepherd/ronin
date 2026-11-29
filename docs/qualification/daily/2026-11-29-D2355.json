@@ -1,0 +1,19 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2355",
+  "date": "2026-11-29",
+  "status": "PASS_RUNTIME_MULTIWORKER_CONTENTION_CURRENT_CANDIDATE",
+  "candidate_sha": "b0707464c26507b6bfd1fc59b4de85d4d10c7ed3",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "bounded local runtime/backend multi-worker contention regression",
+  "commands": ["python -m pytest tests/integration/test_runtime_contention.py tests/integration/test_worker_runtime_contention.py -q", "python -m ruff check tests/integration/test_runtime_contention.py tests/integration/test_worker_runtime_contention.py"],
+  "result": {"pytest": "3 passed; 0 skipped; 0 failed", "ruff": "All checks passed", "coverage": "DurableExecutionService max_workers=2/max_in_flight=4 and worker runtime contention configuration including store_max_workers=4 and artifact_max_workers=2"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2355-runtime-multiworker-current-20261129",
+  "evidence_sha256": {"pytest.log": "65dc98871cf14339cf76a3d777ca1713ab6f95c99ae754d2c74cf0c40f8371ab", "ruff.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"},
+  "cleanup": "PASS; no containers, images, clusters or external resources used",
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded local contention regression only; does not certify multi-worker production deployment, HA, indefinite operation, hosted providers, complete P11 or release.", "No historical D83-D2354 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
