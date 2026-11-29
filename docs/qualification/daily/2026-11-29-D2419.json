@@ -1,0 +1,14 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2419","date":"2026-11-29","status":"PASS_SPARK_CONNECT_CURRENT_CANDIDATE",
+  "candidate_sha":"a6a1be8e561e08afdd54494143f97dad96b1c65b","implementation_commit_sha":"a6a1be8e561e08afdd54494143f97dad96b1c65b","production_change":false,
+  "scope":"Real Spark Connect 4.2.0 server/client integration qualification using an immutable Apache Spark repository digest.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_spark_connect_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2419b-spark-connect-current-20261129",
+  "result":{"spark_version":"4.2.0","pyspark_client_version":"4.2.0","tests":"1 passed, 0 skipped, 0 failed","cleanup":"succeeded","elapsed_seconds":54.679},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2419b-spark-connect-current-20261129",
+  "image":"apache/spark@sha256:84a4eedb1abcf36a90808d5a1310e3e910b78c85d85aaa1599e31af5f862ed59",
+  "evidence_sha256":{"qualification.json":"e13dfebaf82c25927db26e87a424f6e01f09dd1962290e1ede2979295df15ba6","pyspark-client-install.json":"04ea59f524787a12685dca8fb1c6a8b052f8cb1f17b27c42b9b609bb0f028b97","pytest-timings.json":"6c174d0d11d5d511ced3c4fa6a3549859a7610304eb7144acf0674f9cc0b6b93","qualification.log":"7fe76fc66473a664b21938033dbd8229943728722b330315a002df9ea1b4344c","spark-container.log":"cb8cb65bb62680b7a4bf4099e2411c9f0ae71842b221bcec53a461ff9538966a","spark-junit.xml":"5e35b0fc11db7a4a0d697ec4e804cc7a29f0840d7ccbeb0c9c3b60072baf0b94"},
+  "diagnostic_note":"An initial invocation with a sha256-only image reference did not start the server and is retained separately at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2419-spark-connect-current-20261129; it is not included in this PASS.",
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Local Spark Connect provider only; does not certify hosted Spark/IAM, complete P11 or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2418.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
