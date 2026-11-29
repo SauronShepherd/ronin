@@ -1,0 +1,10 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2428","date":"2026-11-29","status":"NOT_RUN_HELM_PRECONDITION_MISMATCH",
+  "candidate_sha":"e0de70b0b5b15fbad158f5ddfdec02fdf65bf529","implementation_commit_sha":null,"production_change":false,
+  "scope":"Attempted Helm/kind PostgreSQL recovery qualification on current candidate.",
+  "command":"pwsh -NoProfile -File tools/run_helm_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2428-helm-postgres-current-20261129 -ImageRef ronin@sha256:f1f774d12c8138ed5413ad3503538e50386c331984a9ae71ea0fcc1ed377109a -DockerEvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2426-docker-full-current-20261129 -StorageBackend postgres -PostgresDsn postgresql://ronin:ronin@127.0.0.1:55432/ronin_test -PostgresContainerName ronin-d2428-postgres",
+  "result":{"status":"not run","reason":"Docker evidence did not match the current source SHA; Helm runner refused before kind qualification","cleanup":"PostgreSQL container and temporary image removed"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "next_action":"Regenerate full Docker evidence on e0de70b, then rerun Helm with its exact image digest and matching Docker evidence directory.",
+  "non_reattribution":"Does not reattribute historical evidence D83-D2427.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
