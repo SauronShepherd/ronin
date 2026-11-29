@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2371",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_STREAMING_RF3_INTEGRATED_CURRENT_CANDIDATE",
+  "candidate_sha": "32fe905b7bb3957abe680a0433ea0c7e3b405b0f",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "bounded integrated live streaming qualification with PostgreSQL and three-broker Redpanda RF3",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2371-live-streaming-rf3-integrated-postgres-current-20261129 -StorageBackend postgres -MultiBroker -TestGrep streaming -RequestTimeoutSeconds 120",
+  "result": {"playwright": "11 passed; 0 skipped; 0 failed", "api_events": "219 correlated events; 211 OK; 8 expected WARN; 0 uncorrelated events or unexpected server/network errors", "coverage": "11 integrated RF3 streaming cases: route, empty partition, failover, backlog, supervised drain, caps, backpressure, Parquet, soak, event workflow and byte boundaries", "cleanup": "PASS; three brokers, PostgreSQL, volume and network removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2371-live-streaming-rf3-integrated-postgres-current-20261129",
+  "evidence_sha256": {"browser-live.log": "e76f89f0c583751b34f1295344179ff1b41a217471a51d31a5f19c923b37562a", "browser-live.xml": "5b316c0e57a423b8fa2b6f5b0edf80989505d3329b97f8478d2a31b9807a96fc", "live-api-traffic.json": "af3ed630376a5c9942259d972f69aceabb008993481f1eef76a264dc33638986", "qualification-summary.json": "063e49b32a72176da6bb89f06d003a416a4449a5ecbb734fe184a0f31e61f232"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded integrated RF3 run; no indefinite operation, multi-worker production, hosted-provider certification, complete P11 or release is claimed.", "No historical D83-D2370 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
