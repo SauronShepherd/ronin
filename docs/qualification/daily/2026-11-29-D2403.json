@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2403","date":"2026-11-29","status":"PASS_OTLP_PROVIDER_CURRENT_CANDIDATE",
+  "candidate_sha":"ded436f32be6d9d8efda85ec95bba9b95b54f266","implementation_commit_sha":null,"production_change":false,
+  "scope":"Real digest-pinned OpenTelemetry Collector Contrib OTLP/HTTP provider qualification against current main.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_otlp_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2403-otlp-provider-current-20261129",
+  "provider_image":"otel/opentelemetry-collector-contrib@sha256:45392d534c1edcc809c2d112394029246bc679d2ae5ea7081414a1fc74f2c621",
+  "result":{"service":"OTLP/HTTP loopback collector","tests":{"expected":1,"collected":1,"passed":1,"skipped":0,"failed":0,"missing":0,"unexpected":0},"cleanup":"succeeded; digest-pinned image removed after qualification"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2403-otlp-provider-current-20261129",
+  "evidence_sha256":{"collector-config.yaml":"6d631511413384de11d3aed2aa852697ef9c696b5b2bb9b3aefa3464ee89f07f","collector-container.log":"17997ca9ea6ce55c80df573d60b01e41886d098218bc8dac15f59780816a97c4","otlp-junit.xml":"4098679af328adb080504c4fd54d06dcc35f032d08075317d9de50a7c6c63fac","pytest-timings.json":"6524c4a566aaa8a88c2abea33ea48523725b72bb7c4ed67eaa8039c7283d0967","qualification.json":"6b624b608b193774285827473fdfc18aa0fdbf93b124d7d53814681ba46cd4e4","qualification.log":"8157aa2533bbf1d056c80413eb644051a91e19d349d3cba6260284b3e0a7e7d5"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Local digest-pinned OTLP collector only; does not certify hosted telemetry backends, IAM, indefinite operation, full P11, or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2402.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
