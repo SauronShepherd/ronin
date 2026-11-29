@@ -588,9 +588,9 @@ class DockerContainerKernelExecutor:
     config: ContainerExecutorConfig
     attempt_id: ExecutionAttemptId
     evidence_store: ExecutionEvidenceStore
-    run_id: str | None = None
     runner: CancellableCommandRunner = field(default_factory=AsyncioCommandRunner)
     engine_path: str | None = None
+    run_id: str | None = None
 
     @property
     def isolation(self) -> ExecutorIsolation:
