@@ -1,0 +1,45 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2331",
+  "date": "2026-11-29",
+  "status": "PASS_STREAMING_SUITE_AFTER_KAFKA_GRACE_FIX",
+  "candidate_sha": "2522b227e0b7987daf6c62ff03e73c70f176f15c",
+  "implementation_commit_sha": "2522b227e0b7987daf6c62ff03e73c70f176f15c",
+  "production_change": true,
+  "scope": "current-candidate focused live streaming suite after bounded Kafka partial-batch grace increase from 0.2s to 0.5s",
+  "commands": {
+    "implementation": "Changed python/studio_streaming/kafka.py _KAFKA_PARTIAL_BATCH_GRACE_SECONDS from 0.2 to 0.5; committed at 2522b227e0b7987daf6c62ff03e73c70f176f15c and pushed to origin/main.",
+    "regression": "python -m pytest -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py; python -m ruff check python/studio_streaming/kafka.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py",
+    "qualification": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2331-two-partition-backlog-current-20261129 -StorageBackend postgres -TestGrep streaming -RequestTimeoutSeconds 120"
+  },
+  "result": {
+    "regression": "29 passed, Ruff PASS",
+    "qualification": "PASS: 11/12 selected Playwright cases passed, 1 skipped, 0 failed in 244.64s",
+    "criterion_fixed": "Two-partition backlog now drains within the test's strict runAttempts < 40 bound",
+    "api_traffic": "257/257 events correlated: 246 OK, 8 WARN and 3 expected ERROR responses from the controlled broker-restart case",
+    "runtime": "PostgreSQL, single Redpanda broker and Ronin API",
+    "cleanup": "PASS: broker, PostgreSQL, volume and network removed; browser media cleanup PASS",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2331-two-partition-backlog-current-20261129",
+  "evidence_sha256": {
+    "qualification-summary.json": "dadb320a182c0339c4ccd005ffecade43ae716afe5a2f2b189cddbe1e85c13c4",
+    "browser-live.log": "02223800870a1d4139d2a560d5c72e4be56251262f9fee7ab599eff10471c469",
+    "browser-live.xml": "7c3033b3b005bcd9036f0a9ed896f10ca2e9162de6f3efbf9b946760f6125a57",
+    "live-api-traffic.json": "d65d2512f13aecb56d8862de8c1b896149fded39d0088d12d3282cd84042c99c",
+    "live-server.stderr.log": "1ab8a1bbfd7e695726c4d2011c419d7f8c3036134e28f109bc2b5bcae92273c8",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-python-freeze.txt": "2781c6fc2e4d7463241d8cc853d9d4a7e3fe1ad1d655e3f6d967e9ee7d24c403",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "The suite remains focused and bounded; one multi-broker case is skipped because this run uses the single-broker fixture.",
+    "This does not prove indefinite operation, production HA, multi-worker or complete P11; the route-wide audit was not run.",
+    "No historical D83-D2330 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
