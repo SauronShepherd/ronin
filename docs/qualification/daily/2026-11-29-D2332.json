@@ -1,0 +1,43 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2332",
+  "date": "2026-11-29",
+  "status": "PASS_RF3_FAILOVER_CURRENT_CANDIDATE",
+  "candidate_sha": "4350269e698352ef73ea419669fb7285a6afe81e",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-candidate live three-broker RF3 failover with PostgreSQL and durable checkpoint recovery",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2332-rf3-failover-current-20261129 -StorageBackend postgres -TestGrep 'live streaming multi-broker failover resumes from the durable checkpoint' -MultiBroker -RequestTimeoutSeconds 120",
+  "result": {
+    "qualification": "PASS: 1/1 selected Playwright case, 0 skipped, 0 failed in 84.74s",
+    "criterion": "PASS: three-broker RF3 failover resumed the durable streaming checkpoint without replay",
+    "runtime": "PASS: real PostgreSQL backend, three Redpanda brokers with RF3 and Ronin API",
+    "api_traffic": "5/5 events correlated, all OK, 0 uncorrelated, 0 unexpected authorization/server/network errors",
+    "application_logs": "7 INFO, 0 WARN/WARNING/ERROR/CRITICAL",
+    "route_audit": "Not run for this focused diagnostic",
+    "worker_image": null,
+    "cleanup": "PASS: three brokers, PostgreSQL, volume and network removed; browser media cleanup PASS",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2332-rf3-failover-current-20261129",
+  "evidence_sha256": {
+    "qualification-summary.json": "ada1568e51809d8851fb2bd415b67f72add3af754c0cc09e5feed818ecb798c0",
+    "browser-live.log": "c137bd27a428a3f964b65120a3a0d1a2134f67de854f669554e8135851b8bfb3",
+    "browser-live.xml": "6591f4b797aa642d08427fa76bc8eb42fe2aa0984bed035694a9843b8b4d8d42",
+    "live-api-traffic.json": "15ddbbace1cdc8e6f7550f786ac8b1b10bcb7b1c8d9b181577db5c14467493e8",
+    "live-server.stderr.log": "cfb1b9f21312e0fd0d7f518bdc76d6149f6c43967672e85f9010efa4b027cd3a",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-python-freeze.txt": "87f7baff61db3b5e83b4a746500d83dd9bfe0716723bb610699f184e97a748f2",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "Focused bounded RF3 evidence; no indefinite operation, production HA/SLO, multi-worker or complete P11 claim.",
+    "The runner did not execute the route-wide audit or a worker-backed notebook journey.",
+    "No historical D83-D2331 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
