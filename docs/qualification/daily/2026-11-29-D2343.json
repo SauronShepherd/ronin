@@ -1,0 +1,36 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2343",
+  "date": "2026-11-29",
+  "status": "PASS_POSTGRES_WORKER_SIGKILL_CURRENT_CANDIDATE",
+  "candidate_sha": "eb47fd9695dcfce0fe2a3a7d80ca30a4a09b3a88",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-candidate PostgreSQL-backed real Docker worker process crash and checkpoint reclaim",
+  "command": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2343-worker-sigkill .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2343-worker-sigkill -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2343-docker-worker-sigkill-current-20261129 -TestFilter 'test_real_process_sigkill_reclaims_postgres_run_and_reuses_three_cells'",
+  "result": {
+    "qualification": "PASS: 1/1 selected test, 0 skipped, 0 failed in 39.39s",
+    "criterion": "PASS: SIGKILL orphaned the worker, replacement reclaimed the PostgreSQL run, reused three persisted cells and completed without duplicate execution",
+    "runtime": "PASS: real PostgreSQL fixture and real Docker worker process",
+    "worker_image_digest": "sha256:08ad78324c85a2fb055f742ed53cae770376181692404ae40b251625e05b9a26",
+    "cleanup": "PASS: PostgreSQL, worker processes, networks, volumes and temporary qualification image removed",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2343-docker-worker-sigkill-current-20261129",
+  "evidence_sha256": {
+    "docker-cleanup.json": "12938a70e8340c423f912822f1d82d7e9058cf3f2a40974e9cff2da787c4aec0",
+    "docker-pytest-output.log": "e6d0af4a075abb94db5f7861c40a853d4307c1ee4c9025c4c0b1f0f33b721593",
+    "docker-qualification.log": "a2ee4c563fd5af0b95403333aa691542332933120846f9a62d555e4180ec1173",
+    "postgres-qualification.log": "50ad5d3d23537528511a844d1a107b39cc283d518a944427bfc97c520d4813fb",
+    "v01-acceptance.xml": "886e5e2f50a04d0b0610f8eda9e38873f222ddd14b0974189d7f846544aaa277"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "Focused bounded single-run worker crash/reclaim evidence; no multi-worker HA, indefinite operation, production SLO or complete P11 claim.",
+    "Filtered Docker diagnostic omits the strict v0.1 acceptance gate; no historical D83-D2342 evidence is reattributed."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
