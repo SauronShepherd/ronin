@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2399","date":"2026-11-29","status":"NOT_PASS_LIVE_RF3_BROKER_RESTART_CHECKPOINT_DIAGNOSTIC",
+  "candidate_sha":"aa372be2a5b9f10097fdb7319c30e115a4917902","implementation_commit_sha":"88e9919787f43cc42e4cd8e90b85e2af2cf66240","production_change":false,
+  "scope":"RF3 broker-restart diagnostic after runner/test selection fixes, with PostgreSQL, three Redpanda brokers and Docker worker.",
+  "command":"docker build --pull=false --file docker/Dockerfile --tag ronin:worker-d2399 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2399-live-broker-restart-rf3-worker-postgres-current-20261129 -StorageBackend postgres -WorkerImage ronin:worker-d2399 -MultiBroker -TestGrep 'live streaming broker restart' -RequestTimeoutSeconds 240",
+  "result":{"status":"failed","failure_phase":"run multi-broker streaming failover journey against Redpanda and real Ronin APIs","failure":"RF3 test observed total_lag=3 where the existing checkpoint assertion expected 4; 1 case failed.","playwright":{"executed":1,"passed":0,"skipped":0,"failed":1},"api_events":5,"correlated_http_logs":5,"outcomes":{"OK":5},"cleanup":"succeeded; stale residual from prior failed attempt also removed and verified absent"},
+  "worker_image":"sha256:74f0d8ffb60a81541f4bb1c591b81f622ab7321d9bff883ef185386e3d44afa7",
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2399-live-broker-restart-rf3-worker-postgres-current-20261129",
+  "evidence_sha256":{"browser-live.log":"df8c4340e7e5acfd34716d19c668dcb9f90f518b708361e56dea940c1363d1bf","browser-live.xml":"92d48069c3f293a2dea32265ff3dbc7f4cb84121bd7abc8a7019fcfa4e00a996","live-api-traffic.json":"2cb2cd94d63cf646a2b835bb48e29b924ae181c914743885e11e6dad5fde20e7","qualification-summary.json":"275d3bab03da185165d59eaf8998e9a949c887045cd6016e8f9f67c15ae5f1b7","live-server.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","live-worker.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["RF3 availability was observed (health returned 200 after one broker stop), but checkpoint/drain assertion did not pass and no PASS is claimed.","The runner/test harness fixes are published at exact implementation boundary 88e9919; further repair is required before a PASS repeat."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2395.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
