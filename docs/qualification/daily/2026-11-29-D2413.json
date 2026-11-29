@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2413","date":"2026-11-29","status":"PASS_LIVE_PARQUET_STREAM_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha":"b815d6885c3187d4e1f36587e7e358d9507f834d","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live streaming Parquet-sink browser/API diagnostic with isolated PostgreSQL and Redpanda services.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2413-live-parquet-postgres-current-20261129 -TestGrep 'live streaming parquet sink' -StorageBackend postgres",
+  "result":{"playwright":"1 passed, 0 skipped, 0 failed","api_events":11,"correlated_http_logs":11,"uncorrelated":0,"unexpected_errors":0,"duration_seconds":49.88,"cleanup":"succeeded","postgres":true,"redpanda":true},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2413-live-parquet-postgres-current-20261129",
+  "evidence_sha256":{"qualification-summary.json":"cd2a22a1f5270de02640d75208f4f21191fb303afbd6008634c3b07ff2e54df3","browser-live.log":"2dbd092ae1ba003f3331d18667e051ff62aa460d50990a1dacdb6fc8befab384","browser-live.xml":"915da42d6638a12d29fc6982afae3b0e08a099d5c81003a6f7130d04c14b6c17","live-api-traffic.json":"2d7aaa506e2774ef22a0676536d253e2c0c39437a86f443b50227adc6fb24f14","live-server.stderr.log":"54dd7968c7a1171da47db102185f02f9e47fabda36ad887a59818b6c1ce17dec","live-server.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","live-python-freeze.txt":"b9f7545c08f7c34180785f8d1fc02e4885e0f7873f90abafcfeec83315b0e1c8","web-test-dependency-cache.json":"8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Filtered route diagnostic; route-wide audit was not run, worker image was not used, and this does not certify complete P11 or release."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2412.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
