@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2369",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_EMPTY_PARTITION_HEALTH_CURRENT_CANDIDATE",
+  "candidate_sha": "f38c70f9e2da4d3e1de3afb978e9a87912d26487",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "bounded live streaming health/lag diagnostic for an empty partition with PostgreSQL and single-broker Redpanda",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2369-live-empty-partition-health-postgres-current-20261129 -StorageBackend postgres -TestGrep 'live streaming health reports an empty partition' -RequestTimeoutSeconds 90",
+  "result": {"playwright": "1 passed; 0 skipped; 0 failed", "api_events": "4 correlated events; 4 OK; 0 unexpected authorization/server/network errors", "coverage": "empty-partition health and lag reporting without false lag", "cleanup": "PASS; isolated services and temporary resources removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2369-live-empty-partition-health-postgres-current-20261129",
+  "evidence_sha256": {"browser-live.log": "47e7c34e360b8accb4986498b67eb76ad20e72a76501c98344d2494b08989c88", "browser-live.xml": "23d64e93a1fea15c8cc6724390e0ea2393f97a3be3c4770380e05a9989c48971", "live-api-traffic.json": "37e6fee8f092ea268f44eb9adf2bdd8b4eaf9a5f1c88bba46fee21c8efe5d57c", "qualification-summary.json": "da909a4825005a637387c6b2b927b5cfbb7f756209441d3b9f3fb7330229fa9d"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded single-broker empty-partition health evidence only; no indefinite operation, HA/multi-worker production, hosted providers, complete P11 or release.", "No historical D83-D2368 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
