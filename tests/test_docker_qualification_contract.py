@@ -368,6 +368,7 @@ def test_live_product_runner_isolated_and_reports_all_active_routes() -> None:
         "\n            & $python -m tools.seed_live_studio" in script
     )
     assert '$TestGrep -eq "live streaming broker restart"' in script
+    assert 'if ($multiBrokerDiagnostic) {' in script
     assert (
         '$performancePluginDiagnostic = -not $TestGrep -or $TestGrep -match "performance|route"'
         in script

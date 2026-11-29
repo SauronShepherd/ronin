@@ -1252,7 +1252,9 @@ test('live streaming broker restart resumes from the durable checkpoint', async 
     ['ps', '--filter', 'name=streaming-broker', '--format', '{{.Names}}'],
     { encoding: 'utf8' },
   ).trim().split(/\r?\n/).filter(Boolean);
-  expect(brokerNames).toHaveLength(1);
+   const multiBroker = process.env.RONIN_LIVE_MULTIBROKER === '1';
+   expect(brokerNames.length).toBeGreaterThanOrEqual(1);
+   if (multiBroker) expect(brokerNames.length).toBeGreaterThanOrEqual(3);
   const broker = brokerNames[0];
   const publish = value => execFileSync(
     'docker',
