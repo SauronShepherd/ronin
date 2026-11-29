@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2382","date":"2026-11-29","status":"PASS_LIVE_RF3_MULTI_BROKER_CURRENT_CANDIDATE",
+  "candidate_sha":"2d56fc81a78f85c2b2ddb67ffcd33a9a884d4384","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live RF3 multi-broker failover and durable-checkpoint recovery with PostgreSQL and three Redpanda brokers.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2382-live-multibroker-postgres-current-20261129 -StorageBackend postgres -MultiBroker -TestGrep 'streaming' -RequestTimeoutSeconds 240",
+  "result":{"status":"passed","playwright":{"executed":11,"passed":11,"skipped":0,"failed":0},"api_events":219,"correlated_http_logs":219,"outcomes":{"OK":211,"WARN":8},"uncorrelated":0,"application_errors":0,"cleanup":"succeeded"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2382-live-multibroker-postgres-current-20261129",
+  "evidence_sha256":{"browser-live.log":"e76f89f0c583751b34f1295344179ff1b41a217471a51d31a5f19c923b37562a","browser-live.xml":"c61bb230ec169d7a1285020e59a51c795425091525591985b5d160882a644bcb","live-api-traffic.json":"365f7fa4ef509e415d635ea8d2bafd1b63befb66d8cbdf8b4ca7952d7f5d547c","qualification-summary.json":"3a09064ac79dd7ad9a19d0114560e136bf91404ed6d311d7de7f3f03b04cd8cb","live-server.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded RF3 failover only.","Local three-broker Redpanda and PostgreSQL; no hosted certification.","Does not establish indefinite soak, multi-worker, full P11, or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2381.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
