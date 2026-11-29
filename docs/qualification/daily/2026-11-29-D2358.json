@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2358",
+  "date": "2026-11-29",
+  "status": "PASS_DOCKER_FULL_CURRENT_CANDIDATE",
+  "candidate_sha": "96a903e271d72997eb8e78275d7bcd6d73f8cad4",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-candidate Docker integration and strict v0.1 acceptance after executor compatibility fix",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2358-docker-current -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2358-docker-current-20261129",
+  "result": {"docker_integration": "27/27 passed; 0 skipped; 0 failed", "strict_v01": "15/15 passed; 0 skipped; 0 failed; strict_success=true", "image_id": "sha256:c546dd858907c18a8e11e5402459898c148f5226cb07f8870c787d83d3e83d10", "fixtures": "PostgreSQL, Docker worker, Floci S3-compatible, Azurite Azure Blob", "cleanup": "PASS; PostgreSQL, Floci, Azurite, networks, volumes, workers and temporary image removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2358-docker-current-20261129",
+  "evidence_sha256": {"azurite-qualification.log": "5ca6ef878fff089be153a949c4fa51a9e86be7a9d3a4037668b39458b0914127", "docker-cleanup.json": "f6b47356f3bf4f6e0057313efe479b4171a4321877fd1080ff1f4acd61bd7194", "docker-pytest-output.log": "03dbf7b84624c27785460d7920bcd2fcfee8f9e61028fc88c4d97c5049adadcb", "docker-qualification.log": "d1c1e0664315aa2eb1053a322c031f1c4a26478d3e2c419cdd5fb42faab4e4fa", "floci-s3-qualification.log": "bfca6e3891dedb9ceb2c4636be0dc82c235de9a6adb38990a3ba7b0b77f3087e", "postgres-qualification.log": "3ba6826ab5205a84f71311587a6309b0a5ebd1a839f2c8461c8e6fb6ded4e93c", "qualification-summary.json": "52a95363320aa035e2a21a467cdf9e49e4f87be5d5edaaaf2615b6cf87d78fb2", "v01-acceptance-strict.json": "5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c", "v01-acceptance.xml": "93254951240cf26516b2b750599fb26ffd2abe8b2fe1ac6529d594d40906826d"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Local bounded qualification with Floci/Azurite emulators; no hosted AWS/Azure IAM certification, indefinite operation, HA/multi-worker production or complete P11.", "No historical D83-D2357 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
