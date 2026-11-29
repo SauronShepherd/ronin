@@ -1,0 +1,42 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2341",
+  "date": "2026-11-29",
+  "status": "PASS_RF3_FAILOVER_WORKER_CURRENT_CANDIDATE",
+  "candidate_sha": "62b8224c0725edcedce8466eff5215b0493e3567",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-candidate RF3 multi-broker streaming failover with PostgreSQL and real Docker worker",
+  "command": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2341-live-rf3-worker .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2341-live-rf3-worker-current-20261129 -StorageBackend postgres -WorkerImage ronin:qualification-d2341-live-rf3-worker -MultiBroker -TestGrep 'streaming multi-broker failover' -RequestTimeoutSeconds 240",
+  "result": {
+    "qualification": "PASS: 1/1 selected Playwright case, 0 skipped, 0 failed in 62.24s",
+    "criterion": "PASS: three-broker RF3 failover resumed durable streaming checkpoint without replay",
+    "runtime": "PASS: real PostgreSQL backend, three Redpanda brokers RF3, Ronin API and Docker worker",
+    "api_traffic": "5/5 events correlated, all OK, 0 uncorrelated, 0 unexpected authorization/server/network errors",
+    "worker_image_digest": "sha256:0401eda4c6afd0d2f2b12886c8f82e4eb2c43f2c780cca6ede4bc0fa33069225",
+    "cleanup": "PASS: three brokers, PostgreSQL, volume, network, worker processes and temporary image removed",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2341-live-rf3-worker-current-20261129",
+  "evidence_sha256": {
+    "qualification-summary.json": "d41ef02fcdc3098979397855ad6217a09408524480f822e57b63f90726580691",
+    "browser-live.log": "0e24e25ee4195c9cb3983e6174c67552ecddbe86c488f07b45d0615d5d19f61a",
+    "browser-live.xml": "abe34990d825dd9d84718cf1b3e9b227d309f360b3edb785cfc5b1151ba2a682",
+    "live-api-traffic.json": "4d270114891c2b98b89cabb2e993b0a8aa9aef0b1c2c8080adecd143cdda6624",
+    "live-server.stderr.log": "1ca9c8201f274e8c6955f2938966eb6952abf45c7303a15424e68744fcfe3358",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-python-freeze.txt": "fa32fac4ce575e63b31e63bf6f5e1aa6eb7ff1d7d7879d98bfacdeca7816587a",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "Focused bounded RF3 worker-backed evidence; no indefinite operation, production HA/SLO or complete P11 claim.",
+    "No historical D83-D2340 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
