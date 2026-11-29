@@ -233,7 +233,7 @@ def test_live_browser_suite_requires_real_services_and_emits_api_evidence() -> N
     assert "upstream = await requestUpstream(upstreamUrl" in helper
     assert "x-ronin-request-id" in helper
     assert "const calls = installLiveApiProxy(page);" in live_suite
-    assert "call.status === 503 && call.outcome === 'ERROR'" in live_suite
+    assert "call.status === (multiBroker ? 200 : 503)" in live_suite
 
 
 def test_live_postgres_seed_is_repeatable_and_keeps_existing_database_data() -> None:

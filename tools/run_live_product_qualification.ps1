@@ -650,7 +650,7 @@ try {
     }
     $brokerRestartCaseSelected = $TestGrep -eq "live streaming broker restart"
     $brokerRestartCaseExecuted = $caseNames -contains "live streaming broker restart resumes from the durable checkpoint"
-    $allowExpectedBrokerRestartOutages = $brokerRestartCaseSelected -or $brokerRestartCaseExecuted
+    $allowExpectedBrokerRestartOutages = ($brokerRestartCaseSelected -or $brokerRestartCaseExecuted) -and -not $MultiBroker.IsPresent
     $expectedBrokerRestartOutages = @($serverErrors | Where-Object {
         $allowExpectedBrokerRestartOutages -and
         [int]$_.status -eq 503 -and
