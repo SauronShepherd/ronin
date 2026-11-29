@@ -1,0 +1,40 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2339",
+  "date": "2026-11-29",
+  "status": "PASS_TRINO_PROVIDER_FINAL_CANDIDATE",
+  "candidate_sha": "42766a495d67fa5b32f79dd318e2c993f0b0819d",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-final-candidate local Trino provider runtime qualification with digest-pinned external image",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_trino_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2339-trino-provider-final-20261129",
+  "result": {
+    "qualification": "PASS: 4/4 selected real-service tests, 0 skipped, 0 failed",
+    "service": "Trino 484",
+    "provider_image": "trinodb/trino@sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f",
+    "cases": [
+      "prepared scalar bindings",
+      "exact result byte budget boundary",
+      "worker runner persists terminal evidence",
+      "worker process SIGKILL reclaims without duplicate"
+    ],
+    "cleanup": "PASS: Trino container removed",
+    "containers_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2339-trino-provider-final-20261129",
+  "evidence_sha256": {
+    "qualification.json": "7924f6cdc74752670a07b8992724a2ca3d5f7a0b456cf5c128ac5a4c3f7736d8",
+    "qualification.log": "14fec1cbbcad0bd68880a2b9e02997f8bf6c362e7cd4823e1b1705ee18ca5826",
+    "trino-container.log": "1aa7bcc3a05178a4b6d6c2418573947985d046c03e1a5f29f5672cb79badac6a",
+    "trino-junit.xml": "8fcd90028cfee1e15196ef82cac64bba6c85419e9740d862a71aa77d8d018f4f",
+    "pytest-timings.json": "78611ee779165ca749b68d3a79ce14867033a05df6fcfd3b81b45c6ed8a31e17"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "This validates a local digest-pinned Trino provider runtime, not hosted provider/IAM, indefinite operation, HA or complete P3/P11.",
+    "No historical D83-D2338 evidence is reattributed; release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
