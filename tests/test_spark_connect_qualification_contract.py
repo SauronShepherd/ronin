@@ -11,7 +11,8 @@ def test_spark_runner_uses_pinned_real_service_and_client_versions() -> None:
     lock = (ROOT / "tools" / "spark-connect-client.lock").read_text(encoding="utf-8")
 
     assert "sha256:84a4eedb1abcf36a90808d5a1310e3e910b78c85d85aaa1599e31af5f862ed59" in script
-    assert "ImageRef -notmatch '^sha256:[0-9a-f]{64}$'" in script
+    assert "ImageRef -notmatch '^apache/spark@sha256:[0-9a-f]{64}$'" in script
+    assert "runnable immutable Apache Spark repository digest" in script
     assert "pyspark-client==4.2.0" in lock
     assert "pytz==2025.2" in lock
     assert "spark.connect.grpc.binding.port=15002" in script

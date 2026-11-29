@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$EvidenceDirectory,
-    [string]$ImageRef = "sha256:84a4eedb1abcf36a90808d5a1310e3e910b78c85d85aaa1599e31af5f862ed59",
+    [string]$ImageRef = "apache/spark@sha256:84a4eedb1abcf36a90808d5a1310e3e910b78c85d85aaa1599e31af5f862ed59",
     [switch]$AllowDirtyWorktree
 )
 
@@ -33,8 +33,8 @@ if ($workingTreeStatus.Count -gt 0 -and -not $AllowDirtyWorktree) {
     throw "Refusing qualification with a dirty worktree; use -AllowDirtyWorktree for diagnostics only."
 }
 $qualificationMode = if ($workingTreeStatus.Count -eq 0) { "CLEAN-CANDIDATE QUALIFICATION" } else { "DIRTY-WORKTREE DIAGNOSTIC" }
-if ($ImageRef -notmatch '^sha256:[0-9a-f]{64}$') {
-    throw "ImageRef must be a digest-pinned Apache Spark qualification image."
+if ($ImageRef -notmatch '^apache/spark@sha256:[0-9a-f]{64}$') {
+    throw "ImageRef must be a runnable immutable Apache Spark repository digest."
 }
 
 function Get-FreeLoopbackPort {
