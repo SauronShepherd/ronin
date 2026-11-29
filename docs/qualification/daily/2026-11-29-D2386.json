@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2386","date":"2026-11-29","status":"PASS_DOCKER_ML_S3_ARTIFACT_CURRENT_CANDIDATE",
+  "candidate_sha":"5d1b86e5937fc490b03fbf5f9c3f560a561cdc3e","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded Docker ML durable input/output and retention round-trip through isolated Floci S3-compatible emulator.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2386-docker-ml-s3-artifact-current-20261129 -TestFilter ml_s3_artifact",
+  "result":{"status":"passed","pytest_selected":1,"pytest_passed":1,"pytest_skipped":0,"pytest_failed":0,"temporary_image_digest":"sha256:f0049176e8baae322160a09909aef2055478095965c500fa1f1c2b5de186ef0f","cleanup":"passed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2386-docker-ml-s3-artifact-current-20261129",
+  "evidence_sha256":{"docker-cleanup.json":"19bac95124153a3506d2eaa27c14ec4707ab81fe9388d324c387dcfbd7668316","docker-pytest-output.log":"baf6c79dc1d980190f5595516024cbf5a3cc16ed90d6dfbc03898905bc0f9076","docker-qualification.log":"7848e680cada775e56f51f6ea060174902851c19f2b04dfac46f2b2143a072d3","floci-s3-qualification.log":"9846dea1d299d9998b7041ce005047844a9d7f1cb48f08936fe6385df7377711","v01-acceptance.xml":"ceb48fe017fbcad19488fcc311cb6413b77959776de6947c6aa119e43b2b5e0e"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Floci is a local S3-compatible emulator, not production cloud-provider certification.","Filtered diagnostic only; strict v0.1 gate was not evaluated.","Does not establish full ML provider matrix, full P11, or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2385.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
