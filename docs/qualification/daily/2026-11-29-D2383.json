@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2383","date":"2026-11-29","status":"PASS_LIVE_SUPERVISOR_SOAK_300_CURRENT_CANDIDATE",
+  "candidate_sha":"3a22334381975e1a80d566925e915aa23926b5c7","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded 300-second live supervisor soak with PostgreSQL and Redpanda single-broker while records arrive.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2383-live-supervisor-soak-300-postgres-current-20261129 -StorageBackend postgres -TestGrep 'supervisor soak' -SupervisorSoakSeconds 300 -RequestTimeoutSeconds 360",
+  "result":{"status":"passed","supervisor_soak_seconds":300,"playwright":{"executed":1,"passed":1,"skipped":0,"failed":0},"api_events":303,"correlated_http_logs":303,"outcomes":{"OK":303},"uncorrelated":0,"application_errors":0,"cleanup":"succeeded"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2383-live-supervisor-soak-300-postgres-current-20261129",
+  "evidence_sha256":{"browser-live.log":"d06bd3d8f3413ec1171e3ac2bb5a2bd8246ad310d2f77f722510b68d204d0ca5","browser-live.xml":"c47cd90f7e64c2a92346aee4043b48c26710aecd8bb264078bcfc2899afac471","live-api-traffic.json":"3dc7904211d7249671b69a53acec3ee244c9f36c09c76d03fc14222729def070","qualification-summary.json":"0035214c44a47fab48d89a62ea4e6514818e16ea4e8499c681e5acba731cc35f","live-server.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded 300-second soak only.","Single-broker local Redpanda and PostgreSQL; no hosted certification.","Does not establish indefinite operation, HA, multi-worker, full P11, or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2382.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
