@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2421","date":"2026-11-29","status":"PASS_LIVE_SUSTAINED_BACKPRESSURE_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha":"bfb8a641d4e8466a745dbc930143da9a45eba599","implementation_commit_sha":null,"production_change":false,
+  "scope":"New bounded P11 sustained-backpressure live diagnostic with 4096 configured records, real PostgreSQL and single Redpanda broker.",
+  "command":"pwsh -NoProfile -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2421-sustained-backpressure-postgres-current-20261129 -TestGrep 'sustained backpressure' -StorageBackend postgres -BackpressureRecords 4096 -BackpressureTimeoutSeconds 600 -RequestTimeoutSeconds 30",
+  "result":{"playwright":"1 passed, 0 failed, 0 skipped","api_events":"12/12 correlated","api_outcomes":"12 OK, 0 unexpected errors","services":"PostgreSQL, Redpanda and Ronin API","cleanup":"PASS"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2421-sustained-backpressure-postgres-current-20261129",
+  "evidence_sha256":{"qualification-summary.json":"57a871ce58d46170b6a1f472ccb3b2884bc0b59abd40df4099b045177caca0f8","live-api-traffic.json":"3ec6d9e3daa5df9c41f4d4dd78c34f437d80dc2622bae1394a9bc1fec157382b"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded single-broker diagnostic; does not prove indefinite operation, HA, multi-worker operation, provider breadth, complete P11 or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2420.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
