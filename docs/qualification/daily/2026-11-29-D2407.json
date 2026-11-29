@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2407","date":"2026-11-29","status":"PASS_PYTHON_ARTIFACT_CURRENT_CANDIDATE",
+  "candidate_sha":"c05b151bc43d70302d92d6b184338d4d2974311f","implementation_commit_sha":null,"production_change":false,
+  "scope":"Immutable pyronin sdist/wheel build and isolated contract qualification from current candidate.",
+  "command":"python tools/artifact_qualification.py --checkout . --work-root C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2407-artifact-current-20261129 --output C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2407-artifact-current-20261129\\qualification.json",
+  "result":{"package":"pyronin","version":"0.0.1a0","contract_tests":"92 passed, 0 failed","import_origin":"isolated-site-packages","cleanup":"workspace isolated under evidence directory"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2407-artifact-current-20261129",
+  "evidence_sha256":{"qualification.json":"067f746c13573d4115734a60731d3f6880130167a76ef1d04e90473acbb79476","pyronin-0.0.1a0.tar.gz":"0992fb784f9cc04a77524399fbf1cb41f13ea94d43348dcb294c8ef2546b2ecb","pyronin-0.0.1a0-py3-none-any.whl":"423af9c3502a4d505dc90968e2ec75073715daedb16352a9263532adffed08e1"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Python package artifact surface only; does not certify all runtime providers, full P11 or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2406.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
