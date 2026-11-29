@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2362",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_RF3_STREAMING_CURRENT_CANDIDATE",
+  "candidate_sha": "9ebdb914b15a1cc0cc69c67ed313c34fb3df9529",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "bounded live RF3 multi-broker streaming diagnostic with PostgreSQL",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2362-live-rf3-postgres-current-20261129 -StorageBackend postgres -MultiBroker -TestGrep streaming -RequestTimeoutSeconds 90",
+  "result": {"playwright": "11 passed; 0 skipped; 0 failed", "topology": "three Redpanda brokers with RF3 and real PostgreSQL", "api_events": "219 correlated: 211 OK, 8 expected WARN, 0 unexpected errors", "coverage": "streaming route/health, empty partition, RF3 failover, backlog drain, supervised drain, byte caps, backpressure, Parquet replay and event workflow", "cleanup": "PASS; three brokers, PostgreSQL, volume and network removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2362-live-rf3-postgres-current-20261129",
+  "evidence_sha256": {"browser-live.log": "7d1464e336a0c5441bfcf10a650476cfe592a8caa7444cbf210b5699aee5a997", "browser-live.xml": "c058daae015e0b334d9c483cbbaec75c4086ca6cad9b186d913d6c2bc4458f7d", "live-api-traffic.json": "898cc1e7bf207c0468047bc81e01b17fd3698af1f1596dc17ecda5db18837d45", "qualification-summary.json": "ea01998610028a5028ecdc6115de748aeda747c4958732474c115121c78a3fd2"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded RF3 evidence only; does not certify indefinite operation, production HA/SLO, multi-worker production, hosted providers, complete P11 or release.", "No historical D83-D2361 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
