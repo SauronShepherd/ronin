@@ -1,0 +1,44 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2340",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_ROUTE_WIDE_WORKER_CURRENT_CANDIDATE",
+  "candidate_sha": "0e43764185e95b6a2913af8c1235719f00143985",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "full live browser/API route qualification with real PostgreSQL, Redpanda and Docker worker",
+  "command": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2340-live-route-wide .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2340-live-route-wide-current-20261129 -StorageBackend postgres -WorkerImage ronin:qualification-d2340-live-route-wide -RequestTimeoutSeconds 240",
+  "result": {
+    "qualification": "PASS: 43/44 Playwright cases passed, 1 expected single-broker streaming skip, 0 failed",
+    "route_coverage": "44 unique cases, 25 active routes; 24 API-backed and 1 UI-only",
+    "api_traffic": "471/471 events correlated with structured HTTP logs: 448 OK, 21 expected WARN and 2 expected broker-restart ERROR responses",
+    "runtime": "PASS: real PostgreSQL backend, Redpanda broker, Ronin API and Docker worker",
+    "worker_image_digest": "sha256:fa45bc80a8678f90cf7186592b17c4e531e055512c447b0f1cf91ec60bd54815",
+    "application_logs": "2272 INFO, 21 expected WARNING, 2 expected ERROR, 0 CRITICAL",
+    "cleanup": "PASS: PostgreSQL, broker, volumes, network, worker processes and temporary worker image removed",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2340-live-route-wide-current-20261129",
+  "evidence_sha256": {
+    "qualification-summary.json": "ce82ad092c0a1c015f1ca42e8312aa755ea035f228f2ad24f8fe554dc9cafe1d",
+    "browser-live.log": "234b2e75dc3b89c27d93cacc787961786b3c88e4f60ec2a0bee67344653f2638",
+    "browser-live.xml": "b57e5ba361c9659d4255d175d14d588331621356110ff9d0917d79d07310f874",
+    "live-api-traffic.json": "35da974f8815ddc3528a7b7872db00d404ab2cb6765f8393effd9c3a023514f2",
+    "live-server.stderr.log": "f9388507007c7ac029b301f9ff45ea5d779cf3abc771742f65a9823c8912157f",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-python-freeze.txt": "ee96d91bc6162e0b1a19ef81c3a58539d0e829292ef9ed9d5d58481ef158ff7e",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "The single-broker run intentionally skips the RF3 multi-broker case; D2332 separately records current-candidate RF3 evidence.",
+    "This is bounded local live evidence and does not prove indefinite operation, production HA/SLO or complete P11/release approval.",
+    "No historical D83-D2339 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
