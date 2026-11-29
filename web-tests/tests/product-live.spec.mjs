@@ -1265,9 +1265,9 @@ test('live streaming broker restart resumes from the durable checkpoint', async 
 
   execFileSync('docker', ['stop', broker], { encoding: 'utf8', timeout: 20_000 });
   const failedHealth = await request('GET', healthPath);
-  expect(failedHealth.status(), await failedHealth.text()).toBe(503);
+   expect(failedHealth.status(), await failedHealth.text()).toBe(multiBroker ? 200 : 503);
   const failedRun = await request('POST', runPath, { limit: 1, timeout_seconds: 1 });
-  expect(failedRun.status(), await failedRun.text()).toBe(503);
+   expect(failedRun.status(), await failedRun.text()).toBe(multiBroker ? 200 : 503);
 
   execFileSync('docker', ['start', broker], { encoding: 'utf8', timeout: 20_000 });
   let recoveredHealth;
