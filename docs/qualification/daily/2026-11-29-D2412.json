@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2412","date":"2026-11-29","status":"PASS_PYTHON_POSTGRES_FULL_CURRENT_CANDIDATE",
+  "candidate_sha":"dc043e01b280e33cbb642338bdf5748614c6d926","implementation_commit_sha":"21cbef42dbdfd541ab669e2878f41157d8aa24d5","production_change":false,
+  "scope":"Full non-performance Python/PostgreSQL qualification after the Docker repository-digest harness correction.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2412-postgres-full-current-20261129",
+  "result":{"pytest":"4770 passed, 31 skipped, 0 failed, 13 warnings","collected":"4801","pytest_wall_seconds":533.58,"service_profile":"isolated-postgres-16.4","cleanup":"succeeded","cleanup_error":null},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2412-postgres-full-current-20261129",
+  "evidence_sha256":{"runner-timings.json":"2fc69ac3d555eff6fee13fe4af27a47dad06334c5823cdad9ba935300fb92cd8","pytest-output.log":"d6d97ce9270230d0393dc5f66331e7b717e567b9e44059a35b63029fcb97198b","pytest-postgres.log":"3d1263df17a90a08fa46d538e00b3c92a4b808c2b8aa20585a90091607bb5870","pytest-postgres.xml":"274f5d1ce9550eb01e4c306d02fe6106a9baba5016e77f155233beb8a26b603a","pytest-timings.json":"5523538d377ed9c71f0f9ce9248cf7e88db3fbe74346c21bb086ca8cbbeff4db"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["31 skips are explicit platform, optional-provider, or external-service prerequisites; this is not full P11 or release certification."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2411.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
