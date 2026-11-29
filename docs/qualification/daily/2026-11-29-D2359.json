@@ -1,0 +1,20 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2359",
+  "date": "2026-11-29",
+  "status": "PASS_HELM_KIND_POSTGRES_CURRENT_CANDIDATE_AFTER_FIX",
+  "candidate_sha": "92ddbf88354fb6e8dd8599419b9be9d657436d35",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-candidate Helm/kind PostgreSQL install, upgrade/rollback, restart and persistence qualification after executor compatibility fix",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_helm_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2359-helm-postgres-current-20261129 -ImageRef ronin:qualification-d2359-docker-keep -DockerEvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2359-docker-keep-current-20261129 -StorageBackend postgres -PostgresDsn postgresql://ronin:ronin@host.docker.internal:55435/ronin -PostgresContainerName ronin-d2359-postgres",
+  "dependency": {"docker_candidate_sha": "92ddbf88354fb6e8dd8599419b9be9d657436d35", "docker_acceptance": "27/27", "docker_strict_acceptance": "15/15", "image_id": "sha256:45e96d2884877fc0698d4e647c81c98d6ecdb1a7a5eb06c5116f878c98bbe585"},
+  "result": {"qualification": "PASS: Helm lint, secret boundary, kind install, readiness, upgrade revision 2, rollback revision 1, health/API, persistent job and deployment restart", "health": "HTTP 200; Studio HTTP 200; authorized jobs API HTTP 200", "persistence": "same queued job ID survived PostgreSQL container restart and Ronin pod restart", "postgres_restart_recovery": "PASS", "cleanup": "PASS: isolated kind cluster, PostgreSQL container and retained qualification image removed", "kind_clusters_remaining": [], "qualification_images_remaining": []},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2359-helm-postgres-current-20261129",
+  "evidence_sha256": {"helm-qualification.json": "b35bb022c45828d3901b8ef5557cb161005074596c0eaecd1a347ac79c038a77", "helm-qualification.log": "b522e1dab06334c092dd89fc0a751c187bc2a4914fa21c701f4398df10bdf5ba", "kubernetes-resources.txt": "30af52ba47eae72504c5e4ede05c291fcc466230c3eea44965559f52a1284e8d", "port-forward-error.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "port-forward-restart-error.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "port-forward-restart.log": "28146ed01299610fa84d52fbaae925388e148ad29bcf3de9367ff399b0726c57", "port-forward.log": "27d870177656f75d684e529c203bc7721ab81feefa6060527f5af5355524dc76"},
+  "docker_dependency_evidence_sha256": {"docker-qualification.log": "a1cd98b248318078cc256433b5381d63dd9435c5af2469cc8938929b859bdd01", "docker-cleanup.json": "ad237cb2db5e65f5c863cf47ef72a8a7c7cd1c2284c1876b7c0cdad2c755aa17", "qualification-summary.json": "774d7eaaf78946c381d19e66fae47c396a6da7fe1df1b71f9b4b66d3471d4287", "v01-acceptance-strict.json": "5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded local Helm/kind PostgreSQL qualification; no hosted provider, indefinite operation, HA/multi-worker production or complete P11 certification.", "No historical D83-D2358 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
