@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2414","date":"2026-11-29","status":"PASS_LIVE_MULTIBROKER_STREAMING_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha":"6c16e37ca30208a7c78208cd84fb3c3c49c405b8","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live streaming multi-broker diagnostic with three Redpanda brokers, replication factor 3 and isolated PostgreSQL.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2414-live-multibroker-postgres-current-20261129 -TestGrep streaming -StorageBackend postgres -MultiBroker",
+  "result":{"playwright":"11 passed, 0 skipped, 0 failed","api_events":217,"correlated_http_logs":217,"uncorrelated":0,"outcomes":{"OK":209,"WARN":8},"unexpected_errors":0,"duration_seconds":179.61,"cleanup":"succeeded","brokers":3,"replication_factor":3},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2414-live-multibroker-postgres-current-20261129",
+  "evidence_sha256":{"qualification-summary.json":"3d4ea3d5a1b1b601c0849f7d9edd2f31e6c26f548f0ecfe6c07ce64431066425","browser-live.log":"4a4449cd90236f27282485b001dd880d156f17b70e4252f6de3a877338a3e5c1","browser-live.xml":"1f4ed45da16b533752212efb324212a55d0980937b2bab3c0ecc2b901aa9bd11","live-api-traffic.json":"84f525d6c7f9d621c7e77a038ec1fce1c06e3018f318bbc0102bcfbb4a7bc2cb","live-server.stderr.log":"935c9dbdfc8dc7a4f6e72a866708bf804851942b4d269dc085fccd4f0cdaac7d","live-python-freeze.txt":"9e6eb44cbf3cd31d99b656dbbc60974c32b4691ec18c0d58c0478ebce8ca3f2a","web-test-dependency-cache.json":"8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Filtered streaming diagnostic; route-wide audit, worker image and indefinite HA were not evaluated; this does not certify complete P11 or release."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2413.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
