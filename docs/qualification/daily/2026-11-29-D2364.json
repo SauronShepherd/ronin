@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2364",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_EVENT_WORKFLOW_CURRENT_CANDIDATE",
+  "candidate_sha": "0aa4d4c48418afdfd60c26b1aff426d8524f23fb",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "bounded live event-to-workflow propagation diagnostic with PostgreSQL and single-broker Redpanda",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2364-live-event-workflow-postgres-current-20261129 -StorageBackend postgres -TestGrep 'live streaming event workflow' -RequestTimeoutSeconds 90",
+  "result": {"playwright": "1 passed; 0 skipped; 0 failed", "api_events": "12 correlated events; 12 OK; 0 unexpected authorization/server/network errors", "coverage": "event-to-workflow propagation through PostgreSQL, Redpanda and real Ronin APIs", "cleanup": "PASS; isolated services and temporary resources removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2364-live-event-workflow-postgres-current-20261129",
+  "evidence_sha256": {"browser-live.log": "515a30525e382af93e666b81353de9d5d49a38c5d3af24a62f4aab19a24b265e", "browser-live.xml": "ef402030e38070bdbf964973984e6a967dca88298e376f8572e2a706f10ac1e0", "live-api-traffic.json": "4377e5072974bfc22fe2588dc0a85cba43ce2e8b87fceca43aab330455b4dac3", "qualification-summary.json": "43cb167a50c66122271fcca6429440c26e094c078cd1550d54f0e07dfac9a051"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded single-broker live workflow evidence only; no indefinite operation, HA/multi-worker production, hosted providers, complete P11 or release.", "No historical D83-D2363 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
