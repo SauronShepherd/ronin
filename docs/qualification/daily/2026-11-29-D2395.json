@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2395","date":"2026-11-29","status":"NOT_PASS_LIVE_RF3_BROKER_RESTART_DIAGNOSTIC",
+  "candidate_sha":"786303362c1d2c342e465ea831ed51b8ecbbcee3","implementation_commit_sha":null,"production_change":false,
+  "scope":"Attempted bounded live broker-restart recovery with PostgreSQL, requested multi-broker Redpanda fixture, real APIs and Docker worker.",
+  "command":"docker build --pull=false --file docker/Dockerfile --tag ronin:worker-d2395 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2395-live-broker-restart-rf3-worker-postgres-current-20261129 -StorageBackend postgres -WorkerImage ronin:worker-d2395 -MultiBroker -TestGrep 'live streaming broker restart' -RequestTimeoutSeconds 240",
+  "result":{"status":"failed","failure_phase":"seed live data and start Ronin server","failure":"Could not seed the isolated live Kafka stream fixture.","playwright":{"executed":0,"passed":0,"skipped":0,"failed":0},"api_events":0,"correlated_http_logs":0,"cleanup":"runner warning left one broker/network; exact residuals were removed and verified absent"},
+  "worker_image":"sha256:b9422cc9782e5f1b9ecb355aade556e32e940f30283d42b271367dafb60336b9",
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2395-live-broker-restart-rf3-worker-postgres-current-20261129",
+  "evidence_sha256":{"live-python-freeze.txt":"ad5ffabfab5ec0e81be58d7e768420642f708bf41af5787cad3ebbbdf72b0dff","live-server.stderr.log":"15f56c3bcb26b5116a1a864bebe364d469a1faaad67b548bdf4eb1998ef04e2a","live-server.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","qualification-summary.json":"0fea4723a0b47b1427efc9d072eccdad1e10374646bb4b69c7dbbcaeed7dd02e"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["No browser case ran and no PASS evidence was produced.","The attempted combination is not promoted; D2394 remains the authoritative RF3 failover PASS. The exact runner cleanup residual was removed manually and verified absent."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2394.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
