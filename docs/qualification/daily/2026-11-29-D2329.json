@@ -1,0 +1,43 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2329",
+  "date": "2026-11-29",
+  "status": "PASS_EMPTY_PARTITION_HEALTH_CURRENT_CANDIDATE",
+  "candidate_sha": "1d2c558d7b74475e1f7b195c3c20f29326cec8e3",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-candidate live streaming health for an empty partition with PostgreSQL and single-broker Redpanda",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2329-empty-partition-health-current-20261129 -StorageBackend postgres -TestGrep 'live streaming health reports an empty partition' -RequestTimeoutSeconds 120",
+  "result": {
+    "qualification": "PASS: 1/1 selected Playwright case, 0 skipped, 0 failed in 51.15s",
+    "criterion": "PASS: empty partition health reports no false lag",
+    "runtime": "PASS: real PostgreSQL backend, single Redpanda broker and Ronin API",
+    "api_traffic": "4/4 events correlated, all OK, 0 uncorrelated, 0 unexpected authorization/server/network errors",
+    "application_logs": "6 INFO, 0 WARN/WARNING/ERROR/CRITICAL",
+    "route_audit": "Not run for this focused diagnostic",
+    "worker_image": null,
+    "cleanup": "PASS: broker, PostgreSQL, volume and network removed; browser media cleanup PASS",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2329-empty-partition-health-current-20261129",
+  "evidence_sha256": {
+    "qualification-summary.json": "abda3404bbca52a0890883b0176b40b931e12d331e651639ba938d2c3ec25365",
+    "browser-live.log": "b49d8f6f76dffa572326628057360a1cdf61c7813165c6a4d21c8d1ff6431bc5",
+    "browser-live.xml": "d11487c9b3336a17b260a4a3718c3441b9641a100f090cd1e024cc5231c3a936",
+    "live-api-traffic.json": "ae2b75ba3547aefcb8da6879206e1adee4d94c445c7df1f8aee9c54c8f72dbb5",
+    "live-server.stderr.log": "495204eefb7edd1ef69b20c772145d607a051394be29cc40ea9cbb403ffd4d65",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-python-freeze.txt": "1eb41c27ce83bd7459594366eb1b527ae6749d04581826a25ce5c3d3585e1c7b",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "Focused bounded single-broker health evidence; no indefinite operation, RF3/HA, multi-worker or complete P11 claim.",
+    "The runner did not execute the route-wide audit or a worker-backed notebook journey.",
+    "No historical D83-D2328 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
