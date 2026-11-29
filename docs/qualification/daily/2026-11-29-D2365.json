@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2365",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_MAX_RECORD_CAP_CURRENT_CANDIDATE",
+  "candidate_sha": "db028b27e12ce287eac31cad7ef2334d5bb6b977",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "bounded live max-record cap and checkpoint-safe replay diagnostic with PostgreSQL and single-broker Redpanda",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2365-live-max-record-cap-postgres-current-20261129 -StorageBackend postgres -TestGrep 'live streaming max-record cap' -RequestTimeoutSeconds 90",
+  "result": {"playwright": "1 passed; 0 skipped; 0 failed", "api_events": "8 correlated events; 7 OK; 1 expected WARN; 0 unexpected authorization/server/network errors", "coverage": "bounded max-record cap, durable checkpoint resume, and no-replay behavior", "cleanup": "PASS; isolated services and temporary resources removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2365-live-max-record-cap-postgres-current-20261129",
+  "evidence_sha256": {"browser-live.log": "16f5238b61ea339f7b36d5c20dd68b498eafd1cf7b73cc36989b4e86f444c5c8", "browser-live.xml": "fb4999544416f5a4e0b00addf3f452854f813daba0d455c8245929076f3bd913", "live-api-traffic.json": "9c6beb76aed9fb65aed8c1e325d41bf12cd7cd50a7d5fdff9b5d1462e86d7f1b", "qualification-summary.json": "1a813c80b660d5890aadd186d2065e6092666b6a864a410e4c7b70909e2d08a1"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded single-broker max-record-cap evidence only; no indefinite operation, HA/multi-worker production, hosted providers, complete P11 or release.", "The one WARN is preserved as observed expected bounded diagnostic behavior; no historical D83-D2364 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
