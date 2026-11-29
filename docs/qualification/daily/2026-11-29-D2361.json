@@ -1,0 +1,19 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2361",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_ALERTS_MIGRATION_RERUN_CURRENT_CANDIDATE",
+  "candidate_sha": "26749822d20065affd1df034072764599a06a295",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "focused rerun of the two D2360 UI timeout cases against PostgreSQL and Redpanda",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2361-live-alerts-migration-rerun-20261129 -StorageBackend postgres -TestGrep 'route (alerts|migration) loads and reaches the live API' -RequestTimeoutSeconds 90",
+  "result": {"playwright": "2 passed; 0 skipped; 0 failed", "api_events": "8 correlated events; 8 OK; 0 unexpected authorization/server/network errors", "interpretation": "focused rerun passes; D2360 route-wide NOT_PASS remains historical evidence for its exact run"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2361-live-alerts-migration-rerun-20261129",
+  "evidence_sha256": {"browser-live.log": "7a0d911a165ade27a65d9d3258c4c448770e0a100da373b998b4ccd3a3b23476", "browser-live.xml": "543da8192db2015ad5e2bbb2c8eb5e189f20739bc20cdee54ed1b662ec240bb8", "live-api-traffic.json": "7dda573630309eac37b363bdec1a6fe430c8bbdd78abbb663f4e0b05dadc3f4b", "qualification-summary.json": "d7951db5624a6a4496a8760557df95192c02cf823c35df319c571f5c56a989e4"},
+  "cleanup": "PASS; PostgreSQL, Redpanda, volume and network removed",
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Focused rerun only; does not replace route-wide D2360 and does not certify complete P11 or release.", "No historical D83-D2359 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}

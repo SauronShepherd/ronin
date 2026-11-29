@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2360",
+  "date": "2026-11-29",
+  "status": "NOT_PASS_LIVE_ROUTE_WIDE_CURRENT_CANDIDATE",
+  "candidate_sha": "26749822d20065affd1df034072764599a06a295",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "bounded route-wide live PostgreSQL, Redpanda and Docker-worker product qualification",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2360-live-route-postgres-current-20261129 -StorageBackend postgres -WorkerImage ronin:qualification-d2360-worker -RequestTimeoutSeconds 90",
+  "result": {"playwright": "41 passed; 1 skipped; 2 failed of 44", "api_events": "509 correlated events: 485 OK, 21 WARN, 3 expected ERROR", "failures": ["route alerts loads and reaches the live API", "route migration loads and reaches the live API"], "failure_observation": "both timed out waiting for #rail .nav-item; no unexpected server/network errors in the API audit", "cleanup": "PASS; PostgreSQL, Redpanda, volume, network, worker processes and image removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2360-live-route-postgres-current-20261129",
+  "evidence_sha256": {"browser-live.log": "03baa4d06c2746b708fdf83b0e9a018dcad69bc45bf364cb69c8556cbfb40d7a", "browser-live.xml": "d71a1360da5f3ced220266789fb3f92252f0604a350551002aa80c92e55238f1", "live-api-traffic.json": "a84ed00ba0ae356f653d15ed52a5519ec8f7525a8a88b72612d5fab60442ab62", "qualification-summary.json": "a01cbf4924e917564c55888c3cb1630bf964be0656c1cb48fd6552d9c8456940"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["The two UI timeout failures are retained as NOT_PASS and are not promoted or hidden; focused rerun is recorded separately as D2361.", "Bounded evidence does not certify complete P11 or release."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
