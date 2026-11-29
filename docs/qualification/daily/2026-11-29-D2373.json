@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2373",
+  "date": "2026-11-29",
+  "status": "PASS_PYTHON_POSTGRES_FULL_CURRENT_CANDIDATE",
+  "candidate_sha": "4d0953b644f0a1a6f5c66d4e73eb64becd70cf50",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "complete non-performance Python/PostgreSQL regression suite",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2373-python-postgres-full-current-20261129",
+  "result": {"pytest": "4770 passed; 31 explicit skips; 0 failed; 13 warnings", "collected": "4798 items / 3 collection skips; 4801 total outcome accounting", "coverage": "all non-performance Python tests, including isolated PostgreSQL-enabled cases", "cleanup": "PASS; isolated PostgreSQL service and volume removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2373-python-postgres-full-current-20261129",
+  "evidence_sha256": {".coverage": "a0b5557a39fcfabd654c40f34f328154b1729757c9624e1aa900280da4d3511b", "pytest-output.log": "fbd10d38132c185970396ac7ee523b16599e344f73df6aba344b8d277c0a482d", "pytest-postgres.log": "772751b70c9f31b8d866b58cfb1cfaaf316d27daa6b40e855d7088eb8ba10d77", "pytest-postgres.xml": "7696da326e729f4d980d105db9a4889f57e9c3993a5bf2b85073572c3035ae38", "pytest-timings.json": "ba64b1c2c58bc45d1fb2d59ea5e4297c6a4a38bcc533c3fe1866f3595ad18f67", "runner-timings.json": "4008f8217cb0a08659c930341495f7f49e8c03b49e2460e834b61f689b5be08f"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["31 skips remain explicit for Docker/worker, external providers, symlink/platform and opt-in lanes; 13 warnings are preserved.", "This is full non-performance regression evidence, not complete P11, hosted-provider certification, indefinite operation or release approval.", "No historical D83-D2372 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
