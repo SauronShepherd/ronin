@@ -1,0 +1,19 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2356",
+  "date": "2026-11-29",
+  "status": "PASS_POSTGRES_WORKFLOW_STORE_CURRENT_CANDIDATE",
+  "candidate_sha": "b1542442e7aae46bb8a6d2a76ba7ef33565f7a5f",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "bounded real-PostgreSQL workflow-store integration file",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2356-postgres-workflow-store-current-20261129 -TestPath tests/integration/test_postgres_workflow_store_real.py",
+  "result": {"pytest": "21 passed; 0 skipped; 0 failed; 0 deselected; 0 unrelated collection skips", "coverage": "disabled by runner for diagnostic speed", "coverage_areas": ["workflow cancellation authority and outbox reconciliation", "scheduler backfill, timeout, leases, fencing and leadership persistence", "daemon crash replay and duplicate suppression", "event inbox replay", "HTTP scheduler adapter", "atomic/idempotent bundle import", "schema migrations and workspace scoping"]},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2356-postgres-workflow-store-current-20261129",
+  "evidence_sha256": {"pytest-output.log": "5b448abcad2f265130920b7a9eb6509fb3153a2a43f1aff58b2ab299aeefea1d", "pytest-postgres.log": "a3775095d099e95dd52c5a66f4f68607b00d8262ea68b47ef8aaf6f129b9e044", "pytest-postgres.xml": "da004232fbc500ed4b855c2da3cd8f74839013b03044a8190a26da0d5b510944", "pytest-timings.json": "3fa81642456b59368e7b4a7ce15af965b94ca55440240687336d249ac4b582fc", "runner-timings.json": "0745489ccef2935b1ff655efeaf9da9b67ab4c0d19ef98d4e2ab23fbe7840867"},
+  "cleanup": "PASS; isolated PostgreSQL container and volumes removed by runner",
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Filtered single-file diagnostic; not the complete Python/PostgreSQL suite or full P11 qualification.", "Does not certify indefinite operation, HA/multi-worker production, hosted providers or release.", "No historical D83-D2355 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
