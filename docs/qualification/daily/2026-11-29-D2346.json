@@ -1,0 +1,48 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2346",
+  "date": "2026-11-29",
+  "status": "PASS_TWO_PARTITION_BACKLOG_FIX_CURRENT_CANDIDATE",
+  "candidate_sha": "4bb808097d78850cbc28c6ea245321c0f5561a33",
+  "implementation_commit_sha": "4bb808097d78850cbc28c6ea245321c0f5561a33",
+  "production_change": true,
+  "production_change_base_sha": "99e953e3d4c25c52924ba982e7ea78c4476a2d98",
+  "scope": "bounded Kafka partial-batch grace fix and focused live two-partition backlog qualification",
+  "implementation": "Widened the single non-blocking Kafka partial-batch follow-up fetch grace from 0.5s to 1.0s while preserving the bounded poll contract.",
+  "regression": {
+    "command": "python -m pytest -q tests/test_streaming_kafka.py; python -m ruff check python/studio_streaming/kafka.py tests/test_streaming_kafka.py",
+    "result": "15/15 tests passed; Ruff passed"
+  },
+  "command": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2346-live-two-partition-fix .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2346-live-two-partition-fix-current-20261129 -StorageBackend postgres -WorkerImage ronin:qualification-d2346-live-two-partition-fix -TestGrep 'two-partition backlog' -RequestTimeoutSeconds 240",
+  "result": {
+    "qualification": "PASS: 1/1 selected Playwright case, 0 skipped, 0 failed in 37.08s",
+    "criterion": "PASS: two-partition bounded micro-batch backlog drained within the retry bound",
+    "runtime": "PASS: real PostgreSQL backend, Redpanda broker, Ronin API and Docker worker",
+    "api_traffic": "70/70 events correlated, all OK, 0 uncorrelated, 0 unexpected authorization/server/network errors",
+    "worker_image_digest": "sha256:290295d3e9b792b0d04637697df96d662b14a06e8e7c26eeb3e2f0bd81e2fbf6",
+    "cleanup": "PASS: broker, PostgreSQL, volume, network, worker processes and temporary image removed",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2346-live-two-partition-fix-current-20261129",
+  "evidence_sha256": {
+    "qualification-summary.json": "6b6906597210ae009d4a09b210fd9263a298a64f91d8aaa3b8d2f164a82d3b0d",
+    "browser-live.log": "95a119f6a6c28ad9da51ffe9e554517e4ca788d27b8b53af1bb2d0a42fe5e007",
+    "browser-live.xml": "db85961b598ce2dad441d31b4e3d502f51c328fffd379e2ff4732666bb743706",
+    "live-api-traffic.json": "573340a2059526776b7b5ca23303c48e6dba61d347cb7b187abebf7bd02e09aa",
+    "live-server.stderr.log": "e2989dc049dde07ba5805dbe6107a08c07b50cf946bdeb309e95faad292fda8f",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-python-freeze.txt": "444eb639e7fed0d6d5546eab4a0dac7010c46fad0cc7eeb6f427a8cd59d9c6b2",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "Focused bounded two-partition recovery/throughput evidence; route-wide qualification and complete P11 remain open.",
+    "No historical D83-D2345 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
