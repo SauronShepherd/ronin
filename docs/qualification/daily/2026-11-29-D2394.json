@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2394","date":"2026-11-29","status":"PASS_LIVE_RF3_WORKER_CURRENT_CANDIDATE",
+  "candidate_sha":"74664cb9382dbfe99493bcf45bcfec56ed1153b6","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live multi-broker failover with PostgreSQL, three-broker Redpanda RF3, real Ronin APIs and Docker worker.",
+  "command":"docker build --pull=false --file docker/Dockerfile --tag ronin:worker-d2394 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2394-live-rf3-worker-postgres-current-20261129 -StorageBackend postgres -WorkerImage ronin:worker-d2394 -MultiBroker -TestGrep 'live streaming multi-broker failover' -RequestTimeoutSeconds 240",
+  "result":{"status":"passed","playwright":{"executed":1,"passed":1,"skipped":0,"failed":0},"api_events":5,"correlated_http_logs":5,"outcomes":{"OK":5},"uncorrelated":0,"application_errors":0,"cleanup":"succeeded"},
+  "worker_image":"sha256:09e4f4920037138b8da92cb24f176f80c00bdad5425b9412b10873abc32b2252",
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2394-live-rf3-worker-postgres-current-20261129",
+  "evidence_sha256":{"browser-live.log":"9b4061118140c94cafdbc3170bdc6914a6faa9422eac002043446e8349f06fed","browser-live.xml":"017340e2242571a61826c0471e36352a2bed21e1393a95ee17dc936c8bbadbdf","live-api-traffic.json":"e84c416c7b12eec7115db40a4243895459889af9ef1b4bfbe9efbfa8ac179e12","qualification-summary.json":"f5cd74fae26d1080a6c39ee312283e6a62c94815db37dc9634f26b5b670e294f","live-server.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","live-worker.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Focused diagnostic; route-wide coverage is intentionally not claimed.","Bounded RF3 failover with one selected case; does not establish complete HA, multi-worker operation, indefinite operation, hosted providers, full P11, or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2393.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
