@@ -1,0 +1,41 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2338",
+  "date": "2026-11-29",
+  "status": "PASS_FULL_DOCKER_CURRENT_CANDIDATE",
+  "candidate_sha": "69566b5a46063e628f136f2684026d994c4df57b",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "full Docker integration acceptance with real worker, PostgreSQL, S3-compatible Floci, Azure-compatible Azurite and strict v0.1 journey",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2338-full -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2338-docker-full-current-20261129",
+  "result": {
+    "docker_integration": "PASS: 27/27 tests, 0 skipped, 0 failed in 193.36s",
+    "strict_v01": "PASS: 15/15 live cases, 0 skipped, 0 xfailed, 0 failed, 0 errors, 0 missing, 0 unexpected",
+    "fixtures": ["PostgreSQL", "Docker worker", "Floci/S3", "Azurite/Azure"],
+    "ronin_image_digest": "sha256:b6f19dcc7e8a3f9a6f7af0d0955326fe833da889a926a9ec07635f90cfc0fd7b",
+    "cleanup": "PASS: worker, PostgreSQL, Floci, Azurite, networks, volumes and owned Ronin image removed",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2338-docker-full-current-20261129",
+  "evidence_sha256": {
+    "azurite-qualification.log": "3783ac8333502e731f6a6fe6a626650441e91da71fa21e8f8e6ac85d7aa29f8b",
+    "docker-cleanup.json": "eaea428339ee347b16595e617749abca231355270d4da6242c53989fd31a4dce",
+    "docker-pytest-output.log": "6b3d2c4e3cab439f4e75d30799474db1bc2f6fe944109ce30843f79b7da431dc",
+    "docker-qualification.log": "8af186876e065542371e86669209752af429ce151548b115cc5fcf01cb1ac3c0",
+    "floci-s3-qualification.log": "56d264aee9e245a6238d1c00ba98027b5423106c4ce05353a9fe8ba3751bfe90",
+    "postgres-qualification.log": "a519f48ae2af286940dd20df0e696e9d792f8887f7439d2d933dc1c71b37c37b",
+    "qualification-summary.json": "873ffeccf304806cd754de56fc586405b76311d3454c75cc6ca0c5566c6802bbf",
+    "v01-acceptance-strict.json": "5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c",
+    "v01-acceptance.xml": "c218f5d8e794a7b3f5558e4152db927184d6b3a6e331df618cf318bfbe8e7321"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "This is a bounded local Docker acceptance; hosted provider/IAM, supported-platform breadth, indefinite operation and complete P11 remain open.",
+    "No historical D83-D2337 evidence is reattributed; strict v0.1 PASS does not close all Public v1 release gates or human approvals.",
+    "P13 external-provider/security and other release-owned gates remain incomplete."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
