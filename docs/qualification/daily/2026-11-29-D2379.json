@@ -1,0 +1,34 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2379",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_EVENT_WORKFLOW_CURRENT_CANDIDATE",
+  "candidate_sha": "68585bc16a961213793882b88d941026d783b505",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live event-to-workflow propagation qualification with PostgreSQL and Redpanda single-broker.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2379-live-event-workflow-postgres-current-20261129 -StorageBackend postgres -TestGrep 'live streaming event workflow' -RequestTimeoutSeconds 180",
+  "result": {
+    "status": "passed",
+    "playwright": {"executed": 1, "passed": 1, "skipped": 0, "failed": 0},
+    "api_events": 11,
+    "correlated_http_logs": 11,
+    "outcomes": {"OK": 11},
+    "uncorrelated": 0,
+    "application_errors": 0,
+    "cleanup": "succeeded"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2379-live-event-workflow-postgres-current-20261129",
+  "evidence_sha256": {
+    "browser-live.log": "3d4c4b919713503bdbd9068faeb5bc571b6c136ccc8d6f23e24f706f06b4896d",
+    "browser-live.xml": "fffe48fc879b9ad3b61b312cdf78abbb701c4b89b83654d028002ff6e83769d7",
+    "live-api-traffic.json": "f26299f05ae2226382a406922bede4bab2677a46526d216cecb6b7aac5441e0d",
+    "qualification-summary.json": "8ca3c50cc79a811923c7d8c36c30830af8478c89ef7fcfb6fc381dfc591fee95",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded event-to-workflow propagation only.", "Single-broker local Redpanda and PostgreSQL; no hosted provider certification.", "Does not establish indefinite soak, HA, multi-worker, hosted, full P11, or release readiness."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2378.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
