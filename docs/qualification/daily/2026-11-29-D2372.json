@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2372",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_SUPERVISOR_SOAK_120_CURRENT_CANDIDATE",
+  "candidate_sha": "b90b7acc0bca8db83592ea21b1fc55165a11c2a6",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "bounded 120-second live supervisor soak with continuously arriving records, PostgreSQL and single-broker Redpanda",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2372-live-supervisor-soak-120-postgres-current-20261129 -StorageBackend postgres -TestGrep 'live streaming supervisor soak' -SupervisorSoakSeconds 120 -RequestTimeoutSeconds 180",
+  "result": {"playwright": "1 passed; 0 skipped; 0 failed", "api_events": "123 correlated events; 123 OK; 0 unexpected authorization/server/network errors", "coverage": "bounded continuous arrival, supervised processing and checkpoint progress for 120 seconds", "cleanup": "PASS; isolated services and temporary resources removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2372-live-supervisor-soak-120-postgres-current-20261129",
+  "evidence_sha256": {"browser-live.log": "dd2fffc6d7eef621558d7280fa6cd44b5a0b3e5b295d312e9de6c775f9e07bf7", "browser-live.xml": "0f22f584089743cc5eedec421634f0f88534c1823259929591e20d1c9afcd17b", "live-api-traffic.json": "5024c53dab75579a93d13b0170eb1f8c36e20506d8fc1ea9837fbb7f02903cbf", "qualification-summary.json": "acc239d139ab5a3a72c6cc5f14fdd5bcce9cf1180ad29441176f6bbf6c3d8dd8"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded 120-second single-broker soak only; no indefinite operation, HA/multi-worker production, hosted providers, complete P11 or release.", "No historical D83-D2371 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
