@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2415","date":"2026-11-29","status":"PASS_LIVE_SUPERVISOR_SOAK_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha":"0ce3a73d39d43fabbfa3c2559bee219ec30ce959","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded 60-second live streaming supervisor soak with single Redpanda broker and isolated PostgreSQL.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2415-live-supervisor-soak-postgres-current-20261129 -TestGrep 'supervisor soak' -StorageBackend postgres -SupervisorSoakSeconds 60",
+  "result":{"playwright":"1 passed, 0 skipped, 0 failed","api_events":63,"correlated_http_logs":63,"uncorrelated":0,"unexpected_errors":0,"duration_seconds":89.54,"soak_seconds":60,"cleanup":"succeeded"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2415-live-supervisor-soak-postgres-current-20261129",
+  "evidence_sha256":{"qualification-summary.json":"966631a6691fee3acd934d0d8664987d16b79166658478fcbf86964c1f8ae39c","browser-live.log":"b49e9d71cbf555f3b005d5ea91a5a3fda77fb6d8b5d30bf94192a7e0141e74e7","browser-live.xml":"a2a089525be09c0432d5634bf338b0bc05060061fc71e12aa0432bc79228de8f","live-api-traffic.json":"95c7bd98fa02794fc12f5c9074c54389045e050595b4e59f1768eb66af2a4c45","live-server.stderr.log":"5126538f27fcb3af1707b095e842d0646d2f5da5adf442ce448ae41356a212f4","live-python-freeze.txt":"c49b978dbd3860bca6aa66343e3cf1bcfc14b8bbdbd254113270f447fa9d9ec8","web-test-dependency-cache.json":"8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Filtered 60-second supervisor soak; not indefinite operation, not route-wide, not multi-worker HA, and not complete P11 or release certification."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2414.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
