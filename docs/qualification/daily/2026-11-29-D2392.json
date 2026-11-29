@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2392","date":"2026-11-29","status":"PASS_LIVE_FULL_WORKER_CURRENT_CANDIDATE",
+  "candidate_sha":"5cf4318dfb329b32620fec9b1e703fa3fe6a2814","implementation_commit_sha":null,"production_change":false,
+  "scope":"Full live product qualification with PostgreSQL, Kafka, real Ronin APIs, Docker worker and route-wide browser coverage.",
+  "command":"docker build --file docker/Dockerfile --tag ronin:worker-d2392 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2392-live-full-worker-postgres-current-20261129 -StorageBackend postgres -WorkerImage ronin:worker-d2392 -RequestTimeoutSeconds 240",
+  "result":{"status":"passed","playwright":{"executed":44,"passed":43,"skipped":1,"failed":0},"route_coverage":{"active_routes":25,"routes_with_api_contracts":24,"ui_only_routes":1},"api_events":481,"correlated_http_logs":481,"outcomes":{"OK":457,"WARN":21,"ERROR":3},"uncorrelated":0,"cleanup":"succeeded"},
+  "worker_image":"sha256:c8e129da8c391490c64935199d7188c923705f2082d9c8bbdec56c87db16b67e",
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2392-live-full-worker-postgres-current-20261129",
+  "evidence_sha256":{"browser-live.log":"bca949ab32ad8f18c0251354fa993ce287ecf688ce208bd8322f70769d93dce5","browser-live.xml":"089bba8eb6ff3338e1ec050330107ce9a056518c63dd0f75ccd4114a68305552","live-api-traffic.json":"d78c8d674580f50337ff563c0d99fefe759dcef566d6a7e501f2aab2af9ae328","qualification-summary.json":"3d876f7d683d1717e3f861845ebf0f7cfd5eabd5728922898399f7eb9f541b8b","live-server.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","live-worker.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Full route-wide live journey with one selected test skipped by the test contract.","Three ERROR outcomes and 21 WARN outcomes are retained in traffic evidence; no errors were hidden.","The fixture is bounded, single-broker, eventWorkflow=false and multiBroker=false; it does not establish HA, hosted providers, indefinite operation, full P11, or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2391.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
