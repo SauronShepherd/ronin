@@ -1,0 +1,20 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2357",
+  "date": "2026-11-29",
+  "status": "PASS_PYTHON_POSTGRES_FULL_CURRENT_CANDIDATE",
+  "candidate_sha": "ec34213ffb30f839110e786f3474b11a8b112c23",
+  "implementation_commit_sha": "ec34213ffb30f839110e786f3474b11a8b112c23",
+  "production_change": true,
+  "change": "Preserved DockerContainerKernelExecutor positional constructor compatibility by moving optional run_id after runner and engine_path; this fixes the measurement-unavailable fallback for existing positional callers.",
+  "prior_diagnostic": {"candidate_sha": "4cbde290b07dd8590c770209e6966e56665e54e9", "status": "NOT_PASS", "result": "4761 passed, 31 skipped, 6 failed; all failures were the same runner positional-contract regression", "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2357-python-postgres-full-current-20261129"},
+  "commands": ["pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2357-python-postgres-full-fixed-20261129", "python -m pytest tests/test_container_kernel_executor.py tests/test_container_resource_observation.py tests/test_container_resource_limits.py tests/test_worker_runtime.py -q", "python -m ruff check python/studio_runners/container.py tests/test_container_kernel_executor.py tests/test_container_resource_observation.py"],
+  "result": {"full_suite": "4770 passed; 31 skipped; 0 failed; 13 warnings", "affected_regression": "48 passed; 1 expected POSIX skip", "ruff": "All checks passed", "coverage": "enabled by full-suite runner", "service_profile": "isolated PostgreSQL 16.4"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2357-python-postgres-full-fixed-20261129",
+  "evidence_sha256": {".coverage": "69d301950374dc7ad174b3b0f982ba63286cbb1acf4516de6f54d2a1199a9aab", "pytest-output.log": "e93cb5b411461934b39f63a5332c5528d5c09b98a251500cb58523abe0b4ee42", "pytest-postgres.log": "f7358a2230f5b507e9e1106274b085ae2123c05c79fb3b381c8d0e0d3d90dd5f", "pytest-postgres.xml": "290ae1cec09596426437e52dec3f1c446e02fccda219d0f5a2a3092d981abae1", "pytest-timings.json": "3470bdd2e1e8712a010e3969d124ab33d3dd30442afa42bb0f3420f3e8e791f5", "runner-timings.json": "105223ddf737da2d032102bda3ba80818038ce096718a882e11e8d3a9cd40cc1"},
+  "cleanup": "PASS; isolated PostgreSQL container and volumes removed by runner",
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["31 skips are explicit platform/opt-in/provider skips and remain unqualified.", "This closes the full Python/PostgreSQL regression lane only; it does not certify hosted providers, indefinite operation, HA/multi-worker production or complete P11.", "No historical D83-D2356 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
