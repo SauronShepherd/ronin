@@ -23,8 +23,11 @@ _KAFKA_METADATA_PROBE_CACHE_LIMIT = 256
 # operation remains bounded while making the partition fairness window explicit.
 # The live two-partition backlog still occasionally needs more than 200 ms for
 # librdkafka to surface the second partition after a partial fetch. Keep this
-# as one bounded follow-up fetch rather than waiting on every poll.
-_KAFKA_PARTIAL_BATCH_GRACE_SECONDS = 0.5
+# as one bounded follow-up fetch rather than waiting on every poll. One second
+# is still bounded by the API timeout contract and covers the observed
+# two-partition scheduling jitter without turning an underfilled batch into an
+# unbounded wait.
+_KAFKA_PARTIAL_BATCH_GRACE_SECONDS = 1.0
 _kafka_metadata_probe_cache: OrderedDict[tuple[str, str, tuple[int, ...]], float] = OrderedDict()
 
 
