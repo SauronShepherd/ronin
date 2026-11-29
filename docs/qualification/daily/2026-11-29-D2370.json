@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2370",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_STREAMING_INTEGRATED_CURRENT_CANDIDATE",
+  "candidate_sha": "41fdfe98ea83802f54dc962dc1a05d40a975bace",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "bounded integrated live streaming qualification with PostgreSQL and single-broker Redpanda",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2370-live-streaming-integrated-postgres-current-20261129 -StorageBackend postgres -TestGrep streaming -RequestTimeoutSeconds 120",
+  "result": {"playwright": "11 passed; 1 permitted skip; 0 failed", "api_events": "229 correlated events; 218 OK; 8 expected WARN; 3 expected ERROR during broker interruption; 0 uncorrelated events", "coverage": "12 integrated streaming browser cases spanning route, health, restart, RF3, backlog, supervised drain, caps, backpressure, Parquet, soak, event workflow and byte boundaries", "cleanup": "PASS; isolated services and temporary resources removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2370-live-streaming-integrated-postgres-current-20261129",
+  "evidence_sha256": {"browser-live.log": "2874d71b8bc65544b54e59f31ea765047fc8d2236bc282b66a0fbf503bee4e66", "browser-live.xml": "6ff41e8f8462a1ef64ad750e7ab6f05c579954ac6e570433d2bf2ddbe867f261", "live-api-traffic.json": "a1ef3b8eb8ce31fc062e06485ad7613b044443a60b50061d140eef450ec25323", "qualification-summary.json": "86528068bb816d844a1fa27f671d62aca32a20070b3d5ea0ba60ce7cb05dc9b2"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded integrated single-broker run; the 3 HTTP 503 streaming_unavailable events are expected during the broker-restart case and are retained as evidence, not suppressed.", "One permitted skip remains for the multi-broker-only case in the single-broker fixture; no indefinite operation, complete P11, hosted-provider certification or release is claimed.", "No historical D83-D2369 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
