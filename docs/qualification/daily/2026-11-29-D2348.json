@@ -1,0 +1,38 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2348",
+  "date": "2026-11-29",
+  "status": "NOT_PASS_DOCKER_FULL_CURRENT_CANDIDATE",
+  "candidate_sha": "4f8633101c0aeff5a8b1837686b48f649e627515",
+  "implementation_commit_sha": "4bb808097d78850cbc28c6ea245321c0f5561a33",
+  "production_change": true,
+  "scope": "current-candidate Docker full qualification after Kafka post-fix",
+  "command": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2348-docker-full-postfix .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2348-docker-full-postfix -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2348-docker-full-postfix-current-20261129",
+  "result": {
+    "qualification": "NOT_PASS: 26/27 tests passed, 1 failed",
+    "failure": "tests/integration/test_worker_runtime_real.py::test_real_process_sigkill_reclaims_same_run_and_reuses_three_cells failed after 3731.20s with WorkerLeaseLost",
+    "completed_scope": "Docker integration tests through the same-run worker SIGKILL recovery case; strict v0.1 gate was not reached",
+    "cleanup": "PASS: runner cleanup removed owned services/resources and restored the preexisting image tag",
+    "containers_remaining": [],
+    "qualification_image_owned_by_run_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2348-docker-full-postfix-current-20261129",
+  "evidence_sha256": {
+    "azurite-qualification.log": "011fc0f2d7c9a64742225bb5c107d6f611f9d2e3bebcffb6604775ba4a4d9af2",
+    "docker-cleanup.json": "ea09477ac86a1533b1cd1514c522ef2023fc60881b3b24977e54fb54dd865732",
+    "docker-pytest-output.log": "86bc60fde17558b8d1cd8aa81fe8e69a4878915f9ad4932ba5f07bc3d69eae4f",
+    "docker-qualification.log": "e1e1d1261425bae167edd063d77759ed9d94c665cdf992d64db10a12223db984",
+    "floci-s3-qualification.log": "25fe7237cb16901e0a3d2fc1571b1d3b07ff7854f292d036451d2b7705c0c35c",
+    "postgres-qualification.log": "4ef35f6067869d2fd877816abcd36204ecb11d9abbaa938edd4e65adf9e4d388",
+    "qualification-summary.json": "e51e97d9d464ac6d04341ebab866cc575175014b96bf614a56e0e81298842ee0",
+    "v01-acceptance.xml": "45263dbd2a936e29685879a5d2701509d4732c40e77a0001f805b6c9fd1de836"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "Full Docker qualification is not a pass; the strict v0.1 gate was not reached and same-run worker SIGKILL recovery remains open.",
+    "No historical D83-D2347 evidence is reattributed; P11 remains incomplete, P13 remains blocked and release remains NO-GO."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
