@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2424","date":"2026-11-29","status":"PASS_LIVE_MULTIBROKER_EVENT_WORKFLOW_CURRENT_CANDIDATE",
+  "candidate_sha":"846ed9c69a54c05edb709a452aead66627e711ac","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live event-to-workflow propagation on three-broker RF3 Redpanda with real PostgreSQL.",
+  "command":"pwsh -NoProfile -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2424-multibroker-event-workflow-current-20261129 -TestGrep 'live streaming event workflow' -StorageBackend postgres -MultiBroker -RequestTimeoutSeconds 30",
+  "result":{"playwright":"1 passed, 0 failed, 0 skipped","api_events":"10/10 correlated","api_outcomes":"10 OK, 0 unexpected errors","topology":"three brokers, RF3","cleanup":"PASS"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2424-multibroker-event-workflow-current-20261129",
+  "evidence_sha256":{"qualification-summary.json":"75040ac8f7aa63798ff8a6f44cf8645129150e151f5cbfbb24349c5c677c414a","live-api-traffic.json":"a80173d43f49e22a100da781f17914ce416abb998f1efd1596de8f7b5bda2951"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded RF3 event-workflow diagnostic; does not prove indefinite HA, full P11 or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2423.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
