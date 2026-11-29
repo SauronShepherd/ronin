@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2393","date":"2026-11-29","status":"PASS_LIVE_EVENT_WORKFLOW_WORKER_CURRENT_CANDIDATE",
+  "candidate_sha":"696b7994304a69440b48a770f70b20ac67ed0ea7","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live event-to-workflow recovery path with PostgreSQL, single-broker Redpanda, real Ronin APIs and Docker worker.",
+  "command":"docker build --pull=false --file docker/Dockerfile --tag ronin:worker-d2393 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2393-live-event-workflow-worker-postgres-current-20261129 -StorageBackend postgres -WorkerImage ronin:worker-d2393 -TestGrep 'live streaming event workflow' -RequestTimeoutSeconds 240",
+  "result":{"status":"passed","playwright":{"executed":1,"passed":1,"skipped":0,"failed":0},"api_events":12,"correlated_http_logs":12,"outcomes":{"OK":12},"uncorrelated":0,"application_errors":0,"cleanup":"succeeded"},
+  "worker_image":"sha256:c7336bee4d1cdad6372e232f7b4f98d395efdd674d930a389362d968ea4a22e1",
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2393-live-event-workflow-worker-postgres-current-20261129",
+  "evidence_sha256":{"browser-live.log":"55de42eb00fab5cada91f7da74feaddf6b0a3fcdd9dc789fd17b324a2f5d5ec2","browser-live.xml":"a795db2e2c6e930d19896d483483d58bc8fd45374ac415ccc0c3f7b27154ed1d","live-api-traffic.json":"386c58cd2ba4df3663e5e61268d5ea51572806041a22a681c7ed7241c2b4c0b0","qualification-summary.json":"2af34b2f43399dafc758fd7ea5f766e598c395d48953e91abc56590f67600a74","live-server.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","live-worker.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Focused diagnostic; route-wide coverage is intentionally not claimed.","Single-broker bounded fixture; does not establish HA, multi-broker operation, indefinite operation, hosted providers, full P11, or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2392.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
