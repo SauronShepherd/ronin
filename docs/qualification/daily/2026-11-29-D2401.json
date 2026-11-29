@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2401","date":"2026-11-29","status":"PASS_LIVE_RF3_BROKER_RESTART_WORKER_CURRENT_CANDIDATE",
+  "candidate_sha":"eaf9b4f5da41041d8ad165d460c981234ae6e006","implementation_commit_sha":"eaf9b4f5da41041d8ad165d460c981234ae6e006","production_change":false,
+  "scope":"Bounded RF3 broker-restart recovery with PostgreSQL, three Redpanda brokers, real Ronin APIs and Docker worker; harness supports single- and multi-broker semantics.",
+  "command":"docker build --pull=false --file docker/Dockerfile --tag ronin:worker-d2401 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2401-live-broker-restart-rf3-worker-postgres-current-20261129 -StorageBackend postgres -WorkerImage ronin:worker-d2401 -MultiBroker -TestGrep 'live streaming broker restart' -RequestTimeoutSeconds 240",
+  "result":{"status":"passed","playwright":{"executed":1,"passed":1,"skipped":0,"failed":0},"api_events":9,"correlated_http_logs":9,"outcomes":{"OK":9},"uncorrelated":0,"application_errors":0,"cleanup":"succeeded"},
+  "worker_image":"sha256:d99f73193c9e00eca9059480934be73cfb0f558124f22c77b299918ba4920dfe",
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2401-live-broker-restart-rf3-worker-postgres-current-20261129",
+  "evidence_sha256":{"browser-live.log":"936a2e04477a262beb685c7c66fe8a0095b76dedc3dd429ca8f14ac20f31e3b1","browser-live.xml":"2eb15e0364e3dad615d46a0f5de736adf5d5bf8ff4b35ba3041d9cfa3ca24c54","live-api-traffic.json":"20e3ac14bedea42418c01e862c1ada7e91ab03e1da548a9b57fb9a268ba5b4df","qualification-summary.json":"1372de26f100b8e0f58c254c74c1c98fdfb33a097001c9bb9136c90591f00b5e","live-server.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","live-worker.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Focused bounded diagnostic; route-wide coverage is not claimed.","RF3 retains availability during one-broker stop and validates recovered lag=3 plus complete drain; this does not establish indefinite HA, multi-worker operation, hosted providers, full P11, or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2400.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
