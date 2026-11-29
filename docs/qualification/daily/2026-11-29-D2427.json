@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2427","date":"2026-11-29","status":"PASS_PYTHON_POSTGRES_FULL_CURRENT_CANDIDATE",
+  "candidate_sha":"aa6780898f892cf648a9db287d3b6b3a556f55b1","implementation_commit_sha":null,"production_change":false,
+  "scope":"Full non-performance Python/PostgreSQL suite from the exact current candidate.",
+  "command":"pwsh -NoProfile -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2427-python-postgres-full-current-20261129",
+  "result":{"pytest":"4770 passed, 31 skipped, 0 failed, 13 warnings","collected":"4798 items / 3 collection skips","duration_seconds":543.72,"postgres":"postgres:16.4-alpine isolated","cleanup":"PASS"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2427-python-postgres-full-current-20261129",
+  "evidence_sha256":{"pytest-output.log":"db0702ccae93f5cd4e986bf9266dc3da402f41952d36c200db03aff061ae6743"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Explicit skips cover external providers, Docker opt-ins and platform symlink limits; this does not certify those lanes, complete P11 or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2426.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
