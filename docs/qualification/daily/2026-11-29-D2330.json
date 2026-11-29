@@ -1,0 +1,43 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2330",
+  "date": "2026-11-29",
+  "status": "NOT_PASS_STREAMING_SUITE_CURRENT_CANDIDATE",
+  "candidate_sha": "e9023a692c901a9c34f0458a8078dde25578c55c",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-candidate focused live streaming suite with PostgreSQL and single-broker Redpanda",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2330-streaming-suite-current-20261129 -StorageBackend postgres -TestGrep streaming -RequestTimeoutSeconds 120",
+  "result": {
+    "qualification": "NOT_PASS: 10/12 selected Playwright cases passed, 1 skipped and 1 failed in 296.69s",
+    "passed": 10,
+    "skipped": 1,
+    "failed": 1,
+    "failure": "live streaming drains a two-partition backlog in bounded micro-batches failed because runAttempts was 40 and the assertion requires runAttempts < 40; received 40",
+    "api_traffic": "276/276 events correlated: 265 OK, 8 WARN and 3 ERROR; no uncorrelated events",
+    "runtime": "PostgreSQL, single Redpanda broker and Ronin API started successfully",
+    "cleanup": "PASS: broker, PostgreSQL, volume and network removed; browser media cleanup PASS",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2330-streaming-suite-current-20261129",
+  "evidence_sha256": {
+    "qualification-summary.json": "b397424a9b979280db0ce397c1b471c1c96b86543da676786eaf78737d5bdfaf",
+    "browser-live.log": "e166cde1b276ae426f37f4e5ec22cf7dfec987eeab626add268eaabc4d47c76c",
+    "browser-live.xml": "a997c88d951ba017e46e08042143007d5cbbf050f1aff69040c068d03b822a3c",
+    "live-api-traffic.json": "d591244ea94c303c81665c553286b4552acdc9f6726ec295d8fa9bb769f9165d",
+    "live-server.stderr.log": "d881d19e876c299e004621cb66ee7df7a968e20b85d572ca6caa9f77083037a0",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-python-freeze.txt": "e7f96697c1f24fe9284a9ecca85dddab1d16c3d5cb80c2187b3fa6ee1fb7027b",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "The focused suite is NOT_PASS and is not promoted to a P11 or release gate PASS.",
+    "The two-partition backlog boundary remains open at exactly 40 run attempts; no production or test code was changed in this diagnostic.",
+    "No historical D83-D2329 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
