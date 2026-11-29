@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2423","date":"2026-11-29","status":"PASS_LIVE_EVENT_WORKFLOW_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha":"c98aafafb4b77318d1bd624884227d0b275dd037","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live event-to-workflow propagation with real PostgreSQL and single Redpanda broker.",
+  "command":"pwsh -NoProfile -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2423-event-workflow-postgres-current-20261129 -TestGrep 'event workflow' -StorageBackend postgres -RequestTimeoutSeconds 30",
+  "result":{"playwright":"1 passed, 0 failed, 0 skipped","api_events":"12/12 correlated","api_outcomes":"12 OK, 0 unexpected errors","cleanup":"PASS"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2423-event-workflow-postgres-current-20261129",
+  "evidence_sha256":{"qualification-summary.json":"0cd03917999aa5f559237cd90a55b261b267062674f15188c00c0d34004568a0","live-api-traffic.json":"3b31574d64f2b3242483d0646758456d3df3ac0e3959a6d58eaefad59bc90281"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded single-broker event workflow diagnostic; does not prove complete P11 or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2422.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
