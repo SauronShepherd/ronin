@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2363",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_BACKPRESSURE_16384_CURRENT_CANDIDATE",
+  "candidate_sha": "b651d01c6a5a41395625cde530b627aea0f509e6",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "bounded sustained backpressure diagnostic at 16,384 records with PostgreSQL and single-broker Redpanda",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2363-live-backpressure-16384-postgres-current-20261129 -StorageBackend postgres -TestGrep 'sustained backpressure' -BackpressureRecords 16384 -BackpressureTimeoutSeconds 300 -RequestTimeoutSeconds 90",
+  "result": {"playwright": "1 passed; 0 skipped; 0 failed", "api_events": "13 correlated events; 13 OK; 0 unexpected authorization/server/network errors", "coverage": "sustained producer pressure, bounded drain, checkpoint/replay safety", "cleanup": "PASS; PostgreSQL, Redpanda, volume and network removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2363-live-backpressure-16384-postgres-current-20261129",
+  "evidence_sha256": {"browser-live.log": "dac54ccf5827adc8772ca3e37f361ce83e6c1f2cce5813b0c81a179572a42426", "browser-live.xml": "a9ef9e7cc503d9a46e6765737b7d5d676f3c1e4ab6e2191ee98775f3932ddffa", "live-api-traffic.json": "52b7ec9c86d2df6acbeb4da089aa80e4bb24a8001e175b3c9096a35ee1135a16", "qualification-summary.json": "4a8b5d9319cdf2a5b444836e6988ea213e01e1ca84d46ebe122d5f31dcb29113"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded 16,384-record pressure evidence only; no indefinite operation, HA/multi-worker production, hosted providers, complete P11 or release.", "No historical D83-D2362 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
