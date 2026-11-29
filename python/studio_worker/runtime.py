@@ -78,6 +78,46 @@ from .preparation import (
     resolve_runtime_snapshot,
 )
 
+
+async def _cleanup_orphaned_run_containers(run_id: RunId, engine: str) -> None:
+    """Best-effort cleanup scoped only to containers tagged with one durable run."""
+
+    label = f"io.ronin.run-id={run_id}"
+    try:
+        listed = await asyncio.create_subprocess_exec(
+            engine,
+            "ps",
+            "--all",
+            "--quiet",
+            "--filter",
+            f"label={label}",
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        stdout, _ = await asyncio.wait_for(listed.communicate(), timeout=5.0)
+        container_ids = tuple(
+            line.strip()
+            for line in stdout.decode("ascii", "ignore").splitlines()
+            if line.strip()
+        )
+        if not container_ids:
+            return
+        removed = await asyncio.create_subprocess_exec(
+            engine,
+            "rm",
+            "--force",
+            *container_ids,
+            stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        await asyncio.wait_for(removed.wait(), timeout=5.0)
+        if removed.returncode != 0:
+            _LOGGER.warning(
+                "orphaned Docker cleanup returned %s for run %s", removed.returncode, run_id
+            )
+    except Exception:
+        _LOGGER.warning("orphaned Docker cleanup failed for run %s", run_id, exc_info=True)
+
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -415,6 +455,10 @@ class LocalWorkerRuntime:
 
     async def _execute_claim(self, claim: ClaimedRun) -> WorkerExecutionOutcome:
         loop = asyncio.get_running_loop()
+        await _cleanup_orphaned_run_containers(
+            claim.run.id,
+            self._engine_path or self.config.engine,
+        )
         if claim.job.target in {
             "sql.query",
             "graph.query",
@@ -597,6 +641,7 @@ class LocalWorkerRuntime:
                 ),
                 ExecutionAttemptId(str(claim.attempt_id)),
                 LocalExecutionEvidenceStore(self.config.execution_evidence_root),
+                run_id=str(claim.run.id),
                 runner=self._runner,
                 engine_path=self._engine_path,
             )
@@ -633,6 +678,7 @@ class LocalWorkerRuntime:
             ),
             ExecutionAttemptId(str(claim.attempt_id)),
             LocalExecutionEvidenceStore(self.config.execution_evidence_root),
+            run_id=str(claim.run.id),
             runner=self._runner,
             engine_path=self._engine_path,
         )

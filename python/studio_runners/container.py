@@ -588,6 +588,7 @@ class DockerContainerKernelExecutor:
     config: ContainerExecutorConfig
     attempt_id: ExecutionAttemptId
     evidence_store: ExecutionEvidenceStore
+    run_id: str | None = None
     runner: CancellableCommandRunner = field(default_factory=AsyncioCommandRunner)
     engine_path: str | None = None
 
@@ -635,6 +636,11 @@ class DockerContainerKernelExecutor:
             "--rm",
             "--name",
             self._container_name(cell),
+            *(
+                ("--label", f"io.ronin.run-id={self.run_id}")
+                if self.run_id is not None
+                else ()
+            ),
             "--network",
             "none",
             "--read-only",
