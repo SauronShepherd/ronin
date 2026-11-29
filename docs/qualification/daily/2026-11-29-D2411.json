@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2411","date":"2026-11-29","status":"PASS_DOCKER_FULL_CURRENT_CANDIDATE",
+  "candidate_sha":"21cbef42dbdfd541ab669e2878f41157d8aa24d5","implementation_commit_sha":"21cbef42dbdfd541ab669e2878f41157d8aa24d5","production_change":false,
+  "scope":"Full Docker qualification after harness correction: real worker/runtime, PostgreSQL, Floci/S3, Azurite/Azure Blob and strict v0.1 acceptance.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2412-docker-full-fixed-20261129",
+  "result":{"pytest":"27 passed, 0 skipped, 0 failed","strict_v01":"15 passed, 0 skipped, 0 failed, 0 errors","pytest_wall_seconds":162.83,"cleanup":"succeeded","image":"ronin@sha256:d569d1b53b2b76d29bbb142d7f67a736c2c90fe59a03e3f50186d1e5749d1305"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2412-docker-full-fixed-20261129",
+  "evidence_sha256":{"docker-cleanup.json":"4f06299c30f36ad4ac388aa217c2b49c18355811b49359506905e169ecc8e3e0","docker-pytest-output.log":"fbbdda5d8c5a40f368ca50ac6b52d29ea9afd80f43c2679ec3ee890bcd2c6d5e","docker-qualification.log":"ce267ae08f3d0be81a9dabf6323cbb074a420e7f20d9bd5cc740d4ac4bcd877f","v01-acceptance.xml":"04732cab27c3529a4f50792d68259177b25d4be5c92dee9811c9350b7c773939","v01-acceptance-strict.json":"5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c","qualification-summary.json":"75ddd331127bc9305b976c41e451ced7189ebe1426230f97db43bc7eea0f87f6","postgres-qualification.log":"56eddc1df42d562c7dbfaf9f3071266786be69f77fff4e619315c50eede226d6","floci-s3-qualification.log":"9db5565289c0df69d8b0988cba42b4de6400c9ec601ac04f93214fd39959f3f2","azurite-qualification.log":"922e508c611ced120075a945afbb63f0c3029425fdbd424c056054723c1ef690"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded local Docker and emulator qualification; does not certify hosted cloud/IAM, indefinite HA, complete P11 or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2409. D2409 remains the prior candidate's NOT_PASS diagnostic.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
