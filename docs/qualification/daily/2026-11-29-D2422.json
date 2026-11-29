@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2422","date":"2026-11-29","status":"PASS_LIVE_SUPERVISOR_SOAK_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha":"b7479427bf438a05f258aef37b1da76d2f2823b4","implementation_commit_sha":null,"production_change":false,
+  "scope":"New bounded P11 supervisor-soak live diagnostic for 300 seconds with real PostgreSQL and single Redpanda broker.",
+  "command":"pwsh -NoProfile -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2422-supervisor-soak-postgres-current-20261129 -TestGrep 'supervisor soak' -StorageBackend postgres -SupervisorSoakSeconds 300 -RequestTimeoutSeconds 30",
+  "result":{"playwright":"1 passed, 0 failed, 0 skipped","api_events":"303/303 correlated","api_outcomes":"303 OK, 0 unexpected errors","services":"PostgreSQL, Redpanda and Ronin API","cleanup":"PASS","elapsed_seconds":329.52},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2422-supervisor-soak-postgres-current-20261129",
+  "evidence_sha256":{"qualification-summary.json":"7ec2d43d63b29a1d3bfba2d1a0a0b42cf6e0208f30cc932b38e99341e9bb54b0","live-api-traffic.json":"09000867dda97936c48073da51490fe6a61368f6e0836c8d8b013b626d51e567"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded single-broker soak; does not prove indefinite operation, HA, multi-worker operation, provider breadth, complete P11 or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2421.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
