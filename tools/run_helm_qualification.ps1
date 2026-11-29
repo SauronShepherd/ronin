@@ -115,7 +115,7 @@ if (-not $dockerLog.Contains("Source HEAD: $candidateSha") -or
 }
 $dockerAcceptance = [regex]::Match(
     $dockerLog,
-    "Docker integration acceptance: PASS; \d+ tests, 0 skipped, 0 failed; Ronin image (sha256:[0-9a-f]{64}) \(built from checkout\);"
+    "Docker integration acceptance: PASS; \d+ tests, 0 skipped, 0 failed; Ronin image ((?:[^@\s]+@)?sha256:[0-9a-f]{64}) \(built from checkout\);"
 )
 if (-not $dockerAcceptance.Success) {
     throw "A full Docker integration acceptance receipt with a zero-skip result is required."

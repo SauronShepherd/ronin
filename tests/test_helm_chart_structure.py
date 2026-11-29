@@ -69,7 +69,7 @@ def test_helm_qualification_runner_isolated_and_checks_restart_persistence() -> 
     assert "[string]$DockerEvidenceDirectory" in script
     assert "docker-qualification.log" in script
     assert "v01-acceptance-strict.json" in script
-    assert r"Ronin image (sha256:[0-9a-f]{64}) \(built from checkout\);" in script
+    assert r"Ronin image ((?:[^@\s]+@)?sha256:[0-9a-f]{64}) \(built from checkout\);" in script
     assert (
         "Docker qualification evidence does not match this source SHA and worktree mode." in script
     )
