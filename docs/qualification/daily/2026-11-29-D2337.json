@@ -1,0 +1,37 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2337",
+  "date": "2026-11-29",
+  "status": "PASS_AZURE_BLOB_COMPATIBLE_CURRENT_CANDIDATE",
+  "candidate_sha": "dc67a643e91c6f81c0828fc7dc9d76ee8634f081",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "filtered Docker Azure Blob-compatible object-store qualification against local digest-pinned Azurite",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2337-azure -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2337-azure-blob-object-store-current-20261129 -TestFilter azure_blob",
+  "result": {
+    "qualification": "PASS: 1 selected test, 0 skipped, 0 failed in 1.92s",
+    "case": "Azure Blob discovers, reads and replays snapshot against Azurite",
+    "provider": "Local Azurite Azure Blob-compatible service",
+    "ronin_image_digest": "sha256:52e5321bb968eb580a2864292e36482e874912dc7b3fbdf666ae0e47f8191e80",
+    "cleanup": "PASS: Azurite, network, volume and owned Ronin qualification image removed",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2337-azure-blob-object-store-current-20261129",
+  "evidence_sha256": {
+    "azurite-qualification.log": "ba30326ed4149c6065280bc83128bd66b5f466264d40368a03e2dd9f3d936106",
+    "docker-cleanup.json": "b81a73606201b10418d061b7a875e0cd7d1f6af101f76a3fed4c72996ceaf8a4",
+    "docker-pytest-output.log": "43f3694f1c2437a0b7a99be91bba390a23508288e1666a4df8962ad5b030aaa0",
+    "docker-qualification.log": "4f29e054e2ad523b98a119595677eb555537533c42b927cd8525f4aa5a331c71",
+    "v01-acceptance.xml": "4ad6505b4ddebe86c93223014f76a1c435938cf5f519c51493747734ccfbb26b"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "This qualifies a local Azurite Azure Blob-compatible provider only; it does not certify Azure hosted networking, IAM or production service behavior.",
+    "The Docker run is filtered diagnostic evidence; strict v0.1 acceptance was not evaluated.",
+    "No historical D83-D2336 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
