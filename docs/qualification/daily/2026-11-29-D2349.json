@@ -1,0 +1,28 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2349",
+  "date": "2026-11-29",
+  "status": "DIAGNOSTIC_LOGIC_PASS_DOCKER_SAME_RUN_OPEN",
+  "candidate_sha": "4dfbd96a253e360216ef47dc4f2cf586a2cdee23",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "isolated worker reclaim logic regression after D2348 Docker same-run failure",
+  "commands": [
+    "python -m pytest -q tests/test_worker_runtime.py -k \"restart_reclaims_same_run_and_reuses_persisted_cells or restart_reclaims_queryflux_job_and_executes_once\"",
+    "python -m pytest -q tests/test_worker_execution.py -k \"crash_reclaim_reuses_verified_checkpoint_in_same_run or lease_loss\"",
+    "python -m ruff check python/studio_worker/execution.py python/studio_worker/runtime.py"
+  ],
+  "result": {
+    "worker_runtime_regression": "2/2 passed",
+    "worker_execution_regression": "2/2 passed",
+    "ruff": "passed",
+    "interpretation": "The isolated durable reclaim/heartbeat contract passes; D2348's real Docker same-run Windows failure remains unresolved and is not reclassified."
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "No production change and no new live qualification pass; real Docker same-run SIGKILL recovery remains open after D2348.",
+    "No historical D83-D2348 evidence is reattributed."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
