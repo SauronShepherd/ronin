@@ -28,7 +28,9 @@ def test_appliance_backup_restores_postgres_and_local_data_volume(tmp_path: Path
     project = f"ronin-backup-{secrets.token_hex(6)}"
     password = secrets.token_urlsafe(24)
     image = os.environ.get("RONIN_DOCKER_QUALIFICATION_IMAGE", "")
-    assert image.startswith("sha256:"), "Docker qualification must supply the immutable Ronin image"
+    assert "@sha256:" in image and len(image.rsplit("@sha256:", 1)[1]) == 64, (
+        "Docker qualification must supply the immutable Ronin repository digest"
+    )
     compose_file.write_text(
         "services:\n"
         "  postgres:\n"
