@@ -1,0 +1,14 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2389","date":"2026-11-29","status":"NOT_PASS_HELM_POSTGRES_TOPOLOGY_DIAGNOSTIC",
+  "candidate_sha":"765a1a321e43be272451cb7adebd02c291c7bf3a","implementation_commit_sha":null,"production_change":false,
+  "scope":"Helm/kind PostgreSQL deployment diagnostic with Docker-qualified image and explicit external PostgreSQL DSN.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_helm_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2389-helm-postgres-current-20261129 -ImageRef ronin:qualification -DockerEvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2389-docker-base-current-20261129 -StorageBackend postgres -PostgresDsn 'postgresql://ronin:ronin@127.0.0.1:54460/ronin' -PostgresContainerName ronin-d2389-helm-postgres",
+  "result":{"status":"failed","failure":"Ronin deployment did not become ready; pod CrashLoopBackOff because host loopback DSN 127.0.0.1 was inaccessible from the kind pod.","helm_lint":"passed","secret_boundary":"passed","kind_cluster":"passed","load_image":"passed","helm_install":"passed","cleanup":"passed","postgres_restart_recovery":false},
+  "docker_candidate_sha":"765a1a321e43be272451cb7adebd02c291c7bf3a","docker_strict_acceptance":"15/15","image_id":"sha256:eb425aa26899011f76a8790f5994f9002d7626bde398bfabb93a4f9d64f4fe26",
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2389-helm-postgres-current-20261129",
+  "evidence_sha256":{"helm-qualification.json":"66536d0a62fd563bed301bfd7de5035b2edefe73ca5ddb654e3abf95a77f2cce","helm-qualification.log":"b48e9d1a08f6f98e3c593977541f9437f29c7aff89c41b1dfbe442e891498087"},
+  "cleanup_inventory":{"kind":"removed","postgres_container":"removed","qualification_image":"removed","remaining_containers":[],"remaining_kind_clusters":[],"remaining_qualification_images":[]},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "next_action":"Rerun with a kind-reachable PostgreSQL endpoint/network topology; do not promote this diagnostic to PASS.",
+  "non_reattribution":"Does not reattribute historical evidence D83-D2388.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
