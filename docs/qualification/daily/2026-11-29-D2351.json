@@ -1,0 +1,41 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2351",
+  "date": "2026-11-29",
+  "status": "PASS_DOCKER_FULL_AND_STRICT_CURRENT_CANDIDATE",
+  "candidate_sha": "f78cc47a4d4b2743b84775388953bd8ab9fbf8c3",
+  "implementation_commit_sha": "53e3321a63e9c379c11364987cc989d72a85997e",
+  "production_change": true,
+  "scope": "current-candidate full Docker integration and strict v0.1 acceptance after run-scoped orphan cleanup",
+  "command": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2351-docker-full-postfix .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2351-docker-full-postfix -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2351-docker-full-postfix-current-20261129",
+  "result": {
+    "docker_integration": "PASS: 27/27 tests, 0 skipped, 0 failed",
+    "strict_v01": "PASS: 15/15 live, 0 skipped, 0 xfailed, 0 failed, 0 errors, 0 missing, 0 unexpected",
+    "worker_recovery": "PASS: same-run SIGKILL and PostgreSQL SIGKILL reclaim cases",
+    "fixtures": "PASS: PostgreSQL/Docker worker, Floci/S3 and Azurite/Azure",
+    "worker_image_digest": "sha256:e05d23c98deeaab48de375b0b3be3d3f674629ae4611d21178b5b20e68d2e5bc",
+    "cleanup": "PASS: PostgreSQL, Floci, Azurite, worker processes, networks, volumes and temporary image removed",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2351-docker-full-postfix-current-20261129",
+  "evidence_sha256": {
+    "azurite-qualification.log": "c380f62a727f8fd06576490e371eda76011a98be7e7cfe54d9c60b30b86661bd",
+    "docker-cleanup.json": "d4ec7e1d4c1589ff40bf40f1a3a457fc75437d869ec674fa2f8e54117c1f99b4",
+    "docker-pytest-output.log": "f646cb6d3ee40fab82266af335976d0b602283b65e55433305cbc9e844d369f0",
+    "docker-qualification.log": "676feb69468bf4c64f1191d7c023a773b02e8c539122e6606f72c2bfea17d51b",
+    "floci-s3-qualification.log": "329ffa3a1919b5b46c8546606419e12f89bed1bc3b891f5ddf508883d2077087",
+    "postgres-qualification.log": "ea9b96811da2d10e1b1ad03d29b15f45277cadcc073809e96dff534af36a6b9e",
+    "qualification-summary.json": "50b0a5738c7748a42055f40dfab3b272235f945b04eb425cffd54f5cf3e98f57",
+    "v01-acceptance-strict.json": "5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c",
+    "v01-acceptance.xml": "8651c6ea7715b57f23c497d81dc70c708150f6fbff4d4b5323588a5d3ade3cbd"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "This closes the current Docker/strict qualification run but does not prove complete P11, hosted provider certification, indefinite operation or release approval.",
+    "No historical D83-D2350 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
