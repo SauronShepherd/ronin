@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2380",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_EMPTY_PARTITION_HEALTH_CURRENT_CANDIDATE",
+  "candidate_sha": "63962b8fcdbd619dbedd8323ac51b93a5a9b4383",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live streaming health/lag qualification for an empty partition with PostgreSQL and Redpanda single-broker.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2380-live-empty-partition-health-postgres-current-20261129 -StorageBackend postgres -TestGrep 'live streaming health reports an empty partition' -RequestTimeoutSeconds 180",
+  "result": {"status":"passed","playwright":{"executed":1,"passed":1,"skipped":0,"failed":0},"api_events":4,"correlated_http_logs":4,"outcomes":{"OK":4},"uncorrelated":0,"application_errors":0,"cleanup":"succeeded"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2380-live-empty-partition-health-postgres-current-20261129",
+  "evidence_sha256": {"browser-live.log":"42d22c25c368f321c1d5f217eddc2bbd542d1b2619b116b8ce92b78811002975","browser-live.xml":"d6021b20520d883dd6b58a94bfa81650bd90ee5292fa121210562633127d78e1","live-api-traffic.json":"9de41656abcc1120d49674f5125cc739ccbdcd37605e73e7a65127bebdbcc082","qualification-summary.json":"a34c8b0c8c4f4d8e73a7b67502ff84186b91048c2f2f57a0bbb3461028caf38d","live-server.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded empty-partition health behavior only.","Single-broker local Redpanda and PostgreSQL; no hosted certification.","Does not establish indefinite soak, HA, multi-worker, full P11, or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2379.",
+  "status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
