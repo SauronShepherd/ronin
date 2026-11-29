@@ -1,0 +1,43 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2328",
+  "date": "2026-11-29",
+  "status": "PASS_BROKER_RESTART_CURRENT_CANDIDATE",
+  "candidate_sha": "d0c90a9b967e4602822619e0f776e699532f8a14",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-candidate live single-broker restart/checkpoint recovery with PostgreSQL",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2328-broker-restart-current-20261129 -StorageBackend postgres -TestGrep 'live streaming broker restart' -RequestTimeoutSeconds 120",
+  "result": {
+    "qualification": "PASS: 1/1 selected Playwright case, 0 skipped, 0 failed in 68.46s",
+    "criterion": "PASS: broker restart resumed the durable streaming checkpoint without replay",
+    "runtime": "PASS: real PostgreSQL backend, single Redpanda broker and Ronin API",
+    "api_traffic": "10/10 events correlated: 8 OK and 2 expected 503 streaming_unavailable responses during broker restart",
+    "application_logs": "10 INFO, 2 expected ERROR HTTP records for the 503 outage window, 0 CRITICAL",
+    "route_audit": "Not run for this focused diagnostic",
+    "worker_image": null,
+    "cleanup": "PASS: broker, PostgreSQL, volume and network removed; browser media cleanup PASS",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2328-broker-restart-current-20261129",
+  "evidence_sha256": {
+    "qualification-summary.json": "7e85bba3aaa23d4d61efd73cffde99c5cb0c73614cab192c653690a96184ec8e",
+    "browser-live.log": "5ec0016d5a993357be83a4f0f6ca4fc048a812970a5b1a06fc067ff09322c75a",
+    "browser-live.xml": "b601130cd4f7ad555febc3ad0808f2a68fd14a46cf75835febd4a76d850eb8b6",
+    "live-api-traffic.json": "78becb4cd4b835d69a71f53f7a17c8465ae89ebef345baeb875fb23d550ef218",
+    "live-server.stderr.log": "0eeceae1de30ebe9f0809d9003abd549fa8c06708f0a9f4fd50b24f538c9f660",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-python-freeze.txt": "4012deb0445f2ce16eaa52bf167b7ef622b00daba16513c21c8487c2c8c42a4d",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "Focused bounded single-broker restart evidence; no indefinite operation, RF3/HA, multi-worker or complete P11 claim.",
+    "The two 503 responses and matching broker-connect errors are the expected bounded outage during the controlled restart; route-wide audit was not run.",
+    "No historical D83-D2327 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
