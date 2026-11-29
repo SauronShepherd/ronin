@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2387","date":"2026-11-29","status":"PASS_DOCKER_FULL_STRICT_CURRENT_CANDIDATE",
+  "candidate_sha":"91e7d348a6699de33346707d4e2baa53ecca94f6","implementation_commit_sha":null,"production_change":false,
+  "scope":"Full Docker integration acceptance plus strict v0.1 journey with PostgreSQL, Docker worker, Floci S3-compatible and Azurite Azure Blob-compatible fixtures.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2387-docker-full-current-20261129",
+  "result":{"status":"passed","pytest_selected":27,"pytest_passed":27,"pytest_skipped":0,"pytest_failed":0,"strict_live":15,"strict_passed":15,"strict_skipped":0,"strict_failed":0,"strict_unexpected":0,"temporary_image_digest":"sha256:344e7f18a4d685f3cc456112aee6053ed22e7f8a027798b7f55a98acb2a91bf8","cleanup":"passed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2387-docker-full-current-20261129",
+  "evidence_sha256":{"azurite-qualification.log":"ded860fe49b1f2d6af79870b70c0a12ef5400dcd24711e23d9ac39eb2ae6572d","docker-cleanup.json":"921e2966cccb770ac455e116bc39f75c404996a9f29c16d9dc196302d8e51ac1","docker-pytest-output.log":"41fc14890f18415e3891a2d3ce347478305cc877ead1f7f9819064f868a9cfff","docker-qualification.log":"a883ee4cdb0d4e9e632d2c71b3b2626d15a61fd6e2013539efb5cc869145505d","floci-s3-qualification.log":"4777ecababc2ca62f7f5ec51b7c80b19d3dabe4396857dfd11b947031a12c4c8","postgres-qualification.log":"981e3b53ebf4dd825cef52fb7df44351395a93335262b523e1b53c697aaaa24f","qualification-summary.json":"62b62bba4794dd396818ee3902cda2175e688b144c4613f8ac539be7fc2000aa","v01-acceptance-strict.json":"5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c","v01-acceptance.xml":"bc84a8fc97af5a69ed39e22b9b5df16fb4a82fe3c5ed646044e9c2fcdc945355"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Docker/local emulator qualification is not production cloud-provider certification.","This is one bounded candidate acceptance; it does not close all release gates or complete P11.","A residual old qualification image was found and removed during final cleanup."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2386.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
