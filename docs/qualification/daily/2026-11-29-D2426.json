@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2426","date":"2026-11-29","status":"PASS_DOCKER_CURRENT_CANDIDATE",
+  "candidate_sha":"c5da802f5d97dc13358ec7072435f3ded4f361c8","implementation_commit_sha":null,"production_change":false,
+  "scope":"Full Docker integration and strict v0.1 acceptance from the exact current candidate.",
+  "command":"pwsh -NoProfile -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2426-docker-full-current-20261129",
+  "result":{"docker_integration":"27 passed, 0 skipped, 0 failed","strict_v01":"15 passed, 0 skipped, 0 failed","cleanup":"PASS; owned image and fixtures removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2426-docker-full-current-20261129",
+  "evidence_sha256":{"qualification-summary.json":"a5735d6ee591d161b64ba85c3350fff73cd0b29a0a35318f978e0e6136f6b707","v01-acceptance-strict.json":"5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c","docker-pytest-output.log":"3ca3673fe0787a7898b1a42e937a8b10da70e0e03977ae6302daa416e1b0c1cf"},
+  "observations":["The qualification summary records unavailable resource measurements for cancellation/timeout sub-observations, while all 27 tests and cleanup passed and no containers remained."],
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Docker/strict local acceptance only; does not certify all providers, indefinite operation, complete P11 or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2425.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
