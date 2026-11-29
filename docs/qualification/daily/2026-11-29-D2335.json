@@ -1,0 +1,38 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2335",
+  "date": "2026-11-29",
+  "status": "PASS_FULL_PYTHON_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha": "14a8f753f6ed2a6cd5a9b1f17cc8e2d344527122",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "full non-performance Python/PostgreSQL qualification with coverage enabled",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2335-python-postgres-full-current-20261129",
+  "result": {
+    "qualification": "PASS: 4770 passed, 31 skipped, 0 failed out of 4801 collected cases in 641.72s",
+    "warnings": 13,
+    "coverage": "Enabled; .coverage artifact retained in evidence directory",
+    "runtime": "PASS: isolated PostgreSQL 16.4-alpine service",
+    "cleanup": "PASS: isolated PostgreSQL container and resources removed",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2335-python-postgres-full-current-20261129",
+  "evidence_sha256": {
+    ".coverage": "d170e217dca137b2f0a425a7512fafd42192db8c80c3cf06bb19c3cb7ce9a50e",
+    "pytest-output.log": "d526e1ebd6286b2dc5000a90fc54f59aea6056af00364d2d8e1ab08fbbf363bf",
+    "pytest-postgres.log": "678c5dd1416197e6b64723c14ce7a114cc35271e8a2ac06723523adc40eaf2ed",
+    "pytest-postgres.xml": "954f742a65e3c19895aff96ecbe23a4f07cbc12bd77f2140fab738dbab9ca937",
+    "pytest-timings.json": "342457678ec2ec2e6c0f225bcdae09daa1e08bb814b7aefc350dcdde784f48e3",
+    "runner-timings.json": "09bad1b37b72b1af8226950d09ea74c6e05ffd29305b998457ce9e2b654dbbb1"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "The 31 skips are explicit platform/optional-provider/worker/Docker/Trino lanes and remain open; this receipt does not reclassify them.",
+    "This is full non-performance Python/PostgreSQL evidence, not complete live UI, Docker worker, hosted provider or release qualification.",
+    "No historical D83-D2334 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
