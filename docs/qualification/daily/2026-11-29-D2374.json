@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2374",
+  "date": "2026-11-29",
+  "status": "PASS_DOCKER_FULL_CURRENT_CANDIDATE",
+  "candidate_sha": "c7138b7bcdd45d0bee4db212f13bd42127290cba",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "complete Docker integration and strict v0.1 acceptance with PostgreSQL, Docker worker, Floci S3 and Azurite Blob",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2374-docker-full-current-20261129 -ImageTag ronin:qualification-d2374-full",
+  "result": {"docker_integration": "27 passed; 0 skipped; 0 failed", "strict_v01": "15 passed; 0 skipped; 0 failed", "image": "sha256:81a0b2c55f07ffb0b1ab52906f6cfa168559e38a6f34afea75933561dc5fa05a", "coverage": "real Docker worker/runtime, PostgreSQL journeys, appliance backup/restore, Floci S3, Azurite Blob and strict v0.1 journeys", "cleanup": "PASS; owned image, containers, networks and volumes removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2374-docker-full-current-20261129",
+  "evidence_sha256": {"azurite-qualification.log": "870af3186e8cbaaa870d4b4413a92230c651ffe9bd464aa7003549bd25dbf0da", "docker-cleanup.json": "d6eba312e92972e5d5b2046ec34cdbf94d892bc38989d4b43ffc82982e427fb0", "docker-pytest-output.log": "98f312406da3fbf4040029c10b890ef6477745ff8c7c2b20d33dbde1c195c350", "docker-qualification.log": "487410f68445c9d5f107ae825a0bdc7f070a9b7b344676515d1142e35b90aa48", "floci-s3-qualification.log": "d1179dab51fcddcfd2f46f4112434418c62df40bfcc542e2de477310f247afbd", "postgres-qualification.log": "bbcda9f393241e956c869addb00bfe9256b594af0bbff601bf4f64cbae6d463d", "qualification-summary.json": "9eafefb3bd5bc68e038a005d3a63d6c7b6c12c5b9dc644a2aebdbe17f8e61a03", "v01-acceptance-strict.json": "5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c", "v01-acceptance.xml": "4391a48589ceafbe92b95db499575c43b0bebce60154d7d0817688503b21ec7e"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Docker qualification is bounded and local; it does not certify indefinite operation, hosted providers, complete P11 or release approval.", "The cleanup summary preserves unavailable observations for timed/cancelled measurement paths, while reporting zero remaining owned containers and PASS cleanup.", "No historical D83-D2373 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
