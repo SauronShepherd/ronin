@@ -1,0 +1,14 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2409","date":"2026-11-29","status":"NOT_PASS_DOCKER_FULL_CURRENT_CANDIDATE",
+  "candidate_sha":"11a30cccffe58165a51589fccd6760759f6214ba","implementation_commit_sha":null,"production_change":false,
+  "scope":"Full Docker qualification attempt against current main candidate, including PostgreSQL, Floci, Azurite and strict v0.1 acceptance.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2409b-docker-full-current-20261129",
+  "result":{"collected":27,"passed":15,"failed":7,"errors":5,"pytest_wall_seconds":99.69,"qualification":"NOT_PASS","cleanup":"services removed; image cleanup receipt failed because built image was already absent"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2409b-docker-full-current-20261129",
+  "cleanup_receipt":"docker-cleanup.json","cleanup_sha256":"b903ee1ec76890b3a2f716263661d835be2dd847fe844c28ea0bcfaa313b1571",
+  "evidence_sha256":{"docker-pytest-output.log":"bf3317d3c559db6da9f1dbcac0d65cbf3abc594696e6dc367a8d3e6bab6f1a82","docker-qualification.log":"d33078f2b4fe63c1fbaf2723b207bc4732a3ea5e2dadd732c57c0d7613b7f695","v01-acceptance.xml":"9a816c1b01e5b2cc2b1b58eef58bd9660e1419a1611f27db363b1448e98004d8","postgres-qualification.log":"2f5951de1b810fa2ebb577a430b97f0b2e8d8cc3ab518c1dffc293d4633b3be8","floci-s3-qualification.log":"f4d75e3b96e8505f0f3c5148ba94c930e583e3d3d62e0022e26eee40e6620885","azurite-qualification.log":"141dc572cfe4432dffc1fa92133f7c1b5bed18f2f329e917a81be2633903b320"},
+  "diagnostic_findings":["15/27 cases passed before the full suite completed.","Seven cases failed and five errored, including Docker runtime, PostgreSQL appliance, resource limits and v0.1 journey setup.","The runner's cleanup receipt reports services/projects started and removed, but could not inspect the built image during final cleanup because it was already absent; verify Docker image lifecycle before retry."],
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["This is diagnostic evidence only; it does not qualify Docker, P11 or release."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2408.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
