@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2388","date":"2026-11-29","status":"PASS_PYTHON_POSTGRES_FULL_CURRENT_CANDIDATE",
+  "candidate_sha":"bddd88df3edfdba5af02847620a9d9bccae72fa9","implementation_commit_sha":null,"production_change":false,
+  "scope":"Full non-performance Python/PostgreSQL regression with isolated PostgreSQL 16.4 and coverage enabled.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2388-python-postgres-full-current-20261129",
+  "result":{"status":"passed","tests_collected":4798,"passed":4770,"skipped":31,"failed":0,"warnings":13,"pytest_seconds":524.998,"cleanup":"succeeded"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2388-python-postgres-full-current-20261129",
+  "evidence_sha256":{".coverage":"02777fce2af4dec6d25d5c9cb75efb5f8d039f1aa98b4ab3c98574de49548b01","pytest-output.log":"015f4ac2f566ec22617b8c6b5ef69d99ec94fcf45c1232daa2693ab17d341bd3","pytest-postgres.log":"1140e219b56a0716da69fb63ad9955e7a3ebdd712678d00bbacbd11637bd289d","pytest-postgres.xml":"a15d5edd84ec6643ba0ca371df305c807d7a5d06a1ef820eb83f280550d0b3dd","pytest-timings.json":"fd773aff7f37f9a5d123d35fc63104d0500f2e68d810582edf644950a2cb6f93","runner-timings.json":"0da8db638e2bfbd16aabb5ed0ee1645f27c6d63b5813750bc98b095ff46cd8d3"},
+  "skip_scope":["Windows symlink/POSIX-mode cases","external provider endpoints not configured","opt-in Docker-backed integration cases already covered by D2387"],
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Full non-performance regression is not the complete release qualification matrix.","External hosted providers and platform-specific symlink lanes remain open.","Does not establish full P11 or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2387.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
