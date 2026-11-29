@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2367",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_BYTE_BOUNDARIES_CURRENT_CANDIDATE",
+  "candidate_sha": "491e1c9b46c1c2e10e61a570a6086252ae435168",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "bounded live near-record and near-micro-batch byte-boundary diagnostic with PostgreSQL and single-broker Redpanda",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2367-live-byte-boundaries-postgres-current-20261129 -StorageBackend postgres -TestGrep 'live streaming enforces near-record and near-batch byte boundaries' -RequestTimeoutSeconds 90",
+  "result": {"playwright": "1 passed; 0 skipped; 0 failed", "api_events": "13 correlated events; 11 OK; 2 expected WARN; 0 unexpected authorization/server/network errors", "coverage": "near-record and near-micro-batch byte boundaries with bounded checkpoint/replay behavior", "cleanup": "PASS; isolated services and temporary resources removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2367-live-byte-boundaries-postgres-current-20261129",
+  "evidence_sha256": {"browser-live.log": "3744456057d034278e72484312b83887e713f35642f82a7100cd9e3538cdc2a7", "browser-live.xml": "0b41a4f996afae9e717e1064cb842d19bdc7bfeb6095f2d16a192e75421421d3", "live-api-traffic.json": "348a122740feea7ec9f01f81f9a1f9a76332f8778d1152f0649fc4b5b135cb35", "qualification-summary.json": "a3912fa445d1ddf9ae7a6198351fa66809346d6524a37f70f16e994b09ad3787"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded single-broker byte-boundary evidence only; no indefinite operation, HA/multi-worker production, hosted providers, complete P11 or release.", "The two WARN outcomes are preserved as observed expected boundary behavior; no historical D83-D2366 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
