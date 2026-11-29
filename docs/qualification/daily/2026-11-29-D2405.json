@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2405","date":"2026-11-29","status":"PASS_FLOCI_TERRAFORM_OBJECT_STORE_CURRENT_CANDIDATE",
+  "candidate_sha":"e8dad063307d216234337f99ba4e4523d0d25bed","implementation_commit_sha":null,"production_change":false,
+  "scope":"Local Floci S3/SQS-compatible object-store/provider qualification with Terraform 1.13.5 and AWS provider 6.65.0.",
+  "command":"docker compose -p ronin-d2405-floci -f examples/cloud-studio/compose.floci.yaml up -d floci; python tools/cloud_studio_floci_qualification.py --endpoint http://127.0.0.1:4566 --backend floci --terraform --terraform-executable C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d1753-terraform-bin\\terraform.exe --workspace C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2405-floci-terraform-current-20261129\\workspace --evidence C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2405-floci-terraform-current-20261129\\qualification.json; docker compose -p ronin-d2405-floci -f examples/cloud-studio/compose.floci.yaml down --volumes --remove-orphans",
+  "result":{"health":"HTTP 200","terraform":"1.13.5","aws_provider":"6.65.0","stages":["plan","validate","apply","refresh","destroy","state list"],"fixture_resources_after_apply":["s3://qualification-bucket","sqs://qualification-queue"],"residual_resources_after_destroy":[],"cleanup":"succeeded"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2405-floci-terraform-current-20261129",
+  "evidence_sha256":{"qualification.json":"d42313bb0d85cd96c55ed12931e0a7f3ab496c74030c4e7640d5f34aac82597a","workspace/.terraform.lock.hcl":"c4127c840d7d8d8e56195ffcdfac4cdc39cef8415fa927a6d176cb1a9ab932cf","workspace/main.tf":"3f4ca7660853c434c4b9f66f34bff848d25ccd456ac01df41a4437b01605ab48","workspace/provider.tf":"25b1009bd0a9faf2e36f5b6b9243bff2c01fb177d27fb54632cdf8cf61a512a0","workspace/resources.tf":"fec8f8a4232dd7029525bfcda7703ad6b1d87cf383d59ac99c9bc1f09e84ea83"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Local Floci-compatible provider/object store only; does not certify AWS/Azure hosted, cloud IAM, indefinite operation, full P11, or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2404.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
