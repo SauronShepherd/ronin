@@ -1,0 +1,34 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2377",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_BROKER_RESTART_CURRENT_CANDIDATE",
+  "candidate_sha": "edea3afdf2782c801efac74780e9ee5e75a1e291",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live single-broker broker-restart/checkpoint-recovery qualification with PostgreSQL and Redpanda.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2377-live-broker-restart-postgres-current-20261129 -StorageBackend postgres -TestGrep 'live streaming broker restart' -RequestTimeoutSeconds 180",
+  "result": {
+    "status": "passed",
+    "playwright": {"executed": 1, "passed": 1, "skipped": 0, "failed": 0},
+    "api_events": 11,
+    "correlated_http_logs": 11,
+    "outcomes": {"OK": 8, "ERROR_expected_streaming_unavailable": 3},
+    "expected_interruption_statuses": [503, 503, 503],
+    "uncorrelated": 0,
+    "cleanup": "succeeded"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2377-live-broker-restart-postgres-current-20261129",
+  "evidence_sha256": {
+    "browser-live.log": "0b6374f9be22cbc7d71bf928857a068452e99d09107a62aa76f6419f3d29df5a",
+    "browser-live.xml": "05167b61eba8d4b1feb0ddb28746b0ef59b5365f827892db9a5e92ee6cb5580c",
+    "live-api-traffic.json": "9c7d1c8cd7995ce1d33bb2044bd768655624e3c381254cf4f375d2466c265038",
+    "qualification-summary.json": "b2b07b998efd28a4dbc301754b11ec9a9422d93c80f745660911109e53628612",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded single-broker interruption only.", "Expected 503 streaming_unavailable responses are retained as evidence.", "Does not establish indefinite soak, HA, multi-worker, hosted, full P11, or release readiness."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2376.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
