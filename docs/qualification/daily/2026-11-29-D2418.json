@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2418","date":"2026-11-29","status":"PASS_TRINO_CURRENT_CANDIDATE",
+  "candidate_sha":"c1ae7000d2b70ca29b1db3436845883285edaba7","implementation_commit_sha":null,"production_change":false,
+  "scope":"Real Trino query-engine/provider qualification with prepared scalar bindings, exact byte budget, terminal evidence and SIGKILL reclaim.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_trino_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2418-trino-current-20261129",
+  "result":{"trino_version":"484","tests":"4 passed, 0 skipped, 0 failed","cleanup":"succeeded","elapsed_seconds":21.351},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2418-trino-current-20261129",
+  "image":"trinodb/trino@sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f",
+  "evidence_sha256":{"qualification.json":"22dfe9f2474c1901c2dae470a56732062f09852f0adcfc577c645050db143bb7","pytest-timings.json":"bbccf3d8c3ab62ce04668758bb2e13d9534e587601d25db330e7f1865f5c1c2d","qualification.log":"eddc331c41cc6b2421adc1d484d64ca06d06f139cbc3407c9ab2253c99e13c2f","trino-container.log":"7c88f4913574dfba87f278005c8c05f7e3b48a7764383779fef0d5dc1bc7fff5","trino-junit.xml":"beeb6aa47d089d5baeddbe668ad9db8acebade8a381da639202fe8f37c1859ab"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Local digest-pinned Trino provider only; does not certify hosted Trino/IAM, complete P11 or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2417.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
