@@ -1,0 +1,36 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2344",
+  "date": "2026-11-29",
+  "status": "PASS_TRINO_WORKER_RUNTIME_CURRENT_CANDIDATE",
+  "candidate_sha": "078fe55445f853abee39032011676663982725f1",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-candidate digest-pinned Trino runtime and real worker qualification",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_trino_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2344-trino-worker-runtime-current-20261129",
+  "result": {
+    "qualification": "PASS: 4/4 selected tests, 0 skipped, 0 failed",
+    "criterion": "PASS: prepared scalar bindings, exact result byte budget, terminal worker evidence and worker SIGKILL reclaim without duplicate",
+    "runtime": "PASS: Trino version 484 ACTIVE from digest-pinned image and real worker runtime",
+    "trino_image": "trinodb/trino@sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f",
+    "cleanup": "PASS: Trino container and volumes removed",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2344-trino-worker-runtime-current-20261129",
+  "evidence_sha256": {
+    "qualification.json": "e6027f5a597bfd2970233fee021b4961a37f5015fcdcd2be383a2a8dae139492",
+    "qualification.log": "ad8dd5edeece6357c3aad185623253b07240df054e30a83a50c5f49c9a69667a",
+    "pytest-timings.json": "dfb5d7e85c526c04a8b070a5dfe6bb6e1b27708139fba4696eef53477b70015d",
+    "trino-container.log": "83d046bfcc6b942f7d1c2c984b241bd34dc9439197b4d153053bfa09f47ec3ca",
+    "trino-junit.xml": "0d0a9f1ffd4d92d03a265d49eb6702a6d86ac651be2abde9b7a1f6e71bd070be"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "Focused bounded Trino/runtime evidence; no hosted provider certification, indefinite operation, HA or complete P11 claim.",
+    "No historical D83-D2343 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
