@@ -1,0 +1,43 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2333",
+  "date": "2026-11-29",
+  "status": "PASS_SUPERVISOR_SOAK_900S_CURRENT_CANDIDATE",
+  "candidate_sha": "5ae2734d16f07a8260131677aaca00ba84782424",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "focused bounded live streaming supervisor soak extended to 900 seconds with PostgreSQL and single-broker Redpanda",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2333-supervisor-soak-900-current-20261129 -StorageBackend postgres -TestGrep 'supervisor soak' -SupervisorSoakSeconds 900 -RequestTimeoutSeconds 240",
+  "result": {
+    "qualification": "PASS: 1/1 selected Playwright case, 0 skipped, 0 failed in 955.12s",
+    "supervisor_soak_seconds": 900,
+    "api_traffic": "901/901 events correlated, all OK, 0 uncorrelated, 0 unexpected authorization/server/network errors",
+    "application_logs": "903 INFO, 0 WARN/WARNING/ERROR/CRITICAL",
+    "runtime": "PASS: real PostgreSQL backend, single Redpanda broker and Ronin API",
+    "route_audit": "Not run for this focused diagnostic",
+    "worker_image": null,
+    "cleanup": "PASS: broker, PostgreSQL, volume and network removed; browser media cleanup PASS",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2333-supervisor-soak-900-current-20261129",
+  "evidence_sha256": {
+    "qualification-summary.json": "85e04b12f3ac4ecc01674e215790619222501c3637ad3a672bbc8b5864e4ce51",
+    "browser-live.log": "52dc78fde58b750327417f5b05fb2804d5f6dce5175507ceb8945ccef434e226",
+    "browser-live.xml": "0b391e25e5f9ca4fff00aea548c9093c36fa84cd646c4c8d9d17789d72909e4d",
+    "live-api-traffic.json": "cf5422de1b12ea0daaeb6db1a83a0118f25eb1bcbd358d599388268a9a8e27fe",
+    "live-server.stderr.log": "30a1032697567ee9e866589938aaf7dc95f74ea12eede6729111c178be0eec62",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-python-freeze.txt": "99f23283d8e92513d9a1b333047f3ee3ac42919f5a4464094abbe6e022aa07b7",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "This 900-second supervisor soak is bounded and does not prove indefinite operation, HA/multi-worker production or complete P11.",
+    "The runner did not execute the route-wide audit or a worker-backed notebook journey.",
+    "No historical D83-D2332 evidence is reattributed; hosted provider/IAM and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
