@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2368",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_PARQUET_SINK_CURRENT_CANDIDATE",
+  "candidate_sha": "a122da086bc5391c7b782d0b2f5b943c41bc8920",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "bounded live Parquet sink reset/replay diagnostic with PostgreSQL and single-broker Redpanda",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2368-live-parquet-sink-postgres-current-20261129 -StorageBackend postgres -TestGrep 'live streaming parquet sink' -RequestTimeoutSeconds 90",
+  "result": {"playwright": "1 passed; 0 skipped; 0 failed", "api_events": "11 correlated events; 11 OK; 0 unexpected authorization/server/network errors", "coverage": "bounded Parquet sink write, reset, replay and idempotent output behavior", "cleanup": "PASS; isolated services and temporary resources removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2368-live-parquet-sink-postgres-current-20261129",
+  "evidence_sha256": {"browser-live.log": "3fcd49929113f771730d4b18f5671a5c1e31d46075d9b39303c68b2843c65442", "browser-live.xml": "9ee498b5f4a89e22a53112d4bf39fac9d6a7da504748e5a34e2dd3c12b67f3a4", "live-api-traffic.json": "032892c2253d11e73072562f37e79ef2702d51b602c1ce8a7e4259439764dc3a", "qualification-summary.json": "f2e6050cc5931f68d060d00d9f93488e861ea93c41ed435c1b4cf8ea419acf0b"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded single-broker Parquet sink evidence only; no indefinite operation, HA/multi-worker production, hosted providers, complete P11 or release.", "No historical D83-D2367 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
