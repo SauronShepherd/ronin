@@ -1,0 +1,14 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2390","date":"2026-11-29","status":"PASS_HELM_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha":"dc9f2d682b21feb05048f0df48487444b61b8b8e","implementation_commit_sha":null,"production_change":false,
+  "scope":"Helm/kind PostgreSQL qualification with kind-reachable host.docker.internal DSN, including lifecycle and restart durability.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_helm_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2390-helm-postgres-current-20261129 -ImageRef ronin:qualification -DockerEvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2390-docker-base-current-20261129 -StorageBackend postgres -PostgresDsn 'postgresql://ronin:ronin@host.docker.internal:55432/ronin' -PostgresContainerName ronin-d2390-helm-postgres",
+  "result":{"status":"passed","docker_base":{"pytest": "27/27","strict":"15/15"},"helm_lint":true,"secret_boundary":true,"kind_cluster":true,"helm_install":true,"deployment_readiness":true,"upgrade_revision":2,"rollback":"passed_restored_revision_1","health_http":200,"studio_http":200,"authorized_jobs_http":200,"persistent_job_created":true,"postgres_restart_recovery":true,"deployment_restart":true,"persistent_job_after_restart":true,"cleanup":"passed"},
+  "image_id":"sha256:d84c8f97322063628668765dfdff4861c71272ddc4577aa3be1a030078a5c3aa","docker_candidate_sha":"dc9f2d682b21feb05048f0df48487444b61b8b8e",
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2390-helm-postgres-current-20261129",
+  "evidence_sha256":{"helm-qualification.json":"80f2cdfa23a08f3a55f974e74be4d0651a0aa34d44a23c85d4b05897c1515578","helm-qualification.log":"67cd0a1c230668cc5b1d823f6cb1bb2f87125ea8cbae77f2cf9177866ef81507","kubernetes-resources.txt":"f5eb0befe6934a8082a2d8afbcef3cb4c7a6e8893307d0da0bdb014cfcd790fd","port-forward-restart.log":"1c083b8acb49b883789e76ee942f699846da7820f7fd80e4eacc1d436aaafca8","port-forward.log":"323abc1ba1d8d9d888d7a5350f2b3e471b98b0231a758a64a782e6dec1ee0aa5"},
+  "cleanup_inventory":{"kind":"removed","postgres_container":"removed","qualification_image":"removed","remaining_containers":[],"remaining_kind_clusters":[],"remaining_qualification_images":[]},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded local kind/Helm qualification; external hosted Kubernetes/provider certification remains open.","Does not complete P11 or release gates."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2389.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
