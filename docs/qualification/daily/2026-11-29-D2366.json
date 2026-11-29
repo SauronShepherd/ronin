@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2366",
+  "date": "2026-11-29",
+  "status": "PASS_LIVE_SUPERVISED_DRAIN_CURRENT_CANDIDATE",
+  "candidate_sha": "3684acb463c6066446a0a3037b24bb7ff52c4a4c",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "bounded live supervised drain-to-idle diagnostic with durable checkpoint progress, PostgreSQL and single-broker Redpanda",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2366-live-supervised-drain-postgres-current-20261129 -StorageBackend postgres -TestGrep 'live streaming supervised drain' -RequestTimeoutSeconds 90",
+  "result": {"playwright": "1 passed; 0 skipped; 0 failed", "api_events": "5 correlated events; 4 OK; 1 expected WARN; 0 unexpected authorization/server/network errors", "coverage": "bounded supervised drain, idle stop, and durable checkpoint progress", "cleanup": "PASS; isolated services and temporary resources removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2366-live-supervised-drain-postgres-current-20261129",
+  "evidence_sha256": {"browser-live.log": "f8dba6fe7cee934e918ce80949cd8a1070e3b809a68b33006f3b6ba3a02455f1", "browser-live.xml": "f5f9455e3bc566fb89da3935d00bef090749e9a544f153173ccce7a5ca4c5a70", "live-api-traffic.json": "8503f15973b5f8310750e82f3b8706e7206a53c25672949fa064d9f0301b1a04", "qualification-summary.json": "2f5f9bc572c1fab36648f4317a29389792b454c40cc30e5ca861209fb835cc55"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded single-broker supervised-drain evidence only; no indefinite operation, HA/multi-worker production, hosted providers, complete P11 or release.", "The one WARN is preserved as observed expected bounded diagnostic behavior; no historical D83-D2365 evidence is reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
