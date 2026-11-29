@@ -1,0 +1,40 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2350",
+  "date": "2026-11-29",
+  "status": "PASS_DOCKER_SAME_RUN_RECLAIM_CURRENT_CANDIDATE",
+  "candidate_sha": "53e3321a63e9c379c11364987cc989d72a85997e",
+  "implementation_commit_sha": "53e3321a63e9c379c11364987cc989d72a85997e",
+  "production_change": true,
+  "production_change_base_sha": "0b823a26b917521aca15bb915eee1778cf789cc2",
+  "scope": "safe run-scoped Docker orphan cleanup and real same-run SIGKILL recovery",
+  "implementation": "Tagged local worker execution containers with io.ronin.run-id and, before executing a reclaimed run, removed only containers matching that durable run label.",
+  "regression": {
+    "command": "python -m pytest -q tests/test_container_kernel_executor.py tests/test_container_resource_limits.py tests/test_worker_runtime.py -k 'docker or restart_reclaims or run_once'; python -m ruff check python/studio_runners/container.py python/studio_worker/runtime.py",
+    "result": "4/4 selected tests passed; Ruff passed"
+  },
+  "command": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2350-same-run-reclaim .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2350-same-run-reclaim -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2350-docker-same-run-reclaim-current-20261129 -TestFilter 'test_real_process_sigkill_reclaims_same_run_and_reuses_three_cells'",
+  "result": {
+    "qualification": "PASS: 1/1 selected test, 0 skipped, 0 failed in 47.85s",
+    "criterion": "PASS: same-run worker SIGKILL recovery reclaimed the run, reused persisted cells and completed without lease loss",
+    "worker_image_digest": "sha256:fc342a3d6ae21407a84e08ff0a470ce08df7ceeace5bd35320263db6e560e999",
+    "cleanup": "PASS: PostgreSQL, worker processes, networks, volumes and temporary qualification image removed",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2350-docker-same-run-reclaim-current-20261129",
+  "evidence_sha256": {
+    "docker-cleanup.json": "a2b5831e5509749148d06837df7f74b7049e208fca80c0f12bdccdd582137fba",
+    "docker-pytest-output.log": "34b5168324b31ff3c04ccffe488f0d34a756edc848c59d8a0e4123012a372745",
+    "docker-qualification.log": "0eb910627f389a4ae329821f49bf51e7ae697c9a931f685517b689d8725a45bd",
+    "v01-acceptance.xml": "e044799b423a7c7083253c96d546c4b97080a5f673ed41f0bfcabb575dbf727f"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "Focused bounded same-run recovery evidence; no full Docker strict gate, indefinite operation, HA or complete P11 claim.",
+    "No historical D83-D2349 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
