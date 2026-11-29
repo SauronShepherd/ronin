@@ -1,0 +1,43 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2345",
+  "date": "2026-11-29",
+  "status": "NOT_PASS_ROUTE_WIDE_CURRENT_CANDIDATE",
+  "candidate_sha": "8e95f94ad8859b83497cc4c8f0170211a782112f",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "current-candidate route-wide live qualification with PostgreSQL, Redpanda and real Docker worker",
+  "command": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2345-live-routewide .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2345-live-routewide-current-20261129 -StorageBackend postgres -WorkerImage ronin:qualification-d2345-live-routewide -RequestTimeoutSeconds 240",
+  "result": {
+    "qualification": "NOT_PASS: 42/44 executed tests passed, 1 skipped, 1 failed",
+    "failure": "tests/product-live.spec.mjs live streaming drains a two-partition backlog in bounded micro-batches: expected runAttempts < 40, received 40",
+    "criterion": "NOT_PASS: route-wide run cannot claim completion while the two-partition bounded-microbatch assertion fails",
+    "api_traffic": "520/520 events correlated; 497 OK, 21 WARN, 2 ERROR, 0 uncorrelated",
+    "runtime": "PASS infrastructure: real PostgreSQL backend, Redpanda broker, Ronin API and Docker worker",
+    "worker_image_digest": "sha256:4fd9c458ac2c5fb11a84f63845ee7b035b26b851fb42e45ac32188cf0e2cfec8",
+    "cleanup": "PASS: services, volumes, network, worker processes and temporary image removed",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2345-live-routewide-current-20261129",
+  "evidence_sha256": {
+    "qualification-summary.json": "c6fed8a417da302f44e55a70022d1af75b790ca4642f6038fab7020a360dc77a",
+    "browser-live.log": "f90450e5b14951ebd80a485c42200646f79f24a82126b3e9e376e5ce1a1db619",
+    "browser-live.xml": "03d2976a94a9a4b0e0f96a14b82fadf4cb1caba883b709f28bdaa98f1f40444a",
+    "live-api-traffic.json": "18723d6ae47a986c2db381783cccb912107ff124a5750195c535314ee7687309",
+    "live-server.stderr.log": "a52d1d1e8d3777b1819927e966c7804fe9335fbf0323f4fc25590358ba6f1f55",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-python-freeze.txt": "a8c2e35d36f067630b031899d9d54d30275a25b101cc26a593e17eba6a123236",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "The route-wide audit is not a pass because the two-partition bounded-microbatch test failed; this result must not be used as release evidence.",
+    "No historical D83-D2344 evidence is reattributed; P11 remains incomplete, P13 remains blocked and release remains NO-GO."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
