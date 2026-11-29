@@ -165,9 +165,9 @@ if (-not $WorkerImage -and -not $TestGrep) {
     throw "Full live product qualification requires -WorkerImage so notebook execution is exercised by a real worker."
 }
 if ($WorkerImage) {
-    $workerImageId = (docker image inspect $WorkerImage --format "{{.Id}}" | Out-String).Trim()
-    if ($LASTEXITCODE -ne 0 -or $workerImageId -notmatch '^sha256:[0-9a-f]{64}$') {
-        throw "Worker qualification image is unavailable or invalid: $WorkerImage"
+    $workerImageId = (docker image inspect $WorkerImage --format "{{index .RepoDigests 0}}" | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0 -or $workerImageId -notmatch '^[^@\s]+@sha256:[0-9a-f]{64}$') {
+        throw "Worker qualification image did not resolve to a runnable immutable repository digest: $WorkerImage"
     }
     $existingWorkerContainers = @(docker ps --format "{{.Names}}" | Where-Object { $_ -match '^ronin-[0-9a-f]{32}$' })
     if ($existingWorkerContainers.Count -gt 0) {

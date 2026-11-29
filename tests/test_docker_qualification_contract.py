@@ -316,6 +316,7 @@ def test_live_product_runner_isolated_and_reports_all_active_routes() -> None:
     assert "requires 30 cases" in script
     assert "requires -WorkerImage" in script
     assert "$env:RONIN_IMAGE = $workerImageId" in script
+    assert "runnable immutable repository digest" in script
     assert '"live-worker.stdout.log"' in script
     assert "testcase/skipped" in script
     assert "ensure-dependencies.mjs" in script
