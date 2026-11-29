@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2391","date":"2026-11-29","status":"PASS_LIVE_STREAMING_WORKER_BACKED_CURRENT_CANDIDATE",
+  "candidate_sha":"ec4890e91387e22a237091c30384f3c663094c7f","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live streaming full journey with PostgreSQL, Redpanda single-broker and real Docker worker image.",
+  "command":"docker build --file docker/Dockerfile --tag ronin:worker-d2391 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2391-live-streaming-worker-postgres-current-20261129 -StorageBackend postgres -WorkerImage ronin:worker-d2391 -TestGrep 'streaming' -RequestTimeoutSeconds 240",
+  "result":{"status":"passed","playwright":{"executed":12,"passed":11,"skipped":1,"failed":0},"api_events":229,"correlated_http_logs":229,"outcomes":{"OK":218,"WARN":8,"ERROR_expected_streaming_unavailable":3},"uncorrelated":0,"application_errors_expected":3,"cleanup":"succeeded"},
+  "worker_image":"sha256:83f683c41d6e4199121825a6c5ef3916be9d2b0067cdc9e6348c0cc5a2bf4aec",
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2391-live-streaming-worker-postgres-current-20261129",
+  "evidence_sha256":{"browser-live.log":"15c0b21b603d1e6141edb52f8df8729d45649977d48fc8daabf9d603a7405240","browser-live.xml":"08644ab4b06cda1831a1642615b10a18e6d7d4095d4b1d2b81ad46f9efe97866","live-api-traffic.json":"ee5ce899f55fe70b9042fdf584da4529fd6a96c557e56c2b0f6e3cbcf54f2944","qualification-summary.json":"34d4f239128a9ecf80333f06f21f4471a31731745a4e45a45a24bc70a47fa36a","live-server.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","live-worker.stdout.log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded single-broker worker-backed journey; one selected case skipped by the test contract.","Three 503 streaming_unavailable errors are expected during broker interruption and are retained, not hidden.","Does not establish HA, indefinite operation, hosted providers, full P11, or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2390.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
