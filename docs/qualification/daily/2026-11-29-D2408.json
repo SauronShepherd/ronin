@@ -1,0 +1,14 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2408","date":"2026-11-29","status":"PASS_POSIX_CONTRACT_CURRENT_CANDIDATE",
+  "candidate_sha":"088f7b70589ba682c778f995fb6acdc71d3e1fee","implementation_commit_sha":null,"production_change":false,
+  "scope":"Eight isolated Linux/POSIX security, source-control and process-observation contracts against a temporary digest-pinned image built from main.",
+  "command":"docker build -f docker/Dockerfile -t ronin:worker-d2408 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_posix_contract_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2408b-posix-current-20261129 -ImageRef sha256:1aa7ac8edc1a43cf080e58917749d2e428da219b3a03e071a8260057b9eb6ad7; docker rmi ronin:worker-d2408",
+  "result":{"expected":8,"collected":8,"passed":8,"skipped":0,"failed":0,"docker_exit_code":0,"cleanup":"succeeded","pytest_session_seconds":10.391},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2408b-posix-current-20261129",
+  "image_digest":"sha256:1aa7ac8edc1a43cf080e58917749d2e428da219b3a03e071a8260057b9eb6ad7",
+  "evidence_sha256":{"qualification.json":"a1b566f90d06012a5db556e5dbe281a074d5043b65aebd0d02ce28a8d8aea3d7","posix-junit.xml":"b711aa64864946414673aec0e41f5d0ce02eaf2ef6ea69eb5c132c8b2a501dc9","pytest-timings.json":"8a294ee0e2f60c0c412e05f9878a3dc6a3740c97d50cca3de0cd9dcf831db326","git-version.txt":"0eff67955296e123526d7f9b9146fff8d8dc8d6dbf4f49ba5f838923d2b4af71","qualification.log":"84ac49f71ff4197509099e0812122c8ff351be32240bbf4f0cb6db02e138d93e"},
+  "diagnostic_note":"An initial invocation with the manifest-list reference did not start Docker tests and is retained separately at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2408-posix-current-20261129; it is not included in the PASS result.",
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Eight Linux-container contract tests only; does not certify all supported operating systems, complete P11 or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2407.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
