@@ -1,0 +1,43 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2347",
+  "date": "2026-11-29",
+  "status": "PASS_ROUTE_WIDE_POST_FIX_CURRENT_CANDIDATE",
+  "candidate_sha": "1d134f2ae967d8f82d5a4509d129dc0a528556d2",
+  "implementation_commit_sha": "4bb808097d78850cbc28c6ea245321c0f5561a33",
+  "production_change": true,
+  "scope": "current-candidate route-wide live qualification after bounded Kafka partial-batch grace fix",
+  "command": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2347-live-routewide-postfix .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2347-live-routewide-postfix-current-20261129 -StorageBackend postgres -WorkerImage ronin:qualification-d2347-live-routewide-postfix -RequestTimeoutSeconds 240",
+  "result": {
+    "qualification": "PASS: 43/44 executed Playwright cases passed, 1 expected skip, 0 failed",
+    "criterion": "PASS: route-wide audit completed after the D2346 two-partition backlog fix",
+    "route_coverage": "25 active routes audited, 24 API-backed and 1 UI-only",
+    "api_traffic": "489/489 events correlated; 465 OK, 21 expected WARN and 3 expected negative-case ERROR outcomes; 0 uncorrelated and 0 unexpected server/network errors",
+    "runtime": "PASS: real PostgreSQL backend, Redpanda broker, Ronin API and Docker worker",
+    "worker_image_digest": "sha256:fdc14010f31d2592f6e4a04089cda4cbec303731501c5b2304c139344f01a57f",
+    "cleanup": "PASS: services, volumes, network, worker processes and temporary image removed",
+    "containers_remaining": [],
+    "qualification_images_remaining": [],
+    "kind_clusters_remaining": []
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2347-live-routewide-postfix-current-20261129",
+  "evidence_sha256": {
+    "qualification-summary.json": "19674fd8fa12ffb2556f322d8e124b9e6c48b18b6add3669165e7aa2001b4bb1",
+    "browser-live.log": "ccafe29df4c50b0535e2249582c6ff80b406f98f5e00536b32043d280cb6fbbe",
+    "browser-live.xml": "febfa677dd5829a2fc3f2ca4d553f1730e0710f64a86f4c1d1a33777a89d74ee",
+    "live-api-traffic.json": "fa558d7de0753b5af1a121f4da37787994530980f3bba566f138893e88c665ba",
+    "live-server.stderr.log": "e488111ca9dba6c0c94fe05e8d7e4bcb4a5a3fb34777c04178c884ccca595245",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-python-freeze.txt": "59c2e25f8528c44d1056d92f40a5913848584672b3d0d9f4e4481fb1b3839410",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "The route-wide suite has one explicit expected skip and is not by itself complete P11 or release evidence.",
+    "No historical D83-D2346 evidence is reattributed; P13 and release gates remain open."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
