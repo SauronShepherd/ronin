@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2404","date":"2026-11-29","status":"PASS_SPARK_CONNECT_PROVIDER_CURRENT_CANDIDATE",
+  "candidate_sha":"b6284b048db9b395561238588cf18a7466d0776a","implementation_commit_sha":null,"production_change":false,
+  "scope":"Real digest-pinned Spark Connect 4.2.0 provider qualification against current main.",
+  "command":"docker pull apache/spark@sha256:84a4eedb1abcf36a90808d5a1310e3e910b78c85d85aaa1599e31af5f862ed59; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_spark_connect_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2404-spark-connect-provider-current-20261129 -ImageRef sha256:84a4eedb1abcf36a90808d5a1310e3e910b78c85d85aaa1599e31af5f862ed59",
+  "provider_image":"apache/spark@sha256:84a4eedb1abcf36a90808d5a1310e3e910b78c85d85aaa1599e31af5f862ed59",
+  "result":{"service":"Spark Connect 4.2.0","client":"pyspark-client 4.2.0","tests":{"expected":1,"collected":1,"passed":1,"skipped":0,"failed":0,"missing":0,"unexpected":0},"cleanup":"succeeded; digest-pinned image removed after qualification"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2404-spark-connect-provider-current-20261129",
+  "evidence_sha256":{"pyspark-client-install.json":"04ea59f524787a12685dca8fb1c6a8b052f8cb1f17b27c42b9b609bb0f028b97","pytest-timings.json":"0ad679ce801450a9e098cdfde424c890a8e07749682f0952880ac7fce12c62c7","qualification.json":"528255207d5efa600e9407458994f5032972872591bf76e7c584b689dafb4288","qualification.log":"4fec656e07e8394edbb9035657bb1b1d08f7ab3ae72193e867a19f3b9960780f","spark-container.log":"aa1894c569dfe1a93daa1a7727c11f8fe600e999a00dbd6a8fe5b477427130d5","spark-junit.xml":"d98c5d0f4aa78432418d7b92126081a616daf6f7c43b4e8ad70163717d14a7"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Local Spark Connect provider only; does not certify hosted SDP/Spark, IAM, indefinite operation, full P11, or release readiness."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2403.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
