@@ -21,7 +21,10 @@ _KAFKA_METADATA_PROBE_CACHE_LIMIT = 256
 # observed clean live scheduling jitter and made a two-partition backlog drain
 # exactly at its retry cap; keep the grace to one non-blocking fetch so the HTTP
 # operation remains bounded while making the partition fairness window explicit.
-_KAFKA_PARTIAL_BATCH_GRACE_SECONDS = 0.2
+# The live two-partition backlog still occasionally needs more than 200 ms for
+# librdkafka to surface the second partition after a partial fetch. Keep this
+# as one bounded follow-up fetch rather than waiting on every poll.
+_KAFKA_PARTIAL_BATCH_GRACE_SECONDS = 0.5
 _kafka_metadata_probe_cache: OrderedDict[tuple[str, str, tuple[int, ...]], float] = OrderedDict()
 
 
