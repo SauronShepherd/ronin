@@ -54,7 +54,7 @@ def test_helm_qualification_runner_isolated_and_checks_restart_persistence() -> 
     script = Path("tools/run_helm_qualification.ps1").read_text(encoding="utf-8")
     assert "Refusing release qualification with a dirty worktree" in script
     assert "Use -AllowDirtyWorktree only for diagnostics" in script
-    assert "^sha256:[0-9a-f]{64}$" in script
+    assert "^[^@\\s]+@sha256:[0-9a-f]{64}$" in script
     assert '$kubeContext = "kind-$clusterName"' in script
     assert 'rollout restart "deployment/$deployment"' in script
     assert "persistent_job_after_restart" in script
