@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2576",
+  "date": "2026-11-30",
+  "status": "PASS_DOCKER_V01_JOURNEY_DIAGNOSTIC",
+  "candidate_sha": "e633ccd133e56d90d80c40856e5a2078154eaf26",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Filtered Docker v0.1 journey qualification with PostgreSQL and a digest-pinned image built from the candidate checkout, covering health, validation, plan, submit, execution, cancellation, lease expiry/recovery, idempotency and SDK round-trip.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2576-docker-v01-journey-20261130 -TestFilter 'v01_journey'",
+  "result": {"pytest": "16 passed, 11 deselected, 0 failed", "duration_seconds": 56.28, "cleanup": "PASS; PostgreSQL container, worker descendants and digest-pinned temporary Ronin image removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2576-docker-v01-journey-20261130",
+  "evidence_sha256": {"docker-cleanup.json": "BBFF51B47A8625BD79709F28988B568F0834D792298BA54791DF232DBEB12701", "docker-pytest-output.log": "B0D5338C623E85364B8FAC82CD6E383551E334733DDBACE035E47DC59CF8ABAB", "docker-qualification.log": "A675DDCD4D3F2EA8272A41A17D591EF0262DCF46A1F1D510B069B9F3E357B02A", "postgres-qualification.log": "936AB26DDA53EB91A4090040D15A4EFCD0988D1AE5EC38235E3D1F0B6C8C0FB2", "v01-acceptance.xml": "E3149FD499B824C3AC3D69FC470E35B890BBD412CDFF7EB0A33E53B0582AA084"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Filtered Docker journey diagnostic only; strict v0.1 acceptance was not evaluated and this does not certify complete P11, hosted providers, indefinite operation or release readiness.", "No production application code or persistent external resource was created; all qualification resources and the temporary image were cleaned.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2575."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
