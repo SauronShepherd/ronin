@@ -1,0 +1,30 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2491",
+  "date": "2026-11-30",
+  "status": "PASS_DOCKER_AZURE_BLOB_PROVIDER_FOCUSED_CURRENT_CANDIDATE",
+  "candidate_sha": "472b2b323d210bd362859fdb7017014c96aab69b",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused Docker Azure Blob JSONL discovery/read/replay against local Azurite emulator.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2491-docker-azure-provider-current-20261130 -TestFilter 'test_azure_blob_discovers_reads_and_replays_snapshot_against_azurite'",
+  "result": {
+    "pytest": "1 passed, 26 deselected, 0 failed",
+    "provider": "Azurite Azure Blob-compatible local emulator",
+    "assertion": "Azure Blob discovers, reads and replays snapshot",
+    "cleanup": "PASS; Azurite, network, volume and owned Ronin image removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2491-docker-azure-provider-current-20261130",
+  "evidence_sha256": {
+    "azurite-qualification.log": "37DDF4E8876F84E914B15F51A71D289D2A1AC81AC9BFEA83E509C0D5E77FF87B",
+    "docker-cleanup.json": "50EB44BE3B1189F07F56836C9FFB87320F89936C909945E77F31FC365849FF5A",
+    "docker-pytest-output.log": "50F41B597E83613BDB3034AA76EC360D6B2FCA7BFEB24F92A080C7BAC224B82C",
+    "docker-qualification.log": "81DE2B9067C5B0EA6B98A1AE8159D0DD6143C60365A054AC9AF1C56CB3A3E2DE",
+    "v01-acceptance.xml": "61D3110C68FB11609787FB8E45D792376E6D9070FD2E49CBE418619DB76FCE49"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Focused diagnostic only; strict v0.1 acceptance was not evaluated.", "Azurite is a local Azure Blob-compatible emulator and does not certify hosted provider IAM or production service behavior.", "No production code changed; this is provider qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2490.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
