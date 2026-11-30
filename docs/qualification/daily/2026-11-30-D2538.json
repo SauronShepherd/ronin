@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2538",
+  "date": "2026-11-30",
+  "status": "PASS_GOVERNANCE_AUTHORIZATION_CURRENT_CANDIDATE",
+  "candidate_sha": "87338aae88740b569c29809b3b78027e05cc850a",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local governance and authorization qualification covering grants, grant scope projection, survivor boundaries, classification policy, fail-closed domain validation and Govern Studio application/formats.",
+  "command": "python -m pytest tests/test_grants.py tests/test_grant_scope_projection.py tests/test_grant_survivor_boundaries.py tests/test_classification_policy.py tests/test_domain_validator_fail_closed.py tests/test_govern_studio_application.py tests/test_govern_studio_formats.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2538-governance-current-20261130\\pytest.xml",
+  "result": {"pytest": "252 passed, 0 failed, 0 skipped", "duration_seconds": 6.67, "cleanup": "PASS; no external resources created"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2538-governance-current-20261130",
+  "evidence_sha256": {"pytest.xml": "3CFDF61BCC60C1E6028EB053FAFC47CED48BB68C7B35E368D4EEEE340C179848", "pytest.log": "730DB7B5DEF0A323D2DFB151A2D82A0D6227D09558CA7721A6015DA0F814E852"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local bounded governance/authorization contract qualification only; no hosted IAM, indefinite operation, HA/multi-worker topology or complete P11 was certified.", "No production code changed and no external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2537."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
