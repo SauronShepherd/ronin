@@ -1,0 +1,21 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2621",
+  "status": "PASS_POSTGRES_WORKFLOW_STORE",
+  "candidate_sha": "b4fb99219fa04c789ed84eebb782a73a0b5b0895",
+  "implementation_commit_sha": "b4fb99219fa04c789ed84eebb782a73a0b5b0895",
+  "production_change": "none",
+  "command": "docker run --name ronin-d2621-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ronin -p 55443:5432 -d postgres:16-alpine; set RONIN_POSTGRES_TEST_DSN=postgresql://postgres:postgres@127.0.0.1:55443/ronin; python -m pytest -q tests/integration/test_postgres_workflow_store_real.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2621-workflow-store-20261130\\pytest.xml; docker rm -f ronin-d2621-postgres",
+  "result": {"selected_tests": 21, "passed": 21, "skipped": 0, "failed": 0, "postgres": "16-alpine ready", "cleanup": "PASS", "elapsed_seconds": 17.55},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2621-workflow-store-20261130",
+  "evidence_hashes": {
+    "cleanup.log": "4355C1E56B5898F29060D0CF0043ACB2434223C4A781AEAB2FDD99CF013EDF00",
+    "postgres.log": "C487BB75B67BEA7C4B0D99760A78003DA91D5ED3A0AD643572D9F730025BD8D0",
+    "pytest.log": "1C71DF82C1BA335425A16FE054FABD9FF5B89AAE0418AE0BBED129520C0CA12F",
+    "pytest.xml": "800F3522794CBDD14E0C88C419AAA3EEA933CEF1B8E5507943ABBAB7B0428D4E",
+    "runner-summary.json": "8C2E75690063B1E70E4FC1BAAC316BC88BD57348313B54F66DA9950102A8FD6B"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["This is bounded local PostgreSQL workflow/scheduler evidence; it does not certify hosted PostgreSQL, HA, indefinite operation, complete P11 or release.", "No historical evidence is reattributed."]
+}
