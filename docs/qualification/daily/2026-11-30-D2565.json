@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2565",
+  "date": "2026-11-30",
+  "status": "PASS_P11_LIVE_BROKER_RESTART_POSTGRES",
+  "candidate_sha": "e17105503e9fd4559f159892b7ef485825ca206e",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live P11 recovery diagnostic against real Ronin APIs with PostgreSQL and a real single Redpanda broker: durable checkpoint stream run, broker restart, expected temporary unavailability and post-restart recovery.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2565-live-broker-restart-postgres-20261130 -TestGrep 'live streaming broker restart' -StorageBackend postgres -RequestTimeoutSeconds 30",
+  "result": {"qualification": "PASS", "playwright": "1 passed, 0 skipped, 0 failed", "api_events": "11/11 correlated", "expected_outages": "3 HTTP 503 responses during broker restart", "duration_seconds": 77.84, "cleanup": "PASS; PostgreSQL, broker, network and volume removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2565-live-broker-restart-postgres-20261130",
+  "evidence_sha256": {"qualification-summary.json": "B1457F0B6D6D199DE0E92A4DAC07328AC41976B8B9AEA6135D180C48CA0748DE", "live-api-traffic.json": "37AEBB6BE0AE42D68DA091B734A5AC525826C494F0B6E33934D3D4DC2390EF46", "browser-live.xml": "0EB2F820FB58C84864BBAE2021159C8C39080CDF665E6E5C72F20147DC207A89", "browser-live.log": "8A21B563B3EA5FDF59C13A463E9B759AB160CED95C56357A04C1E43CD31B6BF1", "live-server.stderr.log": "B9EC680172CCC376B514EB0CD9ED8EC72E82A67A8D8398885EAA0041FDADB571"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Single-broker, bounded broker-restart diagnostic only; it does not prove RF3/multi-broker HA, indefinite operation, multi-worker operation, hosted provider certification, complete P11 or release readiness.", "No production code, external hosted service or persistent resource was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2564."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
