@@ -1,0 +1,32 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2478",
+  "date": "2026-11-30",
+  "status": "PASS_FULL_PYTHON_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha": "880d464cdd81629f2a523b046335527c9b630fe9",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Full non-performance Python suite with isolated real PostgreSQL enabled.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2478-python-postgres-full-current-20261130",
+  "result": {
+    "pytest": "4770 passed, 31 skipped, 0 failed; 4801 collected; 13 warnings",
+    "duration": "508.31 seconds",
+    "postgres": "real postgres:16.4-alpine isolated service",
+    "cleanup": "PASS; isolated PostgreSQL resources removed",
+    "skip_scope": "External-provider, Docker/worker, Trino, OTLP, S3/Azure, SDP/Spark and platform-specific lanes remain explicit skips."
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2478-python-postgres-full-current-20261130",
+  "evidence_sha256": {
+    ".coverage": "D1BE9B7A34856CD781884998A3268769EFE85558DA413A9DF976A91D6950E9F5",
+    "pytest-output.log": "1584217B5C10882FCD36F1B82C41346978319525DFE86DF8B87DC98C1A00C6A7",
+    "pytest-postgres.log": "BBE9BA775B29924C7F9863F48C1634499B8E35A67A0A6AC3719DDC28AD8C4C62",
+    "pytest-postgres.xml": "A0889E9EF5306D8B724B8854D8C1FB58B29B7202B6B5D2024B551FDBB988B161",
+    "pytest-timings.json": "60D1419808C005D8F10EBAA97EEDA21B69F57048F4E8E4AD77F12B5225919957",
+    "runner-timings.json": "B84CFB9F5BEE46ED947B33866F7E9CBBC48988A2BA6C2E30F413114A08FEF514"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Full non-performance regression is not the full release qualification.", "31 explicit skips remain for external providers, Docker/worker, Trino, OTLP, S3/Azure, SDP/Spark and platform-specific lanes.", "No production code changed; this is backend/runtime qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2477.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
