@@ -1,0 +1,19 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2557",
+  "date": "2026-11-30",
+  "status": "NOT_PASS_ORDERED_VCS_WORKER_DIAGNOSTIC",
+  "candidate_sha": "3aa913d305ae82283d897409c0a0bf2abbdf81e3",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Ordered diagnostic combining VCS/git source/source control, worker preparation and changed-surface tests to reproduce D2556 context interference.",
+  "command": "python -m pytest tests/test_vcs_git.py tests/test_git_source.py tests/test_source_control.py tests/test_worker_preparation.py tests/test_changed_surface.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2557-vcs-worker-current-20261130\\pytest.xml",
+  "result": {"pytest": "53 passed, 3 skipped, 3 failed", "duration_seconds": 53.60, "cleanup": "PASS; no external resources created", "failed_tests": ["tests/test_worker_preparation.py::test_remote_sync_policy_loads_exact_notebook_snapshot[fast-forward-True]", "tests/test_worker_preparation.py::test_remote_sync_policy_loads_exact_notebook_snapshot[fast-forward-False]", "tests/test_worker_preparation.py::test_remote_sync_policy_loads_exact_notebook_snapshot[fetch-False]"], "skips": ["POSIX executable mode", "two Windows symlink cases"]},
+  "isolated_retest": {"command": "python -m pytest tests/test_worker_preparation.py -q", "result": "18 passed, 0 failed, 0 skipped", "duration_seconds": 16.71, "interpretation": "Worker preparation passes alone but fails after the preceding VCS/source-control selections; the ordered diagnostic remains NOT_PASS."},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2557-vcs-worker-current-20261130",
+  "evidence_sha256": {"pytest.xml": "312BA4B2CA44D06B31EB7EF38EB14039227A25A23B6E752BEB97CB8938AD327D", "pytest.log": "F64B16430DFE5671813C022F339B999208BF9B7143304F53EBDE8B341FD7CE8C"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["This ordered diagnostic is NOT_PASS and is not release evidence; isolated worker preparation is not promoted to a combined-suite pass.", "No production code changed, no external service/container/image/cluster was created, and no historical evidence D83-D2556 was reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
