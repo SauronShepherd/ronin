@@ -96,9 +96,7 @@ async def _cleanup_orphaned_run_containers(run_id: RunId, engine: str) -> None:
         )
         stdout, _ = await asyncio.wait_for(listed.communicate(), timeout=5.0)
         container_ids = tuple(
-            line.strip()
-            for line in stdout.decode("ascii", "ignore").splitlines()
-            if line.strip()
+            line.strip() for line in stdout.decode("ascii", "ignore").splitlines() if line.strip()
         )
         if not container_ids:
             return
@@ -117,6 +115,7 @@ async def _cleanup_orphaned_run_containers(run_id: RunId, engine: str) -> None:
             )
     except Exception:
         _LOGGER.warning("orphaned Docker cleanup failed for run %s", run_id, exc_info=True)
+
 
 _LOGGER = logging.getLogger(__name__)
 

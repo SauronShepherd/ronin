@@ -636,11 +636,7 @@ class DockerContainerKernelExecutor:
             "--rm",
             "--name",
             self._container_name(cell),
-            *(
-                ("--label", f"io.ronin.run-id={self.run_id}")
-                if self.run_id is not None
-                else ()
-            ),
+            *(("--label", f"io.ronin.run-id={self.run_id}") if self.run_id is not None else ()),
             "--network",
             "none",
             "--read-only",
