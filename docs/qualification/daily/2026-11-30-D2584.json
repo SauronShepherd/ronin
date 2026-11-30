@@ -1,0 +1,42 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2584",
+  "date": "2026-11-30",
+  "status": "PASS_LIVE_STREAMING_MULTIBROKER_WORKER_POSTGRES_DIAGNOSTIC",
+  "candidate_sha": "b3245dbd6472dc8710d22a9f8554267681f5075b",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live streaming failover qualification with three Redpanda brokers, real PostgreSQL 16.4, Ronin APIs and a worker image built from the clean candidate; this covers the multi-broker dimension left explicit in D2583.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; docker build --pull=false --file docker/Dockerfile --tag ronin:live-worker-d2584 .; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2584-live-streaming-multibroker-worker-postgres-20261130 -TestGrep streaming -MultiBroker -StorageBackend postgres -WorkerImage ronin@sha256:3f972d7ef33ab932f7cc6126164ebade47f8d37e5c7d8731dee09b5b85fdc50d -RequestTimeoutSeconds 30",
+  "result": {
+    "qualification": "passed",
+    "playwright": "11 passed, 0 skipped, 0 failed",
+    "duration_seconds": 210.37,
+    "api_traffic": "231 events, 231 correlated HTTP logs, 0 uncorrelated",
+    "services": "PostgreSQL=true, three-broker Kafka=true, Ronin API=true, worker image digest locked",
+    "application_logs": "0 ERROR, 0 CRITICAL, 8 expected WARN",
+    "cleanup": "PASS; isolated containers, volume/network and temporary worker image removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2584-live-streaming-multibroker-worker-postgres-20261130",
+  "worker_image_digest": "sha256:3f972d7ef33ab932f7cc6126164ebade47f8d37e5c7d8731dee09b5b85fdc50d",
+  "evidence_sha256": {
+    "browser-live.log": "144042631FFB4490386D10F262EC9274A351C91A91F9B1A62F23F53D03E2C4A8",
+    "browser-live.xml": "0EBC7A01793F28A831511C56A9E997D2A6D3B4E64B515177A0F4C30AE0862380",
+    "live-api-traffic.json": "7872E565D68872E9C8E31328BECE44243CF56C416E79D3EC5449635195654887",
+    "live-python-freeze.txt": "6A8812DC023895A1D08545ABA5EF2474009CD3064BC0E888F7DE511B741E2A0B",
+    "live-server.stderr.log": "907CF021E73FC325F35293867046133483FD1AA852A31905DD369A5929E7CCD9",
+    "live-server.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "live-worker.stderr.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "live-worker.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "qualification-summary.json": "737E1DC747E21C0DDD6A597D1986131CEFB1C51AC6790B5518CE18E4D5A8B916",
+    "web-test-dependency-cache.json": "8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"
+  },
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": [
+    "Filtered multi-broker streaming diagnostic only; this does not certify hosted providers, indefinite operation, HA/multi-worker operation, complete P11 or release readiness.",
+    "No production application code or persistent external resource was created; the worker image was removed after qualification.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2583."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
