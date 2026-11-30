@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2474","date":"2026-11-30","status":"PASS_LIVE_EMPTY_PARTITION_HEALTH_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha":"3b17055fc1d2fa06366dc474df39a66246394d5b","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live streaming-health diagnostic with an empty partition, PostgreSQL backend and Redpanda broker.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2474-live-empty-partition-health-current-20261130 -StorageBackend postgres -TestGrep live streaming health reports an empty partition -RequestTimeoutSeconds 240",
+  "result":{"playwright":"1/1 passed, 0 skipped, 0 case failures","api_traffic":"4/4 events correlated and OK","unexpected_failures":"0 authorization gaps, server errors or network errors","assertion":"empty partition health reports without false lag","cleanup":"PASS; PostgreSQL, broker, volume and compose network removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2474-live-empty-partition-health-current-20261130",
+  "evidence_sha256":{"browser-live.log":"F2B56F85782CD1FFACA723F32128E3AF5F9E9E823C8D9F436F96A8C797A8B192","browser-live.xml":"8F1F55D1ED50EFDEA53F439BE392D7652A282646B5FF18F764EA096C40FAF03E","live-api-traffic.json":"D1C16F2C60E6088685075C9D5E2B71B1E8AEFEA0EF5965A8127FAF1890C1C5B1","live-python-freeze.txt":"B20D0220B04D3B07A040ACCEE3A5BB9B89D4CA2D8A8A58027B78B5019E54B397","live-server.stderr.log":"71B4DF3FF4BC9142D119B3AADFE8385152CD7CDA78C8F95085C7345434F56E52","live-server.stdout.log":"E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855","qualification-summary.json":"6F3B8D9106E3CAAF21AC063AA0B80FC6666DF0086591B6CCB4E1D57CC0358A5D","web-test-dependency-cache.json":"8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded empty-partition health run only; does not certify all lag/health topologies, indefinite operation, HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2473.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
