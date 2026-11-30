@@ -1,0 +1,38 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2480",
+  "date": "2026-11-30",
+  "status": "PASS_HELM_KIND_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha": "55d5f8a1cf6ff4a5daa6995ef7618792cfd2d679",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Helm/kind PostgreSQL deployment qualification using exact current-candidate Docker acceptance evidence.",
+  "commands": {
+    "docker_prerequisite": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2480-docker-current-keep-20261130 -KeepImage",
+    "helm": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_helm_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2480-helm-postgres-current-20261130 -ImageRef ronin:qualification -DockerEvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2480-docker-current-keep-20261130 -StorageBackend postgres -PostgresDsn postgresql://ronin:ronin@host.docker.internal:55432/ronin -PostgresContainerName ronin-d2480-postgres"
+  },
+  "result": {
+    "docker_prerequisite": "27 passed, 0 skipped, 0 failed; strict v0.1 15/15 passed",
+    "helm": "PASS: lint, secret boundary, kind install, rollout, upgrade/rollback, health, Studio/API, PostgreSQL restart persistence and pod restart persistence",
+    "image": "ronin@sha256:4deea357b876a190fb84b91cad46a7f4e1e708415ca4fce3e3cf676c656e4498",
+    "cleanup": "PASS; kind cluster, PostgreSQL container, networks, volumes and retained images removed"
+  },
+  "evidence_directories": ["C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2480-docker-current-keep-20261130", "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2480-helm-postgres-current-20261130"],
+  "evidence_sha256": {
+    "docker/docker-qualification.log": "0802B0581751E2B6FDED64995268BC74AD3C17D379DCD824261B3D9799985137",
+    "docker/docker-pytest-output.log": "3F3D8D2FAE37E43BA515A14BBECD468D925ACF4E69D83A36B87AB40F3B9B69F1",
+    "docker/qualification-summary.json": "BF64F1C83851AE2C9AF471B949E86285F19690EC894894EDBC005964C4B24232",
+    "docker/v01-acceptance-strict.json": "5DA1B46C5A62AB1F23A067BC5ECB3B5CB60CC79D770F5E515E6821346C7A9B2C",
+    "docker/v01-acceptance.xml": "7975798E348883A0FA9582B4F04E66FD9835F9A87146E75DD43A5095BF2CAF31",
+    "helm/helm-qualification.json": "FB58E15477951CC6534A0C8FD8C073D01D9F9560522890CC7EADAF80382A8243",
+    "helm/helm-qualification.log": "10806149E9ACE121F32972C4770512018B9C5D5128EE7C5245767B1D8EB2BE3B",
+    "helm/kubernetes-resources.txt": "E26CBAC568D38DC3606425A2507AA7E7C1686131FCDE7426A068418D0397A838",
+    "helm/port-forward.log": "905C2CF908B9B0348C78CFD1BB0C83AC547A9F322AAB75B12A7E9B0F69D084E3",
+    "helm/port-forward-restart.log": "07CA7B7487DC1DF33DD4E2B422CF2DC915345E51D0A07936B4A69D2013AD28A0"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded local kind deployment; does not establish production HA or indefinite operation.", "Docker provider tests use local Floci/Azurite emulators and do not certify hosted provider IAM.", "No production code changed; this is deployment/runtime qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2479.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
