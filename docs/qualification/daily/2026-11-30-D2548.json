@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2548",
+  "date": "2026-11-30",
+  "status": "PASS_QUALITY_QUERY_CURRENT_CANDIDATE",
+  "candidate_sha": "622ebb0b0d84ccaf98735412bef6b455b395163c",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local quality/query qualification covering quality alerts/observability/store/artifact rows/bundle validator/HTTP/runtime/sandbox, data-engineering query evidence/runtime/execution, query-engine contracts/discovery/local/policy/qualification and QueryFlux execution/lifecycle/result paging.",
+  "command": "python -m pytest tests/test_quality_alert_signals.py tests/test_quality_observability.py tests/test_quality_store.py tests/test_quality_artifact_rows.py tests/test_quality_bundle_validator_boundaries.py tests/test_quality_http.py tests/test_quality_runtime.py tests/test_quality_sandbox.py tests/test_data_engineering_query_engine_evidence.py tests/test_data_engineering_query_engine_runtime.py tests/test_data_engineering_query_execution.py tests/test_query_engine_contracts.py tests/test_query_engine_discovery.py tests/test_query_engine_local.py tests/test_query_engine_policy.py tests/test_query_engine_qualification.py tests/test_queryflux_execution.py tests/test_queryflux_lifecycle.py tests/test_queryflux_result_paging.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2548-quality-current-20261130\\pytest.xml",
+  "result": {"pytest": "177 passed, 0 failed, 0 skipped", "duration_seconds": 22.62, "cleanup": "PASS; no external resources created"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2548-quality-current-20261130",
+  "evidence_sha256": {"pytest.xml": "558C868DF5011B98D33A768CD3218BBB716FB14C27B8CC24A6DE884E6862CE01", "pytest.log": "883EE08621CA7BDB5E2E838630C265CFBF4902686BABED79F152AE9F8F73144A"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local bounded quality/query qualification only; no hosted query provider, indefinite operation, HA/multi-worker topology or complete P11 was certified.", "No production code changed and no external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2547."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
