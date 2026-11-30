@@ -1,0 +1,30 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2490",
+  "date": "2026-11-30",
+  "status": "PASS_DOCKER_S3_PROVIDER_FOCUSED_CURRENT_CANDIDATE",
+  "candidate_sha": "2c20d99e1c0d4b68d30e8d49f3c56772769bae42",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused Docker S3 JSON connector round trip and retry against local Floci S3-compatible provider.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2490-docker-s3-provider-current-rerun-20261130 -TestFilter 'test_s3_json_sink_put_read_and_retry_round_trip'",
+  "result": {
+    "pytest": "1 passed, 26 deselected, 0 failed",
+    "provider": "Floci S3-compatible local emulator",
+    "assertion": "S3 JSON sink put/read/retry round trip",
+    "cleanup": "PASS; Floci, network, volume and owned Ronin image removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2490-docker-s3-provider-current-rerun-20261130",
+  "evidence_sha256": {
+    "docker-cleanup.json": "FE868B4371F452AEA2134F83F589C289F7AE59E9896B414BE8CE1B964A17E758",
+    "docker-pytest-output.log": "86C09CA6BE49CA52388F734D1D5B6475CFC7E6361D352623CE473E9A617A05C3",
+    "docker-qualification.log": "F2970E89FEE0F37F7B5CED892A65237D2E4E2197239CB8DD5DA05B1FB3913A5C",
+    "floci-s3-qualification.log": "BE55C00F35830AAC1F78B12CEE4696976C753C3906389ADEF3305C0E25ABEEB4",
+    "v01-acceptance.xml": "6030AC938D6718F96828199FDB446F202C6D25ABDF76A9ABE6A437D95417112F"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Focused diagnostic only; strict v0.1 acceptance was not evaluated.", "Floci is a local S3-compatible emulator and does not certify hosted provider IAM or production service behavior.", "No production code changed; this is provider qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2489.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
