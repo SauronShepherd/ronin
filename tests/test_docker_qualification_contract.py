@@ -676,10 +676,15 @@ def test_qualification_python_sanitizes_inherited_git_config_environment() -> No
     ):
         assert variable in helper
     assert "^GIT_CONFIG_(KEY_|VALUE_)" in helper
-    assert "Export-ModuleMember -Function Get-RoninTestPythonEnvironment, Remove-RoninGitConfigEnvironment" in helper
+    assert (
+        "Export-ModuleMember -Function Get-RoninTestPythonEnvironment, "
+        "Remove-RoninGitConfigEnvironment" in helper
+    )
     for runner_name in ("run_docker_qualification.ps1", "run_live_product_qualification.ps1"):
         runner = (ROOT / "tools" / runner_name).read_text(encoding="utf-8")
-        assert 'Import-Module (Join-Path $PSScriptRoot "qualification_python.psm1") -Force' in runner
+        assert (
+            'Import-Module (Join-Path $PSScriptRoot "qualification_python.psm1") -Force' in runner
+        )
         assert "Remove-RoninGitConfigEnvironment" in runner
 
 
