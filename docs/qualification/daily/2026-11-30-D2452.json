@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2452","date":"2026-11-30","status":"PASS_POSTGRES_STREAMING_CHECKPOINT_RECOVERY_CURRENT_CANDIDATE",
+  "candidate_sha":"80cb2e808ca5dbd66558e6fa27bc6bbb0b6df63f","implementation_commit_sha":null,"production_change":false,
+  "scope":"Focused bounded PostgreSQL streaming checkpoint diagnostic covering durable processor reopen and stale-writer CAS fencing.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2452-postgres-streaming-checkpoint-reopen-20261130 -TestPath tests/integration/test_postgres_streaming_checkpoint_real.py -TestFilter test_postgres_stream_processor_reopens_with_durable_checkpoint or test_postgres_stream_checkpoint_concurrent_cas_fences_stale_writer",
+  "result":{"pytest":"2/2 selected passed, 5 deselected, 0 failed","service":"isolated postgres:16.4-alpine","assertions":["processor reopens with durable checkpoint","concurrent CAS fences stale writer"],"cleanup":"PASS; isolated PostgreSQL container and volumes removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2452-postgres-streaming-checkpoint-reopen-20261130",
+  "evidence_sha256":{"pytest-output.log":"39084D3AC86A4B066985E714E22D07110E713BBA80D450B8EE01DD7D189D3E6F","pytest-postgres.log":"F11A3A9C336B0002FF9EE2F95E7D744EE5A2F604125099C1D84A35C933029B12","pytest-postgres.xml":"F8529B9C337ABA2617B2AC3D6DCAB6A2C31B861D44799E0DC187BCE8B8AF74E9","pytest-timings.json":"EBC9515EC2B0D9E56796E12CEB792D06F6A62B41C0B290E3EDE84A921F3D8553","runner-timings.json":"EED457982988A9AD34634286DC3E454238A2958AA3E85C280B760358B5B34465"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Focused diagnostic only; does not certify full streaming conformance, indefinite operation, HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2451.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
