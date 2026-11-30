@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2473","date":"2026-11-30","status":"PASS_LIVE_EVENT_WORKFLOW_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha":"6f91b9305c685c662f4d7d1ad585aa909e401ba6","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live streaming event-to-workflow diagnostic with PostgreSQL backend and Redpanda broker.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2473-live-event-workflow-current-20261130 -StorageBackend postgres -TestGrep live streaming event workflow -RequestTimeoutSeconds 240",
+  "result":{"playwright":"1/1 passed, 0 skipped, 0 case failures","api_traffic":"12/12 events correlated and OK","unexpected_failures":"0 authorization gaps, server errors or network errors","assertion":"committed streaming record triggers workflow","cleanup":"PASS; PostgreSQL, broker, volume and compose network removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2473-live-event-workflow-current-20261130",
+  "evidence_sha256":{"browser-live.log":"53A1585536FEBE6FA5C4B6EA0148723028B385B14ABCB44063684452C9C405B6","browser-live.xml":"5D5CA1FBC0E41FDEDFF0EB7B2F76915A39FFE83DCA379FE54553700BA573EBBD","live-api-traffic.json":"9BCC09B5B1326042FA8DD804CB57CF6CA22F034DDFEF2C8173686563D4614C3C","live-python-freeze.txt":"9AB31368FC087F40BFE9A1682F1855049D1A9A7A5AD88CCB2AD97732720DA852","live-server.stderr.log":"2606AA70BBB613C9758089F6CD4761AE23E112847F5D0ECF06BFBCA78884FF35","live-server.stdout.log":"E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855","qualification-summary.json":"244BC0DD714C10122E073751A1CCDBCC85C9B8A0E13E0964348EF5A1C44E8248","web-test-dependency-cache.json":"8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded event-to-workflow run only; does not certify indefinite operation, HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2472.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
