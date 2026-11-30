@@ -1,0 +1,60 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2520",
+  "date": "2026-11-30",
+  "status": "PASS_STATIC_QUALITY_FIX_CURRENT_CANDIDATE",
+  "candidate_sha": "ece34d0296094951583462d1b4eab3459a2c65a7",
+  "implementation_commit_sha": "ece34d0296094951583462d1b4eab3459a2c65a7",
+  "production_change": true,
+  "scope": "Restored repository-wide Ruff format and lint conformance by applying formatter output to two runtime modules and one qualification contract, and splitting one PT018 assertion in an integration test. Affected regression selection and static checks were rerun.",
+  "implementation_boundary": {
+    "parent_sha": "ef15496039f7f407efd7a6e3d4e1b31cc0adcf60",
+    "commit": "ece34d0296094951583462d1b4eab3459a2c65a7",
+    "files": [
+      "python/studio_runners/container.py",
+      "python/studio_worker/runtime.py",
+      "tests/integration/test_postgres_appliance_backup_real.py",
+      "tests/test_docker_qualification_contract.py"
+    ]
+  },
+  "commands": [
+    "python -m ruff format --check .",
+    "python -m ruff check .",
+    "python -m pytest tests/test_docker_qualification_contract.py tests/integration/test_postgres_appliance_backup_real.py -q --junitxml %TEMP%\\ronin-d2520-static-fix-pytest.xml"
+  ],
+  "result": {
+    "ruff_format": "PASS; 3624 files already formatted",
+    "ruff_check": "PASS; all checks passed",
+    "pytest": "26 passed, 1 skipped, 0 failed",
+    "cleanup": "PASS; no external resources created"
+  },
+  "evidence_sha256": {
+    "pytest.xml": "F21B6A6B6564FEC543E746A1505C8F570F0728F0B48D6B01B611465B88C57782",
+    "pre_fix_format.log": "AD2CC0818AC43D5C99109345F9AA9167C839B2CF32EC3D4484C0FC7AFE72775F",
+    "pre_fix_lint.log": "AFDD828E8AF930FAFA1FF630C67A807F26B282EAE175072B8605D59E3C7ABFC8"
+  },
+  "progress_before": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "progress_after": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "limitations": [
+    "The PostgreSQL appliance test remains an explicit opt-in skip on this host; no live Docker qualification was claimed.",
+    "This static-quality correction does not close the D2507 full-suite interference, complete P11, P13 or release readiness.",
+    "No historical evidence D83-D2519 is reattributed."
+  ],
+  "status_constraints": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO"
+  }
+}
