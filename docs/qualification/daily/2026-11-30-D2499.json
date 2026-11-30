@@ -1,0 +1,46 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2499",
+  "date": "2026-11-30",
+  "status": "PASS_STREAMING_RUNTIME_CONTRACT_CURRENT_CANDIDATE",
+  "candidate_sha": "5a5eb3a68e7e203af758952486f8947690b7db2c",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local streaming-runtime regression covering ingestion, bounded supervisor behavior, checkpoint and sink ordering, replay/idempotency, poison-message handling, retries, drain-to-idle, and cap validation.",
+  "command": "python -m pytest tests/test_streaming_runtime.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2499-streaming-runtime-current-20261130\\pytest.xml",
+  "result": {
+    "pytest": "14 passed, 0 failed, 0 skipped",
+    "duration_seconds": 32.585,
+    "junit_cases": 14,
+    "cleanup": "PASS; no external resources created"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2499-streaming-runtime-current-20261130",
+  "evidence_sha256": {
+    "pytest.xml": "B7E4A7265775F9F65E218CE279F888591AE4FCBC705FD3316DFAA017CEB7EE7C",
+    "pytest.log": "DA418660EB5593F37760D42C63F88998C91CBF31610511D3C12603D6A438230A"
+  },
+  "progress_before": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "progress_after": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "limitations": [
+    "This is a local focused runtime regression, not hosted, HA, provider, indefinite-soak, or release qualification.",
+    "The empty pytest.log is retained; pytest.xml is the authoritative structured result for this run.",
+    "The result does not reattribute historical evidence D83-D2498."
+  ],
+  "status_constraints": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO"
+  }
+}
