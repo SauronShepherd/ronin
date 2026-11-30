@@ -1,0 +1,45 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2526",
+  "date": "2026-11-30",
+  "status": "PASS_PLUGIN_RUNTIME_LIFECYCLE_CURRENT_CANDIDATE",
+  "candidate_sha": "7ee2b00c670d4f8b5ffa1cf5f44c1a447f203605",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused bounded plugin runtime qualification covering manifest/host requirement validation, dependency ordering and composition atomicity, lifecycle start/stop/rollback, route permissions and collision safety, contribution registries, worker timeout/cancel/crash behavior and bounded payloads.",
+  "command": "python -m pytest tests/test_plugin_runtime.py tests/test_plugin_worker.py tests/test_plugin_lifecycle_rollback.py tests/test_plugin_registries.py tests/test_plugins.py tests/test_plugin_router.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2526-plugin-runtime-current-20261130\\pytest.xml",
+  "result": {
+    "pytest": "56 passed, 0 failed, 0 skipped",
+    "duration_seconds": 0.587,
+    "cleanup": "PASS; no external resources created"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2526-plugin-runtime-current-20261130",
+  "evidence_sha256": {
+    "pytest.xml": "65E9F4999E7F4CA414BEF83CCA2143B7D9FF55741AD2DC41BBCD1D2E357D999B",
+    "pytest.log": "FD2E36DFC7D5433E27E92D507AFAB85F7D0AEC80AA199C2E57E8B2ED2C61751D"
+  },
+  "progress_before": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "progress_after": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "limitations": [
+    "Bounded local plugin runtime qualification only; it does not certify hosted plugin deployments, external services, indefinite operation, HA/multi-worker topology, complete P11 or release readiness.",
+    "No production code changed and no external service, container, image or cluster was created by this run.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2525."
+  ],
+  "status_constraints": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO"
+  }
+}
