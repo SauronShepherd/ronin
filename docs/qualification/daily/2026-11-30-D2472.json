@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2472","date":"2026-11-30","status":"PASS_LIVE_PARQUET_RESET_REPLAY_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha":"01923d9d5f3aa70ee7d1967371bee7f8a4f71e7f","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live Parquet sink reset/replay diagnostic with PostgreSQL backend and Redpanda broker.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2472-live-parquet-reset-replay-current-20261130 -StorageBackend postgres -TestGrep live streaming parquet sink -RequestTimeoutSeconds 240",
+  "result":{"playwright":"1/1 passed, 0 skipped, 0 case failures","api_traffic":"11/11 events correlated and OK","unexpected_failures":"0 authorization gaps, server errors or network errors","assertion":"Parquet sink preserves reset replay across bounded runs","cleanup":"PASS; PostgreSQL, broker, volume and compose network removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2472-live-parquet-reset-replay-current-20261130",
+  "evidence_sha256":{"browser-live.log":"032B0389A3D3B3A24D8FE198A07D6708B7EEB5DC3811E04A6D1C6D069AEACAE6","browser-live.xml":"0152181A2A7DA94CED9744600B06E82EA4CB1207D7DC3D60872E8236BA1E844F","live-api-traffic.json":"884ECC824D2EC4F1A100123C644C403D06928D54BB03227C11ADF29CD43CCAB6","live-python-freeze.txt":"BEB35D2E730FEDEC0130CD2E5BC0DE5FE400F9F25F6111B01AD658C9DFDB9A29","live-server.stderr.log":"20DE969F55ADF6319B71E754F50FA7C2C9D20F5D24A2390647BE5634BD4EBF37","live-server.stdout.log":"E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855","qualification-summary.json":"582D7D26F9D373163A7454BF7EEF75BEFA00ACC6E6F69BF5BB0EF4665BF7ACA2","web-test-dependency-cache.json":"8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded Parquet reset/replay run only; does not certify indefinite operation, HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2471.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
