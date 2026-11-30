@@ -1,0 +1,34 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2485",
+  "date": "2026-11-30",
+  "status": "PASS_LIVE_PARQUET_RESET_REPLAY_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha": "047b1d16aba64d88329975e34de773e8217e9e9b",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live Parquet sink reset/replay recovery with PostgreSQL backend and single Redpanda broker.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2485-live-parquet-reset-replay-postgres-current-20261130 -StorageBackend postgres -TestGrep 'live streaming parquet sink' -RequestTimeoutSeconds 240",
+  "result": {
+    "playwright": "1/1 passed, 0 skipped, 0 case failures",
+    "api_traffic": "11/11 events correlated and OK",
+    "unexpected_failures": "0 authorization gaps, server errors or network errors",
+    "assertion": "Parquet sink preserves reset replay across bounded runs",
+    "cleanup": "PASS; PostgreSQL, broker, volume and compose network removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2485-live-parquet-reset-replay-postgres-current-20261130",
+  "evidence_sha256": {
+    "browser-live.log": "200ABC9BC70B156FDC9FBDCD7EA8BCCE2373AAAE7659D0F1F44AF169159DEF20",
+    "browser-live.xml": "0D1925ECAE01304499BE6DCCA5E4B79B45B0C1BB2A8C9A3921E35B7A46D0D840",
+    "live-api-traffic.json": "77BF67460EDF3851BEF7178453BD8EA08ECB9DEB868FD46CB32D8F7F31EBBF3E",
+    "live-python-freeze.txt": "A265B04BA5AB7053EEC3A764521CDDFB59C57595FD624246E61D4043633B8AE5",
+    "live-server.stderr.log": "0C971533E598F754745A7485EAE766229B1A651FF06F1870B30F571CBBE2EE72",
+    "live-server.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "qualification-summary.json": "22831A704E2A0DF9A5819CF2D1245FB959A7CACD2C979D8BC475925FE93742D6",
+    "web-test-dependency-cache.json": "8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded run only; does not establish indefinite operation, HA or multi-worker operation.", "Single broker only; does not qualify RF3 or hosted providers.", "No production code changed; this is recovery qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2484.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
