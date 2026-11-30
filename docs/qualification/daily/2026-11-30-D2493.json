@@ -1,0 +1,30 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2493",
+  "date": "2026-11-30",
+  "status": "PASS_DOCKER_ML_S3_ARTIFACT_PROVIDER_FOCUSED_CURRENT_CANDIDATE",
+  "candidate_sha": "b7821427d1089b4fe8363c44fbc42a1dfde092f6",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused Docker ML durable artifact input/output and retention round trip against local Floci S3-compatible provider.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2493-docker-ml-s3-artifacts-current-rerun-20261130 -TestFilter 'test_ml_s3_artifact_store_real'",
+  "result": {
+    "pytest": "1 passed, 26 deselected, 0 failed",
+    "provider": "Floci S3-compatible local emulator",
+    "assertion": "ML durable input/output and retention round trip through S3",
+    "cleanup": "PASS; Floci, network, volume and owned Ronin image removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2493-docker-ml-s3-artifacts-current-rerun-20261130",
+  "evidence_sha256": {
+    "docker-cleanup.json": "D9EA110D23BB925CCB03BDBED6DF21E58B2B49D093B78585A7AA5187A942458A",
+    "docker-pytest-output.log": "C28033908793430E04AE0F1B00A5D6E30AE84417686960040AE35E8B4212526C",
+    "docker-qualification.log": "AE36341939141ACFA4D336C7D8D4DCFC178F09F52719DFAF51ABC455607129AC",
+    "floci-s3-qualification.log": "91751EAAE31EDCE5D533836CFDBBB26E0C011C658FC7F9A7B946C6BAD49A5400",
+    "v01-acceptance.xml": "AFE12C5A42DC3EA44910CBDD73537AB4C0C23067FEFE0767465B488C343BBA65"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Focused diagnostic only; strict v0.1 acceptance was not evaluated.", "Floci is a local S3-compatible emulator and does not certify hosted provider IAM or production service behavior.", "No production code changed; this is provider qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2492.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
