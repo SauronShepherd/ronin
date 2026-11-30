@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2442","date":"2026-11-30","status":"PASS_LIVE_BROKER_RESTART_CURRENT_CANDIDATE",
+  "candidate_sha":"72afa6231809c3e30224960dc2421dc8ee9ba410","implementation_commit_sha":null,"production_change":false,
+  "scope":"Dedicated bounded live broker restart/checkpoint recovery diagnostic with PostgreSQL, Kafka, Ronin API and Docker worker.",
+  "command":"docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2442-broker-restart-20261130 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2442-live-broker-restart-current-20261130 -StorageBackend postgres -WorkerImage ronin:qualification-d2442-broker-restart-20261130 -TestGrep \"live streaming broker restart\" -RequestTimeoutSeconds 240",
+  "result":{"playwright":"1 passed, 0 skipped, 0 failed","api_traffic":"10/10 events correlated; 8 OK and 2 expected restart-transition errors","unexpected_failures":"0 unexpected authorization gaps or server/network errors","cleanup":"PASS; PostgreSQL, Kafka, volume, network, processes and qualification image removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2442-live-broker-restart-current-20261130",
+  "image":"ronin@sha256:8c5f89a671c1d281df6123527b94ad8335be267b31ff41711593977887ad049b",
+  "evidence_sha256":{"qualification-summary.json":"EEE7F5422BBFA8F884D4663DC9431C29B6178C62481D40FCB4EBCEE741E6680F","live-api-traffic.json":"64E3F07159AE5F8E266C2577AB7290487BC77E61640DE8C1A4DDB8E62AC8BBE6","browser-live.xml":"04C0C832E9964C5C5AB7091C26B60E8CD1DAA0CEB6DF95CC9CE08201187D871D","browser-live.log":"6D0E98371375AC52E05C4707747993C7DCDC235C4282DBF8D09C86D339816700"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded broker restart evidence does not certify indefinite operation, complete HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2441.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
