@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2542",
+  "date": "2026-11-30",
+  "status": "PASS_ARCHITECTURE_CONTRACTS_CURRENT_CANDIDATE",
+  "candidate_sha": "d3b71193216a4996f4b36745d0fbb1015700d666",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local architecture and contract qualification covering architecture contracts, dependency surfaces, contract snapshots, capability status, coverage-file gate, changed-surface classification and core contract boundaries.",
+  "command": "python -m pytest tests/test_architecture_contracts.py tests/test_dependency_surfaces.py tests/test_contract_snapshots.py tests/test_capability_status.py tests/test_coverage_file_gate.py tests/test_changed_surface.py tests/test_core_contract_boundaries.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2542-architecture-current-20261130\\pytest.xml",
+  "result": {"pytest": "48 passed, 0 failed, 0 skipped", "duration_seconds": 11.91, "cleanup": "PASS; no external resources created"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2542-architecture-current-20261130",
+  "evidence_sha256": {"pytest.xml": "C582450A83A769434D2101312849089644DC1DF25594097AE5ACB2F27EE513B2", "pytest.log": "0990969D93228D23EC10BE2BC2B4176A7802CEC29EE59BAFE492DFC9490D4DBF"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local bounded architecture/contract qualification only; no hosted deployment, indefinite operation, HA/multi-worker topology or complete P11 was certified.", "No production code changed and no external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2541."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
