@@ -1,0 +1,37 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2498",
+  "date": "2026-11-30",
+  "status": "PASS_LIVE_ROUTE_WIDE_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha": "6f3728f5fb5ae4702fee1bea4e83308eb118632e",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Full live product/browser route-wide qualification with PostgreSQL, Redpanda and real Docker worker image.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2498-live-route-wide-postgres-current-20261130 -StorageBackend postgres -WorkerImage ronin:qualification-d2498 -RequestTimeoutSeconds 300",
+  "result": {
+    "playwright": "43 passed, 1 intentional skip, 0 case failures",
+    "route_audit": "44 unique cases, 25 active routes; 24 API-backed and 1 UI-only",
+    "api_traffic": "498 events correlated; 474 OK, 21 expected WARN and 3 expected ERROR",
+    "unexpected_failures": "0 unexpected authorization gaps, server errors or network errors",
+    "cleanup": "PASS; PostgreSQL, broker, volumes, network, live processes and worker image removed",
+    "elapsed": "304.73 seconds"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2498-live-route-wide-postgres-current-20261130",
+  "evidence_sha256": {
+    "browser-live.log": "EE608143C1C8C818D72C267B3F520906C5901FD69C95FCC947E86B053C8EEFCF",
+    "browser-live.xml": "DA7467B77F6F75313DD28FAC1D07575F7283CA19D825E2F102195AC3DD5325C2",
+    "live-api-traffic.json": "78BFFFA840CF8D179932ABEDE9500E4654F2470CBF93B094B49DC90CDC089804",
+    "live-python-freeze.txt": "B9F97E7EC91FA801069803CF26973A9335CEB9F1FEFE3C118A8F2F3D79490397",
+    "live-server.stderr.log": "8E99EFD8E9A8FC38DA9221B15784B47EDFA329940B73DFB7D8C679A492E37E1A",
+    "live-server.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "live-worker.stderr.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "live-worker.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "qualification-summary.json": "3B86F47E208B9FDE41EE83DFAC27CE2DA978068F6E60DFC48F5F094C8EC5482C",
+    "web-test-dependency-cache.json": "8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded route-wide run; does not establish indefinite operation, production HA or SLO.", "One intentional skip is preserved; local PostgreSQL/Redpanda/Docker do not certify hosted providers or production topology.", "No production code changed; this is route-wide qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2497.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
