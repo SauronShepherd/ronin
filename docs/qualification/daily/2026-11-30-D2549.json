@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2549",
+  "date": "2026-11-30",
+  "status": "PASS_AUTH_SECURITY_CURRENT_CANDIDATE",
+  "candidate_sha": "699556ae45e3f06f3b6f50b7c1df9a7c047786b0",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local authentication/secrets/security qualification covering backend and project configuration, fail-closed domain validation, ML artifact security/domain, mounted-file secrets, broker security, secret resolvers, security policy and redaction.",
+  "command": "python -m pytest tests/test_backend_configuration.py tests/test_domain_validator_fail_closed.py tests/test_ml_canonical_artifact_security.py tests/test_mounted_file_secrets.py tests/test_project_configuration.py tests/test_runner_broker_security.py tests/test_secret_resolvers.py tests/test_security_policy.py tests/test_security_redaction.py tests/test_ml_domain.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2549-auth-security-current-20261130\\pytest.xml",
+  "result": {"pytest": "99 passed, 2 skipped, 0 failed", "duration_seconds": 16.22, "cleanup": "PASS; no external resources created", "skip_reasons": ["tests/test_mounted_file_secrets.py:18: POSIX mode bits are not authoritative on Windows", "tests/test_secret_resolvers.py:59: symlinks are unavailable on this platform"]},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2549-auth-security-current-20261130",
+  "evidence_sha256": {"pytest.xml": "D2A147D43302D2A506794B3B6D637B92C391F2B70520D85EBF928BE51D61CDDC", "pytest.log": "5900FE992479C9D30B9BD5F6CF3FE7A7CD5488156BF969096018AC4B910D547C"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local bounded auth/secrets/security qualification only; two POSIX/symlink cases are explicitly skipped on Windows, and no hosted IAM, indefinite operation, HA/multi-worker topology or complete P11 was certified.", "No production code changed and no external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2548."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
