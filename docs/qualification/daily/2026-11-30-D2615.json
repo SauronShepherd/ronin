@@ -1,0 +1,21 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2615",
+  "status": "PASS_POSTGRES_CATALOG_STORE",
+  "candidate_sha": "748139b9db4bcea73f6f9130188de37aeaad653d",
+  "implementation_commit_sha": "748139b9db4bcea73f6f9130188de37aeaad653d",
+  "production_change": "none",
+  "command": "docker run --name ronin-d2615-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ronin -p 55437:5432 -d postgres:16-alpine; set RONIN_TEST_POSTGRES_DSN=postgresql://postgres:postgres@127.0.0.1:55437/ronin; python -m pytest -q tests/integration/test_postgres_catalog_store.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2615-catalog-store-20261130\\pytest.xml; docker rm -f ronin-d2615-postgres",
+  "result": {"selected_tests": 1, "passed": 1, "skipped": 0, "failed": 0, "postgres": "16-alpine ready", "cleanup": "PASS", "elapsed_seconds": 3.53},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2615-catalog-store-20261130",
+  "evidence_hashes": {
+    "cleanup.log": "0BD4FF231368166D73FD00B039C787F16C2637E610DB2D718968AEBFCBDB33FC",
+    "postgres.log": "E8B186CC8A7D60DBAF4D4399F025C9237BEFC2B2364473D451F77E50758049EF",
+    "pytest.log": "6CF7BAD488E330C0A946C202699F0915F7CFEAEDDB4D38276D041638E1204586",
+    "pytest.xml": "51BB24AB62C857DEECEF918092B44AE118A09CF9CD92E6724C2CF516E2F18BAE",
+    "runner-summary.json": "2E86B610648F6D7338FF161AAE84EBA448D28EB13FDC65DCF28D842917C8FF96"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["This is bounded local PostgreSQL catalog evidence; it does not certify hosted PostgreSQL, HA, indefinite operation, complete P11 or release.", "No historical evidence is reattributed."]
+}
