@@ -17,6 +17,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+Import-Module (Join-Path $PSScriptRoot "qualification_python.psm1") -Force
+Remove-RoninGitConfigEnvironment
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
 $checkoutPrefix = $repoRoot.TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
 $evidenceRoot = [IO.Path]::GetFullPath($EvidenceDirectory)
