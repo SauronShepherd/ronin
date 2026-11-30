@@ -1,0 +1,20 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2601",
+  "status": "NOT_PASS_FULL_PYTHON_GIT_ENVIRONMENT",
+  "candidate_sha": "0533271c2fa9ba6e1465a530637731bcc63490b6",
+  "implementation_commit_sha": "0533271c2fa9ba6e1465a530637731bcc63490b6",
+  "production_change": "none",
+  "command": "python -m pytest -q --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2601-full-python-20261130\\pytest.xml",
+  "result": {"passed": 4702, "skipped": 90, "failed": 11, "elapsed_seconds": 1047.30},
+  "failure_scope": "11 failures in tests/test_ronin_candidate_boundary.py; temporary git init exits 128 under inherited Git configuration environment.",
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2601-full-python-20261130",
+  "evidence_hashes": {
+    "pytest.log": "DA5BF7614620DA3298B8256B1C5A698F443BD51F23D1086DAD254BD8E80515A1",
+    "pytest.xml": "015568FB671C955AACD820A45B7430FAAB117E8C430E36039520B791532F7E95",
+    "runner-summary.json": "CEC3E17400F6C9CE3ED74A5586720B99CF9A6A828BCE7CD4FB1B17D52AB01BA3"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["The full-suite result is NOT_PASS and is not release evidence; D2602 separately isolates the Git environment issue.", "No historical evidence is reattributed."]
+}
