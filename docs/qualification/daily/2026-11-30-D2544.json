@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2544",
+  "date": "2026-11-30",
+  "status": "PASS_SECURITY_RUNTIME_CURRENT_CANDIDATE",
+  "candidate_sha": "98d10f6401e77686374accc9f51809d09b27022e",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local security/runtime qualification covering kernel isolation, container kernel executor, resource limits/observation, SBOM boundaries, execution backend/Kubernetes adapters and HTTP timeout contracts.",
+  "command": "python -m pytest tests/test_kernel_isolation_qualification.py tests/test_container_kernel_executor.py tests/test_container_resource_limits.py tests/test_container_resource_observation.py tests/test_container_sbom_boundaries.py tests/test_container_sbom.py tests/test_execution_backend.py tests/test_execution_kubernetes.py tests/test_kubernetes_execution_adapter.py tests/test_http_service_timeout.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2544-security-runtime-current-20261130\\pytest.xml",
+  "result": {"pytest": "98 passed, 1 skipped, 0 failed", "duration_seconds": 13.10, "cleanup": "PASS; no external resources created", "skip_reason": "tests/test_container_resource_observation.py:184: POSIX child watchers reap child processes; not applicable on this Windows host"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2544-security-runtime-current-20261130",
+  "evidence_sha256": {"pytest.xml": "412E815ABB107E675D1B35EDEC4D8C51FFDEACBFDD49267E72AE20AD86BCC47B", "pytest.log": "28980CA7F782DA9C9462B88100466264C7653594522A5BDAA54021CFBD377D4A"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local bounded security/runtime qualification only; one POSIX child-watcher case is explicitly skipped on Windows, and no hosted deployment, indefinite operation, HA/multi-worker topology or complete P11 was certified.", "No production code changed and no external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2543."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
