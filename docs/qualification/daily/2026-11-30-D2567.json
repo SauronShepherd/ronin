@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2567",
+  "date": "2026-11-30",
+  "status": "PASS_P11_LIVE_PARQUET_STREAMING_POSTGRES",
+  "candidate_sha": "eebb76d5ce1464d1b67cf7efeb1d7a735a9a3c96",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live P11 streaming Parquet sink diagnostic against real Ronin APIs with PostgreSQL and a real single Redpanda broker.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2567-live-parquet-postgres-20261130 -TestGrep 'live streaming parquet sink' -StorageBackend postgres -RequestTimeoutSeconds 30",
+  "result": {"qualification": "PASS", "playwright": "1 passed, 0 skipped, 0 failed", "api_events": "11/11 correlated", "api_outcomes": "11 OK, 0 errors", "duration_seconds": 59.6, "cleanup": "PASS; PostgreSQL, broker, network and volume removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2567-live-parquet-postgres-20261130",
+  "evidence_sha256": {"qualification-summary.json": "E40607BD0548B97DDE520B9EE84E97076A30C021DE6EE7B1E36E8F756F599CB8", "live-api-traffic.json": "3B3B9A6C237D3B0B7E7BF8D1A413AF0364CFD47FD59ECCB6DB4190044887C744", "browser-live.xml": "5AF0F0D41E76DE0B658A0808F7400B194BA95A983DE6FC30F13852FA8EF91703", "browser-live.log": "F0BAB6BF308DC1706D55B294153D510B4F5CB060CEEB72334E24211D72E58044", "live-server.stderr.log": "DBA35DCA1984F763D0BDE47C528D9914B8663B962EC167E4B0DCE4659B7BD215"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Single-broker, bounded Parquet sink diagnostic only; it does not prove RF3/multi-broker HA, indefinite operation, multi-worker operation, hosted provider certification, complete P11 or release readiness.", "No production code, external hosted service or persistent resource was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2566."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
