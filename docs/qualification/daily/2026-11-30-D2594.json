@@ -1,0 +1,32 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2594",
+  "date": "2026-11-30",
+  "status": "NOT_PASS_CLOUD_STUDIO_TERRAFORM_VERSION",
+  "candidate_sha": "d5e87ab78bfa0cf66cd11405ddbaf6ec333f9e88",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Attempted Cloud Studio Terraform qualification against healthy isolated Floci; the run was stopped before plan/apply because the host Terraform binary is 1.16.2 while the qualification requires 1.13.5.",
+  "command": "PowerShell: docker compose --project-name ronin-d2594-cloud-studio --file examples/cloud-studio/compose.floci.yaml up -d; python -m tools.cloud_studio_floci_qualification --endpoint http://127.0.0.1:45661 --backend floci --terraform --workspace C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2594-cloud-studio-floci-current-20261130\\workspace --evidence C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2594-cloud-studio-floci-current-20261130\\qualification.json; docker compose --project-name ronin-d2594-cloud-studio --file examples/cloud-studio/compose.floci.yaml down --volumes --remove-orphans",
+  "result": {
+    "status": "NOT_PASS",
+    "blocker": "Terraform 1.13.5 required; found 1.16.2",
+    "floci_health": "PASS; HTTP 200",
+    "terraform_config_generated": true,
+    "plan_apply_refresh_destroy": "not executed",
+    "cleanup": "PASS; Floci container, volume and network removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2594-cloud-studio-floci-current-20261130",
+  "evidence_sha256": {
+    "qualification.json": "533EFCB6B6EA05A102A5F43A5A6CF93CF5FDBAEE46B148EB0675A7F8FFFA89EE"
+  },
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": [
+    "No provider behavior was qualified beyond Floci health and topology/config generation; plan/apply/refresh/destroy remain pending a supported Terraform 1.13.5 executable.",
+    "This is a genuine NOT_PASS environment blocker, not provider PASS evidence; it does not certify hosted AWS/IAM, P11 or release readiness.",
+    "No production application code or persistent external resource was created; cleanup removed the isolated Floci fixture.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2593."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
