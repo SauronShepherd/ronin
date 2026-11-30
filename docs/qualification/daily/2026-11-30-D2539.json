@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2539",
+  "date": "2026-11-30",
+  "status": "PASS_CORE_IR_CONTRACTS_CURRENT_CANDIDATE",
+  "candidate_sha": "b90db716578e99e70c4f2f50513fab3b1477e773",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local core qualification covering core IR and integer invariants, canonical JSON and survivor boundaries, graph executor/runtime, contract boundary matrix and core contract boundaries.",
+  "command": "python -m pytest tests/test_core_ir.py tests/test_core_ir_invariant_edges.py tests/test_core_integer_invariants.py tests/test_canonical_json.py tests/test_canonical_json_edges.py tests/test_canonical_json_survivor_boundaries.py tests/test_graph_executor.py tests/test_graph_executor_survivor_boundaries.py tests/test_graph_runtime.py tests/test_contract_boundary_matrix.py tests/test_core_contract_boundaries.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2539-core-current-20261130\\pytest.xml",
+  "result": {"pytest": "276 passed, 0 failed, 0 skipped", "duration_seconds": 4.58, "cleanup": "PASS; no external resources created"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2539-core-current-20261130",
+  "evidence_sha256": {"pytest.xml": "F46D2E08DD36F2A73CDE0138A764F86F527B32EFFD09EF2CA0629D75C133E9B3", "pytest.log": "A9714E375D726C153501C63019ACB36E10B300AE9EC389D13828C220C1A15D62"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local bounded core contract qualification only; no hosted runtime, indefinite operation, HA/multi-worker topology or complete P11 was certified.", "No production code changed and no external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2538."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
