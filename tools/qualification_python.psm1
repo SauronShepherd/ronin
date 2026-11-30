@@ -1,3 +1,20 @@
+function Remove-RoninGitConfigEnvironment {
+    [CmdletBinding()]
+    param()
+
+    foreach ($variable in @(Get-ChildItem Env: | Where-Object {
+        $_.Name -in @(
+            "GIT_CONFIG",
+            "GIT_CONFIG_PARAMETERS",
+            "GIT_CONFIG_COUNT",
+            "GIT_CONFIG_SYSTEM",
+            "GIT_CONFIG_GLOBAL"
+        ) -or $_.Name -match '^GIT_CONFIG_(KEY_|VALUE_)'
+    })) {
+        Remove-Item "Env:$($variable.Name)" -ErrorAction SilentlyContinue
+    }
+}
+
 function Get-RoninTestPythonEnvironment {
     [CmdletBinding()]
     param(
@@ -110,4 +127,4 @@ function Get-RoninTestPythonEnvironment {
     }
 }
 
-Export-ModuleMember -Function Get-RoninTestPythonEnvironment
+Export-ModuleMember -Function Get-RoninTestPythonEnvironment, Remove-RoninGitConfigEnvironment

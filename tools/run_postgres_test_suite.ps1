@@ -220,10 +220,13 @@ try {
     Push-Location $repoRoot
     $pytestClock = [Diagnostics.Stopwatch]::StartNew()
     $savedGitConfigEnvironment = @{}
-    foreach ($variable in @(Get-ChildItem Env: | Where-Object { $_.Name -match '^GIT_CONFIG_(COUNT|KEY_|VALUE_)' })) {
+    foreach ($variable in @(Get-ChildItem Env: | Where-Object {
+        $_.Name -in @("GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT", "GIT_CONFIG_SYSTEM", "GIT_CONFIG_GLOBAL") -or
+        $_.Name -match '^GIT_CONFIG_(KEY_|VALUE_)'
+    })) {
         $savedGitConfigEnvironment[$variable.Name] = $variable.Value
-        Remove-Item "Env:$($variable.Name)" -ErrorAction SilentlyContinue
     }
+    Remove-RoninGitConfigEnvironment
     try {
         & $python -m pytest @pytestArguments 2>&1 |
             ForEach-Object { "$_" -replace [regex]::Escape($dsn), "postgresql://<redacted>" } |

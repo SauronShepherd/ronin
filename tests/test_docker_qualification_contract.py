@@ -664,6 +664,21 @@ def test_ci_docker_qualification_workflow_is_removed() -> None:
     assert not (ROOT / ".github" / "workflows" / "docker-qualification.yml").exists()
 
 
+def test_qualification_python_sanitizes_inherited_git_config_environment() -> None:
+    helper = (ROOT / "tools" / "qualification_python.psm1").read_text(encoding="utf-8")
+    assert "function Remove-RoninGitConfigEnvironment" in helper
+    for variable in (
+        '"GIT_CONFIG"',
+        '"GIT_CONFIG_PARAMETERS"',
+        '"GIT_CONFIG_COUNT"',
+        '"GIT_CONFIG_SYSTEM"',
+        '"GIT_CONFIG_GLOBAL"',
+    ):
+        assert variable in helper
+    assert "^GIT_CONFIG_(KEY_|VALUE_)" in helper
+    assert "Export-ModuleMember -Function Get-RoninTestPythonEnvironment, Remove-RoninGitConfigEnvironment" in helper
+
+
 def test_dockerhub_publisher_restricts_mutable_aliases() -> None:
     runbook = (ROOT / "docs" / "operations" / "MANUAL_RELEASE_AND_UPLOAD_RUNBOOK.md").read_text(
         encoding="utf-8"
