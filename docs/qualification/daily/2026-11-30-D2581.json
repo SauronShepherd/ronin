@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2581",
+  "date": "2026-11-30",
+  "status": "PASS_POSTGRES_CONNECTOR_CHECKPOINT_DIAGNOSTIC",
+  "candidate_sha": "c7a32c347308c13e95b8f097c0b8446ab23f03d4",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Filtered real PostgreSQL qualification of connector worker ingestion, scoped checkpoint advancement, local composition and checkpoint fencing/restart inventory on isolated PostgreSQL 16.4.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2581-postgres-connector-checkpoint-20261130 -TestPath tests/integration/test_postgres_connector_checkpoint_real.py",
+  "result": {"pytest": "3 passed, 0 skipped, 0 failed", "pytest_seconds": 19.61, "total_runner_seconds": 38.289, "cleanup": "PASS; isolated PostgreSQL container and volumes removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2581-postgres-connector-checkpoint-20261130",
+  "evidence_sha256": {"pytest-postgres.xml": "C87DC9D7C02E71B12D2435725FB37586B9A3367E1AEFD340762CE0D559472744", "pytest-output.log": "A94FCA45891124F896B7E349267458DC3B17D5ED219AA8351071875D3A5CA28B", "pytest-postgres.log": "17DEAC891AB0122B3E01DEE291FA1D2119863769E85FF9F659F8A7ADAC95B0B4", "pytest-timings.json": "B7A30BD99577EB30720D1E21508C79C12DCE39583AB1E5B5E38AB8F502C6023C", "runner-timings.json": "861EB85D726CF83D8F88C7D67FA39923F27946BC87100394F18CCFBFC20B161F"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Filtered PostgreSQL connector diagnostic only; it does not certify hosted providers, complete P11, indefinite operation, HA/multi-worker operation or release readiness.", "No production application code or persistent external resource was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2580."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
