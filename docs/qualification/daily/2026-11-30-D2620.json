@@ -1,0 +1,21 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2620",
+  "status": "PASS_POSTGRES_DATA_ENGINEERING_REVISIONS",
+  "candidate_sha": "8e51784b68919e9ba57c3aa4c164cde578095f48",
+  "implementation_commit_sha": "8e51784b68919e9ba57c3aa4c164cde578095f48",
+  "production_change": "none",
+  "command": "docker run --name ronin-d2620-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ronin -p 55442:5432 -d postgres:16-alpine; set RONIN_POSTGRES_TEST_DSN=postgresql://postgres:postgres@127.0.0.1:55442/ronin; python -m pytest -q tests/integration/test_postgres_data_engineering_revisions_real.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2620-revisions-20261130\\pytest.xml; docker rm -f ronin-d2620-postgres",
+  "result": {"selected_tests": 1, "passed": 1, "skipped": 0, "failed": 0, "postgres": "16-alpine ready", "cleanup": "PASS", "elapsed_seconds": 1.67},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2620-revisions-20261130",
+  "evidence_hashes": {
+    "cleanup.log": "CBCBC01FD0AF8DF923B1F4D620BDB09509A071FF56BCBC5467E65C49247C1B37",
+    "postgres.log": "7BEECED4EF928D92EC394C4810EA5AAD8717CE83E6AE2B3AF06D6237388CD7AC",
+    "pytest.log": "833A6C8F4D9CE7A26FD1AC5C65561AA59846F84FD19C0EEA4C2905066CB20B38",
+    "pytest.xml": "79D463123F8DECC7A41CB95B6640693899BA5B1C384476DA9298F6AF3F191611",
+    "runner-summary.json": "3B3C0F496532632BC097C64742B5464F0E6F03CCA357D4811B3468F79F4BE9CA"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["This is bounded local PostgreSQL data-engineering revision evidence; it does not certify hosted PostgreSQL, HA, indefinite operation, complete P11 or release.", "No historical evidence is reattributed."]
+}
