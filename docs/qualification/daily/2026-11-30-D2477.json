@@ -1,0 +1,34 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2477",
+  "date": "2026-11-30",
+  "status": "PASS_LIVE_BROKER_RESTART_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha": "055778b0235cfdba83d0523f54fa3d6b93854750",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live single-broker restart and durable-checkpoint resume with PostgreSQL backend.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2477-live-broker-restart-current-20261130 -StorageBackend postgres -TestGrep 'live streaming broker restart' -RequestTimeoutSeconds 240",
+  "result": {
+    "playwright": "1/1 passed, 0 skipped, 0 case failures",
+    "api_traffic": "11/11 events correlated; 8 OK and 3 expected broker-restart errors",
+    "unexpected_failures": "0 unexpected authorization gaps, server errors or network errors",
+    "assertion": "stream resumes from the durable checkpoint after broker restart",
+    "cleanup": "PASS; PostgreSQL, broker, volume and compose network removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2477-live-broker-restart-current-20261130",
+  "evidence_sha256": {
+    "browser-live.log": "C928A1C35B6DC0E6C63C07B2074C3C7AAB3C7F5E434193CD26402E299DEBF213",
+    "browser-live.xml": "8D09189BF1EAF6154EE523B21B0705CE601C365387C57EDC69FAD03EA6BCFC3D",
+    "live-api-traffic.json": "0A6D80CA2C37CD0BA667557611768061E5BAE8EFF8505FBBCD610FA2C33E0FF8",
+    "live-python-freeze.txt": "74CCC9A4AA53650174AC5AAF50FE03A874891967F233B5E48D91F2F40E84ED5D",
+    "live-server.stderr.log": "C3130A00A51F56B52E5FF3165D364573796F2D5FA5FF5AD9F483E252C1FADF6A",
+    "live-server.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "qualification-summary.json": "18BE02F7EBB2A758E0AAF32828F83475AB0063483CFE8FE31A60E7028CDA86F0",
+    "web-test-dependency-cache.json": "8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded run only; does not establish indefinite operation or HA.", "Single broker only; does not qualify RF3, multi-worker operation or hosted providers.", "Does not qualify complete P11 or release readiness.", "No production code changed; this is runtime qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2476.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
