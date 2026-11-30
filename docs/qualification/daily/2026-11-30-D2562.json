@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2562",
+  "date": "2026-11-30",
+  "status": "PASS_RELEASE_ARTIFACT_CONTRACTS_CURRENT_CANDIDATE",
+  "candidate_sha": "ec8c518fabcfb02ea7ad3fb52913aa50235bfe3f",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local release-artifact qualification covering release verification, installed artifact smoke, artifact identity/qualification/store and release evidence contracts, with process-local GIT_CONFIG_* sanitization.",
+  "command": "PowerShell: remove Env:GIT_CONFIG* for this process; python -m pytest tests/test_verify_release_artifacts.py tests/test_installed_artifact_smoke.py tests/test_artifact_identity.py tests/test_artifact_qualification.py tests/test_release_evidence.py tests/test_artifact_store.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2562-release-artifacts-current-20261130\\pytest.xml",
+  "result": {"pytest": "89 passed, 1 skipped, 0 failed", "duration_seconds": 12.02, "cleanup": "PASS; no external resources created", "skip_reason": "tests/test_verify_release_artifacts.py:57: symlinks unavailable"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2562-release-artifacts-current-20261130",
+  "evidence_sha256": {"pytest.xml": "796A5743F69B3C2AA6ED7509DCD0A250016BADFEC5C01A8E1E00E2E24A35CA82", "pytest.log": "0BCA02931FEFD0EDBFE40EE8C0D4BDCD0811C082595DFFC899B3107DD360B69C"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local bounded release-artifact contract qualification only; one symlink case is skipped on Windows, and no hosted deployment, indefinite operation, HA/multi-worker topology or complete P11 was certified.", "No production code changed and no external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2561."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
