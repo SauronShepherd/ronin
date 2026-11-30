@@ -1,0 +1,41 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2583",
+  "date": "2026-11-30",
+  "status": "PASS_LIVE_STREAMING_WORKER_POSTGRES_DIAGNOSTIC",
+  "candidate_sha": "77b4cb77fe73181a23e4b93f6d136a5cfc8b6f21",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live streaming browser journey with the candidate worker image, real PostgreSQL 16.4, Redpanda and Ronin APIs; this closes the worker dimension absent from D2568 without reattributing prior evidence.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; docker build --file docker/Dockerfile --tag ronin:live-worker-d2583 .; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2583-live-streaming-worker-postgres-20261130 -TestGrep streaming -StorageBackend postgres -WorkerImage ronin@sha256:8c9bd126ed8ef0d8de941188280916877e56f7594da1d13306d9873cd22bc90d -RequestTimeoutSeconds 30",
+  "result": {
+    "qualification": "passed",
+    "playwright": "11 passed, 1 skipped, 0 failed (12 executed)",
+    "duration_seconds": 236.28,
+    "api_traffic": "251 events, 251 correlated HTTP logs, 0 uncorrelated",
+    "services": "PostgreSQL=true, Kafka=true, Ronin API=true, worker image digest locked",
+    "cleanup": "PASS; isolated containers removed and temporary worker image removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2583-live-streaming-worker-postgres-20261130",
+  "worker_image_digest": "sha256:8c9bd126ed8ef0d8de941188280916877e56f7594da1d13306d9873cd22bc90d",
+  "evidence_sha256": {
+    "browser-live.log": "587022757F7494495F72322E767E6CF9AC04D3D5BBBE151446D3B1DB3A111D88",
+    "browser-live.xml": "F79D5653E8AA7C6D66D166DCD3F3381B933F738AEB4A037F3CCE133A7580F916",
+    "live-api-traffic.json": "3172E032C5F61607F480F0F6B34B539F8833CE4EE5C435F13BAFA4B5474B9678",
+    "live-python-freeze.txt": "E999DF61F8FC56B86A62F2D784FFA11915E0A7DD8F3FFFF5D71198E275DB2729",
+    "live-server.stderr.log": "95AFB4F16922B15482350B53D9983A39BE5E690BE724154F3CBC79EEF2AC3F06",
+    "live-server.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "live-worker.stderr.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "live-worker.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "qualification-summary.json": "8851C6D5826F4576DD80665042B01CB1B738130299A759B26FA960089B819BB3",
+    "web-test-dependency-cache.json": "8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"
+  },
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": [
+    "Filtered streaming diagnostic only; multi-broker and event-workflow fixtures were not part of this run, and the run does not certify hosted providers, indefinite operation, HA/multi-worker operation, complete P11 or release readiness.",
+    "No production application code or persistent external resource was created; the worker image was removed after qualification.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2582."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
