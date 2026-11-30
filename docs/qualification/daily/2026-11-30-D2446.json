@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2446","date":"2026-11-30","status":"PASS_LIVE_MAX_RECORD_CAP_CURRENT_CANDIDATE",
+  "candidate_sha":"34c3cb72127226a46dc2bd838824dc5ca2a54e8d","implementation_commit_sha":null,"production_change":false,
+  "scope":"Dedicated bounded live max-record cap and durable checkpoint resume diagnostic with PostgreSQL, Kafka, Ronin API and Docker worker.",
+  "command":"docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2446-max-record-cap-20261130 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2446-live-max-record-cap-current-20261130 -StorageBackend postgres -WorkerImage ronin:qualification-d2446-max-record-cap-20261130 -TestGrep \"live streaming max-record cap resumes\" -RequestTimeoutSeconds 240",
+  "result":{"playwright":"1 passed, 0 skipped, 0 failed","api_traffic":"8/8 events correlated; 7 OK and 1 expected cap/resume WARN","unexpected_failures":"0 authorization gaps, 0 server/network errors","cleanup":"PASS; PostgreSQL, Kafka, volume, network, processes and qualification image removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2446-live-max-record-cap-current-20261130",
+  "image":"ronin@sha256:626d8fb3183d71d74d2a1bd7ca5b7069571fdc85e00d523bf317d86fcc691475",
+  "evidence_sha256":{"qualification-summary.json":"6B1797AB9C1E15B2F8A7D9A07DBFCEE7F9E209A415321AA106C0112207445871","live-api-traffic.json":"001AFB8D2174686882F251A946174804A13B8BD7CFC83EE474F1060FB5B4ADEC","browser-live.xml":"DE20E0714C97522B80184FF63F8430795EB5E443BAAD390AC952D03286F84F58","browser-live.log":"C9BCA9E866AF4BB052D726BA0F8BC0F76025A5C31AA888E444155A80AB9FF196"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded max-record cap evidence does not certify indefinite operation, complete HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2445.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
