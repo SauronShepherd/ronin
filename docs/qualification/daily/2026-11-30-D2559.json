@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2559",
+  "date": "2026-11-30",
+  "status": "PASS_ENV_SANITIZED_BOUNDARY_DIAGNOSTIC",
+  "candidate_sha": "949dca5f32200a9f96b354454a5786d2da0e1ade",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Environment-isolated retest of all D2556/D2557 failing families with process-local GIT_CONFIG_* variables removed; no repository or production code change.",
+  "command": "PowerShell: remove Env:GIT_CONFIG* for this process; python -m pytest tests/test_changed_surface.py::test_changed_surface_classifies_current_candidate_without_unassigned_paths tests/test_worker_preparation.py tests/test_public_v1_status.py::test_status_check_is_fail_closed_for_divergence tests/test_ronin_candidate_boundary.py -q",
+  "result": {"pytest": "31 passed, 0 failed, 0 skipped", "duration_seconds": 25.16, "cleanup": "PASS; no external resources created", "interpretation": "The previously observed failures disappear when Codex-injected GIT_CONFIG_* process variables are removed; D2556 full-suite NOT_PASS remains unchanged."},
+  "evidence_directory": null,
+  "evidence_sha256": {},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["This is an environment-isolated diagnostic, not a full-suite PASS and not release evidence; production code was not changed.", "The full suite remains NOT_PASS under the original environment and requires a controlled runner/environment policy before promotion.", "No historical evidence D83-D2558 was reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
