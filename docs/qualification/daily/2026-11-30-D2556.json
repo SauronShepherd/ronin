@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2556",
+  "date": "2026-11-30",
+  "status": "NOT_PASS_FULL_PYTHON_CURRENT_CANDIDATE",
+  "candidate_sha": "deacd137fb6c4b5cbff5eef89a36ae515b05c3d4",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Full repository Python test execution against the current candidate, including local tests, integration tests, e2e tests and explicit opt-in/platform skips.",
+  "command": "python -m pytest tests -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2556-full-python-current-20261130\\pytest.xml",
+  "result": {"pytest": "4604 passed, 90 skipped, 16 failed, 1 warning", "duration_seconds": 890.44, "cleanup": "PASS; no external resources created", "failed_families": ["tests/test_changed_surface.py::test_changed_surface_classifies_current_candidate_without_unassigned_paths", "tests/test_worker_preparation.py::test_remote_sync_policy_loads_exact_notebook_snapshot (3 parametrizations)", "tests/test_public_v1_status.py::test_status_check_is_fail_closed_for_divergence", "tests/test_ronin_candidate_boundary.py (13 tests covering source SHA validation, archive/manifest tampering, repository metadata, output location, cleanup and reproducibility)"], "warning": "PytestUnraisableExceptionWarning from a Windows asyncio proactor transport in tests/test_worker_runtime.py"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2556-full-python-current-20261130",
+  "evidence_sha256": {"pytest.xml": "3A4BFFBF9092AF5985A0C3CC4BA1E7353B22F1C742B561A998D02232461876DB", "pytest.log": "C7604A55F40A4BE7B1B321B907B9F871780CED46D6289DFE981A844AF138A0DE"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["This full-suite run is NOT_PASS and is not release evidence; isolated focused receipts remain separately scoped and are not promoted into a full-suite pass.", "The run used the current Windows environment with explicit skips for unavailable Docker, PostgreSQL, hosted providers, POSIX/symlink capabilities and opt-in e2e lanes.", "No production code changed and no historical evidence D83-D2555 was reattributed."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
