@@ -1,0 +1,11 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2434","date":"2026-11-30","status":"NOT_PASS_DOCKER_ISOLATION_CLEANUP",
+  "candidate_sha":"8b663fbd3c6cc108583eff6947e98a004b7c5da0","implementation_commit_sha":null,"production_change":false,
+  "scope":"Attempted full Docker/strict qualification before Helm retry with host-accessible PostgreSQL.",
+  "command":"pwsh -NoProfile -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2434-docker-full-current-20261130 -KeepImage",
+  "result":{"docker_integration":"26 passed, 1 failed","failure":"test_real_docker_isolation_limits_usage_and_cleanup left one cancellation container","strict_v01":"not accepted because integration suite failed","cleanup":"runner cleanup plus manual removal of leftover container and image PASS"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2434-docker-full-current-20261130",
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "next_action":"Repeat the isolation cleanup diagnostic from a clean Docker daemon before attempting Helm; do not reuse this candidate evidence as a full acceptance receipt.",
+  "non_reattribution":"Does not reattribute historical evidence D83-D2433.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
