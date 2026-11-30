@@ -1,0 +1,30 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2496",
+  "date": "2026-11-30",
+  "status": "PASS_POSTGRES_STREAMING_CHECKPOINT_FOCUSED_CURRENT_CANDIDATE",
+  "candidate_sha": "045763d81069c519c05aabd3896392189119d6bf",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused real PostgreSQL streaming checkpoint/table diagnostic covering CAS, fencing, replay, atomic rollback and reopen durability.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2496-postgres-streaming-checkpoint-current-20261130 -TestPath tests/integration/test_postgres_streaming_checkpoint_real.py",
+  "result": {
+    "pytest": "7 passed, 0 selected skipped, 0 selected failed, 0 deselected",
+    "postgres": "real postgres:16.4-alpine isolated service",
+    "coverage": "checkpoint bundle CAS/reopen, concurrent stale-writer fencing, stream-table replay/conflict, atomic mixed-batch rollback, duplicate append idempotency and processor reopen",
+    "cleanup": "PASS; isolated PostgreSQL resources removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2496-postgres-streaming-checkpoint-current-20261130",
+  "evidence_sha256": {
+    "pytest-output.log": "36205D377E7E65AA6108632540808C970DC935B230970990A44BEA2F33C21729",
+    "pytest-postgres.log": "A980B9FC573A4802767009D91F11971E229314917C12E2A53B384BB0311946B3",
+    "pytest-postgres.xml": "DFA879D58BD6F0B7D27448441A1503F8E2786030C16B9635815BBF0369F5D283",
+    "pytest-timings.json": "A6F0EFF60E7983B24A64938A9DE6201C404DD757C835D08B434F1684BBA2E7D1",
+    "runner-timings.json": "AED4C2CBA73D848FF8AE45B5CE5B3F9BAEC62305D6321CCD126E8B8F7A9EE215"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Focused diagnostic only; not the complete Python/PostgreSQL suite or release qualification.", "Does not establish indefinite operation, HA, multi-worker operation or hosted providers.", "No production code changed; this is backend qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2495.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
