@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2571",
+  "date": "2026-11-30",
+  "status": "PASS_EXTERNAL_S3_COMPATIBLE_DOCKER_DIAGNOSTIC",
+  "candidate_sha": "30e065482fc6e30955bd8da3392afdf29e50d80d",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Filtered Docker provider qualification for the real S3 JSON connector round trip and retry against isolated Floci/S3-compatible service, using a digest-pinned image built from the candidate checkout.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2571-docker-s3-current-20261130 -TestFilter 's3_json'",
+  "result": {"pytest": "1 passed, 26 deselected, 0 failed", "selected_case": "tests.integration.test_s3_json_connector_real::test_s3_json_sink_put_read_and_retry_round_trip", "duration_seconds": 2.43, "provider": "Floci S3-compatible isolated service", "cleanup": "PASS; Floci project and digest-pinned temporary Ronin image removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2571-docker-s3-current-20261130",
+  "evidence_sha256": {"docker-cleanup.json": "B72710796310365AE57F733E8FB20EE6A52712E16610F39C552CE73A1E867984", "docker-pytest-output.log": "05C619FD56A6D002EEF1771F6AD9DA2C08276128F56A0B6A3D4A7942673943B2", "docker-qualification.log": "131115B88CAE1F40AE86FD5AFBD81AA5C7885ACD2DE78DBB8680626896796837", "floci-s3-qualification.log": "C32F400CEF9893CA67B184FCBDA8751BD7A7A43670C7FC8098FBCDB346214642", "v01-acceptance.xml": "8FF3213DDB911FB83B72A3122BFED421D4F382A2D9899DE25FCF0C8B525D69B3"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Floci is an isolated S3-compatible emulator, not a hosted production provider; this is a filtered diagnostic and not the full Docker gate.", "No production code or persistent external resource was created; the temporary image and Floci resources were cleaned.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2570."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
