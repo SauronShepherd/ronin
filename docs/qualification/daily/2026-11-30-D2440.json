@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2440","date":"2026-11-30","status":"PASS_LIVE_BACKPRESSURE_4096_CURRENT_CANDIDATE",
+  "candidate_sha":"cdbb4612d9e9e1f8094b1185cd1371bbacea906d","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live sustained-backpressure diagnostic with 4096 configured records, PostgreSQL, Kafka, Ronin API and Docker worker.",
+  "command":"docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2440-backpressure-20261130 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2440-live-backpressure-4096-current-20261130 -StorageBackend postgres -WorkerImage ronin:qualification-d2440-backpressure-20261130 -TestGrep \"live streaming sustained backpressure\" -BackpressureRecords 4096 -BackpressureTimeoutSeconds 600 -RequestTimeoutSeconds 240",
+  "result":{"playwright":"1 passed, 0 skipped, 0 failed","configured_records":4096,"api_traffic":"12/12 events correlated and OK","unexpected_failures":"0 authorization gaps, 0 server/network errors","cleanup":"PASS; PostgreSQL, Kafka, volume, network, processes and qualification image removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2440-live-backpressure-4096-current-20261130",
+  "image":"ronin@sha256:6be309bcd1ab806eb4bd86e594f4b8518b32a9ee586268d867ebb465db7ad1e7",
+  "evidence_sha256":{"qualification-summary.json":"9A9E761DE714EF3AD0DFF16F3B0D16C97CCE15303DE087274BB0FC7A12984467","live-api-traffic.json":"CDF34B50DD65150A61C1013964EDE689BF61839DF754FD0AC68E9CB15BE71074","browser-live.xml":"957E1DE288305C449E60F7BD29A7C5717A0AD9B9B31E35DF75E445333EE099F0","browser-live.log":"F726B31BA55E721B81621DDB3623436BF4CF27BA99942260C7314CB28E5369F9"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded backpressure does not certify indefinite operation, complete HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2439.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
