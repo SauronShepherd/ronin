@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2573",
+  "date": "2026-11-30",
+  "status": "PASS_QUALIFICATION_RUNNER_ENVIRONMENT_SANITIZATION",
+  "candidate_sha": "f9ef462a7d27c46c412658fd5027e1f00d8d8eaa",
+  "implementation_commit_sha": "f9ef462a7d27c46c412658fd5027e1f00d8d8eaa",
+  "production_change": false,
+  "scope": "Docker and live qualification runners now invoke the centralized GIT_CONFIG_* sanitizer before qualification; the static runner contract was extended and tested under injected Git configuration variables.",
+  "command": "PowerShell: inject GIT_CONFIG, GIT_CONFIG_PARAMETERS, GIT_CONFIG_COUNT, GIT_CONFIG_KEY_0, GIT_CONFIG_VALUE_0, GIT_CONFIG_SYSTEM and GIT_CONFIG_GLOBAL; python -m pytest tests/test_docker_qualification_contract.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2573-runner-sanitization-20261130.xml",
+  "result": {"pytest": "27 passed, 0 failed", "duration_seconds": 0.72, "cleanup": "PASS; injected process variables removed; no external resources created"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2573-runner-sanitization-20261130",
+  "evidence_sha256": {"pytest.xml": "51F3E942031D0E7113959B27671E66C689A8BFE65CC15174BE3B36D8160EC121", "pytest.log": "5DDB3D3A3E5BF68AFB606F4EAA8A65BE9EFCC5D47FF444FF010FB0F43E9C1D98"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Tooling contract evidence only; it does not certify complete P11, hosted providers, indefinite operation, HA/multi-worker topology or release readiness.", "No production application code, external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2572."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
