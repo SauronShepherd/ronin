@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2552",
+  "date": "2026-11-30",
+  "status": "PASS_CATALOG_DISCOVERY_CURRENT_CANDIDATE",
+  "candidate_sha": "25da3a2c835de94115295c247c35aef7e19f9a22",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local catalog/discovery qualification covering asset families, connection/environment diagnostics, ownership, plugin event boundaries, search, discovery pages, glossary and catalog subgraph.",
+  "command": "python -m pytest tests/test_catalog_asset_families.py tests/test_catalog_diagnostics_connection_environment_survivor_boundaries.py tests/test_catalog_ownership.py tests/test_catalog_plugin_event_boundaries.py tests/test_catalog_search.py tests/test_discovery_pages.py tests/test_glossary.py tests/test_bundle_catalog_subgraph.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2552-catalog-current-20261130\\pytest.xml",
+  "result": {"pytest": "113 passed, 0 failed, 0 skipped", "duration_seconds": 9.47, "cleanup": "PASS; no external resources created"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2552-catalog-current-20261130",
+  "evidence_sha256": {"pytest.xml": "0C50B4D081545AF45FF056C27EF42C17145613F066FC67F7CD80DCFDFA4445FC", "pytest.log": "45E4F3A1B6AECDCB915C83A79213CA3AE8480B7E262A95E265E5CA6509EDCE36"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local bounded catalog/discovery qualification only; no hosted catalog, indefinite operation, HA/multi-worker topology or complete P11 was certified.", "No production code changed and no external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2551."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
