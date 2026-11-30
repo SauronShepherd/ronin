@@ -1,0 +1,21 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2610",
+  "status": "PASS_POSTGRES_ARTIFACT_RETENTION_BARRIER",
+  "candidate_sha": "707725908c3c1688e2360343b57c14fdfd770872",
+  "implementation_commit_sha": "707725908c3c1688e2360343b57c14fdfd770872",
+  "production_change": "none",
+  "command": "docker run --name ronin-d2610-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ronin -p 55432:5432 -d postgres:16-alpine; set RONIN_POSTGRES_TEST_DSN=postgresql://postgres:postgres@127.0.0.1:55432/ronin; python -m pytest -q tests/integration/test_postgres_artifact_retention_barrier.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2610-retention-direct-run-20261130\\pytest.xml; docker rm -f ronin-d2610-postgres",
+  "result": {"selected_tests": 3, "passed": 3, "skipped": 0, "failed": 0, "postgres": "16-alpine ready", "cleanup": "PASS", "elapsed_seconds": 4.10},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2610-retention-direct-run-20261130",
+  "evidence_hashes": {
+    "cleanup.log": "D622FAD65FC17F42F31D596AD02C9739F6EB3C274A79911200A5ADD8A7B97C06",
+    "postgres.log": "8B92D97C35AF4A2EF1381C2D1F8108BAA30EB56113DCAF705923292C4732FD81",
+    "pytest.log": "AFAEDF9A668AF916F3CF6221D5548106F52008A287D27C35870E0AA7438DCA6C",
+    "pytest.xml": "80AD4ED0285F4A0E99869160C92915CE5AF8DBB3A3D2065A544A06A7A3809677",
+    "runner-summary.json": "08EDB5486D50F725F95FED0A548EAC2438ED9B5ECC6876C270AF3C136C579E8D"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["This is a bounded local PostgreSQL recovery/retention qualification; it does not certify hosted PostgreSQL, HA, indefinite operation, complete P11 or release.", "Two preliminary Docker-filter attempts selected 0 tests because the runner does not collect this integration module; those attempts had cleanup PASS and are not counted as evidence.", "No historical evidence is reattributed."]
+}
