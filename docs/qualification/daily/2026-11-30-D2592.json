@@ -1,0 +1,36 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2592",
+  "date": "2026-11-30",
+  "status": "PASS_SPARK_CONNECT_PROVIDER_DIAGNOSTIC",
+  "candidate_sha": "3b4cd6cb527f33574135ee197f9bdddb5ebaa302",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused real-service Spark Connect qualification with digest-pinned Apache Spark 4.2.0 and the locked PySpark client, exercising the external data-engineering smoke test.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_spark_connect_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2592-spark-connect-provider-current-20261130",
+  "result": {
+    "pytest": "1 passed, 0 skipped, 0 failed (2 deselected)",
+    "elapsed_seconds": 72.312,
+    "service": "Apache Spark 4.2.0 Connect server ready on loopback",
+    "client": "PySpark client 4.2.0",
+    "cleanup": "PASS; Spark Connect container and owned resources removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2592-spark-connect-provider-current-20261130",
+  "image_digest": "sha256:84a4eedb1abcf36a90808d5a1310e3e910b78c85d85aaa1599e31af5f862ed59",
+  "evidence_sha256": {
+    "pyspark-client-install.json": "04EA59F524787A12685DCA8FB1C6A8B052F8CB1F17B27C42B9B609BB0F028B97",
+    "pytest-timings.json": "F190B123D0532B7490238E4E921811CA5DF6303602F59C1926B3450630406387",
+    "qualification.json": "4BF9D702B04233B4892423305DE4C2C226A7DD496CF47B43AEBCC3C8A84AB7C0",
+    "qualification.log": "E017B6F3FEE2E473EB7DF7FD2662F4DA5F2B20C1703535EFD12F3948CCD31923",
+    "spark-container.log": "67F2E91ECFE0F80C0FF3320C5D43CA9C6035A5A3DD7A8689D83D972C24297E9C",
+    "spark-junit.xml": "B99CB7029B2AFBE3387EB55514A9F44EA4B6381DBE1A1475975318BEA32AD205"
+  },
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": [
+    "Local digest-pinned Spark Connect provider diagnostic only; it does not certify SDP/Spark hosted, external IAM, indefinite operation, complete P11 or release readiness.",
+    "No production application code or persistent external resource was created; the Spark Connect container and owned resources were removed.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2591."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
