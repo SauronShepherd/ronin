@@ -1,0 +1,21 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2619",
+  "status": "PASS_POSTGRES_JOBSTORE",
+  "candidate_sha": "ecc2cf6ae59c8262708198582ef08e1cb9e088b2",
+  "implementation_commit_sha": "ecc2cf6ae59c8262708198582ef08e1cb9e088b2",
+  "production_change": "none",
+  "command": "docker run --name ronin-d2619-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ronin -p 55441:5432 -d postgres:16-alpine; set RONIN_POSTGRES_TEST_DSN=postgresql://postgres:postgres@127.0.0.1:55441/ronin; python -m pytest -q tests/integration/test_postgres_jobstore_real.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2619-jobstore-20261130\\pytest.xml; docker rm -f ronin-d2619-postgres",
+  "result": {"selected_tests": 2, "passed": 2, "skipped": 0, "failed": 0, "postgres": "16-alpine ready", "cleanup": "PASS", "elapsed_seconds": 1.68},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2619-jobstore-20261130",
+  "evidence_hashes": {
+    "cleanup.log": "723A7E051BA1EAB8D43FDC076FFBA80C5F8EDB11DAF55215E3370F8299E02E11",
+    "postgres.log": "A02CEB9C0AAB60091539AC03FCA111B81A0D68BEDD8C27A3B65F0B04562CA68B",
+    "pytest.log": "35AB95BAF09B5335341071C85CE2615368519110EAEF240E5749F66AE58519CC",
+    "pytest.xml": "0AA9E216D94612657810304433104DB99AE7752A6D2FE031DD3CBDC6DACE681E",
+    "runner-summary.json": "523BA0F232958FC9C2AA985C67550786A847B14D1CE44B45D71846418A0342EB"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["This is bounded local PostgreSQL jobstore evidence; it does not certify hosted PostgreSQL, HA, indefinite operation, complete P11 or release.", "No historical evidence is reattributed."]
+}
