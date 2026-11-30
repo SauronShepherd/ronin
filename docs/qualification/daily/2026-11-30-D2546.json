@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2546",
+  "date": "2026-11-30",
+  "status": "PASS_PUBLIC_API_CONTRACTS_CURRENT_CANDIDATE",
+  "candidate_sha": "03e4b66caa9a5070ab0c487feade5dd730bdb0c1",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local public API qualification covering CLI, OpenAPI snapshot, browser audit routes, execution backend, contract snapshots, backend configuration, route consistency, retention CLI, performance CLI and plugin CLI lock contracts.",
+  "command": "python -m pytest tests/test_cli.py tests/test_openapi_snapshot.py tests/test_browser_audit_routes.py tests/test_execution_backend.py tests/test_contract_snapshots.py tests/test_backend_configuration.py tests/test_route_consistency.py tests/test_artifact_retention_cli.py tests/test_performance_cli.py tests/test_plugin_cli_lock.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2546-api-contracts-current-20261130\\pytest.xml",
+  "result": {"pytest": "62 passed, 0 failed, 0 skipped", "duration_seconds": 24.75, "cleanup": "PASS; no external resources created"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2546-api-contracts-current-20261130",
+  "evidence_sha256": {"pytest.xml": "DC05C48E7CC4DDDECEF60BB0E35B8967E1B8F13339F0CACBE2A39D06F06544D8", "pytest.log": "0393074C7C1E3D2A1E71A0BFAE2CCEB0E34C4ACB18C57D652A0E65CF4643A661"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local bounded public API contract qualification only; no hosted deployment, browser fleet, indefinite operation, HA/multi-worker topology or complete P11 was certified.", "No production code changed and no external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2545."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
