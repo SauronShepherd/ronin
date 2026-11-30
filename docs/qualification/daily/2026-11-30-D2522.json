@@ -1,0 +1,45 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2522",
+  "date": "2026-11-30",
+  "status": "PASS_PUBLIC_V1_CONTRACT_CURRENT_CANDIDATE",
+  "candidate_sha": "e733c7eba7bdaddb8212096b38411058562fc06c",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused public-v1 contract qualification covering capability matrix family IDs/release scope, shared observed SHA ledgers, fail-closed status divergence checks, base-SHA PR status behavior, public import smoke and clean-room plugin testkit packaging.",
+  "command": "python -m pytest tests/test_public_capability_matrix.py tests/test_public_import_smoke.py tests/test_public_plugin_testkit_package.py tests/test_public_v1_status.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2522-public-v1-contract-current-20261130\\pytest.xml",
+  "result": {
+    "pytest": "10 passed, 0 failed, 0 skipped",
+    "duration_seconds": 0.541,
+    "cleanup": "PASS; no external resources created"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2522-public-v1-contract-current-20261130",
+  "evidence_sha256": {
+    "pytest.xml": "E10C24657448B73F6C7A32A89CBB4949ECF4FCBCE36DB5F5F7335F4A0541F9C1",
+    "pytest.log": "C1C6D53759AA2F69E2A404D778B4C279B93E213490EE9968206FCA6543A72ADF"
+  },
+  "progress_before": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "progress_after": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "limitations": [
+    "Public-v1 contract/documentation smoke only; it does not replace complete family qualification, live deployment, indefinite operation, HA/multi-worker, hosted providers, manual review or release approval.",
+    "No production code changed and no external service, container, image or cluster was created by this run.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2521."
+  ],
+  "status_constraints": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO"
+  }
+}
