@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2456","date":"2026-11-30","status":"PASS_POSTGRES_DATA_ENGINEERING_REVISION_INVENTORY_CURRENT_CANDIDATE",
+  "candidate_sha":"50db54b6891e0b3b1503ceb7d4e0e59fb12e4a8e","implementation_commit_sha":null,"production_change":false,
+  "scope":"Focused bounded PostgreSQL Data Engineering revision inventory diagnostic.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2456-postgres-data-engineering-revisions-20261130 -TestPath tests/integration/test_postgres_data_engineering_revisions_real.py -TestFilter test_postgres_revision_inventory_discovers_all_project_artifacts",
+  "result":{"pytest":"1/1 selected passed, 0 deselected, 0 failed","service":"isolated postgres:16.4-alpine","assertion":"revision inventory discovers all project artifacts","cleanup":"PASS; isolated PostgreSQL container and volumes removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2456-postgres-data-engineering-revisions-20261130",
+  "evidence_sha256":{"pytest-output.log":"09699BCA679E8956FCF8E5BAD9909C490DE9E5F4ED698DC7C5BDCDA8F5190B5A","pytest-postgres.log":"7523BD9FBDE4498A3D393BF1AB018FF179E42CF105508A8CCC6212BBF122D0B3","pytest-postgres.xml":"28E1E8AE110D64009C0F1B4873699D7806CA32C7033B58BA14C5A87329986B89","pytest-timings.json":"EE24F9D13C063DB64548C349E156903DBB38C02486FA6405C3762EB1F1DF13C1","runner-timings.json":"B83B72B1610B023A1718E3C866690EF0380A80CB72CFAE3E84231B1B926291A8"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Focused inventory diagnostic only; does not certify revision mutation/rollback, all Data Engineering journeys, indefinite operation, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2455.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
