@@ -1,0 +1,34 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2476",
+  "date": "2026-11-30",
+  "status": "PASS_LIVE_TWO_PARTITION_BACKLOG_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha": "b7514cd0a7757c7f29473073ef7af1d094e1cbf9",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live two-partition streaming backlog drain with PostgreSQL backend and Redpanda broker.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2476-live-two-partition-backlog-current-20261130 -StorageBackend postgres -TestGrep 'live streaming drains a two-partition backlog' -RequestTimeoutSeconds 240",
+  "result": {
+    "playwright": "1/1 passed, 0 skipped, 0 case failures",
+    "api_traffic": "38/38 events correlated and OK",
+    "unexpected_failures": "0 authorization gaps, server errors or network errors",
+    "assertion": "two-partition backlog drains in bounded micro-batches",
+    "cleanup": "PASS; PostgreSQL, broker, volume and compose network removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2476-live-two-partition-backlog-current-20261130",
+  "evidence_sha256": {
+    "browser-live.log": "573A88EBD32139A5C2C235593ED38C744F0A435507F6DCBB6702DB46CBCB4552",
+    "browser-live.xml": "D8C46DDD4F5B8E5B0A62447384FBAF52A53FC12CB1B7C50D52A43F53EE2674B4",
+    "live-api-traffic.json": "87650BED2D034A804235E4A1AE8D325764907A506DEA7FD205E7C5D4CDF8DC90",
+    "live-python-freeze.txt": "1C93EFFFE87F63A04685AE15FE901D4EA08935F69E557CC05D9955EE5D292752",
+    "live-server.stderr.log": "8D3A98801A37CD9FC7D85FC176E48AFB7FE83AF807844847BB7A4CD952602C59",
+    "live-server.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "qualification-summary.json": "1E58134C35168E3EBB7D5BBAD268981904A46EA7476F44440C4EC159373E0DB4",
+    "web-test-dependency-cache.json": "8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded run only; does not establish indefinite operation or HA.", "Does not qualify hosted providers, complete P11, or release readiness.", "No production code changed; this is runtime qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2475.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
