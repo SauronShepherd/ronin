@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2464","date":"2026-11-30","status":"PASS_POSTGRES_SCHEDULER_LEADERSHIP_FENCING_CURRENT_CANDIDATE",
+  "candidate_sha":"2b9b647fb166f67f3fb12f7e2d57f1a67a6cfde5","implementation_commit_sha":null,"production_change":false,
+  "scope":"Focused bounded PostgreSQL scheduler leadership and task-lease recovery diagnostic.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2464-postgres-scheduler-leadership-fencing-20261130 -TestPath tests/integration/test_postgres_workflow_store_real.py -TestFilter test_postgres_scheduler_attempt_leases_fence_workers_and_reclaim_expiry or test_postgres_scheduler_leadership_is_generation_fenced_and_persistent",
+  "result":{"pytest":"2/2 selected passed, 19 deselected, 0 failed","service":"isolated postgres:16.4-alpine","assertions":["leadership is generation-fenced and persistent","attempt leases fence workers and reclaim expiry"],"cleanup":"PASS; isolated PostgreSQL container and volumes removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2464-postgres-scheduler-leadership-fencing-20261130",
+  "evidence_sha256":{"pytest-output.log":"36E5526B6C77B78349E4CEEB241DC42F857707B72126F87E68A82EDBE2705AA3","pytest-postgres.log":"A90E12F7A3B7CE3456937E2B5D54FAA3B7E0653792B2AA87A8877E45EE4B6CDE","pytest-postgres.xml":"E476D2BDE1312FCA43CC8BA8E3A0EF848777FA9B3E96186310D073A3C0D2E0F4","pytest-timings.json":"3DC6DF7D3213BA1BE856733E5E409489706E5EF23FFCDADF2F34E35374A32ADE","runner-timings.json":"C7BEA919A23252BB155D4045F789DDDC5FEC4752D1543596D9DA8CE760D2A00E"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Focused scheduler recovery diagnostic only; does not certify multi-node HA, indefinite operation, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2463.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
