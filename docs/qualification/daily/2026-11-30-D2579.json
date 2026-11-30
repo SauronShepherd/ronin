@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2579",
+  "date": "2026-11-30",
+  "status": "PASS_FULL_PYTHON_SUITE_SANITIZED_CURRENT",
+  "candidate_sha": "dd6fb910a18eb6fd195a2f7fb6d205e87ffb5dcf",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Complete Python test suite on the current candidate with inherited GIT_CONFIG_* variables removed, validating the runner hardening against the full local test surface.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; python -m pytest tests -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2579-full-python-sanitized-current-20261130\\pytest.xml",
+  "result": {"pytest": "4621 passed, 90 skipped, 0 failed", "duration_seconds": 716.97, "cleanup": "PASS; no external resources created", "skip_summary": "platform/service-gated skips only; includes symlink, POSIX watcher, PostgreSQL/Trino/S3/SDP/Spark external qualification skips"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2579-full-python-sanitized-current-20261130",
+  "evidence_sha256": {"pytest.xml": "E8373B3D4C8A94C2A58B9F376C19AB81C6542791871908515D850DAF93710204", "pytest.log": "6E477AD943DDD750E1FEB46F1B5A33B56A970546753B3D67F912AD388BF2AEDE"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local Python suite only; 90 explicit skips remain and this does not certify hosted providers, complete P11, indefinite operation, HA/multi-worker operation or release readiness.", "No production application code, external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2578."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
