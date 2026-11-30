@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2445","date":"2026-11-30","status":"PASS_LIVE_SUPERVISED_DRAIN_IDLE_CURRENT_CANDIDATE",
+  "candidate_sha":"6baaebdd63ab76ebcf4f0e3b29e214575fb27242","implementation_commit_sha":null,"production_change":false,
+  "scope":"Dedicated bounded live supervised drain-to-idle diagnostic with durable checkpoint, PostgreSQL, Kafka, Ronin API and Docker worker.",
+  "command":"docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2445-supervised-drain-20261130 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2445-live-supervised-drain-current-20261130 -StorageBackend postgres -WorkerImage ronin:qualification-d2445-supervised-drain-20261130 -TestGrep \"live streaming supervised drain stops at idle\" -RequestTimeoutSeconds 240",
+  "result":{"playwright":"1 passed, 0 skipped, 0 failed","api_traffic":"5/5 events correlated; 4 OK and 1 expected idle-transition WARN","unexpected_failures":"0 authorization gaps, 0 server/network errors","cleanup":"PASS; PostgreSQL, Kafka, volume, network, processes and qualification image removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2445-live-supervised-drain-current-20261130",
+  "image":"ronin@sha256:5137513ffe0b01c44914cfcbbbb14aec09a48bcdc5b79f15a3b086c58e7b5977",
+  "evidence_sha256":{"qualification-summary.json":"1F1373EB4DB5E9DEE931059E7629AF6FE460C7AD76F5750D077670CE7464239D","live-api-traffic.json":"8F9C7EF7FFD7EB41ADB42AC7B0F2C6F0DEC5B701CDE3D46EE15A0E8F6CFB25AA","browser-live.xml":"5AE12FFC856AE9D533A7402824DFC00E1A4091E168F75C3DCBDF234F44A01628","browser-live.log":"8ABAB141DE0BCA452950468C20573B41B87D1D1297074B2B2EA695818539CF9A"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded supervised drain does not certify indefinite operation, complete HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2444.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
