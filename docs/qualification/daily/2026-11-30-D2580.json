@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2580",
+  "date": "2026-11-30",
+  "status": "PASS_POSTGRES_STREAMING_CHECKPOINT_DIAGNOSTIC",
+  "candidate_sha": "8a1da687b4ca7e1a5daec7d51c56509b7bf9cc8f",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Filtered real PostgreSQL qualification of streaming checkpoint/table durability and concurrency contracts on an isolated PostgreSQL 16.4 service.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2580-postgres-streaming-checkpoint-20261130 -TestPath tests/integration/test_postgres_streaming_checkpoint_real.py",
+  "result": {"pytest": "7 passed, 0 skipped, 0 failed", "pytest_seconds": 2.39, "total_runner_seconds": 9.987, "cleanup": "PASS; isolated PostgreSQL container and volumes removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2580-postgres-streaming-checkpoint-20261130",
+  "evidence_sha256": {"pytest-postgres.xml": "02CB846CEF664A62A704D346216661792D8FABA969F6601872620E7906F28E14", "pytest-output.log": "2FB99AACE0DD7F3935B7253CD55EF58F71A0216641107D3F31220874EE8F660B", "pytest-postgres.log": "7A4CFF6F6D950826D61CB238E0732DA26092C99DCB6FB86ED4AA03F6BC320FF1", "pytest-timings.json": "D3A1161C255006C1712D234EB8A8D0B8B36E003DF541BCBDFA9445025AA65B81", "runner-timings.json": "6F51F16CD5F6924E326A7CEBF03117A9C4201ED58C5D33EB10D6E39E7EBFB3D7"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Filtered PostgreSQL diagnostic only; it does not certify live broker HA, complete P11, hosted providers, indefinite operation, multi-worker operation or release readiness.", "No production application code or persistent external resource was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2579."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
