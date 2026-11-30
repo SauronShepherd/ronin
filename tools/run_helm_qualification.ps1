@@ -127,17 +127,17 @@ if ($strictReceipt.strict_success -ne $true -or $strictReceipt.passed -ne 15 -or
     $strictReceipt.errors -ne 0 -or $strictReceipt.xfailed -ne 0) {
     throw "Docker evidence does not contain strict v0.1 acceptance 15/15 without skips or failures."
 }
-$dockerImageId = $dockerAcceptance.Groups[1].Value
+$dockerImageRef = $dockerAcceptance.Groups[1].Value
 $imageTagSeparator = $ImageRef.LastIndexOf(":")
 $imagePathSeparator = $ImageRef.LastIndexOf("/")
 if ($imageTagSeparator -le $imagePathSeparator -or $ImageRef.Contains("@")) {
     throw "ImageRef must include an explicit tag (digest-only references are not accepted)."
 }
-$imageId = (docker image inspect $ImageRef --format "{{.Id}}").Trim()
-if ($LASTEXITCODE -ne 0 -or $imageId -notmatch "^sha256:[0-9a-f]{64}$") {
+$imageId = (docker image inspect $ImageRef --format "{{index .RepoDigests 0}}").Trim()
+if ($LASTEXITCODE -ne 0 -or $imageId -notmatch "^[^@\s]+@sha256:[0-9a-f]{64}$") {
     throw "The supplied Ronin image is missing or does not resolve to an immutable ID: $ImageRef"
 }
-if ($imageId -ne $dockerImageId) {
+if ($imageId -ne $dockerImageRef) {
     throw "Supplied Ronin image ID does not match the full Docker acceptance evidence."
 }
 if (Select-String -Path (Join-Path $repoRoot "deploy\helm\ronin\values.yaml"), (Join-Path $repoRoot "deploy\helm\ronin\values.schema.json") -Pattern "multiUser" -Quiet) {
