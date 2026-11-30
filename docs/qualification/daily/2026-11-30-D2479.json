@@ -1,0 +1,35 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2479",
+  "date": "2026-11-30",
+  "status": "PASS_DOCKER_FULL_CURRENT_CANDIDATE",
+  "candidate_sha": "d9244d76ca07a729d54061e673014598511d6a69",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Full Docker acceptance with real worker/runtime, PostgreSQL, Floci S3, Azurite Azure Blob, appliance backup/restore and strict v0.1 journeys.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2479-docker-full-current-20261130",
+  "result": {
+    "docker_integration": "27 passed, 0 skipped, 0 failed",
+    "strict_v01": "15 passed, 0 skipped, 0 failed; strict_success=true",
+    "image": "ronin@sha256:3732a3a05e8b4ca14bdc2aacc81fc3847cc3467c096ecf1cb8812ec97b3c52a8",
+    "providers": "PostgreSQL + Docker worker, Floci/S3 and Azurite/Azure",
+    "cleanup": "PASS; containers, networks, volumes and owned Ronin image removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2479-docker-full-current-20261130",
+  "evidence_sha256": {
+    "azurite-qualification.log": "A0E8CD7787BF35C8D5E18935C78A6AB6D6561D8E273987930A1B041AF862CAAA",
+    "docker-cleanup.json": "56B428789CC87D49E2E117C4C89AAAF85D36B672F1F1C4F96A3F7532DFCA735E",
+    "docker-pytest-output.log": "54A600385A173900E0F488B8955FDDED3677559BFE8CBA1E9942BCF31D4F1B31",
+    "docker-qualification.log": "8205ED1D4A3510615EC5ADE269F5DFB16461DD6586894A54896421E31D29A1ED",
+    "floci-s3-qualification.log": "C0A43825CA53D8351E4D0D91BADD3CB6702465FB03F4A5A6D7E60C7CB3E817E4",
+    "postgres-qualification.log": "72CD750BB555CB567E4E818772831A6623A5FB42D5F26E941DB95CF87574FFDF",
+    "qualification-summary.json": "7928E50FCE7725AE7D028C45029FCA4933EB2B7D75D59633DBAFA3799839DA3C",
+    "v01-acceptance-strict.json": "5DA1B46C5A62AB1F23A067BC5ECB3B5CB60CC79D770F5E515E6821346C7A9B2C",
+    "v01-acceptance.xml": "9FD3B02F1B602AAC5CAE7ED6A90AC852D1CFB4C16E3C1428953D966DB74BE348"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["This is bounded local Docker acceptance, not indefinite production operation or HA.", "Provider runs use local Floci/Azurite emulators; they do not certify hosted provider IAM or production services.", "No production code changed; this is qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2478.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
