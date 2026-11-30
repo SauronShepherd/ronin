@@ -1,0 +1,19 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2560",
+  "date": "2026-11-30",
+  "status": "PASS_FULL_PYTHON_GIT_SANITIZED_CURRENT_CANDIDATE",
+  "candidate_sha": "796d414a74b68ce0d76bd70457ff70427187916d",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Full repository Python test execution with process-local GIT_CONFIG_* variables removed to eliminate Codex credential configuration interference.",
+  "command": "PowerShell: remove Env:GIT_CONFIG* for this process; python -m pytest tests -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2560-full-python-sanitized-20261130\\pytest.xml",
+  "result": {"pytest": "4620 passed, 90 skipped, 0 failed, 1 warning", "duration_seconds": 785.55, "cleanup": "PASS; no external resources created", "warning": "PytestUnraisableExceptionWarning from a Windows asyncio proactor transport in tests/test_worker_runtime.py"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2560-full-python-sanitized-20261130",
+  "evidence_sha256": {"pytest.xml": "0473D519C12B3D1E0526AAB614BD6E796FB1BDFF47671E3233310C10CEB22767", "pytest.log": "923E13FD722876025EE187F093E7982B05DFD3DDFF89BBE1802D0D22BF593E17"},
+  "comparison": {"D2556_original_environment": "4604 passed, 90 skipped, 16 failed, 1 warning", "D2560_sanitized_environment": "4620 passed, 90 skipped, 0 failed, 1 warning", "interpretation": "All 16 D2556 failures disappear under controlled Git environment; this confirms environmental interference but does not close hosted/provider skips or the Windows asyncio warning."},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["The PASS applies to the full Python suite only under the explicitly controlled Git environment; 90 skips remain for unconfigured hosted/external providers, Docker/e2e opt-in and platform capabilities, and one Windows asyncio warning remains.", "No production code changed and no historical evidence D83-D2559 was reattributed.", "This does not by itself authorize P11, P13 or release status changes."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
