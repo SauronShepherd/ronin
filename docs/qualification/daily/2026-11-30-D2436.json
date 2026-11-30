@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2436","date":"2026-11-30","status":"PASS_DOCKER_FULL_CURRENT_CANDIDATE",
+  "candidate_sha":"afbd4b0d41791f97c26f27301f065dfcbd69ba17","implementation_commit_sha":null,"production_change":false,
+  "scope":"Full reproducible Docker acceptance and strict v0.1 qualification on the current main candidate after the focused D2435 cleanup diagnosis.",
+  "command":"pwsh -NoProfile -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2436-docker-full-current-20261130 -KeepImage",
+  "result":{"pytest":"27 passed, 0 skipped, 0 failed","strict":"15 passed, 0 skipped, 0 failed","cleanup":"PASS; temporary resources cleaned; image intentionally retained for Helm"},
+  "image":"ronin@sha256:f2dc67eaa5ac48a7686ab792b97f1dd93e2cf831913d65f41700c6449a6abcea",
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2436-docker-full-current-20261130",
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Docker qualification is not Helm/kind qualification; Helm remains pending.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2435.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
