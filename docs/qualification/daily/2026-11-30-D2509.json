@@ -1,0 +1,45 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2509",
+  "date": "2026-11-30",
+  "status": "PASS_UI_API_ROUTE_CONTRACT_CURRENT_CANDIDATE",
+  "candidate_sha": "b716222798aef40bf75e112ec216d8fb884a193e",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused bounded UI/API contract qualification covering project authoring submit binding, connection persistence contract, route smoke selectors, public OpenAPI snapshot freshness and reviewed scopes/budgets/checkpoint policies across semantic, catalog, ML, streaming and QueryFlux surfaces.",
+  "command": "python -m pytest tests/test_live_ui_contract.py tests/test_project_ui_contract.py tests/test_browser_audit_routes.py tests/test_openapi_snapshot.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2509-ui-api-contract-current-20261130\\pytest.xml",
+  "result": {
+    "pytest": "16 passed, 0 failed, 0 skipped",
+    "duration_seconds": 0.582,
+    "cleanup": "PASS; no external resources created"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2509-ui-api-contract-current-20261130",
+  "evidence_sha256": {
+    "pytest.xml": "27C2C8D24ACAA5339B30911AF0C1568137FCD65685F2E934F8A2406EB945ED1A",
+    "pytest.log": "B1290EB6FCB25FBA2D6DFE1AEE2EFE9A44C1C4F68350E2AFA563B42184CD4CA6"
+  },
+  "progress_before": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "progress_after": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "limitations": [
+    "Bounded local UI/API contract qualification only; it does not replace live browser/API, hosted deployment, indefinite operation, HA/multi-worker, manual visual review, or complete P11 evidence.",
+    "No production code changed and no external service, container, image or cluster was created by this run.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2508."
+  ],
+  "status_constraints": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO"
+  }
+}
