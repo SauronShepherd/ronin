@@ -1,0 +1,11 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2435","date":"2026-11-30","status":"PASS_DOCKER_ISOLATION_FILTERED_CURRENT_CANDIDATE",
+  "candidate_sha":"9a2bfd85b9222848fd9ab4fa55b516e3a724d583","implementation_commit_sha":null,"production_change":false,
+  "scope":"Focused reproduction of the D2434 Docker isolation/cancellation cleanup failure.",
+  "command":"pwsh -NoProfile -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2435-docker-isolation-current-20261130 -TestFilter test_real_docker_isolation_limits_usage_and_cleanup",
+  "result":{"pytest":"1 passed, 26 deselected, 0 failed","cleanup":"PASS; image and fixtures removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2435-docker-isolation-current-20261130",
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Filtered diagnostic only; full Docker 27/27 and strict 15/15 must be repeated before Helm."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2434.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
