@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2475","date":"2026-11-30","status":"PASS_LIVE_MAX_RECORD_CAP_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha":"4550214190e67d4c38ce3b59dc103fe6910dede3","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live maximum-record-cap diagnostic with checkpoint resume and PostgreSQL backend.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2475-live-max-record-cap-current-20261130 -StorageBackend postgres -TestGrep live streaming max-record cap -RequestTimeoutSeconds 240",
+  "result":{"playwright":"1/1 passed, 0 skipped, 0 case failures","api_traffic":"8 events correlated; 7 OK and 1 expected WARN","unexpected_failures":"0 authorization gaps, server errors or network errors","assertion":"maximum record cap resumes durable checkpoint without replay","cleanup":"PASS; PostgreSQL, broker, volume and compose network removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2475-live-max-record-cap-current-20261130",
+  "evidence_sha256":{"browser-live.log":"20D77A2193257AC177DA08145F7960F35170F9DCCF5D9E8A832B3511F27A107C","browser-live.xml":"BBBBAC53ACFEC222B3561FEB17196F841369264B52BFEE044291F6F4C8D147FB","live-api-traffic.json":"D1CF95A889A5FF68979E91390B6DD561CD63849C179B4F93BEB07AB0ECDA7A73","live-python-freeze.txt":"13314B531FE2BCA37EB57CA9C61BDB392AA938FA2A09D0A7AC772F6816F26E67","live-server.stderr.log":"D56DC1F59716CE06C4F0E3A747308CE992B3C4D0AF9D52BF7E094B04B8DDD90A","live-server.stdout.log":"E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855","qualification-summary.json":"7CC1B5F79BE79F2CCD00C9AAAC8F2EC66A2D4E4F34731F00480192DB75614DD4","web-test-dependency-cache.json":"8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded max-record-cap run only; one expected WARN is retained explicitly; does not certify indefinite operation, HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2474.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
