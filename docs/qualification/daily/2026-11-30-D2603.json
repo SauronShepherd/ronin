@@ -1,0 +1,23 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2603",
+  "status": "PASS_FULL_PYTHON_GIT_ENV_CLEAN",
+  "candidate_sha": "3fb20eccc27a4b43f7a446a7fae766f3642b3a90",
+  "implementation_commit_sha": "3fb20eccc27a4b43f7a446a7fae766f3642b3a90",
+  "production_change": "none",
+  "command": "remove inherited GIT_CONFIG* variables; python -m pytest -q --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2603-full-python-git-clean-20261130\\pytest.xml",
+  "result": {"passed": 4713, "skipped": 90, "failed": 0, "elapsed_seconds": 972.48},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2603-full-python-git-clean-20261130",
+  "evidence_hashes": {
+    "pytest.log": "6E8C2F9AC51E1652777C39A48441D28CC1AAB2F86F820A40C0D7F8FD07AA69C1",
+    "pytest.xml": "037A522346562E4D35CB95C7196566500E82024A36103A8DCE79B29635D0FA90",
+    "runner-summary.json": "7BE8BB16B1113247ECC778666D189C0CE0577BB5E810345E7D6555CB7B218487"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "90 opt-in/platform skips remain explicitly unqualified, including real PostgreSQL, Docker, hosted-provider and SDP lanes.",
+    "This bounded local suite does not complete P11 or release approval.",
+    "No historical evidence is reattributed."
+  ]
+}
