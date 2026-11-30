@@ -1,0 +1,38 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2595",
+  "date": "2026-11-30",
+  "status": "PASS_DOCKER_FULL_CURRENT_CANDIDATE",
+  "candidate_sha": "95d410c625ac2743cf5a2dd101583e360c3a2568",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Full Docker qualification of the current clean candidate with real PostgreSQL, Docker worker/runtime, Floci S3-compatible provider, Azurite Azure Blob-compatible provider and strict v0.1 acceptance.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_docker_qualification.ps1 -ImageTag ronin:qualification-d2595-full -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2595-docker-full-current-20261130",
+  "result": {
+    "integration_tests": "27 passed, 0 skipped, 0 failed in 192.26s",
+    "strict_v01": "15/15 live, 0 failed, 0 missing, 0 unexpected",
+    "fixtures": ["PostgreSQL", "Docker worker", "Floci/S3", "Azurite/Azure"],
+    "cleanup": "PASS; owned containers, projects, volumes/networks and Ronin image removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2595-docker-full-current-20261130",
+  "image_digest": "sha256:26d4de373547d36a7b9ee0aa773acb78a4d33007b7fb04d0ac15429aa6d9420c",
+  "evidence_sha256": {
+    "azurite-qualification.log": "C2AFE31AB21FF1FD9303C783413C69A8EEE8E0CFC387F2E644D5BE0593AEF2FF",
+    "docker-cleanup.json": "6D0E50D71CA994B09F566A687570063EBEFE7AE6E1B8DA63C6DD5CDE9876D2A5",
+    "docker-pytest-output.log": "1C9BFF5667A9F47D4ECCFCA6103D0A914BBC3EDA194C3E1954BFF70994F46755",
+    "docker-qualification.log": "8CC482B18E50DC9D5DD60136223935BAA60C681D04827C05FAF89D01C35E52C2",
+    "floci-s3-qualification.log": "E4B33E17A8B0E702942FC2BA8A57891DA27D9EC5EF568B77ECACE73EB8F3E2FA",
+    "postgres-qualification.log": "78CCDD39272CBD9BEB36E73D6C870BFA474009E9C11D720D0C804680A1249717",
+    "qualification-summary.json": "FAFBF18C1B9EFB9E418943538D3C02A2481FE71BFF7152A71B4CAFE1B45102AC",
+    "v01-acceptance-strict.json": "5DA1B46C5A62AB1F23A067BC5ECB3B5CB60CC79D770F5E515E6821346C7A9B2C",
+    "v01-acceptance.xml": "D1751BD4E912C263527CB85376B91A2671EFFFE9825E2C2A2CD13495D2F75F6B"
+  },
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": [
+    "Local Docker/provider-emulation qualification only; it does not certify hosted IAM, external cloud credentials, HA, indefinite operation, complete P11 or release readiness.",
+    "No production application code or persistent external resource was created; all owned fixtures and the temporary image were removed.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2594."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
