@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2530",
+  "date": "2026-11-30",
+  "status": "PASS_MIGRATION_CERTIFICATION_CURRENT_CANDIDATE",
+  "candidate_sha": "b1372c6426074e0603629c49d2167c0571b477b7",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local migration certification, inventory, profiles, registry, SQL, qualification, CLI validation, fixtures and vendor golden contracts.",
+  "command": "python -m pytest tests/test_migration_certification.py tests/test_migration_fixture_certification.py tests/test_migration_inventory.py tests/test_migration_profiles.py tests/test_migration_qualification.py tests/test_migration_registry.py tests/test_migration_sql.py tests/test_migration_validation_cli.py tests/test_migration_vendor_golden.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2530-migration-current-20261130\\pytest.xml",
+  "result": {"pytest": "39 passed, 0 failed, 0 skipped", "duration_seconds": 3.24, "cleanup": "PASS; no external resources created"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2530-migration-current-20261130",
+  "evidence_sha256": {"pytest.xml": "B258B1C0EFD9B906C004BBEC6316A46296CA02300FEBE09DA9A4342EA9072676", "pytest.log": "A2E1FC33B8F114A4D67D5E220C1B8EB4DE0268C55E737446F1D0635A85CFE89A"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local bounded qualification only; no hosted migration, external provider, indefinite operation, HA/multi-worker topology or complete P11 was certified.", "No production code changed and no external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2529."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
