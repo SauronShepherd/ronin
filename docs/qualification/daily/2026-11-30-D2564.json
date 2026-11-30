@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2564",
+  "date": "2026-11-30",
+  "status": "PASS_P11_STREAMING_CONTRACTS_CURRENT_CANDIDATE",
+  "candidate_sha": "3f932b4ba6aeec4808d0305bb1862bcee907f518",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused P11 streaming qualification covering scheduler bridge, stream tables, canonical bundles, contracts, health/lag, Kafka offsets/checkpoints, runtime recovery and event-time windows on the current candidate.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; python -m pytest tests/test_stream_scheduler_bridge.py tests/test_stream_table.py tests/test_streaming_bundle.py tests/test_streaming_contracts.py tests/test_streaming_health.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_windows.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2564-p11-streaming-current-20261130\\pytest.xml",
+  "result": {"pytest": "52 passed, 0 failed, 0 skipped", "duration_seconds": 25.35, "cleanup": "PASS; no external resources created"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2564-p11-streaming-current-20261130",
+  "evidence_sha256": {"pytest.xml": "5B5914B6D53E6D91D3B4EB41581D32F6A0A2AFDEA2A5DF332D5D17D77E986454", "pytest.log": "CA416C942368F0628569E7D557B29AACA6DB441BF9E6C6E0614C47AB327FF3CE"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Focused local contract/runtime qualification only; it does not certify complete P11, indefinite operation, HA/multi-worker topology, hosted providers or release readiness.", "No production code, external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2563."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
