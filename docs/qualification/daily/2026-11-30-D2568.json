@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2568",
+  "date": "2026-11-30",
+  "status": "PASS_P11_LIVE_RF3_MULTIBROKER_POSTGRES",
+  "candidate_sha": "b22d29b75ddaa96a0279f6092ee58b3bea9a3691",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live P11 multi-broker RF3 streaming qualification against real Ronin APIs with PostgreSQL and three Redpanda brokers, including failover, backlog, checkpoint, Parquet, backpressure and event-workflow journeys.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2568-live-rf3-postgres-20261130 -TestGrep 'streaming' -StorageBackend postgres -MultiBroker -RequestTimeoutSeconds 30",
+  "result": {"qualification": "PASS", "playwright": "11 passed, 0 skipped, 0 failed", "api_events": "217/217 correlated", "api_outcomes": "209 OK, 8 expected WARN", "duration_seconds": 232.4, "cleanup": "PASS; PostgreSQL, three brokers, network and volume removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2568-live-rf3-postgres-20261130",
+  "evidence_sha256": {"qualification-summary.json": "7363D734383BE2CB57B4BDBE81970B94E2749E86D4DC7F194C15A4BBAF2C6B7B", "live-api-traffic.json": "12FCE29EF0E38F38531EF0D1EB6F5909B6D4BB3F32540C518AF59E2FE11DE03B", "browser-live.xml": "9CC160273D5126BE1B13120FB30915AD2A27534F5A9832846EAA49A630E2EE59", "browser-live.log": "BA767FF8388EEADF658CD9FEA385FE83E4E65C1739EDFE0D2E6C8B3F397B2376", "live-server.stderr.log": "82DBB1BB87D133540B1BE160633F76E51F1FF1F31E5D53E8B70462BEB4762738"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Bounded three-broker RF3 qualification only; it does not prove indefinite operation, multi-worker operation, hosted provider certification, complete P11 or release readiness.", "No production code, external hosted service or persistent resource was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2567."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
