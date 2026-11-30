@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2461","date":"2026-11-30","status":"PASS_HTTP_JSON_REAL_CONNECTOR_FULL_FILE_CURRENT_CANDIDATE",
+  "candidate_sha":"09818bc9310ec72bd2c59a418ce07e0ea32bec9f","implementation_commit_sha":null,"production_change":false,
+  "scope":"Complete focused HTTP/JSON connector qualification against a real loopback service: all 8 cases.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2461-http-json-real-full-20261130 -TestPath tests/integration/test_http_json_connector_real.py",
+  "result":{"pytest":"8/8 selected passed, 0 skipped, 0 failed","service":"real loopback HTTP service with isolated PostgreSQL runner","coverage":"pagination/replay, page and byte limits, 503 retry, redirects, cross-origin rejection and repeated-next-url loop stop","cleanup":"PASS; isolated PostgreSQL container and volumes removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2461-http-json-real-full-20261130",
+  "evidence_sha256":{"pytest-output.log":"EF1FA751EB543B89E59D27C1246F043B5B5CD7B6839110EFAD6B4DC61EBA712C","pytest-postgres.log":"C5056D805B87F3CD99E5DACA602EA6EAF314581AD052759F6C6DBDDA0805AB06","pytest-postgres.xml":"7365E49FC1BB70B7BAEA79364F8844E9164E7B278C8EEF1EB61B3E94E569FE7F","pytest-timings.json":"C9E9E174B15D76BED50E4C7F257E0486B5900780F7A3D0E2D52C894D8C2AD92F","runner-timings.json":"50F4CA83D6A79AE83F19AA4197254A7DA8AED512032441251E398DC8921B4A64"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Loopback provider qualification only; does not certify hosted HTTP providers, indefinite operation, HA, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2460.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
