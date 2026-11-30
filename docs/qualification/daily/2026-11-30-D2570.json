@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2570",
+  "date": "2026-11-30",
+  "status": "PASS_P11_LIVE_SUPERVISOR_SOAK_120_POSTGRES",
+  "candidate_sha": "248cd8e757eab011ff41e0240dbb465224a65f53",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live P11 supervisor-soak diagnostic at 120 seconds against real Ronin APIs with PostgreSQL and a real single Redpanda broker.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2570-live-supervisor-soak-120-postgres-20261130 -TestGrep 'supervisor soak' -SupervisorSoakSeconds 120 -StorageBackend postgres -RequestTimeoutSeconds 30",
+  "result": {"qualification": "PASS", "playwright": "1 passed, 0 skipped, 0 failed", "api_events": "123/123 correlated", "api_outcomes": "123 OK, 0 errors", "soak_seconds": 120, "duration_seconds": 173.95, "cleanup": "PASS; PostgreSQL, broker, network and volume removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2570-live-supervisor-soak-120-postgres-20261130",
+  "evidence_sha256": {"qualification-summary.json": "B8E1B56F6FE89E1DED1092334AC9235C009608203A084ADEE0F4C16620E96F46", "live-api-traffic.json": "D7761A8FD0E1670AFC95B912EC9AB029C7C342EDE02F32703EB76B96FDCAE30C", "browser-live.xml": "7672353AA537E6E88D3C60C8C0B97731FF9C17035916E857533512B2B5146D26", "browser-live.log": "477565E56590C22898AD935147DCB375B674D547D8155E56565DF7A2AB8A79AB", "live-server.stderr.log": "45BEAE398939595E7B0BA1A28B138448B6CA4127D4862A6A670CBC5162C8DF9D"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Single-broker, bounded 120-second soak only; it does not prove indefinite operation, multi-worker operation, hosted provider certification, complete P11 or release readiness.", "No production code, external hosted service or persistent resource was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2569."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
