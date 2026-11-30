@@ -1,0 +1,34 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2486",
+  "date": "2026-11-30",
+  "status": "PASS_LIVE_STREAMING_BROAD_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha": "9a728b07dd14c58aca39dc094e31d7e66bc50fee",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Broad bounded live streaming selection against PostgreSQL and single Redpanda broker.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2486-live-streaming-postgres-current-20261130 -StorageBackend postgres -TestGrep 'streaming' -RequestTimeoutSeconds 420",
+  "result": {
+    "playwright": "11/12 passed, 1 intentional skip, 0 case failures",
+    "api_traffic": "222 events correlated; 211 OK, 8 expected WARN and 3 expected ERROR",
+    "unexpected_failures": "0 unexpected authorization gaps, server errors or network errors",
+    "coverage": "health, broker restart, RF3 companion selection, two-partition backlog, supervised drain, max-record cap, backpressure, Parquet reset/replay, 300-second soak, event workflow and byte boundaries",
+    "cleanup": "PASS; PostgreSQL, broker, volume and compose network removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2486-live-streaming-postgres-current-20261130",
+  "evidence_sha256": {
+    "browser-live.log": "4DD9FBD95D8E636452717D7E572D7D178A4FF766F5867461B3BF798CAE788977",
+    "browser-live.xml": "4E7A167BFC37CB6AF0E382B72226B099895F5AC77FBE4A3AC5B8CA139ED609D4",
+    "live-api-traffic.json": "7877989880FC9DC9114DE73E6C415B5B6E932B51C436362E82D8856D1EA41247",
+    "live-python-freeze.txt": "75D5C31647778912EF3F1E47BEE91487A6FC165B93BA3623F686C3C7AAE451D6",
+    "live-server.stderr.log": "CC1090DC2326AB25A74DA3DBEDDA84006569EBFD454D2253F966D0E0FD57ACBD",
+    "live-server.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "qualification-summary.json": "FAB274EB1ADA15053C38243F6971CEF742FCF9D51D585672265C18A43F6EAF4F",
+    "web-test-dependency-cache.json": "8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Broad filtered run is not a complete route-wide audit and includes one intentional multi-broker skip.", "Bounded local single-broker run; does not establish indefinite operation, HA or hosted providers.", "No production code changed; this is aggregate runtime qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2485.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
