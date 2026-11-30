@@ -1,0 +1,45 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2508",
+  "date": "2026-11-30",
+  "status": "PASS_RUNBOOK_EVIDENCE_SUPPLY_CHAIN_CURRENT_CANDIDATE",
+  "candidate_sha": "01a197180dbfaf0b89a50bd5203ab4a619b990eb",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused bounded operational qualification covering upgrade/failure runbook completeness, portable execution evidence identity and mappings, CycloneDX/Trivy supply-chain inventory binding, archive identity and boundary validation.",
+  "command": "python -m pytest tests/test_operations_runbooks.py tests/test_portable_evidence_contract.py tests/test_container_sbom.py tests/test_container_sbom_boundaries.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2508-runbooks-evidence-supply-chain-current-20261130\\pytest.xml",
+  "result": {
+    "pytest": "56 passed, 0 failed, 0 skipped",
+    "duration_seconds": 4.527,
+    "cleanup": "PASS; no external resources created"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2508-runbooks-evidence-supply-chain-current-20261130",
+  "evidence_sha256": {
+    "pytest.xml": "9055FB787499062FDDCAED80A69D118A449AC6417E6C74B93B9618EB26861B64",
+    "pytest.log": "33FB2EEA3EFBF19A44D13A8720018BBCCFEB2BE6BA08CF40A62EC00345B28F4D"
+  },
+  "progress_before": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "progress_after": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "limitations": [
+    "Bounded local contract qualification only; it does not certify a live hosted deployment, external provider, indefinite operation, HA/multi-worker topology, or complete P11.",
+    "No production code changed and no external service, container, image or cluster was created by this run.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2507."
+  ],
+  "status_constraints": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO"
+  }
+}
