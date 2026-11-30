@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2535",
+  "date": "2026-11-30",
+  "status": "PASS_ARTIFACT_RUNTIME_CONTRACTS_CURRENT_CANDIDATE",
+  "candidate_sha": "ce9038ecd2dba417ffea0bdb78f365da50334e0d",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local artifact qualification covering identity, paging, qualification, reference discovery, retention CLI, artifact store, writer inventory and async artifact store contracts.",
+  "command": "python -m pytest tests/test_artifact_identity.py tests/test_artifact_paging_contract.py tests/test_artifact_qualification.py tests/test_artifact_reference_discovery.py tests/test_artifact_retention_cli.py tests/test_artifact_store.py tests/test_artifact_writer_inventory.py tests/test_async_artifact_store.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2535-artifacts-current-20261130\\pytest.xml",
+  "result": {"pytest": "71 passed, 0 failed, 0 skipped", "duration_seconds": 21.98, "cleanup": "PASS; no external resources created"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2535-artifacts-current-20261130",
+  "evidence_sha256": {"pytest.xml": "66FCC51BF4F839103AA0FC0F802FEA9D98B38B9B401EB3C8933AB132CDCEB634", "pytest.log": "68FAE68B2C5AC4D703F3C5FD918AACEB07D62B3D43006356104D9021541B347F"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local bounded artifact contract qualification only; no hosted object store, indefinite operation, HA/multi-worker topology or complete P11 was certified.", "No production code changed and no external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2534."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
