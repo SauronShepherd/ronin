@@ -1,0 +1,43 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2521",
+  "date": "2026-11-30",
+  "status": "PASS_MYPY_CURRENT_CANDIDATE",
+  "candidate_sha": "2faec2f88505897869763628541e3af236755c01",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Repository-wide mypy validation of the Python source tree.",
+  "command": "python -m mypy python",
+  "result": {
+    "mypy": "Success: no issues found in 390 source files",
+    "cleanup": "PASS; no external resources created"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2521-mypy-current-20261130",
+  "evidence_sha256": {
+    "mypy.log": "BDD0B877935B2038718B82FB729D815304B9D902A46E61B4BAC78931C3FB23D1"
+  },
+  "progress_before": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "progress_after": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "limitations": [
+    "Static type validation only; it does not certify runtime providers, hosted deployment, indefinite operation, HA/multi-worker topology, complete P11 or release readiness.",
+    "No production code changed and no external service, container, image or cluster was created by this run.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2520."
+  ],
+  "status_constraints": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO"
+  }
+}
