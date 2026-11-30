@@ -1,0 +1,35 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2483",
+  "date": "2026-11-30",
+  "status": "PASS_LIVE_SUPERVISOR_SOAK_300_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha": "1125d9e65cb67c2ba10c378f507bb5fa7dc7c602",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded 300-second live streaming supervisor soak with PostgreSQL backend and single Redpanda broker.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2483-live-supervisor-soak-300-postgres-current-20261130 -StorageBackend postgres -TestGrep 'live streaming supervisor soak drains while records arrive for a bounded duration' -SupervisorSoakSeconds 300 -RequestTimeoutSeconds 360",
+  "result": {
+    "playwright": "1/1 passed, 0 skipped, 0 case failures",
+    "api_traffic": "303/303 events correlated and OK",
+    "unexpected_failures": "0 authorization gaps, server errors or network errors",
+    "assertion": "supervisor drains while records arrive for the bounded 300-second duration",
+    "cleanup": "PASS; PostgreSQL, broker, volume and compose network removed",
+    "elapsed": "330.02 seconds"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2483-live-supervisor-soak-300-postgres-current-20261130",
+  "evidence_sha256": {
+    "browser-live.log": "9394D20318002665712B2E2CE606CF5029A90F0B8E85DF72F52C559CD021D25A",
+    "browser-live.xml": "837CD7D644BD23F124DCF70F7221A484B77A085B46801DA578FA0CA997C1EA9D",
+    "live-api-traffic.json": "BF36845700611E4EE97D7A32934602C47E17B559CE9B5FAFD0EFC7EF0ED279BE",
+    "live-python-freeze.txt": "B140DCE6DCB18445988B8CE2190C2D13F17E3A4E7A14DF29DBA7C21857DC6EA9",
+    "live-server.stderr.log": "CB79D927B670BE494F6F1D904861134CAD604FB7CB3F8608D103ECDD015D217F",
+    "live-server.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "qualification-summary.json": "8C5C3E13452FB883E8A825DD7732C216031FFF144284521C4E28681ECF80F3A7",
+    "web-test-dependency-cache.json": "8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded 300-second run only; does not establish indefinite operation, SLO or HA.", "Single broker only; does not qualify RF3, multi-worker operation or hosted providers.", "No production code changed; this is runtime qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2482.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
