@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2569",
+  "date": "2026-11-30",
+  "status": "PASS_P11_LIVE_BACKPRESSURE_512_POSTGRES",
+  "candidate_sha": "4034a2baabc92ad1f69baf42aa2c84e1887a60a4",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live P11 sustained-backpressure diagnostic at 512 configured records against real Ronin APIs with PostgreSQL and a real single Redpanda broker.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2569-live-backpressure-512-postgres-20261130 -TestGrep 'sustained backpressure' -BackpressureRecords 512 -BackpressureTimeoutSeconds 300 -StorageBackend postgres -RequestTimeoutSeconds 30",
+  "result": {"qualification": "PASS", "playwright": "1 passed, 0 skipped, 0 failed", "api_events": "12/12 correlated", "api_outcomes": "12 OK, 0 errors", "configured_records": 512, "duration_seconds": 51.57, "cleanup": "PASS; PostgreSQL, broker, network and volume removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2569-live-backpressure-512-postgres-20261130",
+  "evidence_sha256": {"qualification-summary.json": "17A5E5AD83D35F3640CF1D9963A5A7C3338676F122DE8B7C43E038B5EC42388C", "live-api-traffic.json": "BD1E3D6F781FA6AC97912FDDC6F3F599042BAB317501ED442EE7A69873DD39F2", "browser-live.xml": "66CCA0DEBEEC5497E569203519461FC43285125637CA6370E288270641C9FAD7", "browser-live.log": "075F32E00F75600A82462B49DCE5E9944ED642129073A58E9E6B4080D82F3B42", "live-server.stderr.log": "4600739015E54F7EA832122E3F2F9FAD1F23C9D90A03DCF92244E9D2F9005C5F"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Single-broker, bounded 512-record backpressure diagnostic only; it does not prove indefinite operation, multi-worker operation, hosted provider certification, complete P11 or release readiness.", "No production code, external hosted service or persistent resource was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2568."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
