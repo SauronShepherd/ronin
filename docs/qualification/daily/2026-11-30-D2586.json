@@ -1,0 +1,42 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2586",
+  "date": "2026-11-30",
+  "status": "PASS_LIVE_BROKER_RESTART_WORKER_POSTGRES_DIAGNOSTIC",
+  "candidate_sha": "19a62e3342c08d3d609c502bd53a56706005d5da",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused bounded live broker-restart and durable-checkpoint recovery with a Docker worker, real PostgreSQL 16.4, single Redpanda broker and Ronin APIs.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; docker build --pull=false --file docker/Dockerfile --tag ronin:live-worker-d2586 .; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2586-live-broker-restart-worker-postgres-20261130 -TestGrep 'live streaming broker restart' -StorageBackend postgres -WorkerImage ronin@sha256:f2157ae1d236707475b07ec3d840040ae13ea1766c5ce950683cc07db30719bd -RequestTimeoutSeconds 30",
+  "result": {
+    "qualification": "passed",
+    "playwright": "1 passed, 0 skipped, 0 failed",
+    "duration_seconds": 53.89,
+    "api_traffic": "11 events, 11 correlated HTTP logs, 0 uncorrelated",
+    "recovery": "8 OK responses after recovery and 3 expected ERROR/503 responses while the broker was stopped",
+    "services": "PostgreSQL=true, Kafka=true, Ronin API=true, worker image digest locked",
+    "cleanup": "PASS; isolated containers, volume/network and temporary worker image removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2586-live-broker-restart-worker-postgres-20261130",
+  "worker_image_digest": "sha256:f2157ae1d236707475b07ec3d840040ae13ea1766c5ce950683cc07db30719bd",
+  "evidence_sha256": {
+    "browser-live.log": "0E94A5987369AAE9CD150FFC2B4A615662AA6E852FC1E9BFD564CA425E091787",
+    "browser-live.xml": "17C94923FA4060ECB8FB52B86D14EBE4548D44E737A5B7A0C439BC8DCA29C601",
+    "live-api-traffic.json": "450EF7A08FE25A2B3B803558AFD6C89EA9A50DEFF02B5B9A80B11A5993782FB2",
+    "live-python-freeze.txt": "F31E928829293F6C38D205888BEE29AEA598FEB7DA40887DEDEC9989045AA0AC",
+    "live-server.stderr.log": "EF7128EE5ED756BEE57BB6473D0B51A665F504955A3497894250A69490631638",
+    "live-server.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "live-worker.stderr.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "live-worker.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "qualification-summary.json": "DBA3AEEA5E668A43A88497482F00944BC2287F66E7AC45EEFA8ABF00C6E7DDFB",
+    "web-test-dependency-cache.json": "8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"
+  },
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": [
+    "Focused single-broker restart diagnostic only; expected outage responses are retained as part of recovery evidence, and this does not certify hosted providers, indefinite operation, HA/multi-worker operation, complete P11 or release readiness.",
+    "No production application code or persistent external resource was created; the worker image was removed after qualification.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2585."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
