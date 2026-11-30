@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2465","date":"2026-11-30","status":"PASS_POSTGRES_WORKFLOW_STORE_FULL_FILE_CURRENT_CANDIDATE",
+  "candidate_sha":"c9bdeec35ad774726f1b95ffb5b2f4c1d4d101fd","implementation_commit_sha":null,"production_change":false,
+  "scope":"Complete focused PostgreSQL workflow-store qualification: all 21 real-service cases in tests/integration/test_postgres_workflow_store_real.py.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2465-postgres-workflow-store-full-20261130 -TestPath tests/integration/test_postgres_workflow_store_real.py",
+  "result":{"pytest":"21/21 selected passed, 0 skipped, 0 failed","service":"isolated postgres:16.4-alpine","coverage":"scheduler migrations/backfills, bindings, dispatch, cancellation, outbox, event inbox, leases, leadership, daemon crash/expiry recovery, HTTP adapter and atomic snapshots/imports","cleanup":"PASS; isolated PostgreSQL container and volumes removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2465-postgres-workflow-store-full-20261130",
+  "evidence_sha256":{"pytest-output.log":"795D1709D4E4D417575652A0F3449BC9D61B49AB7690995C5E7852013E02331E","pytest-postgres.log":"C91EC7D89DCC6ACF568E1971CAC1EA859CCDEBB8B60A27916D8657E2DF919BE0","pytest-postgres.xml":"7AD8BB68AC5B4B2812F13C095A8DBE82E9FBAA4CE1A104F23FB2BB408ABF66D5","pytest-timings.json":"2678525E307D44F841866A3C0B5BFB18F4CEF3EBD2E47E29EC002443680647B3","runner-timings.json":"FCFDC4E9C9690581E6415132D1674BBB9CC4B8CC598707482AA9B4B7F61667B6"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Focused workflow-store file qualification only; does not certify full Python suite, multi-node HA, indefinite operation, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2464.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
