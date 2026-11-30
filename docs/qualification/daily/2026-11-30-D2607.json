@@ -1,0 +1,22 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2607",
+  "status": "PASS_TRINO_REAL_SERVICE",
+  "candidate_sha": "a0856774f1e1c11c261ceafdc7cd3e5352765ed1",
+  "implementation_commit_sha": "a0856774f1e1c11c261ceafdc7cd3e5352765ed1",
+  "production_change": "none",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_trino_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2607-trino-20261130",
+  "result": {"service": "Trino 484", "selected_tests": 4, "passed": 4, "skipped": 0, "failed": 0, "cleanup": "PASS", "elapsed_seconds": 44.877},
+  "image": "trinodb/trino@sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f",
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2607-trino-20261130",
+  "evidence_hashes": {
+    "qualification.json": "A98BF851A8FAC875001EF156457E534FE5ED287C1DD779AC63D2335F128AB25A",
+    "qualification.log": "A9277AD03CFBB954FD702EA2E986B6072723977FA1369DFDE4A456BAD13C01",
+    "pytest-timings.json": "634AE2C8ED79C97B8CC8D84A774796DD2AF00BBDBFC8902A60EE097B300D955A",
+    "trino-container.log": "79BC91AB1B94F104BEAE4C8D13E6DF546D08D189E5A31F70AFC8CDCE2482B6BD",
+    "trino-junit.xml": "18AD92A10BF6EF7C3BF0A090E00698F30D640D23D5CA446B76A40D04630C0267"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Trino was qualified as a local digest-pinned service; this does not certify hosted Trino, HA, indefinite operation, complete P11 or release.", "No historical evidence is reattributed."]
+}
