@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2467","date":"2026-11-30","status":"PASS_DOCKER_FULL_CURRENT_CANDIDATE",
+  "candidate_sha":"2ebfe7d4c18eeeb3f6d40cfd5ea6391231d546aa","implementation_commit_sha":null,"production_change":false,
+  "scope":"Current-candidate Docker runtime/backend qualification with PostgreSQL, Docker worker, Floci/S3, Azurite/Azure and strict v0.1 acceptance.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2467-docker-full-20261130 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2467-docker-full-current-20261130",
+  "result":{"integration":"27 passed, 0 skipped, 0 failed","strict_v01":"15/15 live, 0 skipped, 0 failed, 0 missing, 0 unexpected","fixtures":["PostgreSQL","Docker worker","Floci/S3","Azurite/Azure"],"image":"ronin@sha256:85ee8a3749503bc02533c329a99432d7b71e6006f0664bf06a8a48e99d68e43a","cleanup":"PASS; owned containers/fixtures and Ronin qualification image removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2467-docker-full-current-20261130",
+  "evidence_sha256":{"azurite-qualification.log":"70817635E054BB226009FCCD2DCC48EEA868779086CD77AFB614B09DB0CCA922","docker-cleanup.json":"79CE49619ACC1604E77828B6799EE19ED57600C23E28E65CB8209B0CF4D91864","docker-pytest-output.log":"D89DAB6A7CDF6E993BFFDDF54409DE773BAD0706A07843B1A19D5A1E88842FC5","docker-qualification.log":"7A1D24EBDCC14DCDE37F3FDDD558727847AF0279C1EF4EAF48E439E305BA11D9","floci-s3-qualification.log":"FF26A4C9AFF82CFFB6503F0BBF1870750A0A902632CD6BE747CB752C9EC7C097","postgres-qualification.log":"EADF2783925440308FF4DFFCBB564DACD0D4B55FA2B6F3663AF14FDF2A5FC0D2","qualification-summary.json":"56013517A5749ACBEBA2504DE7D97145560C2CE8C0AE64F3D449CEBCCE95C410","v01-acceptance-strict.json":"5DA1B46C5A62AB1F23A067BC5ECB3B5CB60CC79D770F5E515E6821346C7A9B2C","v01-acceptance.xml":"6149C0EE884D980694BD8E149968A1E425A907E5DF53FB2B7850626D90F2E8DF"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Local Docker qualification only; does not certify hosted IAM, multi-node HA, indefinite soak, production credentials, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2466.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
