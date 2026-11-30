@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2460","date":"2026-11-30","status":"PASS_POSTGRES_CONNECTOR_CHECKPOINT_FULL_FILE_CURRENT_CANDIDATE",
+  "candidate_sha":"f69b073528e78ea2a0258cb690f6ac34f8627f71","implementation_commit_sha":null,"production_change":false,
+  "scope":"Complete focused PostgreSQL connector checkpoint file qualification: all 3 real-service cases.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2460-postgres-connector-checkpoint-full-20261130 -TestPath tests/integration/test_postgres_connector_checkpoint_real.py",
+  "result":{"pytest":"3/3 selected passed, 0 skipped, 0 failed","service":"isolated postgres:16.4-alpine","coverage":"local composition, checkpoint fencing/inventory/restart and scoped sync-worker advancement","cleanup":"PASS; isolated PostgreSQL container and volumes removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2460-postgres-connector-checkpoint-full-20261130",
+  "evidence_sha256":{"pytest-output.log":"017545756B08E0EF16575CB06252388FBC9E8945E92AD3C6CA3ACC3C3F80F335","pytest-postgres.log":"34E1E224261CBEE8E69C3A7E9DAB158034893329D2CE9D510A4FDEA3EDA84135","pytest-postgres.xml":"2DA744EF184AD5435D8CA5F0CBA98BF4883626AEEDE867C0F052951417C9B18A","pytest-timings.json":"1864F715B3D22E170FF5737F019A892128F04FAB81E5A6DF13C02FA2A4712F7C","runner-timings.json":"A49467A37CD2EC8F8686820FBDB1648BBBE4F53DDF4F02BD3741C3622E218AE8"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Focused connector checkpoint file only; does not certify all connector types, indefinite operation, HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2459.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
