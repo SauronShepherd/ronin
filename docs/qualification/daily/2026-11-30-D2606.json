@@ -1,0 +1,21 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2606",
+  "status": "PASS_DOCKER_ML_S3_ARTIFACT_FLOCI",
+  "candidate_sha": "9337a0e8b6c5c54a1150fa403654569865160d03",
+  "implementation_commit_sha": "9337a0e8b6c5c54a1150fa403654569865160d03",
+  "production_change": "none",
+  "command": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2606-ml-s3-20261130 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2606-ml-s3-20261130 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2606-ml-s3-20261130 -TestFilter ml_s3_artifact",
+  "result": {"selected_tests": 1, "passed": 1, "skipped": 0, "failed": 0, "floci": "started and ready", "cleanup": "PASS", "ronin_image": "ronin@sha256:c23870004b000896fb6db478c07848eac01aeddfbef0ee5d7e0341b0562d81b5"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2606-ml-s3-20261130",
+  "evidence_hashes": {
+    "docker-cleanup.json": "400BFFBD4CD308B342157226462D5C0C92D048696F46EE9BB64D56A5F8B93097",
+    "docker-pytest-output.log": "4537C4CA89CD0DD8E9F608D12A429CDC7921388B5A9D1C54F80BECDC88021BB3",
+    "docker-qualification.log": "4DA9110F2DB85340F66968BFD18457EAE8462F28FDBE044DADE2DCF609DF4938",
+    "floci-s3-qualification.log": "330CADBBE2CDDDF41F3B9301146F1BAAC79B4913125DD82006BBE60E925C568B",
+    "v01-acceptance.xml": "BDE8394DDA206254D655408AB534D55AE4FD669C1361507555B5736CD8CAEE7E"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Floci is a local S3-compatible emulator; this does not certify AWS hosted/IAM, HA, indefinite operation, complete P11 or release.", "No historical evidence is reattributed."]
+}
