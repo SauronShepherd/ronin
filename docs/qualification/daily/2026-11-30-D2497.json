@@ -1,0 +1,30 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2497",
+  "date": "2026-11-30",
+  "status": "PASS_POSTGRES_STREAM_API_FOCUSED_CURRENT_CANDIDATE",
+  "candidate_sha": "ee025d2ed981782151ddb5f8d6d3439beee24442",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused real PostgreSQL streaming HTTP/API diagnostic for authorization, health, poison/error redaction, bounded drain and Bundle/reset-resume surfaces.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2497-postgres-stream-api-current-20261130 -TestPath tests/integration/test_workspace_project_http_api.py -TestFilter 'stream'",
+  "result": {
+    "pytest": "11 passed, 50 deselected, 0 failed",
+    "postgres": "real postgres:16.4-alpine isolated service",
+    "coverage": "stream run permissions/receipts, definition policy, health redaction, poison input redaction, bounded supervised drain, Bundle export/plan/import/reset/resume and invalid request handling",
+    "cleanup": "PASS; isolated PostgreSQL resources removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2497-postgres-stream-api-current-20261130",
+  "evidence_sha256": {
+    "pytest-output.log": "FF59F2BF458FF7D6C7305ED205A2655A24405B217D846F7E7A21F2CBADE78BDC",
+    "pytest-postgres.log": "99D3D2A4565B7AB2E07FAD806A9FB8D9C9D1CA5E601575A97E91D1335EEB175E",
+    "pytest-postgres.xml": "1CD6BF7D04B11F332B7580C0E0D48A17B8D46460A5B7F58C5089223E847F018D",
+    "pytest-timings.json": "BFB9EDAC070A9FB22B2299D6FFEC9D0AF3E5C2DA0AE5D1776A256FC4E74AAD4B",
+    "runner-timings.json": "5B1A78494BF9A26AE6DFE0C0E8C29FE17F59F113B352EF0C8C73C90496C80B79"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Focused diagnostic only; not the complete Python/PostgreSQL suite or release qualification.", "Does not establish indefinite operation, HA, multi-worker operation or hosted providers.", "No production code changed; this is backend/API qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2496.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
