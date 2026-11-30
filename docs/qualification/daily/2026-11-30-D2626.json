@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2626",
+  "status": "NOT_PASS_SDP_CLI_BOOTSTRAP",
+  "candidate_sha": "76ea1dd935cacd13de8d98540be3da8e050b6dbc",
+  "implementation_commit_sha": "76ea1dd935cacd13de8d98540be3da8e050b6dbc",
+  "production_change": "none",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_sdp_cli_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2626-sdp-cli-20261130",
+  "result": {"cli_path": "C:\\Users\\angel.alvarez\\AppData\\Local\\Programs\\Python\\Python313\\Scripts\\sdpstudio.exe", "cli_version": null, "project_created": false, "tests_executed": 0, "failure": "ModuleNotFoundError: No module named sdpstudio_cli", "cleanup": "PASS; no project or external runtime created", "elapsed_seconds": 0.669},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2626-sdp-cli-20261130",
+  "evidence_hashes": {
+    "qualification.json": "ECDD2CB773554A56C7CC7DEF00BB8580FBFB6982A453C1821B72AA66319B72D9",
+    "qualification.log": "C4DC61C0F54D5279DE18DEF360F4D253786D57AE7149736D8BAD9F2E43F87ACF"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["SDP CLI qualification is blocked by the local executable importing a missing sdpstudio_cli module; no project or test was created.", "This does not certify hosted SDP, complete P11 or release, and no historical evidence is reattributed."]
+}
