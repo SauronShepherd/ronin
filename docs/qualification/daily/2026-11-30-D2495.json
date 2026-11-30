@@ -1,0 +1,34 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2495",
+  "date": "2026-11-30",
+  "status": "PASS_LIVE_EMPTY_PARTITION_HEALTH_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha": "94950500ce5744d7fe1840590d66fb22e496d3e6",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live streaming health/lag reporting for an empty partition with PostgreSQL backend and single Redpanda broker.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2495-live-empty-partition-health-postgres-current-20261130 -StorageBackend postgres -TestGrep 'live streaming health reports an empty partition' -RequestTimeoutSeconds 240",
+  "result": {
+    "playwright": "1/1 passed, 0 skipped, 0 case failures",
+    "api_traffic": "4/4 events correlated and OK",
+    "unexpected_failures": "0 authorization gaps, server errors or network errors",
+    "assertion": "empty partition health reports no false lag",
+    "cleanup": "PASS; PostgreSQL, broker, volume and compose network removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2495-live-empty-partition-health-postgres-current-20261130",
+  "evidence_sha256": {
+    "browser-live.log": "D95BBD622FAFD8FA1FCDEE1C052A8044B597CED685E2ABFB6E5F4F3AD2D9B973",
+    "browser-live.xml": "0746BE4DAA2052B5C175E8C495498960CF6B7DC6B06455795053B62D7CD177AC",
+    "live-api-traffic.json": "468253E3E8DF9152ED1F09D1A599F95BCE8FF583E25A04D562DE3C5C39F237B9",
+    "live-python-freeze.txt": "5832AE0BF409889EDED93AD9500A648263B83C03E0C37743E03493C8621F5DC6",
+    "live-server.stderr.log": "02B6E62F188040BF831EDBFB634F62E169FC382457E0B62A76EAF32254CC808D",
+    "live-server.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "qualification-summary.json": "19C7B89CDDA0EBAEC76F05384CD19A1A36DEADEDDABF48E436C17740BA8555A1",
+    "web-test-dependency-cache.json": "8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded run only; does not establish indefinite operation, HA or multi-worker operation.", "Single broker only; does not qualify RF3 or hosted providers.", "No production code changed; this is health/lag runtime qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2494.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
