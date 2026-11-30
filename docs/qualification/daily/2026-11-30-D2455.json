@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2455","date":"2026-11-30","status":"PASS_POSTGRES_ARTIFACT_RETENTION_BARRIER_CURRENT_CANDIDATE",
+  "candidate_sha":"cfa26f4bcf67127768e6d80341ebea8a0a50baf8","implementation_commit_sha":null,"production_change":false,
+  "scope":"Focused bounded PostgreSQL artifact-retention barrier diagnostic covering writer coordination, fencing and collector lease.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2455-postgres-artifact-retention-barrier-20261130 -TestPath tests/integration/test_postgres_artifact_retention_barrier.py -TestFilter test_collector_waits_for_writers_and_fences_new_writers or test_async_worker_writer_blocks_collector_until_reference_commit or test_bounded_reference_collection_uses_real_postgres_collector_lease",
+  "result":{"pytest":"3/3 selected passed, 0 deselected, 0 failed","service":"isolated postgres:16.4-alpine","assertions":["collector waits for writers and fences new writers","async worker writer blocks collector until reference commit","bounded reference collection uses real PostgreSQL collector lease"],"cleanup":"PASS; isolated PostgreSQL container and volumes removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2455-postgres-artifact-retention-barrier-20261130",
+  "evidence_sha256":{"pytest-output.log":"78E926609A7FF02C41BCF619F9B64A4A2D109CD5FDF56FDEF1108FAB4E7E257F","pytest-postgres.log":"2D05A976BEEF0E56B5305C583ECB7FCE9AF33980F4EF3B253D36335EA3C9E4A0","pytest-postgres.xml":"CDF20D87739E82901E2CA8A820CDB478866490B9BF6259C496FF5C41A453A56F","pytest-timings.json":"2332C51B1AEAAF624CD01804559E6E16D09CA1F037C41B475F2151DA75B09EB8","runner-timings.json":"9D9C9140E359EC86D0924A3C34FA63D606CAA4CE96A8C5EDE55CD079CCC1B7BA"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Focused diagnostic only; does not certify all retention providers, indefinite operation, HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2454.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
