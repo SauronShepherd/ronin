@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2451","date":"2026-11-30","status":"PASS_POSTGRES_SCHEDULER_DAEMON_LEASE_RECOVERY_CURRENT_CANDIDATE",
+  "candidate_sha":"35eab262ee5ea55fce428510cd143fe2d99d142c","implementation_commit_sha":null,"production_change":false,
+  "scope":"Focused bounded PostgreSQL scheduler-daemon recovery diagnostic: reacquire expired lease without duplicate fire.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2451-postgres-scheduler-daemon-recovery-20261130 -TestPath tests/integration/test_postgres_workflow_store_real.py -TestFilter test_postgres_scheduler_daemon_reacquires_after_expired_lease_without_duplicate_fire",
+  "result":{"pytest":"1/1 selected passed, 20 deselected, 0 failed","service":"isolated postgres:16.4-alpine","assertion":"expired lease was reacquired without duplicate fire","cleanup":"PASS; isolated PostgreSQL container and volumes removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2451-postgres-scheduler-daemon-recovery-20261130",
+  "evidence_sha256":{"pytest-output.log":"BFC46013C005434D2A6FC4C2B0D9483AF557BF31A78CAEE2592A74CDC982B4DE","pytest-postgres.log":"66710CA811B16CFA3638A9034C9D9602E0EBE4EFF6FC65C3A6B5207B810426ED","pytest-postgres.xml":"EF4BE17AC09756A6C36CCDB9A690D6832B3C7057DA949E1EA5F542CF80D83C19","pytest-timings.json":"148821E555FEDB638D3EBBB62A8BDBCCEF04DA6BD462595C8B4B6738262DC820","runner-timings.json":"7255C05439F3EF80FC8DCB1B63D6FC7C84BBB1C74C47AE8CCB8CBC9FF0AFAFE0"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Focused diagnostic only; does not certify full scheduler conformance, indefinite operation, HA, multi-worker operation, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2450.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
