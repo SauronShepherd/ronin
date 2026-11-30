@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2454","date":"2026-11-30","status":"PASS_POSTGRES_BUNDLE_ATOMIC_ROLLBACK_CURRENT_CANDIDATE",
+  "candidate_sha":"a2007d55dd9bf76362fa6e76a88cd29f08db111c","implementation_commit_sha":null,"production_change":false,
+  "scope":"Focused bounded PostgreSQL Bundle recovery diagnostic covering atomic multi-object commit/idempotency and rollback of an earlier insert after late-binding conflict.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2454-postgres-bundle-atomic-rollback-20261130 -TestPath tests/integration/test_postgres_bundle_real.py -TestFilter test_postgres_bundle_multi_object_commit_is_atomic_and_idempotent or test_postgres_bundle_late_binding_conflict_rolls_back_earlier_connection_insert",
+  "result":{"pytest":"2/2 selected passed, 0 deselected, 0 failed","service":"isolated postgres:16.4-alpine","assertions":["multi-object commit is atomic and idempotent","late-binding conflict rolls back earlier connection insert"],"cleanup":"PASS; isolated PostgreSQL container and volumes removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2454-postgres-bundle-atomic-rollback-20261130",
+  "evidence_sha256":{"pytest-output.log":"397957B346C88B61B543CD88B11E608ED30D5C00BA8151D4571E3A952E56D7B9","pytest-postgres.log":"AED87D5FA795190763E6DABB1BC8F39D44547F0626F5523A31833213E199E035","pytest-postgres.xml":"D7DD3FE4EB1AC7FBEFBBCEEF10D809F442522B606E217C02F7F6CAFE8B3ED093","pytest-timings.json":"1B094A1A1F00D571EE07AEA1CF0B84F5D14C62F70648A03FBBB989525E1CF422","runner-timings.json":"2DBA294469229EAA89EB6D7C2398C83985858911584CCB00FB28934B71457704"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Focused diagnostic only; does not certify all Bundle domains, cross-domain recovery, indefinite operation, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2453.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
