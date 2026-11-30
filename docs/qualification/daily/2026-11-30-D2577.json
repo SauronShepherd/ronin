@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2577",
+  "date": "2026-11-30",
+  "status": "PASS_ML_S3_ARTIFACT_DOCKER_DIAGNOSTIC",
+  "candidate_sha": "4993ceb8bc9956be23c1acfbf90658ff643c8768",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Filtered Docker qualification for durable ML artifact input/output and retention round-trip through an isolated Floci S3-compatible object store, using a digest-pinned image built from the candidate checkout.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2577-docker-ml-s3-current-20261130 -TestFilter 'ml_s3_artifact'",
+  "result": {"pytest": "1 passed, 26 deselected, 0 failed", "selected_case": "tests.integration.test_ml_s3_artifact_store_real::test_ml_durable_input_output_and_retention_round_trip_through_s3", "duration_seconds": 1.72, "provider": "Floci S3-compatible isolated service", "cleanup": "PASS; Floci project and digest-pinned temporary Ronin image removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2577-docker-ml-s3-current-20261130",
+  "evidence_sha256": {"docker-cleanup.json": "0DB7F5AE497795679D96F0F4D9130C7C5BC1F280B4052DF089ACDE89A7138218", "docker-pytest-output.log": "61BD9766B4E21F8AB485FE5C164C0D4D34DAB2E623B3AEA0D07007FF44D20DDE", "docker-qualification.log": "2A376485E3D6F3716E1578810139D8D420241A7D7E893CD26B49635223F39120", "floci-s3-qualification.log": "B66199E99C535443A6F4173B18595326B4BED9523E34901CF3C2BFE664156FF2", "v01-acceptance.xml": "CAB1E9B5AE2632F53BB6FA18EC6F3610B2C05D2F25A7DAC3CF1809408427735A"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Floci is an isolated S3-compatible emulator, not a hosted production provider; this is a filtered diagnostic and not the full Docker gate.", "No production application code or persistent external resource was created; the temporary image and Floci resources were cleaned.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2576."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
