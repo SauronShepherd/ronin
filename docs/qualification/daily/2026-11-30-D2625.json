@@ -1,0 +1,25 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2625",
+  "status": "PASS_DOCKER_FULL_AND_STRICT_V01",
+  "candidate_sha": "7d130a13990d23058fe5855fd9ac64260c7b2b2a",
+  "implementation_commit_sha": "7d130a13990d23058fe5855fd9ac64260c7b2b2a",
+  "production_change": "none",
+  "command": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2625-docker-full-20261130 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2625-docker-full-20261130 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2625-docker-full-20261130",
+  "result": {"docker_integration": "27/27 PASS, 0 skipped, 0 failed", "strict_v01": "15/15 PASS, 0 skipped, 0 xfailed, 0 failed", "fixtures": ["PostgreSQL", "Docker worker", "Floci/S3", "Azurite/Azure"], "cleanup": "PASS", "elapsed_seconds": 198.30, "ronin_image": "ronin@sha256:d9d89e9a056e9de96a3dfcf013cb25cfb39953e9f2b93c9f443f2d1750bc7c18"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2625-docker-full-20261130",
+  "evidence_hashes": {
+    "azurite-qualification.log": "36C75275B100536B0B8B4475D29B0BA63BBBC191EF05FC0FA68C88CF3012126D",
+    "docker-cleanup.json": "18D50D8951BD913D314E5E3444F58540262DD2B7CC59644FF18672A038D81FD1",
+    "docker-pytest-output.log": "29BF4FCF0DEC8D82C0D6D1DEA4422DACEA519873225B4674951C148382AD1A4C",
+    "docker-qualification.log": "332F824BFCDE152B0B3AAD37B03B2E628656E4821CB1C8B69720D1FC334D3DE7",
+    "floci-s3-qualification.log": "9062D3C33F12ABC6FD41675A08C83516AD307075C85CE6B3A5363AB58AC7D0FB",
+    "postgres-qualification.log": "B3E1940F7A9635144AC6039DB1967EEE383D8A5FCAFC653A155D3CB944B94514",
+    "qualification-summary.json": "A46C8232B677E71114275908AB1DAC3D06C9BA5D4666284A9CF0DA2E62536D35",
+    "v01-acceptance-strict.json": "5DA1B46C5A62AB1F23A067BC5ECB3B5CB60CC79D770F5E515E6821346C7A9B2C",
+    "v01-acceptance.xml": "EFA846DC9CEFC2EA758DAE3CF0F63A5696C490356920BF2946ACA6AB80D9DE93"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["The qualification summary reports unavailable final CPU/memory observations for cancellation and timeout subcases because those measurements ended before final observation; no residual containers remained and the test/strict results passed.", "Local Docker/emulated providers do not certify hosted IAM, HA, indefinite operation, complete P11 or release.", "No historical evidence is reattributed."]
+}
