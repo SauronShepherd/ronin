@@ -1,0 +1,21 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2623",
+  "status": "PASS_POSTGRES_BUNDLE",
+  "candidate_sha": "d82bb053e66e5e113f82c4e42e54e86281ee7133",
+  "implementation_commit_sha": "d82bb053e66e5e113f82c4e42e54e86281ee7133",
+  "production_change": "none",
+  "command": "docker run --name ronin-d2623-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ronin -p 55445:5432 -d postgres:16-alpine; set RONIN_POSTGRES_TEST_DSN=postgresql://postgres:postgres@127.0.0.1:55445/ronin; python -m pytest -q tests/integration/test_postgres_bundle_real.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2623-bundle-20261130\\pytest.xml; docker rm -f ronin-d2623-postgres",
+  "result": {"selected_tests": 2, "passed": 2, "skipped": 0, "failed": 0, "postgres": "16-alpine ready", "cleanup": "PASS", "elapsed_seconds": 1.64},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2623-bundle-20261130",
+  "evidence_hashes": {
+    "cleanup.log": "9455226850818B4721A3FA8C6FC16CAA5E737FB38C7D79587FD2E3C825CDE6D8",
+    "postgres.log": "5F02C0F6FA9FA89F2FE41FD428AAD7C42AC2BFA5058C5C66A5C33418FB5E3531",
+    "pytest.log": "709464B869FF9FCF0305CF111584DCC731799E9901EF4FB729D2E1C2146D0D11",
+    "pytest.xml": "E84F62A82CE167E8C78D322E4697367F195DA63285CA88BE97462A43FC3B979D",
+    "runner-summary.json": "89E50B45C181FB8D2DF71CB0081B8C907CEB239278928F2FD2DF08B0D3BBBA3C"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["This is bounded local PostgreSQL bundle evidence; it does not certify hosted PostgreSQL, HA, indefinite operation, complete P11 or release.", "No historical evidence is reattributed."]
+}
