@@ -202,12 +202,6 @@ def test_kafka_source_reuses_recent_successful_metadata_probe(
     assert [consumer.metadata_calls for consumer in consumers] == [1, 0]
 
 
-def test_kafka_metadata_probe_cache_horizon_is_bounded_to_health_timeout(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    assert kafka_adapter._KAFKA_METADATA_PROBE_TTL_SECONDS == 30.0
-
-
 def test_kafka_source_retries_a_transient_empty_poll_for_a_later_partition(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

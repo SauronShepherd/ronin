@@ -14,12 +14,7 @@ from .contracts import StreamBatch, StreamCheckpoint, StreamPosition, StreamReco
 MAX_KAFKA_RECORD_BYTES = 1_048_576
 MAX_KAFKA_BATCH_BYTES = 8_388_608
 _KAFKA_PROTOCOL_OVERHEAD_BYTES = 512
-# A route-wide bounded drain can create a fresh consumer for every HTTP cycle.
-# Keep successful metadata probes for the full bounded health horizon so a
-# sustained backlog does not spend every fifth second replacing a data fetch
-# with another metadata round-trip. Failures are still never cached and every
-# cycle continues to call ``consume``.
-_KAFKA_METADATA_PROBE_TTL_SECONDS = 30.0
+_KAFKA_METADATA_PROBE_TTL_SECONDS = 5.0
 _KAFKA_METADATA_PROBE_CACHE_LIMIT = 256
 # Allow the broker a bounded scheduling window to surface records from another
 # assigned partition after a partial fetch.  Fifty milliseconds was below the
