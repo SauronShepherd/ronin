@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2438","date":"2026-11-30","status":"PASS_LIVE_ROUTE_WIDE_CURRENT_CANDIDATE",
+  "candidate_sha":"06482e2ed2a81c6f8e1d7c74104d7620280b0487","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live product route-wide qualification on PostgreSQL with real Kafka, Ronin APIs, and a Docker worker image.",
+  "command":"docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2438-live-route-wide-20261130 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2438-live-route-wide-current-20261130 -StorageBackend postgres -WorkerImage ronin:qualification-d2438-live-route-wide-20261130 -RequestTimeoutSeconds 240",
+  "result":{"playwright":"43 passed, 1 skipped, 0 failed of 44","route_coverage":"25 active routes; 24 API-backed and 1 UI-only","api_traffic":"484/484 events correlated with structured HTTP logs; 460 OK, 21 expected WARN, 3 classified ERROR","unexpected_failures":"0 authorization gaps, 0 server/network errors","cleanup":"PASS; PostgreSQL, Kafka, volume, network, worker processes and qualification image removed"},
+  "skip_reason":"One multi-broker case is intentionally executed only by the dedicated three-node Redpanda diagnostic; this run is not promoted as multi-broker evidence.",
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2438-live-route-wide-current-20261130",
+  "evidence_sha256":{"qualification-summary.json":"6BD32A0F186AF1305D814B33AE0C6873B5FA0AA583AEC6D178C4378704C168E6","live-api-traffic.json":"76D729496CED6844F0AF9C0DDC7691C36EF89C17B44DE00E70E75777555FC24A","browser-live.xml":"7B2E4F4BAF2B78B986696E235F7CE3CD8209E5CC772BD21362ED8C3E4468D956","browser-live.log":"F6EEEA11CA3B8BAC0D5004101E86E33307400206D2A29729168E1064CD41891C"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded route-wide evidence does not certify indefinite operation, HA/multi-worker production, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2437.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
