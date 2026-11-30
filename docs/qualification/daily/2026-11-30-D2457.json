@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2457","date":"2026-11-30","status":"PASS_POSTGRES_STREAM_TABLE_REPLAY_CURRENT_CANDIDATE",
+  "candidate_sha":"5a05efc536cffe3f23da751a352ed3460c149604","implementation_commit_sha":null,"production_change":false,
+  "scope":"Focused bounded PostgreSQL streaming-table replay and idempotency diagnostic.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2457-postgres-stream-table-replay-20261130 -TestPath tests/integration/test_postgres_streaming_checkpoint_real.py -TestFilter test_postgres_stream_table_append_replay_and_conflict or test_postgres_stream_table_concurrent_duplicate_append_is_idempotent or test_postgres_stream_table_conflict_rolls_back_mixed_batch_atomically or test_postgres_stream_table_reopen_replays_without_duplicate_rows",
+  "result":{"pytest":"4/4 selected passed, 3 deselected, 0 failed","service":"isolated postgres:16.4-alpine","assertions":["append/replay conflict handling","concurrent duplicate append idempotency","mixed-batch atomic rollback","reopen replay without duplicate rows"],"cleanup":"PASS; isolated PostgreSQL container and volumes removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2457-postgres-stream-table-replay-20261130",
+  "evidence_sha256":{"pytest-output.log":"72283D0762553C14FB77E1C0C6FAD81F5C045CDC91D881FE1E899E82045286F8","pytest-postgres.log":"AFC85F9668074DFE6B1C5ED960428B0BBED7A97F0EFAB3B7DEB31823E8586C6A","pytest-postgres.xml":"14092ED123D123D28FA58A3124035A35D82AA454F429865CF39C66C8EE120C67","pytest-timings.json":"10079D4D4837C76E22ED4E5861C542572BEC88EB57105AE654257769FAE09208","runner-timings.json":"635EB601DD3C1FF93F9D2EA19CDDFAE0719931CCAB68DC244DD849D026CD02EF"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Focused diagnostic only; does not certify all streaming paths, indefinite operation, HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2456.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
