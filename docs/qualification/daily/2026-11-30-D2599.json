@@ -1,0 +1,29 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2599",
+  "date": "2026-11-30",
+  "status": "PASS_WORKER_CONTENTION_FILE_DIAGNOSTIC",
+  "candidate_sha": "4c8e9291a63239db1aa8b81ad884f17b8dd10f27",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused full-file regression of tests/integration/test_worker_runtime_contention.py after the D2598 full-suite contention failure.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; python -m pytest -q tests/integration/test_worker_runtime_contention.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2599-worker-contention-file-20261130\\pytest.xml",
+  "result": {
+    "pytest": "2 passed, 0 failed",
+    "elapsed_seconds": 21.73,
+    "interpretation": "contention file passes in isolation; this does not erase D2598 full-suite NOT_PASS"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2599-worker-contention-file-20261130",
+  "evidence_sha256": {
+    "pytest.log": "BD78807C60A1A4C5AD124DD581246C6F6BAF21A5F798731C2B5187A0090FAAEE",
+    "pytest.xml": "DEE2B9C2F8C6545FA12C55811145C20B18D8F86708585B3BBD5F2D005E31A007"
+  },
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": [
+    "File-isolated diagnostic only; it characterizes D2598 but does not certify the full Python suite or complete P11.",
+    "No production application code or persistent external resource was created.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2598."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
