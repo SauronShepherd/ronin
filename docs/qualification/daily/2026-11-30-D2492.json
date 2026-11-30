@@ -1,0 +1,19 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2492",
+  "date": "2026-11-30",
+  "status": "PASS_OZONE_CONNECTOR_CONTRACT_CURRENT_CANDIDATE",
+  "candidate_sha": "d66231aed66346519daca1f5fa0c1e7ae96ed246",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused Ozone JSON connector contract tests for gateway requirement and fail-closed at-least-once sink behavior.",
+  "command": "python -m pytest tests/test_ozone_connector.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2492-ozone-contract-current-20261130\\pytest.xml",
+  "result": {"pytest": "3 passed, 0 failed", "duration": "0.70 seconds", "cleanup": "PASS; no external resources created"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2492-ozone-contract-current-20261130",
+  "evidence_sha256": {"pytest.log": "A77A0D020D81265B4F1FF45A1CC987C81FA7571268F8C3361AF86A8613EA7656", "pytest.xml": "F8E687659C843588835942502C492175E6E9D2C4814ECB1CF506370D488BBDF8"},
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Contract/unit evidence only; no Ozone gateway or hosted provider was available or exercised.", "Does not certify provider IAM, production behavior, complete P11 or release readiness.", "No production code changed."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2491.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
