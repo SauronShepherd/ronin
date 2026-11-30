@@ -1,0 +1,37 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2590",
+  "date": "2026-11-30",
+  "status": "PASS_DOCKER_ML_S3_ARTIFACT_PROVIDER_DIAGNOSTIC",
+  "candidate_sha": "23544302f790f93bc7de47402c9930612acfda6a",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Filtered Docker qualification of the ML durable S3 artifact store against isolated Floci, covering input/output round-trip and retention behavior; strict v0.1 acceptance was intentionally not evaluated by this focused lane.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_docker_qualification.ps1 -ImageTag ronin:qualification-d2590-ml-s3-artifact -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2590-docker-ml-s3-artifact-current-20261130 -TestFilter ml_s3_artifact",
+  "result": {
+    "pytest": "1 passed, 26 deselected, 0 failed",
+    "pytest_seconds": 5.52,
+    "fixture": "Floci S3-compatible provider",
+    "coverage": "durable input/output and retention round-trip through S3",
+    "cleanup": "PASS; Floci project, volume/network and Ronin image removed",
+    "strict_v01": "not evaluated; focused diagnostic"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2590-docker-ml-s3-artifact-current-20261130",
+  "image_digest": "sha256:ac348135c9b3003218fa98575ba9d68b66489a57b935b4ecb1d14bab4560bc57",
+  "evidence_sha256": {
+    "docker-cleanup.json": "EF6BD1EDC0EB1C123A7DC6339B48C676A442CC90C1A4AC7B2C554E7AF379DB30",
+    "docker-pytest-output.log": "3F50774289103036A7DD7783B405B5C611B1B5C16EBD35DB686245B406532E64",
+    "docker-qualification.log": "1FECA0EE287FC225285D713666BBAD0764325423ACDC5C73A9F98D57CA180286",
+    "floci-s3-qualification.log": "7965B38CC12EED5EAA5D7B25FF9B09333DA042A2ACD09903C6A6BBEC6326EFB5",
+    "v01-acceptance.xml": "08D4B7DFD45505336B4F35830C376ABB0231DD64363B08D4AC182FAD0475454D"
+  },
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": [
+    "Local S3-compatible Floci diagnostic only; it does not certify AWS or other hosted providers, IAM, indefinite operation, complete P11 or release readiness.",
+    "Strict v0.1 acceptance was not evaluated in the filtered lane and is not promoted by this receipt.",
+    "No production application code or persistent external resource was created; the temporary image and Floci fixture were removed.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2589."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
