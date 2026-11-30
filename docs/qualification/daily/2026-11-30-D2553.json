@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2553",
+  "date": "2026-11-30",
+  "status": "PASS_CONNECTOR_PROVIDERS_CURRENT_CANDIDATE",
+  "candidate_sha": "8b9d8f26c8d01cfb9ed9dfcecfb0afad7fe79959",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local connector/provider qualification covering Azure JSON connector, Cloud Studio/local Floci contracts, JDBC connector, local file ingestion, connector capabilities/registry and ingestion sync.",
+  "command": "python -m pytest tests/test_azure_blob_json_connector.py tests/test_cloud_studio.py tests/test_cloud_studio_floci_qualification.py tests/test_jdbc_connector.py tests/test_local_file_ingestion.py tests/test_connector_capabilities.py tests/test_connector_registry.py tests/test_ingestion_sync.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2553-connectors-current-20261130\\pytest.xml",
+  "result": {"pytest": "152 passed, 1 skipped, 0 failed", "duration_seconds": 23.46, "cleanup": "PASS; no external resources created", "skip_reason": "tests/test_local_file_ingestion.py::test_connector_rejects_symlink: symlink creation unavailable on this Windows host (WinError 1314)"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2553-connectors-current-20261130",
+  "evidence_sha256": {"pytest.xml": "D1DE303D244393617DD1E4188DC9FC9F75DCD98D4EA32FDC433D4A7F8F36141D", "pytest.log": "4C61C1E5DF42EAD2150AFCC79E5BE3F1D1069CE9C4B733BBE88B92DC4247A7ED"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local bounded connector/provider contract qualification only; one symlink case is explicitly skipped on Windows, and no hosted cloud/IAM, indefinite operation, HA/multi-worker topology or complete P11 was certified.", "No production code changed and no external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2552."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
