@@ -1,0 +1,21 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2612",
+  "status": "PASS_POSTGRES_CONNECTOR_CHECKPOINT",
+  "candidate_sha": "c8fd2572c683bc0b13a2692188dbe2af2e13debf",
+  "implementation_commit_sha": "c8fd2572c683bc0b13a2692188dbe2af2e13debf",
+  "production_change": "none",
+  "command": "docker run --name ronin-d2612-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ronin -p 55434:5432 -d postgres:16-alpine; set RONIN_POSTGRES_TEST_DSN=postgresql://postgres:postgres@127.0.0.1:55434/ronin; python -m pytest -q tests/integration/test_postgres_connector_checkpoint_real.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2612-connector-checkpoint-20261130\\pytest.xml; docker rm -f ronin-d2612-postgres",
+  "result": {"selected_tests": 3, "passed": 3, "skipped": 0, "failed": 0, "postgres": "16-alpine ready", "cleanup": "PASS", "elapsed_seconds": 9.66},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2612-connector-checkpoint-20261130",
+  "evidence_hashes": {
+    "cleanup.log": "65F5F51CB54736475CAE94FE21C7EBC53DC333A84826D70BEF02059065623F09",
+    "postgres.log": "3A2CE66ADFA217386E73E7661C6C1B4499371BA3E18950FD8466E71F71292C86",
+    "pytest.log": "0780ECA8DBC1D3355EF2C92FFEFAC883616FEBF5C38933E51CBD0013A040D162",
+    "pytest.xml": "450305DDD3B62551B05C70F68B3955B5A2E04DE04DB3A5D9B8E4DA1D5853E2C9",
+    "runner-summary.json": "FD4FDFC9BC8A9AD399ED48D533013E26E3DD83C1F76FBDD24098472B57995490"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["This is bounded local PostgreSQL checkpoint evidence; it does not certify hosted PostgreSQL, HA, indefinite operation, complete P11 or release.", "No historical evidence is reattributed."]
+}
