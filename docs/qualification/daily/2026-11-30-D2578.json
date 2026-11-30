@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2578",
+  "date": "2026-11-30",
+  "status": "PASS_V01_ACCEPTANCE_GATE_CONTRACT_CURRENT",
+  "candidate_sha": "4e7d457b08f575fb55d046a1efa388dad5a014f7",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Current-candidate fail-closed v0.1 acceptance-gate contract tests covering exact 15-step manifest evaluation, skip/failure/unexpected/missing rejection and evidence output behavior.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; python -m pytest tests/test_v01_acceptance_gate.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2578-v01-gate-contract-20261130\\pytest.xml",
+  "result": {"pytest": "17 passed, 0 failed", "duration_seconds": 1.41, "cleanup": "PASS; no external resources created"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2578-v01-gate-contract-20261130",
+  "evidence_sha256": {"pytest.xml": "FF86D2F579E118EB7BC8EB3A0B8C0903E2CE17091FDB499852FE44A0F61BAB0A", "pytest.log": "A3A0FAAB8A4B50C0CD0D108237C9B3B3FEF89A4D06AAFCFC4985FA13142E54CE"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Gate contract tests only; this does not certify the live Docker gate, complete P11, hosted providers, indefinite operation or release readiness.", "No production code, external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2577."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
