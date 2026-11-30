@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2437","date":"2026-11-30","status":"PASS_HELM_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha":"6c6b0eb92bd5eaa4e99fd6c26ccd978da801f063","implementation_commit_sha":null,"production_change":false,
+  "scope":"Helm/kind qualification against the exact current Docker candidate, with PostgreSQL exposed through host.docker.internal for pod connectivity and restart recovery.",
+  "command":"pwsh -NoProfile -File tools/run_helm_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2437-helm-postgres-current-20261130 -ImageRef ronin:qualification -DockerEvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2437-docker-full-current-20261130 -StorageBackend postgres -PostgresDsn postgresql://ronin:ronin@host.docker.internal:55432/ronin_test -PostgresContainerName ronin-d2437-postgres",
+  "docker_evidence":{"pytest":"27 passed, 0 skipped, 0 failed","strict":"15 passed, 0 skipped, 0 failed","image":"ronin@sha256:c452cfe0ca7bd388f7353d241a1f4a99fd33dbd0dc49379b1e54ef424c659326"},
+  "result":{"helm_lint":"passed","secret_boundary":"passed","kind_cluster":"passed","image_load":"passed","helm_install":"passed","deployment_readiness":"passed","helm_upgrade":"passed","helm_rollback":"passed","health_endpoint":"passed","studio_and_authorized_api":"passed","persistent_job_create":"passed","postgres_restart_recovery":"passed","deployment_restart":"passed","persistent_job_after_restart":"passed","cleanup":"passed; cluster, PostgreSQL container and qualification image removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2437-helm-postgres-current-20261130",
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["This qualifies the Helm/PostgreSQL runtime lane only; it does not complete all P11 families or release gates.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2436.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
