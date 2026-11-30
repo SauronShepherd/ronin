@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2448","date":"2026-11-30","status":"PASS_LIVE_NOTEBOOK_WORKER_CURRENT_CANDIDATE",
+  "candidate_sha":"413bb59c43572814538c5d64ebdaa098a7d7b7ac","implementation_commit_sha":null,"production_change":false,
+  "scope":"Dedicated bounded live Notebook Studio create/version/execute diagnostic against a real Docker worker with PostgreSQL, Kafka and Ronin API.",
+  "command":"docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2448-notebook-20261130 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2448-live-notebook-current-20261130 -StorageBackend postgres -WorkerImage ronin:qualification-d2448-notebook-20261130 -TestGrep \"live Notebook Studio creates\" -RequestTimeoutSeconds 240",
+  "result":{"playwright":"1 passed, 0 skipped, 0 failed","api_traffic":"18/18 events correlated and OK","unexpected_failures":"0 authorization gaps, 0 server/network errors","cleanup":"PASS; PostgreSQL, Kafka, volume, network, processes and qualification image removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2448-live-notebook-current-20261130",
+  "image":"ronin@sha256:2bd0c091195db5a5cf07e49e1e97a83b25267f532218b5d650048cafefbfcd8b",
+  "evidence_sha256":{"qualification-summary.json":"38126A2E810A1ED9594924CEB636B3B60FA70A8B1D4627B0FE1DEDB0DD3BAA06","live-api-traffic.json":"529A9FBB235CEC7F557DFAA9A6C7873E7FF4D983468F1A7439C88EA6FC802034","browser-live.xml":"85476F182E1F2E51435C74DEEA9CD2153CE1004B38EAFD3671F996D6E6DCC253","browser-live.log":"13F60485C67C6EE60CD0C35E872524685681905EA76C40A32545E73448FF914E"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded Notebook worker evidence does not certify indefinite operation, complete HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2447.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
