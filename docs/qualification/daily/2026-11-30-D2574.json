@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2574",
+  "date": "2026-11-30",
+  "status": "NOT_PASS_DOCKER_FULL_TIMEOUT",
+  "candidate_sha": "72e1ef7af96d229d41d2414ca813fc31282e234a",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Attempted full Docker qualification from a clean candidate, including PostgreSQL, Floci, Azurite, runtime/backend and strict acceptance lanes.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2574-docker-full-current-20261130",
+  "result": {"qualification": "NOT_PASS", "failure": "kernel.container.timeout", "effective_limits": {"cpus": "0.5", "memory_bytes": 134217728, "pids": 32}, "cleanup": "Manual cleanup PASS after runner cancellation; all run containers, networks, volumes and temporary Ronin image removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2574-docker-full-current-20261130",
+  "evidence_sha256": {"qualification-summary.json": "B013A387F23EC3B04476CA33676DDAD5CC6774C3FE08071288CD6AC4A5544518", "docker-qualification.log": "36667C5F2D5BCA5CFF06DBD2D9CABAE17B6199655CE61440D1EC177B8444BD69", "docker-pytest-output.log": "4E6380ED8B9D7C1571D2115F19C2CA9AEC4EA29AE199F941B97E2B3852F41868", "postgres-qualification.log": "3E424D729406CAEFBD5FA9F3AF994674F63325C5179221DBF91FD9E40ECAED0A", "v01-acceptance.xml": "1875951BC48BAB5E6BB219809A39AD502D067B544F7F8A9A1A9BCBF04B082B5C", "docker-cleanup.json": "04254751B7BBF21CB17B6A73BF628A8491CF3FF0BF8473EE51E4312665E7CCB7"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Full Docker acceptance was not certified; this negative receipt must not be used as release evidence.", "The timeout is environment/resource-budget evidence, not a production regression; no historical evidence is reattributed.", "The failure occurred before final measurement/qualification completion; keep strict acceptance and complete P11 open."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
