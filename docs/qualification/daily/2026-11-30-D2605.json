@@ -1,0 +1,21 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2605",
+  "status": "PASS_DOCKER_AZURE_BLOB_AZURITE",
+  "candidate_sha": "53adb95cc2ee2ab13908bc66f60be30c1d10a172",
+  "implementation_commit_sha": "53adb95cc2ee2ab13908bc66f60be30c1d10a172",
+  "production_change": "none",
+  "command": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2605-azure-blob-20261130 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2605-azure-blob-20261130 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2605-azure-blob-20261130 -TestFilter azure_blob",
+  "result": {"selected_tests": 1, "passed": 1, "skipped": 0, "failed": 0, "azurite": "started and ready", "cleanup": "PASS", "ronin_image": "ronin@sha256:b9eefc00f99a09758d27ef1f2994ff8219293906b077aefca1786605c88f25bd"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2605-azure-blob-20261130",
+  "evidence_hashes": {
+    "azurite-qualification.log": "633C36AB17A8D310CB24B3A75003A0E2CECB6F7B530F3E83687E9EAC8B0C1FA0",
+    "docker-cleanup.json": "BA4E0A55CEB5F7EAF0B6BF58F2D6B82E7EB9CBB92AA6FE3A3E8ECA29DF450255",
+    "docker-pytest-output.log": "81C0E5E806C2EE2D866CC0A4315AE7E94FAC6B25C6BB48A4B8F6B4CA6C2EB3E0",
+    "docker-qualification.log": "30CD256222BD50037AF48148C323BB45E90BF44C6B3002734861B2E5A3BAF740",
+    "v01-acceptance.xml": "BE6924FB742D7B055C7AD27B84F4144091F1018C8940A1FF8A89596A6930B621"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Azurite is a local Azure Blob emulator; this does not certify Azure hosted/IAM, HA, indefinite operation, complete P11 or release.", "No historical evidence is reattributed."]
+}
