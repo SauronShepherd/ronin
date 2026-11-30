@@ -1,0 +1,45 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2502",
+  "date": "2026-11-30",
+  "status": "PASS_NOTIFICATION_ALERT_OPERATIONAL_CURRENT_CANDIDATE",
+  "candidate_sha": "e4c770e493c66d6f027f5b4f9636c369d20d95c9",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused bounded notification and alert operational qualification covering durable terminal intents, claim-once behavior, idempotency, retry timing, provider-error redaction and bounds, sink identity validation, dispatcher limits, and pending/firing alert transitions.",
+  "command": "python -m pytest tests/test_scheduler_notifications.py tests/test_notification_dispatcher.py tests/test_alert_state_contract.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2502-notification-alerts-current-20261130\\pytest.xml",
+  "result": {
+    "pytest": "14 passed, 0 failed, 0 skipped",
+    "duration_seconds": 3.067,
+    "cleanup": "PASS; no external resources created"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2502-notification-alerts-current-20261130",
+  "evidence_sha256": {
+    "pytest.xml": "21F2BEBA7B26EFEFB6DF2C151DCA67B70AAD22BE3CC09D1696B34295E34D219E",
+    "pytest.log": "DDDDD87FC690FABCA1B3283D42D5D25EC0D3C85A82723123A26AC5A780160369"
+  },
+  "progress_before": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "progress_after": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO",
+    "families": "1/13",
+    "gates": "0/10"
+  },
+  "limitations": [
+    "Bounded local notification/alert regression only; it does not certify hosted delivery providers, indefinite operation, HA/multi-worker production topology, or complete P11.",
+    "No production code changed and no external service, container, image or cluster was created by this run.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2501."
+  ],
+  "status_constraints": {
+    "P11": "in_progress",
+    "P13": "blocked",
+    "release": "NO-GO"
+  }
+}
