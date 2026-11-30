@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2463","date":"2026-11-30","status":"PASS_POSTGRES_SCHEDULER_CRASH_OUTBOX_RECOVERY_CURRENT_CANDIDATE",
+  "candidate_sha":"9938ca8716cf75f410761e1193f6414b79a86429","implementation_commit_sha":null,"production_change":false,
+  "scope":"Focused bounded PostgreSQL scheduler recovery diagnostic covering process-crash replay and execution-outbox expiry reconciliation.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2463-postgres-scheduler-crash-outbox-recovery-20261130 -TestPath tests/integration/test_postgres_workflow_store_real.py -TestFilter test_postgres_scheduler_daemon_replays_job_after_process_crash_without_duplicate or test_postgres_scheduler_execution_outbox_survives_expiry_and_reconciles",
+  "result":{"pytest":"2/2 selected passed, 19 deselected, 0 failed","service":"isolated postgres:16.4-alpine","assertions":["daemon replays job after process crash without duplicate","execution outbox survives expiry and reconciles"],"cleanup":"PASS; isolated PostgreSQL container and volumes removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2463-postgres-scheduler-crash-outbox-recovery-20261130",
+  "evidence_sha256":{"pytest-output.log":"B65370D7F232EF151BC10DC33418730DC2526534F80656904C1B5C3B98BB5983","pytest-postgres.log":"B0CEC80BF4EB5E0ABB3D2C58569195827A733D913C68CB9341DE9BA51E7943A0","pytest-postgres.xml":"1091C9D85421CE92128A50BCE6AC09900BBCF56BCAC0EA20CCCB987EC8084599","pytest-timings.json":"759625ED32FA76E959A1BB7E193FDDE6FC4FD1B4A15BBEB64ADF28DA76F41482","runner-timings.json":"3F78EA8407C92581ACAA2674235DFAC1154CA2E633677EF63E6262E585DE873F"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Focused recovery diagnostic only; does not certify full scheduler conformance, indefinite operation, HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2462.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
