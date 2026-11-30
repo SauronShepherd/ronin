@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2531",
+  "date": "2026-11-30",
+  "status": "PASS_DURABLE_RECOVERY_BACKUP_CURRENT_CANDIDATE",
+  "candidate_sha": "07ab98ba09edc9aa102ed5cffbc0bf1f691e0b6a",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local durable recovery and backup contract qualification covering execution service, kernel event ledger recovery, backup manifests, PostgreSQL backup, SQLite backup and appliance backup contracts.",
+  "command": "python -m pytest tests/test_durable_execution_service.py tests/test_kernel_event_ledger_recovery.py tests/test_backup_manifest.py tests/test_postgres_backup.py tests/test_sqlite_backup.py tests/test_ronin_appliance_backup.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2531-durable-recovery-current-20261130\\pytest.xml",
+  "result": {"pytest": "32 passed, 0 failed, 0 skipped", "duration_seconds": 2.11, "cleanup": "PASS; no external resources created"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2531-durable-recovery-current-20261130",
+  "evidence_sha256": {"pytest.xml": "EC7F0A15245C299A288BB6C777744E35B0CBDC333EF962414BAB82B163C406B7", "pytest.log": "DC72BFD9279F313C47D42BEB487CF5F2D94ECE1A18E49F2A8F4935B746B468C8"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local bounded contract qualification only; no live PostgreSQL appliance, hosted backup target, indefinite operation, HA/multi-worker topology or complete P11 was certified.", "No production code changed and no external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2530."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
