@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2443","date":"2026-11-30","status":"PASS_LIVE_SUPERVISOR_SOAK_300_CURRENT_CANDIDATE",
+  "candidate_sha":"4af80e2c911b9c71f294b719d264accf01222fd3","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded 300-second live supervisor soak with PostgreSQL, Kafka, Ronin API and Docker worker.",
+  "command":"docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2443-supervisor-soak-20261130 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2443-live-supervisor-soak-300-current-20261130 -StorageBackend postgres -WorkerImage ronin:qualification-d2443-supervisor-soak-20261130 -TestGrep \"live streaming supervisor soak\" -SupervisorSoakSeconds 300 -RequestTimeoutSeconds 240",
+  "result":{"playwright":"1 passed, 0 skipped, 0 failed","duration_seconds":335.69,"api_traffic":"303/303 events correlated and OK","unexpected_failures":"0 authorization gaps, 0 server/network errors","cleanup":"PASS; PostgreSQL, Kafka, volume, network, processes and qualification image removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2443-live-supervisor-soak-300-current-20261130",
+  "image":"ronin@sha256:c345568c0d976145aef2e1948c3e79122e038c885d452a871c1746374546b240",
+  "evidence_sha256":{"qualification-summary.json":"7F6359F644D5B7413545DB9D439A40F72C0735C264E2CB0218D822E0F4441135","live-api-traffic.json":"B8D27CC3E34F0CBD38709550F1846ACE865CAC7E6143EA5B852191781B69B09A","browser-live.xml":"EE210087E7B18567FB844A98D5E745C906B50E8BE1B422DB2C4087F953C3C74F","browser-live.log":"58F746996B681998E518F6F751025D132169600F36E01779A9E1CC3DEBB77FAF"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded 300-second soak does not certify indefinite operation, complete HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2442.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
