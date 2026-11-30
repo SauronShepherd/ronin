@@ -1,0 +1,29 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2600",
+  "status": "PASS_INSTALLED_ARTIFACT",
+  "candidate_sha": "d6302066bee3b763cc9678695d7f9ba2a8511ac8",
+  "implementation_commit_sha": "d6302066bee3b763cc9678695d7f9ba2a8511ac8",
+  "production_change": "none",
+  "command": "python -m tools.artifact_qualification --checkout . --work-root C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2600-installed-artifact-20261130\\work --output C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2600-installed-artifact-20261130\\qualification.json",
+  "result": {
+    "wheel": "PASS",
+    "sdist": "PASS",
+    "isolated_site_packages_import": "PASS",
+    "contract_tests": "92/92 PASS, 0 skipped, 0 failed",
+    "cleanup": "PASS; no external runtime"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2600-installed-artifact-20261130",
+  "evidence_hashes": {
+    "qualification.json": "61FC49307BABDE4471BA062A3083607DE4DD8484FA71683C3A8126E352853F2B",
+    "qualification.log": "5F931ADD71984FAD00446EA9DF09E546026307C144D6683F47DB72902A0BC8AB",
+    "wheel": "E934F884F56499DDB671BBF6D555B8AC48C40D56F7AF6C29929243C345C72DCD",
+    "sdist": "D26CC7BA4A8B142CC7869DE72A55033C2958481EC899AAE21E605057F0075B36"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": [
+    "Installed artifact contract qualification only; it does not certify hosted providers, HA, indefinite operation, complete P11 or release approval.",
+    "No historical evidence is reattributed."
+  ]
+}
