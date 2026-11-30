@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2458","date":"2026-11-30","status":"PASS_POSTGRES_STREAM_CHECKPOINT_BUNDLE_CAS_CURRENT_CANDIDATE",
+  "candidate_sha":"bc267aef6b468cbbf1f4aefb5b63bfa948ccbab5","implementation_commit_sha":null,"production_change":false,
+  "scope":"Focused bounded PostgreSQL streaming checkpoint-bundle CAS and durable reopen diagnostic.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2458-postgres-stream-checkpoint-bundle-20261130 -TestPath tests/integration/test_postgres_streaming_checkpoint_real.py -TestFilter test_postgres_stream_checkpoint_bundle_cas_and_reopen",
+  "result":{"pytest":"1/1 selected passed, 6 deselected, 0 failed","service":"isolated postgres:16.4-alpine","assertion":"checkpoint bundle CAS and reopen remain durable","cleanup":"PASS; isolated PostgreSQL container and volumes removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2458-postgres-stream-checkpoint-bundle-20261130",
+  "evidence_sha256":{"pytest-output.log":"8C0BCC6426E3A1F7C47B0EC4A120BB08569CC223369DEABC19F699A88B7596F9","pytest-postgres.log":"29418F2A09E6182F3BADD770BC7A61517EF84614284691B6DD946A6C81DCF7DB","pytest-postgres.xml":"8CE055E8521EA09984BFB514DCC685110B2A6BD6CE7AB73B31B5F082D8A228B8","pytest-timings.json":"017AF1A830A38F00769D3857001F3B442E6BE13A22731FD27DFC83CCCB29C1BE","runner-timings.json":"27B48BD1D35FCBDC240D0FDC14F8D861784893A05E456C233408BAAFC25F0339"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Focused diagnostic only; does not certify all streaming checkpoints, indefinite operation, HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2457.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
