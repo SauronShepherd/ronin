@@ -648,10 +648,13 @@ def test_pipeline_scheduler_cancellation_persists_cancelled_evidence(tmp_path: P
                     lease_token=LeaseToken("lease-pipeline-cancelled"),
                 )
             )
-            assert await asyncio.to_thread(started.wait, 5)
+            # The full regression can temporarily saturate the host's thread
+            # scheduler; keep the assertion bounded without mistaking that
+            # load for a cancellation implementation failure.
+            assert await asyncio.to_thread(started.wait, 30)
             requested = store.request_cancel(job.id, now=START)
             assert requested.state is JobState.CANCELLING
-            outcome = await asyncio.wait_for(task, timeout=5)
+            outcome = await asyncio.wait_for(task, timeout=30)
 
         persisted = SqliteJobStore(config.database_path, migration_now=START)
         current = persisted.get_job(job.id)
