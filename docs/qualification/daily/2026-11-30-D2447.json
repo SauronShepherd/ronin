@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2447","date":"2026-11-30","status":"PASS_LIVE_PARQUET_REPLAY_CURRENT_CANDIDATE",
+  "candidate_sha":"a215e067e49faa995e729927c37b02eb2e546c02","implementation_commit_sha":null,"production_change":false,
+  "scope":"Dedicated bounded live Parquet sink reset/replay diagnostic with PostgreSQL, Kafka, Ronin API and Docker worker.",
+  "command":"docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2447-parquet-replay-20261130 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2447-live-parquet-replay-current-20261130 -StorageBackend postgres -WorkerImage ronin:qualification-d2447-parquet-replay-20261130 -TestGrep \"live streaming parquet sink preserves reset replay\" -RequestTimeoutSeconds 240",
+  "result":{"playwright":"1 passed, 0 skipped, 0 failed","api_traffic":"11/11 events correlated and OK","unexpected_failures":"0 authorization gaps, 0 server/network errors","cleanup":"PASS; PostgreSQL, Kafka, volume, network, processes and qualification image removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2447-live-parquet-replay-current-20261130",
+  "image":"ronin@sha256:169144416e4beb34cbab22aabe138d0796819ec2d93432e055827bd78b0f4590",
+  "evidence_sha256":{"qualification-summary.json":"59458599CF310B7806BC05A9B15EDD5E160350C77BB8DE2FE8364101BC2C8296","live-api-traffic.json":"6E1EDFFE6CC7F689D6DF2FC8A32110CF1C0D55CF158B8D2902871FC873A4B590","browser-live.xml":"61EDCBAAED064E0E44BCB4E0C320DE85E417F230B2970705EEBEDE78F1676110","browser-live.log":"423E923D42DFD13053CC40302E8BB3A2D60462FCD9049F2218612BFDD492ACA0"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded Parquet replay evidence does not certify indefinite operation, complete HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2446.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
