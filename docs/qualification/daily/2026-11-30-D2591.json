@@ -1,0 +1,34 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2591",
+  "date": "2026-11-30",
+  "status": "PASS_TRINO_PROVIDER_DIAGNOSTIC",
+  "candidate_sha": "2b0d58ec9d6162cf3b51553ad9279af870c34bf7",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused real-service Trino provider qualification with digest-pinned Trino 484, covering prepared scalar bindings, result byte budgets, QueryFlux terminal evidence and SIGKILL lease reclamation.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_trino_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2591-trino-provider-current-20261130",
+  "result": {
+    "pytest": "4 passed, 0 skipped, 0 failed",
+    "elapsed_seconds": 133.63,
+    "service": "Trino 484 ACTIVE",
+    "cleanup": "PASS; Trino container and owned resources removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2591-trino-provider-current-20261130",
+  "image_digest": "sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f",
+  "evidence_sha256": {
+    "pytest-timings.json": "0AB2303CB780BC5ADBBF26D29D21B0A8503264E11CB5CC8E2FD4BE3A0B267450",
+    "qualification.json": "321B82E2340E0DE63EA03CE1E3397BF6896724D53DE0FEB56C40C50438DF794D",
+    "qualification.log": "426B116FBE705EEBE62D6F4DE2DD3513D45DDC3BDD282A1D5BC83A6CE2E9A16D",
+    "trino-container.log": "08463320899FDC57084257630995D0946F4AFDEFE73AE7B747C2ED753A8F1408",
+    "trino-junit.xml": "20DD8C0F95571E8E218493523AC02B4FAEA5E9A8EA46AB72D20AC8DDD87F0AAF"
+  },
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": [
+    "Local digest-pinned Trino provider diagnostic only; it does not certify Trino hosted, SDP, external IAM, indefinite operation, complete P11 or release readiness.",
+    "No production application code or persistent external resource was created; the Trino container and owned resources were removed.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2590."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
