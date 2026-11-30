@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2469","date":"2026-11-30","status":"PASS_LIVE_MULTI_BROKER_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha":"94041d0ad8e801465e2e50720fe141ecacfb4bc8","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live multi-broker streaming diagnostic with PostgreSQL backend, three Redpanda brokers, Ronin APIs and Playwright journeys.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2469-live-multi-broker-current-20261130 -StorageBackend postgres -TestGrep streaming -MultiBroker -RequestTimeoutSeconds 240",
+  "result":{"playwright":"11/11 passed, 0 skipped, 0 case failures","api_traffic":"218 events correlated; 210 OK and 8 expected WARN","unexpected_failures":"0 authorization gaps, server errors or network errors","topology":"PostgreSQL plus three Redpanda brokers","cleanup":"PASS; containers, PostgreSQL volume and compose network removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2469-live-multi-broker-current-20261130",
+  "evidence_sha256":{"browser-live.log":"E5D0534CC7C8B6BE49D09EF8467CF8DC0CB4A15783C3884DC7E7E09A0942A416","browser-live.xml":"41EA520B37B85DBAF29CF86305D5BEFB0B39022CFF6F53EB3ED8255CAB455E38","live-api-traffic.json":"DCC98AD571C7428EE14B47BF47BE69614C6A94C3DC33975541D411ED4263C0FB","live-python-freeze.txt":"E525BF5F4C131DBF207923C58077AB58AEA29CC44C1044C68A2DF55276CC7DE6","live-server.stderr.log":"762B4E03A3642BDF77474E8D275FC3E53B44F240E131FD5F8D1E6FCF42445158","live-server.stdout.log":"E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855","qualification-summary.json":"4CE7EBC6C5204121E63C509D1F04BC4A10D7699979AB4F62FE639DC57FD0293D","web-test-dependency-cache.json":"8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded live diagnostic only; does not certify indefinite operation, complete HA, hosted providers, multi-worker production topology, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2468.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
