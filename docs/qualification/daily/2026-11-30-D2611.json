@@ -1,0 +1,21 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2611",
+  "status": "PASS_POSTGRES_CONNECTOR_CONTROL_PLANE",
+  "candidate_sha": "237ebe7a6516e671f2a1eb36002727ab210bc56a",
+  "implementation_commit_sha": "237ebe7a6516e671f2a1eb36002727ab210bc56a",
+  "production_change": "none",
+  "command": "docker run --name ronin-d2611-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ronin -p 55433:5432 -d postgres:16-alpine; set RONIN_POSTGRES_TEST_DSN=postgresql://postgres:postgres@127.0.0.1:55433/ronin; python -m pytest -q tests/integration/test_postgres_connector_control_plane_real.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2611-connector-control-plane-20261130\\pytest.xml; docker rm -f ronin-d2611-postgres",
+  "result": {"selected_tests": 1, "passed": 1, "skipped": 0, "failed": 0, "postgres": "16-alpine ready", "cleanup": "PASS", "elapsed_seconds": 15.35},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2611-connector-control-plane-20261130",
+  "evidence_hashes": {
+    "cleanup.log": "B095277AC2D3FC6F6A6FBE3B6ACFEC2F49561D3879CB6A1FCC64E7E0E5696A67",
+    "postgres.log": "F8DC49E50B6064DA4FF4106042C1899320EDD77F05F6834838F875A034989DB7",
+    "pytest.log": "4C22BB6AA9F2142866873DBA79D0244DF8AB307253DFDB9BEA1268EACE54E15B",
+    "pytest.xml": "9E29C7F84F188D37B977D2309EC3EE61292104B0772671513AAF6F78D08A6774",
+    "runner-summary.json": "EC460EEE89DBFF9E19614860E693C05452462FBF5916F546B2F74D98FC574E9A"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["This is bounded local PostgreSQL control-plane evidence; it does not certify hosted PostgreSQL, HA, indefinite operation, complete P11 or release.", "No historical evidence is reattributed."]
+}
