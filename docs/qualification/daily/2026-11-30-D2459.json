@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2459","date":"2026-11-30","status":"PASS_POSTGRES_STREAMING_CHECKPOINT_FULL_FILE_CURRENT_CANDIDATE",
+  "candidate_sha":"f73f8d55c8aeaa78fd900c2ad525bc43423dd141","implementation_commit_sha":null,"production_change":false,
+  "scope":"Complete focused PostgreSQL streaming checkpoint/table file qualification: all 7 real-service cases in tests/integration/test_postgres_streaming_checkpoint_real.py.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2459-postgres-streaming-checkpoint-full-20261130 -TestPath tests/integration/test_postgres_streaming_checkpoint_real.py",
+  "result":{"pytest":"7/7 selected passed, 0 skipped, 0 failed","service":"isolated postgres:16.4-alpine","coverage":"checkpoint CAS/reopen, processor reopen, table replay/conflict, concurrent idempotency and atomic rollback","cleanup":"PASS; isolated PostgreSQL container and volumes removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2459-postgres-streaming-checkpoint-full-20261130",
+  "evidence_sha256":{"pytest-output.log":"1A78E087CC255DC54E15CAC63A208288588B0C7D0875DBBDA2291DBAE31A5084","pytest-postgres.log":"CBBB67F97AF175C1315FE3F2CB3D9BFA87793E60C12088F58B5CCDB3852E71F0","pytest-postgres.xml":"B95974037917FC8D4FD058612BFA5D24020ACC362D9A46DCEFBBE0954150A3DC","pytest-timings.json":"0A66D698141663E185BCEADC8EEBB2615ABF373D2DBD5434393D2B15B575863D","runner-timings.json":"1C2B8B90EE5F1B4D70233BC27C13885904E87579951331AE4AB30CF05FE4D01C"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Focused file qualification only; does not certify live broker integration, indefinite operation, HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2458.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
