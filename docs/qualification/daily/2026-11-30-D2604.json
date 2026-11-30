@@ -1,0 +1,21 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2604",
+  "status": "PASS_DOCKER_S3_JSON_FLOCI",
+  "candidate_sha": "d994ac0e01f79e00c5f983bef266ea1f5777deaf",
+  "implementation_commit_sha": "d994ac0e01f79e00c5f983bef266ea1f5777deaf",
+  "production_change": "none",
+  "command": "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2604-s3-json-20261130 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2604-s3-json-20261130 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2604-s3-json-run-20261130 -TestFilter s3_json",
+  "result": {"selected_tests": 1, "passed": 1, "skipped": 0, "failed": 0, "floci": "started and ready", "cleanup": "PASS", "ronin_image": "ronin@sha256:b801caad4af2113169618879a844319a3947ef5ae56d23486d9f6c92ae814f1d"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2604-s3-json-run-20261130",
+  "evidence_hashes": {
+    "docker-cleanup.json": "D0E4D7B79E93A1328C34B076C06031A5EF8E71F910C4E53AC70E72BBA97DC5B6",
+    "docker-pytest-output.log": "7F54D1FE2DF54BF837AD4BEC1FAF93657CE55531DAB178A1EC75439988D16ED6",
+    "docker-qualification.log": "AA24866448F1C9D3647B70945036058FFA516282BC57ADB9A55AD88E3080162C",
+    "floci-s3-qualification.log": "2C5BD218B0F868F3C2408562D9DE1695615E8ED8B0FCDA763B46CA2E73A123F5",
+    "v01-acceptance.xml": "BE32026F37B4FD3ACE02320765130C9CD7206553B512840138EA251AE1EA46D3"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Floci is a local S3-compatible emulator; this does not certify AWS hosted/IAM, HA, indefinite operation, complete P11 or release.", "An initial attempt was rejected before test execution because its evidence directory was non-empty; the final run used a fresh empty directory and passed.", "No historical evidence is reattributed."]
+}
