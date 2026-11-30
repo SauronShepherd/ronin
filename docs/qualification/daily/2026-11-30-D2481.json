@@ -1,0 +1,34 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2481",
+  "date": "2026-11-30",
+  "status": "PASS_LIVE_RF3_FAILOVER_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha": "6d5d45820292256c68fa90fe20923b6eb29318d9",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live three-broker Redpanda RF3 failover with PostgreSQL and durable checkpoint resume.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2481-live-rf3-failover-postgres-current-20261130 -StorageBackend postgres -TestGrep 'live streaming multi-broker failover resumes from the durable checkpoint' -MultiBroker -RequestTimeoutSeconds 240",
+  "result": {
+    "playwright": "1/1 passed, 0 skipped, 0 case failures",
+    "api_traffic": "5/5 events correlated and OK",
+    "unexpected_failures": "0 authorization gaps, server errors or network errors",
+    "assertion": "RF3 multi-broker failover resumes from the durable checkpoint without replay",
+    "cleanup": "PASS; three brokers, PostgreSQL, volume and compose network removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2481-live-rf3-failover-postgres-current-20261130",
+  "evidence_sha256": {
+    "browser-live.log": "0B87D0ED67B1A3C4021D79CA8833CB7A703EEF1F4BE5718B5852AE738A698422",
+    "browser-live.xml": "ED0C258306CCD9AC46183BCF61EFD954EFA4597B5A0553BA8403ECB44C0CDB1E",
+    "live-api-traffic.json": "65091A7A63BD0737B8DCBC4EF391066659FC9B8B98FF8383844F0087FB13AF52",
+    "live-python-freeze.txt": "69BFE1A688714633BCBE3BC29FCC7FF7E9843795CCBB638881B6154A2EC52B39",
+    "live-server.stderr.log": "42468A2EAEAD2AD0E2231BBA956D5A43F84C20362171021C40EC2B1AC983E2AD",
+    "live-server.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "qualification-summary.json": "D4B35D1E87DBEF0BBFF070D2C5C65BBB2B1E72EEB8BF342C757900501D6CD709",
+    "web-test-dependency-cache.json": "8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded run only; does not establish indefinite operation, HA/SLO or multi-worker operation.", "Local Redpanda RF3 and PostgreSQL do not certify hosted providers or production topology.", "No production code changed; this is runtime qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2480.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
