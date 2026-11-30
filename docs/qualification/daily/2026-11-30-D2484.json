@@ -1,0 +1,34 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2484",
+  "date": "2026-11-30",
+  "status": "PASS_LIVE_EVENT_WORKFLOW_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha": "cc6f4bfdf3cf82e8f0514ee9d43805f022dd176a",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live streaming event-to-workflow trigger with PostgreSQL backend and single Redpanda broker.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2484-live-event-workflow-postgres-current-20261130 -StorageBackend postgres -TestGrep 'live streaming event workflow' -RequestTimeoutSeconds 240",
+  "result": {
+    "playwright": "1/1 passed, 0 skipped, 0 case failures",
+    "api_traffic": "13/13 events correlated and OK",
+    "unexpected_failures": "0 authorization gaps, server errors or network errors",
+    "assertion": "a committed stream record triggers the configured workflow",
+    "cleanup": "PASS; PostgreSQL, broker, volume and compose network removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2484-live-event-workflow-postgres-current-20261130",
+  "evidence_sha256": {
+    "browser-live.log": "4AD184AD8D65819223293E53AF623A7E6B312E2D0EE7BFB860BE391756CF766A",
+    "browser-live.xml": "E0DAEB98698EED9B5D47E761A6DE77D7A0CA9C2DF822901EFD1FF22E3F08EE73",
+    "live-api-traffic.json": "4CBC7C68226D2588C5D6D9933998F9D01CFD8C33C4FA4A80EDCAB0B4F641FBD9",
+    "live-python-freeze.txt": "7BECC330F79EDAC88150903EBF2FB50C28DC92276EFAE6E605E980C91E7D2876",
+    "live-server.stderr.log": "4F5FA7C15295B6DD96A2C56B4B7BB9B3115995545D0EB2E8ECC974A526C54F5C",
+    "live-server.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "qualification-summary.json": "BE264EA1D78F7DCA92C7CCEFA91A9620AA738188B11466238F809FC14EB84B3E",
+    "web-test-dependency-cache.json": "8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded run only; does not establish indefinite operation, HA or multi-worker operation.", "Single broker only; does not qualify RF3 or hosted providers.", "No production code changed; this is runtime qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2483.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
