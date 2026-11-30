@@ -1,0 +1,32 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2598",
+  "date": "2026-11-30",
+  "status": "NOT_PASS_FULL_PYTHON_CONTENTION_FAILURE_AFTER_TEST_TIMEOUT_FIX",
+  "candidate_sha": "6b598122d2f1b1d40517817f9b525a0c3fcd4a09",
+  "implementation_commit_sha": "6b598122d2f1b1d40517817f9b525a0c3fcd4a09",
+  "production_change": false,
+  "scope": "Full non-performance Python regression after widening the worker cancellation test startup/completion timeout from 5s to 30s; the change is test-only and intended to avoid host-load false negatives.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; python -m pytest --ignore=tests/perf -q --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2598-full-python-timeout-fix-20261130\\pytest.xml",
+  "result": {
+    "full_suite": "4707 passed, 90 skipped, 1 failed in 1129.70s",
+    "failure": "test_runtime_heartbeat_renews_during_real_sqlite_and_artifact_write_contention failed because the contention fixture did not observe startup within its stress window; the log also records an orphaned Docker cleanup warning under host contention",
+    "prior_failure": "D2596 cancellation startup failure no longer appeared after the test-only timeout change",
+    "cleanup": "PASS; no containers or kind clusters remained"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2598-full-python-timeout-fix-20261130",
+  "evidence_sha256": {
+    "pytest.log": "DB8307BDA33DD2F92DB7CC40EBC9731285C35E52F3B098408667E0EF6658A398",
+    "pytest.xml": "53692070B17F180758F81563AB45D50D01AA7955A7F86F20D10CCA2600E6DB6B",
+    "runner-summary.json": "6FF06EF8CB18F3296D947D99611DADDE4AF90F7C7C39F1717B2701DB7624E28F"
+  },
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": [
+    "The full suite remains NOT_PASS; focused/file-isolated passes do not substitute for full-suite evidence.",
+    "The test-only timeout change is not a production fix; the new contention failure indicates broader host-load sensitivity requiring diagnosis before a PASS can be claimed.",
+    "No production application code or persistent external resource was created.",
+    "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2597."
+  ],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
