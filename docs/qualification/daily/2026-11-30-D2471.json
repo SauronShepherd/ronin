@@ -1,0 +1,12 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2471","date":"2026-11-30","status":"PASS_LIVE_BACKPRESSURE_4096_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha":"1f8e1869a405eb8a06b3abddb4983fd94703961c","implementation_commit_sha":null,"production_change":false,
+  "scope":"Bounded live sustained-backpressure diagnostic configured for 4096 records with PostgreSQL backend and Redpanda broker.",
+  "command":"pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2471-live-backpressure-4096-current-20261130 -StorageBackend postgres -TestGrep sustained backpressure -BackpressureRecords 4096 -BackpressureTimeoutSeconds 600 -RequestTimeoutSeconds 240",
+  "result":{"playwright":"1/1 passed, 0 skipped, 0 case failures","api_traffic":"12/12 events correlated and OK","unexpected_failures":"0 authorization gaps, server errors or network errors","configuration":"4096 records; reset-safe replay asserted","cleanup":"PASS; PostgreSQL, broker, volume and compose network removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2471-live-backpressure-4096-current-20261130",
+  "evidence_sha256":{"browser-live.log":"F70B490C94C4526D056022607E69A7C3F4AA434CE29118D2C3596EC08AA03969","browser-live.xml":"C7A7503A8881DCFFDC5715298E917DA9E0678F5C9AB5C169D1FE79E650AEE57F","live-api-traffic.json":"E122CFE63BC80F34EA1B4F5590F271D78C1AE16E39DE3021B69B9831168F104D","live-python-freeze.txt":"521725F90516E8931F6FF7DC3815F7B45A19524A4D77236ABECEADAC18957474","live-server.stderr.log":"53B3C67639B03C694BFAE594E121A864FF80B171D3FD8CE4D453D7276EC9B39C","live-server.stdout.log":"E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855","qualification-summary.json":"CBDC180D17BD3EAB0B3879A7FCDF7265D2B5F919278C12C0315EFD49BF7153DB","web-test-dependency-cache.json":"8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded backpressure run only; does not certify indefinite operation, HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2470.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
