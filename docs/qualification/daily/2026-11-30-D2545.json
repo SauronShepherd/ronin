@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2545",
+  "date": "2026-11-30",
+  "status": "PASS_BUNDLE_CATALOG_CURRENT_CANDIDATE",
+  "candidate_sha": "831ae14cd7cf38f571d62b3ab144244b41176ab2",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local bundle/catalog qualification covering catalog commit/subgraph, certification, connection roundtrip, bundle I/O, multi-object commit/import, project import commit/plan/inventory, quality ontology and workflow export/workflow contracts.",
+  "command": "python -m pytest tests/test_bundle_catalog_commit.py tests/test_bundle_catalog_subgraph.py tests/test_bundle_certification.py tests/test_bundle_connection_roundtrip.py tests/test_bundle_io.py tests/test_bundle_multi_object_commit.py tests/test_bundle_multi_object_import.py tests/test_bundle_project_import_commit.py tests/test_bundle_project_import_plan.py tests/test_bundle_project_inventory.py tests/test_bundle_quality_ontology.py tests/test_bundle_workflow_export.py tests/test_bundle_workflow.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2545-bundles-current-20261130\\pytest.xml",
+  "result": {"pytest": "89 passed, 0 failed, 0 skipped", "duration_seconds": 24.18, "cleanup": "PASS; no external resources created"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2545-bundles-current-20261130",
+  "evidence_sha256": {"pytest.xml": "5025C99CB7E9AEF2FD231CAC14628A0EF26FC5D22874B821314285EEC7F9116A", "pytest.log": "C425D9753338B3C75592801119443EB4A7AD36C330BCAA21E4D9C707C8C7673D"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local bounded bundle/catalog qualification only; no hosted catalog, indefinite operation, HA/multi-worker topology or complete P11 was certified.", "No production code changed and no external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2544."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
