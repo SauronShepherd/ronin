@@ -1,0 +1,34 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2487",
+  "date": "2026-11-30",
+  "status": "PASS_LIVE_BYTE_BOUNDARIES_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha": "9a8735c86966b7e53e5dde88db41754af2ef898c",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live near-record and near-batch byte-boundary enforcement with PostgreSQL backend and single Redpanda broker.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2487-live-byte-boundaries-postgres-current-20261130 -StorageBackend postgres -TestGrep 'live streaming enforces near-record and near-batch byte boundaries' -RequestTimeoutSeconds 240",
+  "result": {
+    "playwright": "1/1 passed, 0 skipped, 0 case failures",
+    "api_traffic": "13 events correlated; 11 OK and 2 expected WARN",
+    "unexpected_failures": "0 authorization gaps, server errors or network errors",
+    "assertion": "near-record and near-batch byte boundaries are enforced without unsafe checkpoint advancement",
+    "cleanup": "PASS; PostgreSQL, broker, volume and compose network removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2487-live-byte-boundaries-postgres-current-20261130",
+  "evidence_sha256": {
+    "browser-live.log": "3F65485EFAC19750571EF88A17268036F59DC616D81E17256B5E41C9B45E5F16",
+    "browser-live.xml": "A0D91FFF1678441AB37F12C659A8542D3826048D8FB6B50D80EC94F82D4F0464",
+    "live-api-traffic.json": "B886F3440E368C8836BA235723E4B141B23C4820F15DD2E4B7E35E5E3ADA1DB2",
+    "live-python-freeze.txt": "E09D8856E556ABBFB9B6A2E2D73F56B67A7F2BD9DCE62EE12660364B9A34D589",
+    "live-server.stderr.log": "5AC975EFB29E4355973CF885D8302855A44CF16C74AB481251425AF995443E74",
+    "live-server.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "qualification-summary.json": "EAB97301BC9DF9E0C994A712F84A3F42B7A0D5C69382CF016691E8861A66F271",
+    "web-test-dependency-cache.json": "8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded run only; does not establish indefinite operation, HA or multi-worker operation.", "Single broker only; does not qualify RF3 or hosted providers.", "No production code changed; this is boundary qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2486.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
