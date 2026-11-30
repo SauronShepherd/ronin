@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2536",
+  "date": "2026-11-30",
+  "status": "PASS_CONNECTIONS_INGESTION_CURRENT_CANDIDATE",
+  "candidate_sha": "6f7b75b6152759fbd69c06a418eb9d1738934719",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Focused local qualification covering connection service, environment binding services/bindings, backend configuration, connector capabilities/checkpoint/registry, JDBC connector, ingestion sync and local file ingestion.",
+  "command": "python -m pytest tests/test_connection_service.py tests/test_environment_binding_services.py tests/test_environment_bindings.py tests/test_backend_configuration.py tests/test_connector_capabilities.py tests/test_connector_checkpoint.py tests/test_connector_registry.py tests/test_jdbc_connector.py tests/test_ingestion_sync.py tests/test_local_file_ingestion.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2536-connections-current-20261130\\pytest.xml",
+  "result": {"pytest": "135 passed, 1 skipped, 0 failed", "duration_seconds": 10.53, "cleanup": "PASS; no external resources created", "skip_reason": "tests/test_local_file_ingestion.py::test_connector_rejects_symlink: symlink creation unavailable on this Windows host (WinError 1314)"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2536-connections-current-20261130",
+  "evidence_sha256": {"pytest.xml": "000A3D4684193379A83409BF08871519512CBECFD3250A2B0FB21A15E9DCEAA4", "pytest.log": "A1DB6F9E019838EDF9384001858F62030F051CF6433747FAFA1733E20FA69BD1"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Local bounded qualification only; one symlink security case is explicitly skipped because the Windows host lacks the required privilege, and no hosted provider, indefinite operation, HA/multi-worker topology or complete P11 was certified.", "No production code changed and no external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2535."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
