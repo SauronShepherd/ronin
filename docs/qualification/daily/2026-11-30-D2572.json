@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2572",
+  "date": "2026-11-30",
+  "status": "PASS_EXTERNAL_AZURE_BLOB_COMPATIBLE_DOCKER_DIAGNOSTIC",
+  "candidate_sha": "d338b76be127f4643f57526f403fc6829e00f736",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Filtered Docker provider qualification for the real Azure Blob JSONL connector discovery/read/replay case against isolated Azurite, using a digest-pinned image built from the candidate checkout.",
+  "command": "PowerShell: remove inherited GIT_CONFIG* variables; powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2572-docker-azure-current-20261130 -TestFilter 'azure_blob'",
+  "result": {"pytest": "1 passed, 26 deselected, 0 failed", "selected_case": "tests.integration.test_azure_blob_connector_real::test_azure_blob_discovers_reads_and_replays_snapshot_against_azurite", "duration_seconds": 1.39, "provider": "Azurite Azure Blob-compatible isolated service", "cleanup": "PASS; Azurite project and digest-pinned temporary Ronin image removed"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2572-docker-azure-current-20261130",
+  "evidence_sha256": {"azurite-qualification.log": "FCED7B5BF9CD480FF49220E321D09DA2310747A6C0518C38523F48FBCA8A230C", "docker-cleanup.json": "C4DF478B50D694B4BA3031CD528E2CD6431EA586B08BAFB069CD550F55F554A2", "docker-pytest-output.log": "CE229AEF4F663F4341E17067428D96EB3640CF5BED07840A27E01A6496ED92F5", "docker-qualification.log": "6A36A45404FA494E143C2FAC5278A46215B05FDED4E18C01A3C6BC64AE7A91AD", "v01-acceptance.xml": "044DAA9F5B6E9A8146B24CD017AD0854CF4E8328681AC3DCFB95483853060A30"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Azurite is an isolated Azure Blob-compatible emulator, not Azure cloud certification; this is a filtered diagnostic and not the full Docker gate.", "No production code or persistent external resource was created; the temporary image and Azurite resources were cleaned.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2571."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
