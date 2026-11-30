@@ -1,0 +1,18 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2563",
+  "date": "2026-11-30",
+  "status": "PASS_QUALIFICATION_RUNNER_GIT_CONFIG_SANITIZATION",
+  "candidate_sha": "7528d8925e15b6898f83e0c77b8ff49c4693b2a8",
+  "implementation_commit_sha": "7528d8925e15b6898f83e0c77b8ff49c4693b2a8",
+  "production_change": false,
+  "scope": "Qualification tooling now centralizes removal of inherited Git configuration environment variables before pytest execution, including scalar, system/global and indexed key/value variables.",
+  "command": "PowerShell: inject GIT_CONFIG, GIT_CONFIG_PARAMETERS, GIT_CONFIG_COUNT, GIT_CONFIG_KEY_0, GIT_CONFIG_VALUE_0, GIT_CONFIG_SYSTEM and GIT_CONFIG_GLOBAL; python -m pytest tests/test_docker_qualification_contract.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2563-qualification-runner-20261130\\pytest.xml",
+  "result": {"pytest": "27 passed, 0 failed", "duration_seconds": 0.62, "cleanup": "PASS; injected process variables removed; no external resources created"},
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2563-qualification-runner-20261130",
+  "evidence_sha256": {"pytest.xml": "7DF5EB26EE3A2841D25511A96779A9F8A113258A19CB8D8419AFDEFA3F401B32", "pytest.log": "694C67F62F2FA0EC7C00954AEE9FC1AC19734AD528D88AD3FED213D898A03676"},
+  "progress_before": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "progress_after": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO", "families": "1/13", "gates": "0/10"},
+  "limitations": ["Focused tooling contract only; it does not certify a complete P11, hosted deployment, indefinite operation, HA/multi-worker topology or release readiness.", "No production code, external service, container, image or cluster was created.", "This receipt adds current-candidate evidence and does not reattribute historical evidence D83-D2562."],
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
