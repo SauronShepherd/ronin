@@ -1,0 +1,34 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2482",
+  "date": "2026-11-30",
+  "status": "PASS_LIVE_BACKPRESSURE_16384_POSTGRES_CURRENT_CANDIDATE",
+  "candidate_sha": "2fc0f2c3e34337fe7bf66eddf63bb582c3f2c5df",
+  "implementation_commit_sha": null,
+  "production_change": false,
+  "scope": "Bounded live sustained backpressure at 16384 records with PostgreSQL backend and single Redpanda broker.",
+  "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2482-live-backpressure-16384-postgres-current-20261130 -StorageBackend postgres -TestGrep 'sustained backpressure' -BackpressureRecords 16384 -RequestTimeoutSeconds 300",
+  "result": {
+    "playwright": "1/1 passed, 0 skipped, 0 case failures",
+    "api_traffic": "13/13 events correlated and OK",
+    "unexpected_failures": "0 authorization gaps, server errors or network errors",
+    "assertion": "configured 16384-record sustained backpressure drains with reset-safe replay",
+    "cleanup": "PASS; PostgreSQL, broker, volume and compose network removed"
+  },
+  "evidence_directory": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2482-live-backpressure-16384-postgres-current-20261130",
+  "evidence_sha256": {
+    "browser-live.log": "64D9C74137D972A8862035ED54598473B969098DC380D01AD303E80299509E7D",
+    "browser-live.xml": "63E03D7064D9481DF24F284133422E8ACF1C3946E3C0CE569345453EFCB5B473",
+    "live-api-traffic.json": "3DF2B14938C461A991F1E2048CA21C5467609EB8DB35677723B244E08FA3C708",
+    "live-python-freeze.txt": "244A76B8AD3DD90FB90D110B31B94504825EC9446F6BF205457D331F8C9A3689",
+    "live-server.stderr.log": "76B59BBFF8520A51A7DDEA756F4EB07CCB0E1F27F9AA90ABC43D4105FB3F90C3",
+    "live-server.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "qualification-summary.json": "3D9CBD5886871C07FCB63C5E9A06270868DE98E7ECB949C5C297FC214F054974",
+    "web-test-dependency-cache.json": "8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1"
+  },
+  "progress_before": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "progress_after": {"families": "1/13", "gates": "0/10", "release": "NO-GO"},
+  "limitations": ["Bounded run only; does not establish indefinite operation, SLO or HA.", "Single broker only; does not qualify RF3, multi-worker operation or hosted providers.", "No production code changed; this is runtime qualification evidence."],
+  "non_reattribution": "Does not reattribute historical evidence D83-D2481.",
+  "status_constraints": {"P11": "in_progress", "P13": "blocked", "release": "NO-GO"}
+}
