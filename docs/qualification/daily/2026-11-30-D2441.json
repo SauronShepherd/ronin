@@ -1,0 +1,13 @@
+{
+  "schema":"ronin.daily-receipt/v1","phase":"D2441","date":"2026-11-30","status":"PASS_LIVE_EVENT_WORKFLOW_CURRENT_CANDIDATE",
+  "candidate_sha":"afb7b293cca2e72b9aee08d8336df02db2559126","implementation_commit_sha":null,"production_change":false,
+  "scope":"Dedicated bounded live event-to-workflow propagation diagnostic with PostgreSQL, Kafka, Ronin API and Docker worker.",
+  "command":"docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2441-event-workflow-20261130 .; pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2441-live-event-workflow-current-20261130 -StorageBackend postgres -WorkerImage ronin:qualification-d2441-event-workflow-20261130 -TestGrep \"live streaming event workflow\" -RequestTimeoutSeconds 240",
+  "result":{"playwright":"1 passed, 0 skipped, 0 failed","api_traffic":"10/10 events correlated and OK","unexpected_failures":"0 authorization gaps, 0 server/network errors","cleanup":"PASS; PostgreSQL, Kafka, volume, network, processes and qualification image removed"},
+  "evidence_directory":"C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2441-live-event-workflow-current-20261130",
+  "image":"ronin@sha256:57411a281abdd0c85f988ae98eab6b6d59abd985ca87dbfb5047882dc3892aad",
+  "evidence_sha256":{"qualification-summary.json":"703C594A524352106855FEC570EF0B4CEDBBA3BA0031D6A3DC4A02E9A45832EA","live-api-traffic.json":"B01D873E7E25EAB7B412A1402F1481821F67EDED5FCB55E77E945C2677B579F9","browser-live.xml":"603D4EB983A0C67CF5A758B7CD01BA37DD801659045E7BE042B821EE5D90F54F","browser-live.log":"0124398B68694BEEA5B7E5F81F8D8FF76F4D1FF178AE84FD31A96FBC4FEF546E"},
+  "progress_before":{"families":"1/13","gates":"0/10","release":"NO-GO"},"progress_after":{"families":"1/13","gates":"0/10","release":"NO-GO"},
+  "limitations":["Bounded event workflow does not certify indefinite operation, complete HA, hosted providers, complete P11 or release.","No production code changed."],
+  "non_reattribution":"Does not reattribute historical evidence D83-D2440.","status_constraints":{"P11":"in_progress","P13":"blocked","release":"NO-GO"}
+}
