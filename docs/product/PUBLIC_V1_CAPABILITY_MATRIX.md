@@ -1761,7 +1761,18 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `0486158fd6be51494dfb95da055896d5f6566df0` (2026-11-30).
+**Observed source baseline:** `e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1` (2026-12-01).
+
+D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
+`main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
+unit tests y `7/7` integraciones reales PostgreSQL, pero el live quedó como
+`NOT_PASS_DIAGNOSTIC`: `0/1` caso, `1511/1511` eventos correlacionados,
+`1510 OK` y un `500 internal_error` por pérdida del daemon Docker Desktop/Linux
+con `psycopg.errors.AdminShutdown`. No se promueve a P11 ni release, no se cambió
+producción y no se relajó el límite de backlog `<40`; cleanup exacto y auditoría
+global finalizaron PASS. P11 permanece `in_progress`, P13 `blocked` y release
+`NO-GO` (`1/13` familias, `0/10` gates). El handoff reproducible es
+`docs/qualification/handoffs/2026-12-01-D2719.md`.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66

@@ -1,0 +1,80 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2719",
+  "date": "2026-12-01",
+  "status": "NOT_PASS_DIAGNOSTIC",
+  "candidate_sha": "e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1",
+  "source_boundary_sha": "e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": null,
+  "production_change": "none",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2719-live-supervisor-soak-1800-current-20261201",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2719-unit-streaming-20261201",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2719-postgres-streaming-integration-20261201"
+  ],
+  "execution_scope": "clean-main new bounded 1800-second live supervisor-soak diagnostic with PostgreSQL, single-broker Redpanda, Ronin API and Docker worker",
+  "commands": [
+    "python -m pytest -q tests/test_streaming_contracts.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_health.py tests/test_stream_scheduler_bridge.py tests/test_streaming_bundle.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2719-unit-streaming-20261201\\pytest-unit.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2719-postgres-streaming-integration-20261201 -TestPath tests/integration/test_postgres_streaming_checkpoint_real.py",
+    "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2719-live-soak-1800-20261201 .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2719-live-supervisor-soak-1800-current-20261201 -StorageBackend postgres -WorkerImage ronin:qualification-d2719-live-soak-1800-20261201 -TestGrep live streaming supervisor soak drains while records arrive for a bounded duration -SupervisorSoakSeconds 1800 -RequestTimeoutSeconds 240",
+    "docker image rm --force ronin:qualification-d2719-live-soak-1800-20261201",
+    "docker rm -f ronin-live-e6dcdf3c-5265cd3420-postgres-1 ronin-live-e6dcdf3c-5265cd3420-streaming-broker-1",
+    "docker volume rm ronin-live-e6dcdf3c-5265cd3420_ronin-postgres",
+    "docker network rm ronin-live-e6dcdf3c-5265cd3420_default"
+  ],
+  "result": {
+    "unit_preflight": "48 passed, 0 failed",
+    "postgres_streaming_preflight": "7 passed, 0 failed; isolated PostgreSQL cleanup passed",
+    "worker_image_digest": "sha256:f669e20944acfc217c2641c6e01d62f97947fd89ef5dd421427c08577b6f334b",
+    "configured_soak_seconds": 1800,
+    "live": "0/1 Playwright cases passed; 1 failed after 1533.82 seconds",
+    "api_events": "1511/1511 correlated with structured HTTP logs; 1510 OK and 1 ERROR",
+    "failure": "GET /v1/workspaces/default/streams/events%2Fsupervisor-soak/health returned 500 internal_error after PostgreSQL reported psycopg.errors.AdminShutdown when the Docker Desktop Linux engine disappeared",
+    "cleanup": "PASS after Docker Desktop recovery; exact D2719 containers, PostgreSQL volume, network and worker image removed; global Ronin inventory and kind inventory are empty"
+  },
+  "evidence_hashes": {
+    "qualification-summary.json": "A421C10DF168DB699C82D17295CB7D9863BCB28FAF511D4890EF84ABE6F73071",
+    "browser-live.xml": "5638D0C626C5F893F5635C8EF86FF251C10A9B9E6FDF4CF28C52C260558CF5BE",
+    "browser-live.log": "16E1BC5C36877A8F562B8C606CCA968E6BB8E443FBD248D188C1076E62D17E9B",
+    "live-api-traffic.json": "F8A8B78A5DFB1397FC8232E5B04C5AC65E2C6FB8DAE2327B42C04C1A3157420F",
+    "live-server.stderr.log": "9D919C86BB334BB42C7E784CAEDF69E347617E03180AD03FB257AFE04C3DFFE3",
+    "live-server.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "live-worker.stderr.log": "7A140230B724CD7719977FC647ECC45D2E6A251CE975A6376FCE0B04289A2116",
+    "live-worker.stdout.log": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "live-python-freeze.txt": "9FA2ECA117BE1D255DB6E84A206BF2C83499B787D76C265B550A4AD1894450D5",
+    "web-test-dependency-cache.json": "8DC49380E156DE0E68480E71C76FB0B0B986C0949246A7EAF21D4457C7E51CE1",
+    "browser-live-artifacts/.last-run.json": "A2B832EAA64FDEF2E3F276DAE850BB1485810BD0A0D3DD2B1AEB346F1A0306EA",
+    "browser-live-artifacts/product-live-live-streamin-ed829-rive-for-a-bounded-duration-chromium/error-context.md": "31D38C84FDD35A7F07E5794E94ECB80300E330EB9A55A2618B5ADC7C5E96F21B",
+    "browser-live-html/data/acd7da3793c0d0b994dacb57a0239b1b3c41d306.md": "31D38C84FDD35A7F07E5794E94ECB80300E330EB9A55A2618B5ADC7C5E96F21B",
+    "browser-live-html/index.html": "E48F516BE20B223549166C02D49E754386B90CE84325AFF5205716C54ACB1C4D",
+    "manual-cleanup.log": "529E125F7B0F1D08C40FC98F9D9C64D07A22C6B01FAE1D1BB2FBD9F57094F996"
+  },
+  "supporting_evidence_hashes": {
+    "unit/pytest-unit.log": "FD4F47B233938AB3E74334323A777785A5FD0F2883611049F6E40AD20A7B8CA5",
+    "unit/pytest-unit.xml": "E80092FE4909B5B76C421070D16019CF3A981EE65B53BD327F32EC2D8C312CD5",
+    "postgres/pytest-output.log": "D840C3C5315521E6D9CE69E6C9CF6881424C4912CDEEAB6B28F756BAFBDEDC81",
+    "postgres/pytest-postgres.log": "4C50D67E2A8A96A57BA161A698AEC7172487179FC33768965E9C6C79112EFFBC",
+    "postgres/pytest-postgres.xml": "14EB49EEC32FFC909A19D178782F87ACBF213FFB3533FF4C034C13AC7E13D9E2",
+    "postgres/pytest-timings.json": "2B89155DFB5296DEF5CEC432AF905E83CFFB6F3CE2811F12DE402BD0AA820161",
+    "postgres/runner-timings.json": "2E085E9B72A065602F229AD3D58C0D6D76E7091A65CEEDAB1EF8766753F68952"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is a NOT_PASS_DIAGNOSTIC caused by Docker Desktop/Linux-engine loss and PostgreSQL AdminShutdown during the live case; it is not PASS or PASS_BOUNDED evidence.",
+    "The strict two-partition runAttempts <40 assertion from D2718 was not changed or retried by this campaign.",
+    "The live result is bounded single-broker evidence only and does not prove indefinite operation, HA, multi-worker production operation, hosted provider certification, complete P11 or release approval.",
+    "The requested D2718 handoff and daily JSON were not present in this main checkout; the user-supplied D2718 result is treated as context only and no historical evidence is reattributed.",
+    "No production files changed. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
