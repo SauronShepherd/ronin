@@ -1,0 +1,63 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2720",
+  "date": "2026-12-01",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "e63d29c64623d09a41b55c5fe4a0b2e2843b2d89",
+  "source_boundary_sha": "e63d29c64623d09a41b55c5fe4a0b2e2843b2d89",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": null,
+  "production_change": "none",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2720-s3-provider-docker-20261201",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2720-s3-provider-unit-20261201",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2720-status-tests-20261201-v2"
+  ],
+  "execution_scope": "clean-main filtered S3-compatible provider/object-store qualification against local Floci with a real Docker-built Ronin image",
+  "commands": [
+    "$pythonPath='C:\\Users\\angel.alvarez\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe'; $cacheSite='C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\18d15c700736736197c87a23baaa2df44a26229598226261cf3a616d2357bf60\\Lib\\site-packages'; $env:PYTHONPATH=$cacheSite+';'+(Resolve-Path 'python').Path+';'+(Resolve-Path 'packages\\pyronin\\src').Path; $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'; & $pythonPath -m pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_s3_json_connector.py tests/test_ml_provider_adapters.py tests/test_artifact_paging_contract.py tests/test_docker_qualification_contract.py --basetemp=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2720-s3-provider-unit-20261201\\pytest-tmp-final --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2720-s3-provider-unit-20261201\\pytest-unit-final.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2720-s3-provider-docker-20261201 -ImageTag ronin:qualification-d2720-s3-provider-20261201 -TestFilter s3_json_sink_put_read_and_retry_round_trip",
+    "powershell -NoProfile -ExecutionPolicy Bypass -Command \"& 'C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe' -m pytest -p no:cacheprovider -q tests/test_capability_status.py tests/test_generate_public_v1_status.py tests/test_public_capability_matrix.py tests/test_public_v1_status.py --basetemp=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2720-status-tests-20261201-v2\\pytest-tmp --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2720-status-tests-20261201-v2\\pytest.xml\"",
+    "docker ps -a --format '{{.Names}}'; docker images --format '{{.Repository}}:{{.Tag}}'; docker volume ls --format '{{.Name}}'; docker network ls --format '{{.Name}}'; kind get clusters"
+  ],
+  "result": {
+    "unit_preflight": "46 passed, 0 failed",
+    "docker_s3_case": "1 passed, 26 deselected, 0 skipped, 0 failed in 16.92 seconds",
+    "case": "test_s3_json_sink_put_read_and_retry_round_trip",
+    "provider": "Floci local S3-compatible object store",
+    "worker_image_digest": "ronin@sha256:aa84a54eef9293fd9609e52aa063aead0502d64c7dcf8f3b4cb5017ee1946546",
+    "coverage": "S3 JSON sink writes after a simulated lost response, retries with the same qualification idempotency key, reads back the committed object and discovers it",
+    "cleanup": "PASS; Floci container, volume, network and Ronin qualification image removed; global Ronin inventory and kind inventory are empty"
+  },
+  "evidence_hashes": {
+    "docker-cleanup.json": "92749121AB4424BC30695313C5C24C5150576427419D5F19926F91259723111F",
+    "docker-pytest-output.log": "ED2AE9898716C97454624BA0AFE7ECEE47874E8AF7C6506AB6CE0C9CA6C69867",
+    "docker-qualification.log": "AD005B51A52F629603CECE74F7944C08A7E06F30DDB35924A158BA3EFF4E06DF",
+    "floci-s3-qualification.log": "576AC85D8392043F8DB888269004334A9347A839953E63B8E00BC1C9B9DB41A1",
+    "v01-acceptance.xml": "FA4022B5CBB036A7BCFDC00387B06973DFB3F8B8CD4E9818253347247F0C0F4A"
+  },
+  "supporting_evidence_hashes": {
+    "unit/pytest-unit-final.log": "E2F87D771F3563B5FBD7FD7464A108619D0B40FE642CE957543D768789A8CCAE",
+    "unit/pytest-unit-final.xml": "858774C087748B7C4E066AF02904B56EA082A849849EFD7415E0DDAEA80BE11D",
+    "unit/pytest-unit.log": "F1CEDFC4D1C99F3822623F4C0D28E5CA395A3FB5170866A091D3143F183EC426",
+    "unit/pytest-unit.xml": "DC8C9C8FDC8E6E2228B3DBC3972EE5AD1F9C0B2396CC867F3F34EFC7F11510E3",
+    "status/pytest.log": "D67A4FCA71F9CDD2C4B736B5241D67D8C0900C2213FF4DF2C52D2A7A592333C4",
+    "status/pytest.xml": "B2BC83CAF9186951B361F7C7FEAFBF0D3E72BCF3D967CEDC7733FF7926B934D9"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "PASS_BOUNDED is limited to one current-candidate S3-compatible provider/object-store case against local Floci; it is not AWS, Azure, GCP, IAM or hosted-provider certification.",
+    "The Docker runner intentionally deselected 26 unrelated cases; strict v0.1 acceptance and complete P11 were not evaluated by this filtered run.",
+    "No production files changed, no historical D83-D2719 evidence was reattributed, and the strict two-partition runAttempts <40 assertion from D2718 was not changed or retried.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

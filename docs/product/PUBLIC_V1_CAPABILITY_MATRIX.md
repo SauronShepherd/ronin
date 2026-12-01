@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1` (2026-12-01).
+**Observed source baseline:** `e63d29c64623d09a41b55c5fe4a0b2e2843b2d89` (2026-12-01).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1773,6 +1773,17 @@ producción y no se relajó el límite de backlog `<40`; cleanup exacto y audito
 global finalizaron PASS. P11 permanece `in_progress`, P13 `blocked` y release
 `NO-GO` (`1/13` familias, `0/10` gates). El handoff reproducible es
 `docs/qualification/handoffs/2026-12-01-D2719.md`.
+
+D2720 cualifica bounded el conector S3 JSON contra el object store compatible
+Floci desde `main@e63d29c64623d09a41b55c5fe4a0b2e2843b2d89`: el preflight pasó
+`46/46` y el caso Docker real pasó `1/1`, con `26` casos deseleccionados, `0`
+skips y `0` fallos. El caso cubre retry tras perder la respuesta después del
+commit del provider, lectura y discovery del objeto. El cleanup exacto y la
+auditoría global finalizaron PASS. Es `PASS_BOUNDED` local, no certificación
+AWS/Azure/GCP/IAM hosted; no se modificó producción ni se reatribuyó evidencia
+histórica. P11 permanece `in_progress`, P13 `blocked` y release `NO-GO` (`1/13`
+familias, `0/10` gates). El handoff reproducible es
+`docs/qualification/handoffs/2026-12-01-D2720.md`.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66
