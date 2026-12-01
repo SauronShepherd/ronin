@@ -28,6 +28,11 @@ _KAFKA_METADATA_PROBE_CACHE_LIMIT = 256
 # two-partition scheduling jitter without turning an underfilled batch into an
 # unbounded wait.
 _KAFKA_PARTIAL_BATCH_GRACE_SECONDS = 1.0
+# A broker restart can leave the first bounded consume at its timeout even
+# after metadata is available again.  Allow one additional bounded fetch for
+# that empty result; this keeps recovery observable while preventing a retry
+# loop from extending one HTTP cycle without a hard cap.
+_KAFKA_EMPTY_BATCH_GRACE_SECONDS = 1.0
 _kafka_metadata_probe_cache: OrderedDict[tuple[str, str, tuple[int, ...]], float] = OrderedDict()
 
 
@@ -241,7 +246,7 @@ class KafkaJsonSource:
             latest = {item.partition: item.offset for item in checkpoint.positions}
             deadline = time.monotonic() + timeout_seconds
             first_poll = True
-            partial_batch_grace_used = False
+            post_deadline_grace_used = False
             while len(records) < limit:
                 # Once a fetch has yielded records, only drain data already
                 # available to this consumer. Waiting the remaining provider
@@ -260,17 +265,23 @@ class KafkaJsonSource:
                 if remaining <= 0:
                     if is_first_poll:
                         pass
-                    elif not records or partial_batch_grace_used:
+                    elif post_deadline_grace_used or (not records and timeout_seconds <= 0):
                         break
                     else:
-                        # A bounded consume can return a partial batch exactly
-                        # at the deadline while additional records are already
-                        # queued by another partition. Give that queued data
-                        # one short, non-blocking grace window so small limits
-                        # do not turn a sustained backlog into repeated
-                        # underfilled API calls.
-                        remaining = _KAFKA_PARTIAL_BATCH_GRACE_SECONDS
-                        partial_batch_grace_used = True
+                        if records:
+                            # A bounded consume can return a partial batch
+                            # exactly at the deadline while additional records
+                            # are already queued by another partition. Give
+                            # that queued data one short, bounded grace window
+                            # so small limits do not turn a sustained backlog
+                            # into repeated underfilled API calls.
+                            remaining = _KAFKA_PARTIAL_BATCH_GRACE_SECONDS
+                        else:
+                            # After broker recovery the first consume can be
+                            # empty at its deadline even though the next
+                            # bounded fetch can observe the assigned records.
+                            remaining = _KAFKA_EMPTY_BATCH_GRACE_SECONDS
+                        post_deadline_grace_used = True
                 messages = consumer.consume(
                     num_messages=limit - len(records),
                     timeout=remaining,
