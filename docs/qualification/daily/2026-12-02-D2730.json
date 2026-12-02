@@ -1,0 +1,64 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2730",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "c374c32689edba0236e9fe3135bf487fc93bb190",
+  "source_boundary_sha": "c374c32689edba0236e9fe3135bf487fc93bb190",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2730. The exact current main candidate was exercised against a real isolated PostgreSQL 16.4 backend; only qualification and status documents will be added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2730-postgres-streaming-c374-run-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2730-status-tests-c374-20261202"
+  ],
+  "execution_scope": "clean-main bounded P11 runtime/backend qualification for durable PostgreSQL streaming checkpoints and stream tables plus exact local streaming regressions",
+  "commands": [
+    "git switch main; git rev-parse --verify c374c32689edba0236e9fe3135bf487fc93bb190^{commit}; git diff --check",
+    "docker pull postgres:16.4; docker run --detach --name ronin-d2730-postgres-streaming-c374 -e POSTGRES_USER=ronin -e POSTGRES_PASSWORD=ronin -e POSTGRES_DB=ronin -p 127.0.0.1:55442:5432 postgres:16.4",
+    "RONIN_POSTGRES_TEST_DSN=postgresql://ronin:ronin@127.0.0.1:55442/ronin with bundled Python 94 and pytest_asyncio: pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_connector_checkpoint.py tests/test_streaming_contracts.py tests/test_streaming_health.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_windows.py tests/test_stream_table.py tests/test_stream_scheduler_bridge.py tests/integration/test_postgres_streaming_checkpoint_real.py",
+    "docker logs and inspect the exact container; docker rm -f ronin-d2730-postgres-streaming-c374; remove postgres:16.4 because it was not preexisting; scoped Docker inventory and kind get clusters"
+  ],
+  "result": {
+    "chosen_gap": "P11 runtime/backend durability for real PostgreSQL streaming checkpoints and stream tables, beyond D2728's live broker matrix",
+    "preflight": "PASS_BOUNDED: 65/65 exact-candidate tests, 0 failures and 0 skips",
+    "postgres": "PASS_BOUNDED: real PostgreSQL 16.4 image postgres@sha256:e62fbf9d3e2b49816a32c400ed2dba83e3b361e6833e624024309c35d334b412; RONIN_POSTGRES_TEST_DSN used on 127.0.0.1:55442",
+    "coverage": "The 7 real-PostgreSQL tests covered checkpoint bundle CAS and reopen, concurrent CAS fencing, stream-table append/replay/conflict, concurrent duplicate idempotency, mixed-batch atomic rollback, table reopen and processor reopen with durable checkpoint. The remaining 58 tests covered connector checkpoints, streaming contracts, health, Kafka source/runtime, windows, stream table and scheduler bridge regressions.",
+    "application": "No Ronin server or production process was changed; this is direct backend/runtime qualification, not a complete P11 family or release qualification",
+    "cleanup": "PASS: exact PostgreSQL container removed, newly pulled postgres:16.4 image removed, no Ronin containers/images/volumes/networks remained; existing unrelated postgres:16-alpine and postgres:16.4-alpine images were preserved; kind was empty",
+    "status_documents": "PASS: 16/16 public status/capability tests after the D2730 documentation update"
+  },
+  "evidence_hashes": {
+    "source-sha.txt": "d17a1a34f07019e1715d7e7d914e088fd5241ff4dec4d5e7089844090aa18d13",
+    "docker-pull.log": "e5b10397164458a28e903bb37272d7dda3cfa884f47a5e03488865db656326c0",
+    "postgres-image-digest.txt": "13e247a3bd112c99ef29af883d2fc972bfcc67f4550102621bed17de67ca55c1",
+    "postgres-image-inspect.json": "7fd81923a270a23af1922d94a4bd75326c4c97f3b11b736ab59caf66209d5efb",
+    "container-id.txt": "6f442f0ed6dcc907073e573beda20d2cd4950150eb61457176fda2504400ec2c",
+    "container-inspect.json": "b83a8a25aeed46f1cb19d802e76de388326436c80a31d1426b285d53b0e2b47c",
+    "postgres.log": "597233b15993fb53de0c1357c48e0dc0042d1d11cfb4c2d23a8b8478ec661749",
+    "container-remove.log": "2c747f97d66931e79615879cb90355e4c48049539cc3c927724f9fcf3ba38929",
+    "postgres-image-remove.log": "d3682bf8994414d40c9eb987fbe4396af6cd20543298c7d05ed9392ad2066240",
+    "pytest.xml": "af90a8aa71ebc942c61e5cad663bb7d235bc578abf7e22d48c6cf5df3f2c9683",
+    "pytest.log": "d3afbe994c3623c13d9273d71dd637ac14ba45a879686258057af297035ca16a",
+    "cleanup.log": "1e80d9e8c9737b0845dc19b82f5a025bd76954e41ad5aaec14b8d3a11fb3c29c"
+  },
+  "supporting_evidence_hashes": {
+    "status/pytest.xml": "d8f5724f3f4b068ffe42d149282a3b5221c7e28786a3515177d5ac3328532110",
+    "status/pytest.log": "cabb6f93fe74b85434d31f60710772226b3116c6cbc607087d46f52dd2e6b855"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "D2730 is a direct PostgreSQL streaming runtime/backend cell, not a live API/browser route, indefinite operation, HA, hosted-provider, full P11 or release qualification.",
+    "D2728 remains the separate broad three-broker RF3 streaming matrix; D2730 does not reattribute or widen it.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO; the D2729 license/security human gates and all other mandatory Public v1 families remain open."
+  ]
+}

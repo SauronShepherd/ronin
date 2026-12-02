@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `80f44b1a7689eef0f824dba9dd45c34b93e4e43f` (2026-12-02).
+**Observed source baseline:** `c374c32689edba0236e9fe3135bf487fc93bb190` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1845,6 +1845,15 @@ autorizado y no existe hosted provider configurado. No hay cambio de producción
 ni reatribución histórica. P11 permanece `in_progress`, P13 `blocked` y
 release `NO-GO` (`1/13` familias, `0/10` gates); el handoff reproducible es
 `2026-12-02-D2729.md`.
+
+D2730 añade evidencia `PASS_BOUNDED` sobre `main@c374c32689edba0236e9fe3135bf487fc93bb190`:
+`65/65` tests pasan sin skips/fallos contra PostgreSQL 16.4 real, incluyendo
+checkpoint CAS/reopen, fencing concurrente, stream-table replay/conflict,
+idempotencia, rollback atómico y reapertura del processor, más regresiones
+locales de streaming. Es una celda backend/runtime bounded, no cierre de P11,
+HA, provider hosted ni release. D2729 sigue NOT_PASS_DIAGNOSTIC sin reatribución;
+P11 permanece `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
+`0/10` gates). El handoff reproducible es `2026-12-02-D2730.md`.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66
