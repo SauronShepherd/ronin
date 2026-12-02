@@ -3023,7 +3023,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `10ae73f918695131329d49379cc151e129c6c61e` (2026-12-02).
+**Observed source head:** `80f44b1a7689eef0f824dba9dd45c34b93e4e43f` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
@@ -3099,6 +3099,17 @@ drain, cap, backpressure, Parquet, soak, workflow por evento y límites de
 bytes. Es evidencia bounded filtrada, no auditoría route-wide no filtrada,
 operación indefinida, HA, provider hosted, cierre de P11 ni `GO` de release.
 El cleanup de PostgreSQL, brokers, volumen, red e imagen temporal terminó PASS.
+
+D2729 registra un diagnóstico `NOT_PASS_DIAGNOSTIC` de P13 sobre el candidato
+`main@80f44b1a7689eef0f824dba9dd45c34b93e4e43f`. Gitleaks en working tree e
+historia, pip-audit para ambos locks, `153/153` pruebas de supply chain y Trivy
+0/0 en imagen y filesystem terminaron limpios. La cualificación de licencias
+con Python 3.13 coincide con el inventario del lock, pero faltan `23` decisiones
+humanas de revisión; Docker Scout no se ejecutó por falta de autorización y no
+había hosted provider configurado. No se modificó producción, no se reatribuyó
+evidencia y no se promueve P13: P11 sigue `in_progress`, P13 `blocked` y
+release `NO-GO` (`1/13` familias, `0/10` gates). El handoff reproducible es
+`2026-12-02-D2729.md` y el receipt diario contiene los hashes completos.
 
 D136 live product qualification on candidate `abf0dfab5f2a36ee4a66bc30cdfd1047960421dd` executed 43 cases: 42 passed, 1 skipped, 0 failed. The strict runner therefore records FAIL; 448 API events were correlated across 24 API-backed routes and one UI-only route. The Ronin server used SQLite; PostgreSQL was only the ingestion/browser fixture. P11 remains in_progress, P13 blocked, and release remains NO-GO.
 

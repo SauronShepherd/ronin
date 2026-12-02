@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `10ae73f918695131329d49379cc151e129c6c61e` (2026-12-02).
+**Observed source baseline:** `80f44b1a7689eef0f824dba9dd45c34b93e4e43f` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1835,6 +1835,16 @@ drain, cap, backpressure, Parquet, soak, workflow por evento y límites de
 bytes. Es evidencia bounded filtrada, no auditoría route-wide no filtrada,
 operación indefinida, HA, provider hosted, cierre de P11 ni GO de release.
 El cleanup de PostgreSQL, brokers, volumen, red e imagen temporal terminó PASS.
+
+D2729 registra un diagnóstico `NOT_PASS_DIAGNOSTIC` de P13 sobre el candidato
+`main@80f44b1a7689eef0f824dba9dd45c34b93e4e43f`: Gitleaks tree/history,
+pip-audit de ambos locks, `153/153` pruebas de supply chain y Trivy de imagen y
+filesystem terminan sin vulnerabilidades ni secretos. La licencia falla
+cerradamente porque faltan `23` decisiones humanas; Docker Scout no está
+autorizado y no existe hosted provider configurado. No hay cambio de producción
+ni reatribución histórica. P11 permanece `in_progress`, P13 `blocked` y
+release `NO-GO` (`1/13` familias, `0/10` gates); el handoff reproducible es
+`2026-12-02-D2729.md`.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66

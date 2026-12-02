@@ -1,0 +1,90 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2729",
+  "date": "2026-12-02",
+  "status": "NOT_PASS_DIAGNOSTIC",
+  "candidate_sha": "80f44b1a7689eef0f824dba9dd45c34b93e4e43f",
+  "source_boundary_sha": "80f44b1a7689eef0f824dba9dd45c34b93e4e43f",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2729. This was a current-candidate P13 security and supply-chain requalification on clean main; no assertion, license decision or release gate was relaxed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2729-p13-security-80f4-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2729-status-tests-80f4-20261202"
+  ],
+  "execution_scope": "clean-main current-candidate P13 security, dependency, license, container-image and filesystem qualification with exact evidence hashes",
+  "commands": [
+    "git switch main; git rev-parse --verify 80f44b1a7689eef0f824dba9dd45c34b93e4e43f^{commit}; git diff --check",
+    "gitleaks 8.30.1 detect --no-git --redact --report-format json on the working tree; gitleaks detect --log-opts=--all --redact --report-format json on all history",
+    "pip-audit 2.10.1 -r requirements-test.lock --require-hashes --strict --disable-pip --format json; pip-audit -r requirements-dev.lock --require-hashes --strict --disable-pip --format json",
+    "bundled Ronin qualification Python 94 environment with pytest_asyncio plugin: pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_license_qualification.py tests/test_license_policy_profile.py tests/test_sbom_provenance.py tests/test_supply_chain_evidence.py tests/test_container_sbom.py tests/test_release_supply_chain_generators.py",
+    "Python 3.13: python -m tools.license_qualification --lock requirements-dev.lock",
+    "docker pull aquasec/trivy:0.76.1; docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2729-security-80f4 .",
+    "Trivy 0.76.1 image --input ronin-image.tar --scanners vuln,secret --format json; Trivy fs --scanners vuln,secret --skip-version-check --skip-files **/*.pyc --skip-dirs /workspace/.git --skip-dirs /workspace/.tmp --timeout 10m --format json",
+    "docker rmi aquasec/trivy:0.76.1 and the exact temporary Ronin image; scoped docker ps/images/volumes/networks and kind get clusters"
+  ],
+  "result": {
+    "chosen_gap": "current-candidate P13 dependency, secret, container-image and filesystem security evidence",
+    "candidate": "80f44b1a7689eef0f824dba9dd45c34b93e4e43f",
+    "gitleaks": "PASS: working-tree and all-history JSON reports are empty; report SHA-256 is 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "pip_audit": "PASS: requirements-test.lock and requirements-dev.lock reports contain 0 vulnerabilities; reports cover 101 and 56 dependencies respectively",
+    "supply_chain_tests": "PASS: 153/153 license/SBOM/provenance/container supply-chain tests",
+    "trivy_image": "PASS_BOUNDED: current candidate image ronin@sha256:e086391def228f1060654d336403e0cd974f55e29fce78d4ee5ec94fd5444ce7 scanned with Trivy 0.76.1; 3 result records, 0 vulnerabilities and 0 secrets",
+    "trivy_filesystem": "PASS_BOUNDED: rerun on the exact source tree with only *.pyc and .git/.tmp excluded; exit 0, 0 result records, 0 vulnerabilities and 0 secrets. The first unfiltered attempt is retained as a diagnostic after a timeout in studio_core/__pycache__/ids.cpython-312.pyc.",
+    "license": "NOT_PASS_DIAGNOSTIC: canonical Python 3.13 lock graph matches the committed inventory, but license qualification reports 23 missing human review decisions; no legal approval was inferred. The Python 3.12 environment separately exposes the expected pyyaml marker variant and is retained as diagnostic evidence.",
+    "docker_scout": "NOT_RUN: no authorized current-image Scout metadata submission was available; Trivy evidence does not substitute for that human/platform gate",
+    "hosted_provider": "NOT_RUN: no AWS/Azure/GCP credentials, endpoint, bucket or authorized external provider was present",
+    "cleanup": "PASS: exact Trivy and Ronin temporary images removed, Trivy DB cache removed, invalid empty D2728 directory removed; final scoped Docker inventory has 0 containers, 0 images, 0 volumes and 0 networks, and kind reports no clusters",
+    "status_documents": "PASS: 16/16 public status/capability tests after the D2729 documentation update"
+  },
+  "evidence_hashes": {
+    "source-sha.txt": "0948ecf81edf7aa7d2c9cfc64b0c2401d7e51acfced6569aee4bd9db9af1e8b9",
+    "gitleaks-working-tree.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "gitleaks-history.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "gitleaks-working-tree.log": "9ed99feeb893d1d8963be42fb511745a1ed33d64a6738b9f6745df17509fdd98",
+    "gitleaks-history.log": "accf498a09559a235b0a3a9b7a5496d62dd44e69357d9a92f7df96332a2b5f63",
+    "pip-audit-test.json": "0fb40a632cb71e7f1ce7c8a251b0cb1faf00b518bb589bb270bbc6395f77e1ee",
+    "pip-audit-test.log": "9348f144d7db16a10f390998a27274cd2e0e7cce50c951ce5c286c044f565417",
+    "pip-audit-dev.json": "f255a71c3791d33d725f7b113e78044beaac1ade6506451a95be9fc5c2f9e510",
+    "pip-audit-dev.log": "4e4757ff226a44b5c448b1c4624619419c22d5272463dc19510b4754871a72f9",
+    "supply-chain-tests.xml": "024f927a7b6865950b445bf550ad0a1c01de945f224bf909054d137a18e1b13e",
+    "supply-chain-tests-94.log": "3ad2ff3255e19375c5f8cf68693dedc0d05b22c49b42e8d85570936ac491119a",
+    "tool-versions.txt": "0ac1ba9cda7117994e56224b4892d97532283c12980e9a21e70de1e73f897563",
+    "ronin-image-build.log": "cc136e48d2d7f11d12cb05ac3e2ff4d610fc9660ac64b1a6a20b042fbeda6a20",
+    "ronin-image-digest.txt": "e4bfa9fdc6716d2eb019d17ceaacf5a73eb979209e0aceacd652b69f7256c244",
+    "ronin-image-inspect.json": "9794ab0851723bf19d46b5e3b6af72b1ad1f865cba5d5405192cc1e54d071b32",
+    "ronin-image.tar": "b6e17771be1510de72b172dbc86ce538251d49afa3b74c23106807d14dc4983a",
+    "trivy-image.json": "891d28264c3013033e62482f210dadb138e58ced02c20cb1e15de25072399633",
+    "trivy-image.log": "e34fab2d1a7eb870b9f2d0d300819206fb7f9f6091165233ee138fa6c25305bd",
+    "trivy-image-digest.txt": "ddefda1886ff2097bb0e34e4ac10a7ae8be50b810fe75c944ce5650e21ffb8be",
+    "trivy-image-inspect.json": "3531e315b8bc75640bfb7aff5326b981c73c6045fb3167df468a0108c7611756",
+    "trivy-filesystem.log": "1a905ab112922e6dc5188ba5aff42a070e0005adff98fbe4affb75783d304959",
+    "trivy-filesystem-v2.json": "37e5d1db20b6f2b11ddc1a3ee1ef3b78ad16bc9649f7936b311a3e9a43b5fd3b",
+    "trivy-filesystem-v2.log": "67c14b3be077bf04ba3e5f2e9ff8c098ab50419f861955c7bac6058cc2cf96e5",
+    "trivy-pull.log": "2cf47b2a19625fb0bf9a3b29256287d51290a67506ee41ebb22ad9763d20ab59",
+    "trivy-pull-v2.log": "2b87e6e5c9eacd9c697a600c6f0292e90a477ed9d817df820f14cd0d42b9cb46",
+    "scan-summary.json": "7981aa03def910b578bc67a451d2f83d41ef18e5a819ad92cd3cf0c0510d845c",
+    "license-qualification-94.log": "bc3664c5d21c3c3fef9e95bcf162df6c3efba9b254b941681d3c735af1568f31",
+    "license-qualification-py313.log": "b662b73094a96031373afd4677da0710690aaea987119315e175953f9dbef03f",
+    "generated-inventory-94.json": "d956343e4c08580a977ed806a593fd823d485b3bbbc14a47a1584e0db6fe409d"
+  },
+  "supporting_evidence_hashes": {
+    "status/pytest.xml": "2d494bda67dc4ad5f5e9a6cf434898c174b30f33d9e76556f559f0926c150695",
+    "status/pytest.log": "b7ce0121bb7d3fc20dd99ce63e2e814183533bffe08c30b8b8da83254d220c7f"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "D2729 does not modify production code, does not reattribute D2718-D2728 or any D83-D2717 evidence, and does not promote a security diagnostic to P13.",
+    "The 23 missing license decisions, Docker Scout authorization, private security/legal review, hosted-provider certification and product/governance approvals remain human or external gates; no approval was fabricated.",
+    "P11 remains in_progress because bounded streaming evidence is not a complete family qualification; P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates."
+  ]
+}
