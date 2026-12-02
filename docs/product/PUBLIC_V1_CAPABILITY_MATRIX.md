@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `d9da16eef213f5e597122fd31f4cf28e4e4e4b8e` (2026-12-02).
+**Observed source baseline:** `be130384fd76b7a582667cb4b22f5007899542b1` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1784,6 +1784,16 @@ AWS/Azure/GCP/IAM hosted; no se modificó producción ni se reatribuyó evidenci
 histórica. P11 permanece `in_progress`, P13 `blocked` y release `NO-GO` (`1/13`
 familias, `0/10` gates). El handoff reproducible es
 `docs/qualification/handoffs/2026-12-01-D2720.md`.
+
+D2723 cualifica evidencia PASS_BOUNDED sobre el candidato actual
+`main@be130384fd76b7a582667cb4b22f5007899542b1`: el caso live filtrado de
+backlog de dos particiones pasó `1/1` manteniendo la aserción estricta
+`runAttempts <40`, con `runAttempts=16`, lag `0`, `64/64` registros consumidos
+y `34/34` eventos API correlacionados como OK. El preflight exacto pasó `57/57`
+y el cleanup aislado finalizó PASS. Es una celda de recuperación bounded
+single-broker; no es cobertura route-wide, operación indefinida, HA,
+certificación de provider hosted, cierre de P11 ni GO de release. D2718 sigue
+siendo NOT_PASS_DIAGNOSTIC en su candidato exacto y no se reatribuye.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66

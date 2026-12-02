@@ -3023,7 +3023,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `d9da16eef213f5e597122fd31f4cf28e4e4e4b8e` (2026-12-02).
+**Observed source head:** `be130384fd76b7a582667cb4b22f5007899542b1` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
@@ -3049,6 +3049,15 @@ no certificación AWS/Azure/GCP/IAM hosted; no se modificó producción ni se
 reatribuyó evidencia histórica. P11 permanece `in_progress`, P13 `blocked` y
 release `NO-GO` (`1/13` familias, `0/10` gates). Véase el handoff
 `2026-12-01-D2720.md` y el receipt diario para hashes, reproducción y límites.
+
+D2723 añade evidencia `PASS_BOUNDED` sobre `main@be130384fd76b7a582667cb4b22f5007899542b1`:
+el caso live filtrado de backlog de dos particiones pasó `1/1` manteniendo la
+aserción estricta `runAttempts <40`, con `runAttempts=16`, lag `0`, `64/64`
+registros consumidos y `34/34` eventos API correlacionados como `OK`. El
+preflight exacto pasó `57/57` y el cleanup aislado finalizó PASS. Es evidencia
+bounded single-broker, no cobertura route-wide, operación indefinida, HA,
+provider hosted, cierre de P11 ni `GO` de release; D2718 permanece ligado a su
+candidato exacto como `NOT_PASS_DIAGNOSTIC` y no se reatribuye.
 
 D136 live product qualification on candidate `abf0dfab5f2a36ee4a66bc30cdfd1047960421dd` executed 43 cases: 42 passed, 1 skipped, 0 failed. The strict runner therefore records FAIL; 448 API events were correlated across 24 API-backed routes and one UI-only route. The Ronin server used SQLite; PostgreSQL was only the ingestion/browser fixture. P11 remains in_progress, P13 blocked, and release remains NO-GO.
 

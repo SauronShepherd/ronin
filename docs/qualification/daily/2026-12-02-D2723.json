@@ -1,0 +1,79 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2723",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "be130384fd76b7a582667cb4b22f5007899542b1",
+  "source_boundary_sha": "be130384fd76b7a582667cb4b22f5007899542b1",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2723. The current two-partition backlog contract and the strict runAttempts <40 assertion were inspected unchanged; D2723 requalified the exact current main candidate with an isolated real PostgreSQL/Redpanda/Ronin run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2723-backlog-2part-be13-run-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2723-backlog-2part-be13-build-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2723-preflight-be13-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2723-status-tests-20261202-retry",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2723-status-tests-20261202"
+  ],
+  "execution_scope": "clean-main bounded two-partition streaming-backlog recovery qualification with strict runAttempts <40 assertion, real PostgreSQL, single-broker Redpanda/Kafka, Ronin API and the exact Docker worker image",
+  "commands": [
+    "git switch main; git rev-parse HEAD; git diff --check; git diff --exit-code 61c06379e7f58abbbd0157212a5133ac2a7a87ad -- docker python packages",
+    "bundled Python 94 environment with PYTHONPATH=python and pytest_asyncio plugin: pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2723-preflight-be13-20261202\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2723-backlog-be13 .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2723-backlog-2part-be13-run-20261202 -StorageBackend postgres -WorkerImage ronin:qualification-d2723-backlog-be13 -TestGrep 'live streaming drains a two-partition backlog in bounded micro-batches' -RequestTimeoutSeconds 240",
+    "docker image inspect ronin:qualification-d2723-backlog-be13; docker rmi ronin:qualification-d2723-backlog-be13",
+    "docker ps -a --filter name=ronin; docker images; docker volume ls --filter name=ronin; docker network ls --filter name=ronin; kind get clusters"
+  ],
+  "result": {
+    "chosen_gap": "additional bounded recovery coverage for the strict two-partition backlog budget",
+    "preflight": "PASS: 57/57 exact-candidate streaming Kafka, streaming runtime and Docker qualification contract tests",
+    "live_case": "PASS_BOUNDED: 1/1 Playwright case; strict runAttempts <40 assertion retained and satisfied",
+    "streaming_result": "runAttempts=16, remainingLag=0, consumedRecords=64/64",
+    "api_traffic": "34/34 events correlated with structured HTTP logs; OK=34, WARN=0, ERROR=0, uncorrelated=0",
+    "services": "real PostgreSQL, single-broker Redpanda/Kafka and Ronin API; worker image ronin@sha256:f738e504e41cdaabb358797a8552dab3bfcc22a72962b4a4ac54c919ce32df43",
+    "application_logs": "INFO=36, WARN=0, WARNING=0, ERROR=0, CRITICAL=0",
+    "cleanup": "PASS: isolated PostgreSQL, broker, volume, network and exact worker image removed; final scoped Docker inventory has no Ronin resources",
+    "regression": "No production code or streaming assertion changed in D2723; the exact candidate preflight passed and the live case exercised the existing strict contract.",
+    "status_documents": "PASS: 16/16 public status/capability tests with the explicit pytest_asyncio plugin"
+  },
+  "evidence_hashes": {
+    "run/qualification-summary.json": "0af13a8662fb40df3b793c0320053dfd402ace97e8279251e674021fcddc8215",
+    "run/browser-live.log": "a26e6fae7e41f3f94e1130306398e447652db846ffa953a189656052cb40fd75",
+    "run/browser-live.xml": "898500631873448a6179ec054275965b80d6b0b244e06ab622e854661746fd17",
+    "run/live-api-traffic.json": "2b323156b80ea0a3b59c690201196ebddcf559cae9075e551abf479bbf8470f1",
+    "run/live-python-freeze.txt": "4dd662ac8e4d1310823fd1a435b52e5cca413ab531c2e75ebb6b5925fdf1ad56",
+    "run/live-server.stderr.log": "7efe21816c1016caa289c62dd28a95eab6a3ccf107dc1fc11fd8c46c46b02e5d",
+    "run/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
+    "run/image-inspect.json": "33d006d730e4413140c4c5f036315bf9ce3894f7a57e010c4b73f12169a5daa3",
+    "run/source-sha.txt": "0eec2f1d6649f8178784b93d91f28e4b0ab0964e28e0474e98ca3e8a6ba4a999"
+  },
+  "supporting_evidence_hashes": {
+    "build/docker-build.log": "fef0b9e53b0d1f9a4c7a14e7428a300e4660ed4c3a52a87a599d514360dcadb4",
+    "preflight/pytest.xml": "cf6f7de4b5605139052cc8ce8539e5802ae58f093a93e1b3ea35fc4cb2e6ab1b",
+    "preflight/pytest.log": "61b1cd8fa00a0d6dd54e1dae59a5913b1a208d4a0b4228b1e905643c8c860600",
+    "status-retry/pytest.xml": "7d7098d1af290c5d0c90db2ddfb1b830720abc6c4ad6a4152b2d0e025762c008",
+    "status-retry/pytest.log": "d2bb48b61f3ca0a0918a15ec030d6373177ec475ca606d167dc3d9714710bd2b",
+    "status-initial-diagnostic/pytest.xml": "20a6c6966c72db29b1477ffc6096f472634832d4aacd24126486a67dca04bc95",
+    "status-initial-diagnostic/pytest.log": "0b719b5bbd103b452630c77def39927361e8d01c8d0257b08cc3827a06ddfd18"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is one filtered, single-broker bounded recovery cell; it does not prove route-wide live coverage, indefinite operation, production SLO, HA, multi-worker, multi-broker quorum recovery or complete P11.",
+    "The live runner intentionally did not execute its route-wide audit for this filtered case; the 34 events cover only the selected browser journey and its health/run traffic.",
+    "D2718's prior runAttempts=40 NOT_PASS_DIAGNOSTIC remains bound to its exact candidate and is not reattributed or overwritten. The <40 assertion was not relaxed.",
+    "The first public-status regression invocation was a retained harness diagnostic with no tests executed because pytest_asyncio was not loaded; the explicit-plugin retry passed 16/16 and is the only promoted status result.",
+    "Hosted-provider certification, the 23 human license decisions, current Docker Scout authorization, human security/legal/product/governance approvals, P13 evidence and release gates remain open. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
