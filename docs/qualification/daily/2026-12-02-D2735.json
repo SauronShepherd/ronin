@@ -1,0 +1,82 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2735",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "141ace911d27db667485ec4db2ad11f4140af662",
+  "source_boundary_sha": "141ace911d27db667485ec4db2ad11f4140af662",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2735. The exact clean main candidate was exercised with a real Docker-built worker, PostgreSQL and a single Redpanda broker; only qualification and status documents are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2735-live-backpressure-141a-run-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2735-backpressure-141a-build-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2735-preflight-141a-backpressure-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2735-status-tests-141a-v2-20261202"
+  ],
+  "execution_scope": "clean-main bounded high-volume streaming backpressure qualification with an explicit 16,384-record fixture, cap/resume/drain/replay/reset assertions, real PostgreSQL, a single Redpanda broker and a Docker-built Ronin worker",
+  "commands": [
+    "git switch main; git rev-parse --verify 141ace911d27db667485ec4db2ad11f4140af662^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_stream_scheduler_bridge.py tests/test_scheduler_events.py tests/test_docker_qualification_contract.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2735-preflight-141a-backpressure-20261202\\pytest.xml",
+    "docker build --tag ronin:qualification-d2735-backpressure-141a .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2735-live-backpressure-141a-run-20261202 -WorkerImage ronin:qualification-d2735-backpressure-141a -StorageBackend postgres -TestGrep 'sustained backpressure' -BackpressureRecords 16384 -BackpressureTimeoutSeconds 300 -RequestTimeoutSeconds 300",
+    "docker image inspect ronin:qualification-d2735-backpressure-141a; docker image inspect ronin:qualification-d2735-backpressure-141a --format '{{index .RepoDigests 0}}'; docker image rm ronin:qualification-d2735-backpressure-141a; scoped docker ps/images/volumes/networks and kind get clusters"
+  ],
+  "result": {
+    "chosen_gap": "new P11 bounded high-volume backpressure cell on the current main candidate; prior D1653/D2735-era evidence remains bound to its exact candidate",
+    "unit_preflight": "PASS_BOUNDED: 69 relevant streaming/runtime/scheduler/Docker-qualification tests passed with 0 failures",
+    "live_backpressure_case": "PASS_BOUNDED: 1 passed, 0 skipped, 0 failed over 16,384 records with cap/resume, drain to lag zero, replay idle and reset-safe replay assertions",
+    "services": "real PostgreSQL, single Redpanda broker, Ronin API and Docker-built Ronin worker",
+    "worker_image_digest": "ronin@sha256:4c6d8a7c89a153e9c2e23a5db9a505511c1a8ff608195ec95370534a340bdc2d",
+    "api_traffic": "13/13 correlated structured HTTP events, all OK; 0 uncorrelated and 0 unexpected server/network errors",
+    "application_logs": "INFO=15, WARN=0, WARNING=0, ERROR=0, CRITICAL=0",
+    "cleanup": "PASS: PostgreSQL, Redpanda, volume, network and exact Ronin qualification image removed; scoped Docker inventory and kind inventory are empty",
+    "status_documents": "PASS: 19/19 status, capability and daily-progress regression tests after the D2735 documentation update"
+  },
+  "evidence_hashes": {
+    "qualification-summary.json": "e25152eb6001dfedcd91dba963ab0f7cc5cbfc93522ddb9abf1639d4acbccc74",
+    "browser-live.log": "c43d756333f2e1057182dfb8268bebe34825c0aaf3223273fdc04efc05b6fac6",
+    "browser-live.xml": "5fe043f41ddd86ad50fe9a201a2af95096166d4656bd4103c68a8a1180a598f5",
+    "live-api-traffic.json": "cb38360ad3c12f82f897185ca95c504909bfcee09837f8cdc191387a596db44a",
+    "live-server.stderr.log": "9f91231ce2b24d3a449bb38f86740c0dbf020aea6bd1117adec8277914fa9005",
+    "live-python-freeze.txt": "46e86d3e1d926c7204379e3854ea7d7039ce8ad0b8105287e370484e18de9465",
+    "docker-build.log": "f118fe13b09e99dc9a622516770f7eadda92d46ed0271ad4e3f1a83aa1db6b3a",
+    "source-sha.txt": "48ee38b553abfae2fff91545c900e8c895c4ec76983162b212fa96e6c164708b",
+    "image-digest.txt": "e6ba99a46fa42affe0dedbc6c550c3fd78ec2f912c2da9b732c75901fef0b5c7",
+    "image-inspect.json": "46bbeb9efb2e9061b97d1da5a3438116c734a5d45638055b73715cb0ed142ed2",
+    "image-remove.log": "65dddf30b4e7b1fb40c6b1925c2a25839f053ab2630d6686d8348b9018d00b6d",
+    "cleanup-audit.log": "d554de1b596ab2eafd5ab70abed4f3707bdfab6e789412d3cdb2317289c1c762",
+    "runner-invocation.log": "5bf7039775f37de7234002389e8aa347989bcf5bd8ee72816b4407312197a44c"
+  },
+  "supporting_evidence_hashes": {
+    "preflight/pytest.log": "253961f7cefdb4ff73b1578301750d7f0c09155e00c16e2ba9b1e3ed900a1d44",
+    "preflight/pytest.xml": "63ad6ca986c685182d6c13fbe056e0be4ead388cfef07b618a6e1c14c4540544",
+    "status/pytest.log": "b1583535c26eb2089d89508154e3541938c3f8a1423def6edcd503d64d9897c3",
+    "status/pytest.xml": "cdd747fa75b9d8e23608f156ca39f64942922b885fd997b08d141ad2b10faf78"
+  },
+  "qualification_diagnostics": [
+    {
+      "scope": "first status-regression invocation",
+      "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2735-status-tests-141a-20261202",
+      "result": "NOT_QUALIFICATION_EVIDENCE: pytest autoload was disabled without explicitly loading pytest-asyncio; collection stopped at unknown config option asyncio_mode and ran 0 tests",
+      "pytest.log": "693fcf7e7c2c614b70ecbdcc3545721e63eb3033b0370c7aa5b0d01bc1a5d256",
+      "pytest.xml": "03dd9631d149cb75be656c877b3385d77d38bc353eb4a3d29fc7240737d190af"
+    }
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "PASS_BOUNDED is limited to one current-candidate single-broker high-volume backpressure profile with explicit 16,384-record and 300-second bounds; it is not indefinite operation, HA or a production capacity claim.",
+    "The filtered live runner intentionally selected one Playwright case; route-wide, multi-broker and complete P11 evidence were not evaluated by this run.",
+    "No production files changed, no historical D83-D2734 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or retried.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

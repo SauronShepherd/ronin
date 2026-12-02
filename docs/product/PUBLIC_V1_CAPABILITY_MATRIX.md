@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `64f80fd47c919ef4a8d0717fea706a7956b25160` (2026-12-02).
+**Observed source baseline:** `141ace911d27db667485ec4db2ad11f4140af662` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1898,6 +1898,17 @@ hosted provider, P11 completo ni release. D2733, D2732, D2731, D2730 y D2729
 mantienen sus candidatos y clasificaciones exactas; P11 permanece
 `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10`
 gates). El handoff reproducible es `2026-12-02-D2734.md`.
+
+D2735 añade evidencia `PASS_BOUNDED` sobre `main@141ace911d27db667485ec4db2ad11f4140af662`:
+backpressure de alto volumen pasó `1/1` sobre `16.384` registros con cap,
+resume, drenado a lag cero, replay idle y reset-safe replay; `13/13` eventos API
+quedaron correlacionados como `OK`, con `69/69` pruebas de preflight y sin
+warnings/errores de aplicación. Cleanup de PostgreSQL, Redpanda, volumen, red e
+imagen worker exacta PASS. Es evidencia bounded single-broker, no operación
+indefinida, HA, P11 completo ni release. D2734, D2733, D2732, D2731, D2730 y
+D2729 mantienen sus candidatos y clasificaciones exactas; P11 permanece
+`in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10`
+gates). El handoff reproducible es `2026-12-02-D2735.md`.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66
