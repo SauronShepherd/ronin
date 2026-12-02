@@ -1,0 +1,74 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2737",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "0ffb33035d5a87b98ed60cd3212d3ef72782ee4e",
+  "source_boundary_sha": "0ffb33035d5a87b98ed60cd3212d3ef72782ee4e",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2737. The exact clean main candidate was exercised with a real Docker-built worker, PostgreSQL and three Redpanda brokers; only qualification and status documents are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2737-live-failover-rf3-0ffb-run-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2737-failover-rf3-0ffb-build-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2737-preflight-0ffb-rf3-failover-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2737-status-tests-0ffb-20261202"
+  ],
+  "execution_scope": "clean-main bounded dedicated RF3 multi-broker failover/recovery qualification with a lag-5 single-partition fixture, durable checkpoint resume, broker 0 stop/restart and strict final lag-zero assertion",
+  "commands": [
+    "git switch main; git rev-parse --verify 0ffb33035d5a87b98ed60cd3212d3ef72782ee4e^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_stream_scheduler_bridge.py tests/test_scheduler_events.py tests/test_docker_qualification_contract.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2737-preflight-0ffb-rf3-failover-20261202\\pytest.xml",
+    "docker build --file docker/Dockerfile --tag ronin:qualification-d2737-failover-rf3-0ffb .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2737-live-failover-rf3-0ffb-run-20261202 -WorkerImage ronin:qualification-d2737-failover-rf3-0ffb -StorageBackend postgres -TestGrep 'live streaming multi-broker failover' -MultiBroker -RequestTimeoutSeconds 180",
+    "docker image inspect ronin:qualification-d2737-failover-rf3-0ffb; docker image inspect ronin:qualification-d2737-failover-rf3-0ffb --format '{{index .RepoDigests 0}}'; docker image rm ronin:qualification-d2737-failover-rf3-0ffb; scoped docker ps/images/volumes/networks and kind get clusters"
+  ],
+  "result": {
+    "chosen_gap": "new P11 bounded dedicated RF3 multi-broker failover/recovery cell on the current main candidate; prior D2727/D2731 evidence remains bound to its exact candidate",
+    "unit_preflight": "PASS_BOUNDED: 69 relevant streaming/runtime/scheduler/Docker-qualification tests passed with 0 failures",
+    "live_failover_case": "PASS_BOUNDED: 1 passed, 0 skipped, 0 failed; lag 5 seeded, 1 record consumed, broker 0 stopped, remaining 4 consumed during interruption, broker restarted healthy and final lag 0",
+    "services": "real PostgreSQL, three Redpanda brokers, Ronin API and Docker-built Ronin worker",
+    "worker_image_digest": "ronin@sha256:f2420dd0f64549bbb65eb2737917f4c5e061f868f07cd31f3426d8fc17364202",
+    "api_traffic": "5/5 correlated structured HTTP events, all OK; 0 uncorrelated and 0 unexpected server/network errors",
+    "application_logs": "INFO=7, WARN=0, WARNING=0, ERROR=0, CRITICAL=0",
+    "cleanup": "PASS: PostgreSQL, all three Redpanda brokers, volume, network and exact Ronin qualification image removed; scoped Docker inventory and kind inventory are empty",
+    "status_documents": "PASS: 19/19 status, capability and daily-progress regression tests after the D2737 documentation update"
+  },
+  "evidence_hashes": {
+    "qualification-summary.json": "fc402067453bbaa2e5ea203c7157a8567916859d0171ca728f18a9b07f2d660a",
+    "browser-live.log": "a68b20f81dc83d5d4db4c08daa0767e81dc79fd5198c56af932a133a4de73986",
+    "browser-live.xml": "202855033af63f3decebb74b4881bee9f515e20de9056f741e840a398bcfe015",
+    "live-api-traffic.json": "b400aeaff0bcdde5705faf6428772a7dfdbfbeeb2b3f2d1e8dc204d602dcbcf5",
+    "live-server.stderr.log": "1905e95d808710214d49337ccd9e7d052adc3a35e3d81c81fd9189acd5bc29c4",
+    "live-python-freeze.txt": "bbd611795e6286e699c2ddcc513ee1b2f5866a2a4c914047f6adb455051a8c71",
+    "docker-build.log": "3a6db59abb119e004f5b59d149c321bfeca413b991fb77003c9384e63c0441a8",
+    "source-sha.txt": "c6423c86f6f9db37b347561ff1ce2f70a35c93319829244014b9cf475e194093",
+    "image-digest.txt": "8d539f65364e890b435c2f663985407288c4ab45b6c6e77e3bbf8b3f18b1da19",
+    "image-inspect.json": "93afb22720ac1d81d23bfd51b3892257a60cb3e6bfd324901cb306542383971e",
+    "image-remove.log": "1c5d88790755231dc2b905ac991dc3ba132c544162ba904c5fdf410faf076049",
+    "cleanup-audit.log": "d554de1b596ab2eafd5ab70abed4f3707bdfab6e789412d3cdb2317289c1c762",
+    "runner-invocation.log": "fab2a34dc09c1fa867e8ce93c3f29fd6dad600b1986a8207f6c60923e23219ca"
+  },
+  "supporting_evidence_hashes": {
+    "preflight/source-sha.txt": "c6423c86f6f9db37b347561ff1ce2f70a35c93319829244014b9cf475e194093",
+    "preflight/pytest.log": "1b17e163f1fc8644b75000042e6bc986aa38836dee4d13fa69eb020bf37d1563",
+    "preflight/pytest.xml": "9b5a463a0b7cd9c5a51af9676212697e1d9a740e08f15f9ea4f683e39afeb80b",
+    "status/pytest.log": "eaccd4858c8fc293560df626034a43011ed8eda296c1877e8a95947a24d7bdd9",
+    "status/pytest.xml": "e3e74245130aa6ca4748627f83ab8d19b69a971e75007f30e4d3b42a04ac18f1"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "PASS_BOUNDED is limited to one current-candidate three-broker RF3 recovery profile with a single partition and lag-5 fixture; it is not multi-failure quorum, indefinite operation, multi-worker HA or a production capacity claim.",
+    "The filtered live runner intentionally selected one Playwright case; route-wide, full multi-broker matrix and complete P11 evidence were not evaluated by this run.",
+    "No production files changed, no historical D83-D2736 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or retried.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `e43c648476333c03d27f134eb5cbb6d4f18f45a9` (2026-12-02).
+**Observed source baseline:** `0ffb33035d5a87b98ed60cd3212d3ef72782ee4e` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1921,6 +1921,19 @@ D2734, D2733, D2732, D2731, D2730 y D2729 mantienen sus candidatos y
 clasificaciones exactas; P11 permanece `in_progress`, P13 `blocked` y release
 `NO-GO` (`1/13` familias, `0/10` gates). El handoff reproducible es
 `2026-12-02-D2736.md`.
+
+D2737 añade evidencia `PASS_BOUNDED` sobre `main@0ffb33035d5a87b98ed60cd3212d3ef72782ee4e`:
+la celda dedicada de failover multi-broker RF3 pasó `1/1`; con lag inicial `5`,
+consumió `1`, detuvo broker 0, consumió los `4` restantes durante la
+interrupción, reinició el broker hasta `healthy` y alcanzó lag final `0`. Los
+`5/5` eventos API fueron correlacionados como `OK`, el preflight pasó `69/69` y
+cleanup de PostgreSQL, los tres brokers, volumen, red e imagen worker exacta
+PASS. Es evidencia bounded de recuperación de una partición, no quórum
+multi-fallo, operación indefinida, P11 completo ni release. D2736, D2735,
+D2734, D2733, D2732, D2731, D2730 y D2729 mantienen sus candidatos y
+clasificaciones exactas; P11 permanece `in_progress`, P13 `blocked` y release
+`NO-GO` (`1/13` familias, `0/10` gates). El handoff reproducible es
+`2026-12-02-D2737.md`.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66
