@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `9fe7785a38c176db95e3595b1ebf552b945f97d9` (2026-12-02).
+**Observed source baseline:** `64f80fd47c919ef4a8d0717fea706a7956b25160` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1887,6 +1887,17 @@ provider hosted ni release. D2732, D2731, D2730 y D2729 mantienen sus
 candidatos y clasificaciones exactas; P11 permanece `in_progress`, P13
 `blocked` y release `NO-GO` (`1/13` familias, `0/10` gates). El handoff
 reproducible es `2026-12-02-D2733.md`.
+
+D2734 añade evidencia `PASS_BOUNDED` sobre `main@64f80fd47c919ef4a8d0717fea706a7956b25160`:
+el conector S3 JSON pasó `1/1` contra Floci local con worker Docker real, `26`
+casos deseleccionados, `0` skips y `0` fallos. La celda cubrió retry tras
+respuesta perdida después del commit del provider, la misma clave de
+idempotencia, lectura del objeto y discovery; el preflight pasó `46/46`. Es
+evidencia bounded S3-compatible local, no certificación AWS/Azure/GCP/IAM,
+hosted provider, P11 completo ni release. D2733, D2732, D2731, D2730 y D2729
+mantienen sus candidatos y clasificaciones exactas; P11 permanece
+`in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10`
+gates). El handoff reproducible es `2026-12-02-D2734.md`.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66

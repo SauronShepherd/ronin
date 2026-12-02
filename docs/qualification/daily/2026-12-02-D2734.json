@@ -1,0 +1,69 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2734",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "64f80fd47c919ef4a8d0717fea706a7956b25160",
+  "source_boundary_sha": "64f80fd47c919ef4a8d0717fea706a7956b25160",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2734. The exact clean main candidate was exercised with a real Docker-built worker and local Floci S3-compatible object store; only qualification and status documents are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2734-s3-provider-docker-64f8-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2734-s3-provider-unit-64f8-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2734-status-tests-64f8-20261202"
+  ],
+  "execution_scope": "clean-main bounded S3-compatible provider/object-store retry/read/discovery qualification against local Floci with a real Docker-built Ronin worker",
+  "commands": [
+    "git switch main; git rev-parse --verify 64f80fd47c919ef4a8d0717fea706a7956b25160^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_s3_json_connector.py tests/test_ml_provider_adapters.py tests/test_artifact_paging_contract.py tests/test_docker_qualification_contract.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2734-s3-provider-unit-64f8-20261202\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2734-s3-provider-docker-64f8-20261202 -ImageTag ronin:qualification-d2734-s3-64f8 -TestFilter s3_json_sink_put_read_and_retry_round_trip -KeepImage",
+    "docker image inspect ronin:qualification-d2734-s3-64f8; docker image inspect ronin:qualification-d2734-s3-64f8 --format '{{index .RepoDigests 0}}'; docker rmi ronin:qualification-d2734-s3-64f8; scoped docker ps/images/volumes/networks and kind get clusters",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_capability_status.py tests/test_generate_public_v1_status.py tests/test_public_capability_matrix.py tests/test_public_v1_status.py tests/test_ronin_daily_progress.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2734-status-tests-64f8-20261202\\pytest.xml"
+  ],
+  "result": {
+    "chosen_gap": "new P11 provider/object-store cell for the S3 JSON connector on the current main candidate; D2720 remains bound to its prior exact candidate",
+    "unit_preflight": "PASS_BOUNDED: 46 tests passed with 0 failures across S3 connector, provider adapters, artifact paging and Docker qualification contracts",
+    "docker_s3_case": "PASS_BOUNDED: 1 passed, 26 deselected, 0 skipped and 0 failed",
+    "provider": "local Floci S3-compatible object store only; not AWS, Azure, GCP, IAM or hosted-provider certification",
+    "worker_image_digest": "ronin@sha256:5ffa2f9adf936d7dab5a1d81bd78331bc1505d28498701950068e8088c91d3c8",
+    "coverage": "S3 JSON sink writes after a simulated lost response, retries with the same qualification idempotency key, reads back the committed object and discovers it",
+    "cleanup": "PASS: Floci container, volume, network and exact Ronin qualification image removed; scoped Docker inventory and kind inventory are empty",
+    "status_documents": "PASS: 19/19 status, capability and daily-progress regression tests after the D2734 documentation update"
+  },
+  "evidence_hashes": {
+    "docker-cleanup.json": "171be93a8d415e1f452d8b0d227a391488a8d9fe0259672dd1d7edd6f3f2f7dd",
+    "docker-pytest-output.log": "55ca14073f8a7c43be8b6adbd332f558b5ba7b79d3ef584476c4b2a337e625d9",
+    "docker-qualification.log": "356ccd081caca0dad7febd88d31c81536a4a4aebce92b5be9dcaf86e61bf0823",
+    "floci-s3-qualification.log": "142f44f20da192ce7afacf9c052d952a8a3317895e5c84c0e272048e7833922b",
+    "v01-acceptance.xml": "6d07447c697dfcc3e57c0207cb57cdae80cba7e2fdb14a1f2fdf9815afcfc899",
+    "image-digest-after-run.txt": "756372d9dfd717a5326897b7b2863d38082b7bc7ba79b89f545b72c2660c0c42",
+    "image-inspect-after-run.json": "46eabfb042ca12cce064010ed24044c8f2888d4cb7858b940e018bfd2ddce66a",
+    "image-remove.log": "cabfa849403847d133b90de4f7b41f95d6c167ef2025817a91bf751b50d4bf1d",
+    "cleanup-audit.json": "729efacf4c25d0fa886e89a5b3fdf7e47326e30feaf61e8939d203cc9d0594ae"
+  },
+  "supporting_evidence_hashes": {
+    "unit/source-sha.txt": "48917704c1804d88bf0287d7de103b516b37542c083fab20cc47a054a930f49b",
+    "unit/pytest.log": "f2568de7e4cd367d47fb54cd1ed720393ab6c1d6216b2e81ef16ae42473b6478",
+    "unit/pytest.xml": "3183d70a5c7dfc5b2bda77ed6f56ab464fccdb1343872d95d6dc479324bbd67f",
+    "unit/docker-runner.log": "77def77bb51c233b14db2f904fa44ec0224a60d45d495c35ebc2c5bb60be7b75",
+    "status/pytest.log": "ecf2a313d552fd167f94f3ba3b226a7181e6590304af573e1dbf21f2db13056a",
+    "status/pytest.xml": "32e721daa40cf66b17327710df64ef3a28682587b6e6c0b1e402260fafe9f1c4"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "PASS_BOUNDED is limited to one current-candidate S3-compatible provider/object-store case against local Floci; it is not AWS, Azure, GCP, IAM or hosted-provider certification.",
+    "The Docker runner intentionally deselected 26 unrelated cases; strict v0.1 acceptance, complete P11 and complete P13 were not evaluated by this filtered run.",
+    "No production files changed, no historical D83-D2733 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or retried.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
