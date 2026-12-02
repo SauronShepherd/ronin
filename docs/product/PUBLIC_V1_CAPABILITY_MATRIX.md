@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `20ddf1bdcfcc9867f9def2e99b6834da1f0f864f` (2026-12-02).
+**Observed source baseline:** `85077ae54add8eb4015a4722a2c12953b33dd2c8` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1864,6 +1864,17 @@ provider hosted ni release. D2729 permanece NOT_PASS_DIAGNOSTIC y D2730
 PASS_BOUNDED en sus candidatos exactos; P11 permanece `in_progress`, P13
 `blocked` y release `NO-GO` (`1/13` familias, `0/10` gates). El handoff
 reproducible es `2026-12-02-D2731.md`.
+
+D2732 añade evidencia `PASS_BOUNDED` sobre `main@85077ae54add8eb4015a4722a2c12953b33dd2c8`:
+el caso live dedicado de workflow disparado por un registro comprometido pasó
+`1/1` con PostgreSQL, Kafka/Redpanda y Ronin API reales. El registro
+`stream.record` se entregó una sola vez al workflow durable `live-main`, el
+replay quedó idle y `9/9` eventos API se correlacionaron como `OK`; los logs
+de aplicación tuvieron `INFO=11` y cero warnings/errors. Es una celda bounded,
+no cierre completo de P11, HA, provider hosted ni release. D2731, D2730 y
+D2729 mantienen sus candidatos y clasificaciones exactas; P11 permanece
+`in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10`
+gates). El handoff reproducible es `2026-12-02-D2732.md`.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66

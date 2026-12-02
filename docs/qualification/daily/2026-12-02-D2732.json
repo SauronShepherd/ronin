@@ -1,0 +1,79 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2732",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "85077ae54add8eb4015a4722a2c12953b33dd2c8",
+  "source_boundary_sha": "85077ae54add8eb4015a4722a2c12953b33dd2c8",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2732. The exact clean main candidate was built and exercised against real PostgreSQL, Kafka/Redpanda and Ronin APIs; only qualification and status documents are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2732-live-event-workflow-8507-run-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2732-event-workflow-8507-build-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2732-event-workflow-8507-preflight-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2732-status-tests-8507-20261202"
+  ],
+  "execution_scope": "clean-main bounded live event-triggered workflow operation with real PostgreSQL, Kafka/Redpanda, Ronin API and an immutable worker image",
+  "commands": [
+    "git switch main; git rev-parse --verify 85077ae54add8eb4015a4722a2c12953b33dd2c8^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest tests/test_streaming_runtime.py tests/test_stream_scheduler_bridge.py tests/test_scheduler_events.py tests/test_docker_qualification_contract.py -q --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2732-event-workflow-8507-preflight-20261202\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2732-event-workflow-8507 .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2732-live-event-workflow-8507-run-20261202 -WorkerImage ronin:qualification-d2732-event-workflow-8507 -StorageBackend postgres -TestGrep 'live streaming event workflow' -RequestTimeoutSeconds 240",
+    "docker image inspect ronin:qualification-d2732-event-workflow-8507; docker rmi ronin:qualification-d2732-event-workflow-8507; scoped docker ps/images/volumes/networks and kind get clusters",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_capability_status.py tests/test_generate_public_v1_status.py tests/test_public_capability_matrix.py tests/test_public_v1_status.py tests/test_ronin_daily_progress.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2732-status-tests-8507-20261202\\pytest.xml"
+  ],
+  "result": {
+    "chosen_gap": "new P11 live qualification of the event-triggered workflow cell; D2731's filtered streaming matrix recorded eventWorkflow=false and did not execute this dedicated case",
+    "preflight": "PASS_BOUNDED: 53 tests passed with 0 failures across streaming runtime, scheduler events/bridge and live qualification contract regressions",
+    "live_case": "PASS_BOUNDED: 1/1 filtered Playwright case passed, 0 skipped and 0 failures",
+    "api_traffic": "9/9 events correlated with structured HTTP logs; OK=9, uncorrelated=0, unexpected server/network errors=0",
+    "services": "real PostgreSQL, single Kafka/Redpanda broker, Ronin API and worker image ronin@sha256:5562cf1a838e9e516eba126225b8ac9b11338474daec7341ec578cf5e071e2aa",
+    "workflow_assertions": "the committed stream.record reached durable live-main exactly once, produced one workflow-run-event delivery, and the replay run returned idle with zero records",
+    "application_logs": "INFO=11, WARN=0, WARNING=0, ERROR=0, CRITICAL=0",
+    "coverage": "The dedicated case covers stream definition, trigger registration, real Kafka record ingestion, checkpoint/lag zero, event delivery, workflow-run lookup and exact-once replay. It is filtered and route-wide audit is not counted.",
+    "elapsed": "53.7 seconds total; Playwright case duration 5.31 seconds",
+    "cleanup": "PASS: isolated PostgreSQL, broker, volume, network and exact worker image removed; scoped Docker inventory is empty and kind reports no clusters",
+    "status_documents": "PASS: 19/19 status, capability and daily-progress regression tests after the D2732 documentation update"
+  },
+  "evidence_hashes": {
+    "source-sha.txt": "5799da5008ad9bfdc1a2fe758f83033d952b01e9703d228f729e6fb506106804",
+    "qualification-summary.json": "1fa868de3f30fa745d1d4ea66bbf35ff95c7711b8450fe192b03a0e1ae4f0a1c",
+    "browser-live.log": "605d47ea47d0564f9686cbc9eb31d5c8c530080d509594efcd3e96161bbbdc84",
+    "browser-live.xml": "6f919d55fc90bbc05ed5182625235e48befb34d71a146d11d7dd3406eba0508b",
+    "live-api-traffic.json": "64506ee6cb6430f2c6000e21a4887bf5ccdc47ef9f6082db670e0dbb5861108f",
+    "live-python-freeze.txt": "8675f53f8fa60edb07172942e6ed0f8d11cbf5fd0ecea19b7ce80ac507cbab1a",
+    "live-server.stderr.log": "2a9578cdb10afce60874bda2da95224e3a996c130bbbad3cdd9ae4433406620e",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1"
+  },
+  "supporting_evidence_hashes": {
+    "build/docker-build.log": "efe8bc320dbdb66c3db7a1c3d322ada2afafe3b4a22caa673142e95314a3e299",
+    "build/image-digest.txt": "68d6775a5f04752d7f0ecc50a815bd1319c68854d5a5df60531e52b4b5648add",
+    "build/image-inspect.json": "8ba1ecdf069262676b959008305d88d8d7a28f3b5bb226632cfd4f5badaff365",
+    "build/image-remove.log": "0eebaa60f5cc57adb0a94ccc1313152bdc6e64781f67c077eff742df91fb27ed",
+    "build/cleanup-audit.json": "729efacf4c25d0fa886e89a5b3fdf7e47326e30feaf61e8939d203cc9d0594ae",
+    "build/runner-invocation.log": "aa4656d0663f241e4e9c47f8af241a31491d57a762e69e711f5e2412e781f2ca",
+    "preflight/pytest.log": "2b29aa95fee16c78eeec8c65835ea0977bc5d493a039f6dceefc1aab5385f48a",
+    "preflight/pytest.xml": "d75dc625b19353b03dfe6c715488fb0a7de19a0dacaa45ea27b49b8ad21a4b0d",
+    "status/pytest.log": "8df6b26b104bc2a4cb6d7a9df2f87a648fc3d9cedaea8848a43e78f7d15e0dbc",
+    "status/pytest.xml": "3b3c945bd9b7746fcab6d5c23bf10711b1591c7f622ce454a0da0fb2cdb7c2da"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "D2732 is one filtered bounded event-workflow case using a local single-broker Kafka/Redpanda fixture and real PostgreSQL. It does not prove indefinite operation, multi-worker HA, quorum behavior under multiple failures, hosted-provider breadth, complete P11 or release.",
+    "D2731, D2730, D2729 and all earlier receipts remain bound to their exact candidates and classifications; no historical evidence or assertion is reattributed.",
+    "P13 remains blocked by the D2729 license decisions and unavailable external security/provider/human approvals. P11 remains in_progress and release remains NO-GO."
+  ]
+}
