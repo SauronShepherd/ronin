@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `d824e7b0d75da7609dc5171563068f6099c46cf9` (2026-12-02).
+**Observed source baseline:** `1cf5700a7640b343d9a9528da61208f98de47dab` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1802,6 +1802,13 @@ La auditoría cubrió `25` rutas activas (`24` API-backed y `1` UI-only) y
 correlacionó `470/470` eventos (`446 OK`, `21 WARN` y `3 ERROR` esperados en
 rutas negativas/fault recovery). Cleanup PASS; no es evidencia de operación
 indefinida, HA, provider hosted, cierre de P11 ni GO de release.
+
+D2725 añade evidencia `PASS_BOUNDED` de operación continua bounded sobre
+`main@1cf5700a7640b343d9a9528da61208f98de47dab`: el supervisor de streaming
+pasó `1/1` durante `1800` segundos, correlacionó `1795/1795` eventos API
+como `OK`, registró `INFO=1797` y cero warnings/errores de aplicación. Es
+una celda single-broker filtrada; no demuestra operación indefinida, HA,
+provider hosted, cierre de P11 ni GO de release.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66

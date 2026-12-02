@@ -1,0 +1,75 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2725",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "1cf5700a7640b343d9a9528da61208f98de47dab",
+  "source_boundary_sha": "1cf5700a7640b343d9a9528da61208f98de47dab",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2725. The current bounded supervisor soak was rerun on clean main with the existing runtime and strict contracts.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2725-supervisor-1800-1cf5-run-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2725-supervisor-1800-1cf5-build-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2725-preflight-1cf5-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2725-status-tests-1cf5-20261202"
+  ],
+  "execution_scope": "clean-main bounded 1800-second continuous supervisor qualification with default streaming load, real PostgreSQL, single-broker Redpanda/Kafka, Ronin API and the exact Docker worker image",
+  "commands": [
+    "git switch main; git rev-parse HEAD; git diff --check; git diff --exit-code 61c06379e7f58abbbd0157212a5133ac2a7a87ad -- docker python packages",
+    "bundled Python 94 environment with PYTHONPATH=python and pytest_asyncio plugin: pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2725-preflight-1cf5-20261202\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2725-supervisor-1800-1cf5 .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2725-supervisor-1800-1cf5-run-20261202 -StorageBackend postgres -WorkerImage ronin:qualification-d2725-supervisor-1800-1cf5 -TestGrep 'supervisor soak' -SupervisorSoakSeconds 1800 -RequestTimeoutSeconds 90",
+    "docker image inspect ronin:qualification-d2725-supervisor-1800-1cf5; docker rmi ronin:qualification-d2725-supervisor-1800-1cf5",
+    "docker ps -a --filter name=ronin; docker images; docker volume ls --filter name=ronin; docker network ls --filter name=ronin; kind get clusters"
+  ],
+  "result": {
+    "chosen_gap": "longer bounded continuous supervisor operation",
+    "preflight": "PASS: 57/57 exact-candidate streaming Kafka, streaming runtime and Docker qualification contract tests",
+    "soak": "PASS_BOUNDED: 1/1 filtered Playwright case; explicit 1800-second supervisor window",
+    "api_traffic": "1795/1795 events correlated with structured HTTP logs; OK=1795, WARN=0, ERROR=0, uncorrelated=0",
+    "services": "real PostgreSQL, single-broker Redpanda/Kafka and Ronin API; worker image ronin@sha256:6aafb4fb645050f59a5a1fedbfb10dac56fe4f1564ff3af15034d8133ec4522c",
+    "application_logs": "INFO=1797, WARN=0, WARNING=0, ERROR=0, CRITICAL=0",
+    "cleanup": "PASS: isolated PostgreSQL, broker, volume, network and exact worker image removed; final scoped Docker inventory has no Ronin resources and kind reports no clusters",
+    "regression": "No production code, runtime contract or D2718 assertion changed in D2725; the exact candidate preflight passed and the strict bounded soak completed its full window.",
+    "status_documents": "PASS: 16/16 public status/capability tests with the explicit pytest_asyncio plugin; mandatory status checks passed."
+  },
+  "evidence_hashes": {
+    "run/qualification-summary.json": "272aa7b27095250ecfdcdc3d808807e8953042f3f4b1f1b1ca4fa9fdb7756c0a",
+    "run/browser-live.log": "a59c7fa8177eb358ce707abd38c9c73b4d34ae0a38253e0777ee39ebf25d0d65",
+    "run/browser-live.xml": "9da840cf6f1fefe54dcd5aad806c3db98c079baad2d3935ce41a4a23e3c956ac",
+    "run/live-api-traffic.json": "5dfff229727bd55dd7583281f11369343a1105b76f644f6584b80f4d8e181005",
+    "run/live-python-freeze.txt": "147aaddaa25b637415bb33991119f46985f48df8b0a8bba64654b449e2e91293",
+    "run/live-server.stderr.log": "0d760b3272ae732db20175ff4926f74a305b1ce8b8b964a08aff1e1ad4aa15a9",
+    "run/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
+    "run/image-inspect.json": "1f880073f15313b5b34ccfe257c8857f3c3e8dbe2de12024e02944b0c8b5d864",
+    "run/source-sha.txt": "72d19ffc4e1a51ba7f81d25762db6b2c3c4a00f97d54b5cc152028723a135140"
+  },
+  "supporting_evidence_hashes": {
+    "build/docker-build.log": "433a730345e0adcf2b1526bd6e83c31d4f2380fa3f7e3e3cfe80ec89f3e00fd3",
+    "build/image-digest.txt": "b30f5d20f9e2600c59c36541ddfb04707d08a5e091d51c8c8a84c643f1c0364b",
+    "preflight/pytest.xml": "36e72a19da3ad1a18fed74d3186fcc1659c4dfae8e28727a096ebac50999d1e0",
+    "preflight/pytest.log": "0ec3c05aca5b65f98dfa1a933b4aeac5508335088935a048d371b07d2726fa7b",
+    "status/pytest.xml": "8ffa8e67cb84954551cd4ea11a9800a5d4cdd13124a0b22a061875baa8ad5ee7",
+    "status/pytest.log": "d320da4102b8465ffc6adabc3790515bed01a666668e6a1ea62d865613d93a66"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is one single-broker, 1800-second bounded operation cell; it does not prove indefinite operation, production SLO, HA, multi-worker or multi-broker quorum recovery.",
+    "The filtered diagnostic did not run the route-wide live audit; it is not complete P11 qualification.",
+    "D2719 remains a separate NOT_PASS_DIAGNOSTIC bound to its exact candidate and Docker-engine failure. D2725 is not a reclassification or historical reattribution.",
+    "Hosted-provider certification, the 23 human license decisions, current Docker Scout authorization, human security/legal/product/governance approvals, P13 evidence and release gates remain open. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
