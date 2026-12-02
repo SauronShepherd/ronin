@@ -1,0 +1,80 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2747",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "7ac11dba38b747a7d8a40b57f57757dbff8c1657",
+  "source_boundary_sha": "7ac11dba38b747a7d8a40b57f57757dbff8c1657",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production change in D2747. The exact clean main candidate was exercised with the full Docker qualification runner; only this qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2747-docker-full-7ac1-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2747-preflight-7ac1-docker-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2747-status-tests-7ac1-20261202"
+  ],
+  "execution_scope": "clean-main bounded full Docker operational acceptance with PostgreSQL, real Docker worker/runtime, Floci S3-compatible emulator, Azurite Azure Blob-compatible emulator, backup/restore, reclaim/cancellation and strict v0.1 journey",
+  "commands": [
+    "git switch main; git rev-parse --verify 7ac11dba38b747a7d8a40b57f57757dbff8c1657^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_docker_qualification_contract.py tests/test_v01_acceptance_gate.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2747-preflight-7ac1-docker-20261202\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_docker_qualification.ps1 -ImageTag ronin:qualification-d2747-docker-full-7ac1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2747-docker-full-7ac1-20261202",
+    "inspect docker-cleanup.json, v01-acceptance-strict.json, v01-acceptance.xml, worker digest and scoped Docker/kind inventories"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded operational Docker acceptance; D2746 remains bound to its exact full Python/PostgreSQL candidate",
+    "preflight": "PASS_BOUNDED: 44 Docker runner-contract and strict-gate tests passed with 0 skips and 0 failures",
+    "docker_integration": "PASS_BOUNDED: 27/27 real Docker integration tests passed with 0 skips and 0 failures in 221.02 seconds",
+    "strict_v01": "PASS_BOUNDED: 15/15 live strict v0.1 checks passed with 0 skipped, 0 xfailed, 0 failed, 0 errors, 0 missing and 0 unexpected",
+    "fixtures": "Real Docker worker/runtime, PostgreSQL-backed journeys and appliance backup/restore, Floci S3-compatible emulator, Azurite Azure Blob-compatible emulator and the frozen v0.1 journey",
+    "worker_image_digest": "ronin@sha256:fb13be9636e01a401c71cb609fba6d67ed3e74a661babebfc977b4942edfc1e1",
+    "cleanup": "PASS: docker-cleanup.json status=passed, image_cleanup=succeeded and failures=[]; post-run scoped inventories show 0 Ronin containers, 0 qualification images, 0 Ronin volumes, 0 Ronin networks and no kind clusters",
+    "status_regression": "PASS: 19 status, capability and daily-progress regression tests passed in 5.85 seconds with 0 failures"
+  },
+  "evidence_hashes": {
+    "578a64ed576278b41efb0674\\6fe8b5ed650586effbcdab6b\\log.json": "a42741163354c0c6d0c8d219df5bee60ce43d7a6b8b11a3cde3af1f928b76fad",
+    "578a64ed576278b41efb0674\\6fe8b5ed650586effbcdab6b\\resource.json": "61607d77115ab382e94a3e6cce96d946d3a62896e14f8a96273415052cd019cc",
+    "6b473fa6e0813a20214664e7\\4b63ffc0c99e0fb5f2dd5d9d\\log.json": "21feff61de4069d9d6e7d5e07b4af78701befdc4b209ab28e9721474da8a42dd",
+    "6b473fa6e0813a20214664e7\\4b63ffc0c99e0fb5f2dd5d9d\\resource.json": "1711e421fd723bee171d211f1410b8dc9afe9f9fe93d3215e96126549b665a9e",
+    "6d3bbd8d21087bd6e1b5c344\\08a3d3a6ff2df82377ad3dd6\\log.json": "236403a601cc43570efe62fdfe590f6289f2b6b6b517a9eda0afa0e095773890",
+    "6d3bbd8d21087bd6e1b5c344\\08a3d3a6ff2df82377ad3dd6\\resource.json": "3dfd321b399757c26a158120e57315e48c4279f684844bc7948d4456f02d1118",
+    "b2b25919d5e4b9213a39997f\\d2be9ecf1d518d6837e4a3a7\\log.json": "8a8f0b92921074f35032caf6250cfe5bae107b9cb172b0133f3b944835ee3f27",
+    "b2b25919d5e4b9213a39997f\\d2be9ecf1d518d6837e4a3a7\\resource.json": "f1c05de43919d626fc7321eabe8befe8e4c06162727adec609f06e8c8142f527",
+    "ca88392f5765576764a68559\\27b4523a03bf669df8db6580\\log.json": "cffff5d18658062edf2c3269c1b14ca03ab748337fef7d18e5ba89b5c0557789",
+    "ca88392f5765576764a68559\\27b4523a03bf669df8db6580\\resource.json": "4a9c537e1eae8634f13917219749f75e1313367f66fff1ba759e3bb2121cd95e",
+    "azurite-qualification.log": "739acf286a9e991ab3fb1c7e99d280e9623c0676e6a197242f04c08531bbdbe8",
+    "docker-cleanup.json": "d93e7f0e15cc937451167058ddd2a9bd8852eab83cbb9e5791579349fdc503dc",
+    "docker-pytest-output.log": "e4918b84ad5a59f9f0689567a0626104f4178bb5ee8dfb65ad5f2e32c739f2e2",
+    "docker-qualification.log": "2fb2dcde1d362525d102b09052544c404fe63992e673fa9c2e055158086e2753",
+    "floci-s3-qualification.log": "01588de3ff11baab9396af3ee1062da99c7403ecfbe82b605245c9765e41df4f",
+    "postgres-qualification.log": "a823db11b5820945c5421fa3a26d6aa297042df4757980e01a0a987a502d439c",
+    "qualification-summary.json": "51386fd046e3ad4cbbd3c615de19bb2022a5d51309bbb48ac4d6bf9fb1bf2eb8",
+    "v01-acceptance-strict.json": "5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c",
+    "v01-acceptance.xml": "86c077287f554eadf1409c4ba013738fa96d95cad098fc6acc64ed7755964a0e"
+  },
+  "supporting_evidence_hashes": {
+    "preflight/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/pytest.log": "e48893a01cec18f3f3e3d2d553a7995c7c9294c1d3613ec90fff454f23b99900",
+    "preflight/pytest.xml": "a7b937aef674b6e05360e5afae09021765b10ffd53a4df6ff09482ded6825371",
+    "preflight/source-sha.txt": "cec631f64c6d569504830928c913c9efc8181a90d7a7f57e2f1877ad6b206737",
+    "status-tests/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status-tests/pytest.log": "a42ea70a7ab9af2f9467e432e89a4083ef00650be002a2595ae5f5005977b8b2",
+    "status-tests/pytest.xml": "f0c712ace081ee05213df9f5c3e46635c00574fec6eadfad344b4e8b24b49ccd",
+    "status-tests/source-sha.txt": "cec631f64c6d569504830928c913c9efc8181a90d7a7f57e2f1877ad6b206737"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "PASS_BOUNDED covers the finite local Docker acceptance and emulated Floci/Azurite provider cells; it is not AWS/Azure/GCP hosted certification, indefinite operation, HA or complete P11 evidence.",
+    "The strict v0.1 gate passed inside this local runner but does not close the ten public-v1 gates or infer human legal, security, product or governance approvals.",
+    "No production files changed in D2747, no historical D83-D2746 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
