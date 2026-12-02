@@ -1,0 +1,65 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2745",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "cb3ef4cb071055ad76f6d36d15f66dd8d01ef7e3",
+  "source_boundary_sha": "cb3ef4cb071055ad76f6d36d15f66dd8d01ef7e3",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production change in D2745. The exact clean main candidate was exercised against a local Azurite Azure Blob-compatible emulator; only this qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2745-azure-blob-docker-cb3e-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2745-preflight-cb3e-azure-blob-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2745-status-tests-cb3e-20261202"
+  ],
+  "execution_scope": "clean-main bounded Azure Blob JSON provider/object-store qualification against local Azurite with discovery, bounded range reads and snapshot replay",
+  "commands": [
+    "git switch main; git rev-parse --verify cb3ef4cb071055ad76f6d36d15f66dd8d01ef7e3^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_azure_blob_json_connector.py tests/test_connector_registry.py tests/test_artifact_paging_contract.py tests/test_docker_qualification_contract.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2745-preflight-cb3e-azure-blob-20261202\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2745-azure-blob-docker-cb3e-20261202 -ImageTag ronin:qualification-d2745-azure-cb3e -TestFilter azure_blob_discovers_reads_and_replays_snapshot_against_azurite",
+    "docker image inspect ronin:qualification-d2745-azure-cb3e; inspect docker-cleanup.json; inspect scoped Docker and kind inventories"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate Azure Blob-compatible provider/object-store cell; D2738 remains bound to its exact earlier candidate",
+    "unit_preflight": "PASS_BOUNDED: 75 Azure connector/registry/paging/Docker-contract tests passed with 0 skips and 0 failures",
+    "docker_azure_case": "PASS_BOUNDED: 1 passed, 26 deselected, 0 skipped and 0 failed against local Azurite",
+    "provider": "local Azurite Azure Blob-compatible emulator only; not Azure hosted, IAM, cloud networking or production provider certification",
+    "coverage": "container/blob setup, supported JSONL discovery, bounded range reads and replay of the committed snapshot",
+    "worker_image_digest": "ronin@sha256:31064b77c78652897d93deb660a400ac2ee80d905bd9b5b085fc0a91b69bd831",
+    "cleanup": "PASS: Azurite container, volume, network and exact Ronin qualification image removed; scoped Docker inventory and kind inventory are empty",
+    "status_documents": "PASS: 19/19 status, capability and daily-progress regression tests after the D2745 documentation update"
+  },
+  "evidence_hashes": {
+    "azurite-qualification.log": "f25aa3a4c00bf5d611dcefd1b43a13edf83b21e9109b9e100a93af1a8095bd2f",
+    "docker-cleanup.json": "9ae4383f0f5e8a58bb842c8f2d756f1fc5f22a18d011c9040f41fe258f426df1",
+    "docker-pytest-output.log": "f3971b834336993238cc4ce0891991c8e1e52e4bb42501b088f61a032e925ef2",
+    "docker-qualification.log": "eb141bd5f132177cfdc99dc891fa0d69bc0aff877dfc6d9c0486b54201b98c63",
+    "v01-acceptance.xml": "63d38897a3434edfae7719e82827beb3c5dc086136beb856847ee50d17439d3b"
+  },
+  "supporting_evidence_hashes": {
+    "preflight/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/pytest.log": "7a0f15a79394c00c2ddb42ab7e712230e7f4b398fa4aafa7343088f837d1ddd9",
+    "preflight/pytest.xml": "5e9cfebceee4a4cb00c64873fe64ecb29767c885ee0a0b359fff3ef4076bb50b",
+    "preflight/source-sha.txt": "43d22d245ab189f62fe3c60375f4a222d47d015f47f77aa1e8a816540cabed94",
+    "status-tests/source-sha.txt": "43d22d245ab189f62fe3c60375f4a222d47d015f47f77aa1e8a816540cabed94",
+    "status-tests/pytest.log": "b5ac848ccd5af88a451a91f9bed5423cd206615fdcc6e3aed3541261e599b376",
+    "status-tests/pytest.xml": "cc4eb5ac66477e183b17059f9a8ffe327e7335b432a6e9c6f37136ee5b20f0d5"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "PASS_BOUNDED is limited to one local Azurite Azure Blob-compatible provider cell; it is not Azure hosted qualification, IAM certification or complete P11 evidence.",
+    "The filtered Docker run is diagnostic and intentionally omits the strict v0.1 acceptance gate; the selected provider case itself passed with zero skips/failures.",
+    "No production files changed in D2745, no historical D83-D2744 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
