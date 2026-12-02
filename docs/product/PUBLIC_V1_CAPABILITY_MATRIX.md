@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `946ffbaf385d126b8bddfe75018d976c74bf5f03` (2026-12-02).
+**Observed source baseline:** `bdc1ed846beebbf5382e3bf7bc0eed068d9b0a49` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1966,6 +1966,20 @@ PostgreSQL, Redpanda, worker, volumen y red PASS. La celda no certifica HA,
 operación indefinida, provider hosted, P11 completo ni release; P11 permanece
 `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10`
 gates). El handoff reproducible es `2026-12-02-D2740.md`.
+
+D2756 añade cualificación runtime/backend `PASS_BOUNDED` sobre
+`main@bdc1ed846beebbf5382e3bf7bc0eed068d9b0a49`, sin cambio de producción:
+preflight PostgreSQL/scheduler `203` passed, `60` skips explícitos,
+`0` fallos en `21.67s`; suite Python no-performance contra PostgreSQL
+16.4 aislado `4773/4804`, `31` skips, `0` fallos y
+`13` warnings en `584.04s`. El runner terminó con
+`test_exit_code=0`, `cleanup_status=succeeded` y `590.941s`
+totales. Los skips de Docker/worker, appliance backup, Trino, SDP, OTLP, S3,
+Azure, symlink/privilege y POSIX permanecen explícitos. Es evidencia bounded
+local runtime/backend, no operación indefinida, HA, provider hosted, P11
+completo ni GO. P11 permanece `in_progress`, P13 `blocked` y
+release `NO-GO` (`1/13` familias, `0/10` gates). El
+handoff reproducible es `2026-12-02-D2756.md`.
 
 D2755 añade una operación Docker completa `PASS_BOUNDED` sobre
 `main@946ffbaf385d126b8bddfe75018d976c74bf5f03`, sin cambio de producción:

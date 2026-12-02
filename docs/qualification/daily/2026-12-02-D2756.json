@@ -1,0 +1,66 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2756",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "bdc1ed846beebbf5382e3bf7bc0eed068d9b0a49",
+  "source_boundary_sha": "bdc1ed846beebbf5382e3bf7bc0eed068d9b0a49",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2756. The exact clean main candidate was preflighted and exercised with the isolated PostgreSQL full non-performance runner; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2756-python-postgres-full-bdc1-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2756-preflight-bdc1-python-postgres-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2756-status-tests-bdc1-20261202"
+  ],
+  "execution_scope": "clean-main bounded full non-performance Python/PostgreSQL runtime/backend qualification with isolated PostgreSQL 16.4",
+  "commands": [
+    "git switch main; git rev-parse --verify bdc1ed846beebbf5382e3bf7bc0eed068d9b0a49^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q <45 PostgreSQL/scheduler contract test files> --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2756-preflight-bdc1-python-postgres-20261202\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2756-python-postgres-full-bdc1-20261202",
+    "inspect runner-timings.json, pytest-postgres.xml, pytest-output.log, coverage and scoped Docker/kind inventories",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate runtime/backend qualification after D2755; D2746 remains bound to its exact earlier candidate",
+    "preflight": "PASS_BOUNDED: 203 passed, 60 explicit skips and 0 failures across 45 PostgreSQL/scheduler contract files in 21.67s; integration skips were preserved because no DSN was supplied to the contract-only preflight",
+    "postgres_suite": "PASS_BOUNDED: 4773 passed, 31 skipped, 0 failed and 13 warnings from 4804 collected items in 584.04s; runner total 590.941s and test_exit_code=0",
+    "coverage": "Full non-performance Python scope with isolated PostgreSQL 16.4, coverage enabled, real PostgreSQL integrations for audit, workflow/job store, streaming checkpoint, connector control plane/checkpoint, ML, bundle, catalog, retention, finops and data-engineering revisions",
+    "skips": "31 explicit skips retained: external Docker/worker, Trino, SDP, OTLP, S3 and Azure opt-ins, appliance backup Docker opt-in, collection skips, Windows symlink/privilege and POSIX-only semantics",
+    "cleanup": "PASS: runner-timings.json status=passed, cleanup_status=succeeded, cleanup_error=null; post-run scoped inventories show 0 Ronin containers, 0 qualification images, 0 Ronin volumes, 0 Ronin networks and no kind clusters",
+    "status_documents": "PASS: 20 status, capability, matrix, publication and daily-progress regression tests passed after the D2756 documentation update"
+  },
+  "evidence_hashes": {
+    "preflight/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/git-diff-check.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/pytest.log": "5ea70450a047635ce20d2c0bafe97095af19facfdc8ac9279665f5e068cc7423",
+    "preflight/pytest.xml": "2a134a751d216a7f997348cb3d12870a87a370833310c1bf5d36cfa715106b7b",
+    "preflight/source-sha.txt": "b78550782ea3b7a7c8a37b9f0efc9f26e3d6326958e5c47cecde6eee76aaad32",
+    "run/.coverage": "bb33064e7205b19c9921bf16919de6adeb17384b1e951ca7ee9df364c1a4a3a1",
+    "run/pytest-output.log": "812dd18ce4b1c017afc43002ac2a125f3eba6ade1ae609ea1fa2787be8be38aa",
+    "run/pytest-postgres.log": "3fc83ccc538e8b1c0fb44cf09ae5f8343baf00bde0c7967b0e06c4bafe434655",
+    "run/pytest-postgres.xml": "3d5335741f197ecc4124e6a28cf1837310f883fe9c135d40744160cc163e0791",
+    "run/pytest-timings.json": "439ff0a5beee706bf820a744109dc520b68901ff366b10a8f571b429ef119e23",
+    "run/runner-timings.json": "ce1736aadfa1a05c6dff39f82624cd207bc7d362d5972049ab75aed5ecea7ed0",
+    "status/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status/pytest.log": "a34df2946a34baf5385faa7b5fd56072c3744a247279df0699659fe4a39de2d7",
+    "status/pytest.xml": "44da3637f8bcc460b9e366b602aeae58010779ac76bd5c288735d380a6474678",
+    "status/source-sha.txt": "b78550782ea3b7a7c8a37b9f0efc9f26e3d6326958e5c47cecde6eee76aaad32"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local runtime/backend evidence. It does not prove indefinite operation, multi-worker HA, hosted Kubernetes/provider behavior, external provider certification or complete P11.",
+    "The 31 skips remain explicit and are not implicit passes: external provider/collector credentials, Docker worker/appliance opt-ins, Trino, SDP, OTLP, S3, Azure and platform-specific symlink/POSIX capabilities were unavailable or intentionally excluded.",
+    "No production files changed, no historical D83-D2755 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
