@@ -3023,7 +3023,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `940288928a30d0ededf16695ca99d0097babfdd4` (2026-12-02).
+**Observed source head:** `39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
@@ -3256,6 +3256,30 @@ D2737, D2736, D2735, D2734, D2733, D2732, D2731, D2730 y D2729 conservan sus
 candidatos y clasificaciones exactas. P11 continúa `in_progress`, P13
 `blocked` y release `NO-GO` (`1/13` familias, `0/10` gates). El handoff
 reproducible es `2026-12-02-D2740.md`.
+
+D2741 conserva un diagnóstico `NOT_PASS_DIAGNOSTIC` sobre el candidato
+`main@c6c013a3c6b9dfee23cfbdc01517f743d661183d`: el preflight pasó `69/69`, pero
+el soak RF3 multi-broker de `1800` segundos terminó con `10/11` casos live
+pasados y un HTTP 500 por `psycopg.errors.ConnectionTimeout` tras `54.18`
+minutos. Los `921/921` eventos API quedaron correlacionados. La causa fue la
+ausencia de un límite explícito de conexión PostgreSQL en los caminos raw de
+streaming/checkpoint/table. No se relajó ninguna aserción ni se promovió esta
+evidencia a P11 o release. El handoff reproducible es
+`2026-12-02-D2741.md`.
+
+D2742 añade evidencia `PASS_BOUNDED` sobre el candidato
+`main@39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba`: el commit añade
+`connect_timeout=15` segundos al pool PostgreSQL y a las conexiones raw de
+streaming/checkpoint/table, además de cerrar explícitamente la conexión del
+constructor de checkpoint. El preflight pasó `59/59`, la batería PostgreSQL
+real pasó `7/7` y el soak RF3 de `1800` segundos pasó `11/11`, con `1949/1949`
+eventos API correlacionados (`1941 OK`, `8 WARN`, `0 ERROR`) y cleanup PASS.
+Es evidencia bounded de runtime/recovery, no operación indefinida, quórum
+multi-fallo, HA, provider hosted, P11 completo ni GO de release. D2741, D2740,
+D2739, D2738, D2737, D2736, D2735, D2734, D2733, D2732, D2731, D2730 y D2729
+conservan sus candidatos y clasificaciones exactas. P11 continúa `in_progress`,
+P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10` gates). El handoff
+reproducible es `2026-12-02-D2742.md`.
 
 D136 live product qualification on candidate `abf0dfab5f2a36ee4a66bc30cdfd1047960421dd` executed 43 cases: 42 passed, 1 skipped, 0 failed. The strict runner therefore records FAIL; 448 API events were correlated across 24 API-backed routes and one UI-only route. The Ronin server used SQLite; PostgreSQL was only the ingestion/browser fixture. P11 remains in_progress, P13 blocked, and release remains NO-GO.
 

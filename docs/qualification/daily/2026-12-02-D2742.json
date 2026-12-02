@@ -1,0 +1,90 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2742",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "source_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "implementation_commit_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "Added a bounded 15-second PostgreSQL connect_timeout to the pooled core connection path and raw streaming/checkpoint/table connections, and explicitly closed the checkpoint constructor connection. No assertion was relaxed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2742-live-rf3-soak-3998-run-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2742-rf3-soak-3998-build-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2742-preflight-3998-pg-stream-20261202-r2",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2742-postgres-runtime-3998-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2742-status-tests-3998-20261202"
+  ],
+  "execution_scope": "clean-main bounded RF3 three-broker PostgreSQL streaming qualification with a 1,800-second supervisor soak, real PostgreSQL durability coverage and a digest-identified worker image",
+  "commands": [
+    "git switch main; git rev-parse --verify 39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_connector_checkpoint.py tests/test_streaming_contracts.py tests/test_streaming_health.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_windows.py tests/test_stream_table.py tests/test_stream_scheduler_bridge.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2742-preflight-3998-pg-stream-20261202-r2\\pytest.xml",
+    "powershell -NoProfile -File tools\\run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2742-postgres-runtime-3998-20261202 -TestPath tests\\integration\\test_postgres_streaming_checkpoint_real.py",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2742-rf3-soak-3998 .",
+    "powershell -NoProfile -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2742-live-rf3-soak-3998-run-20261202 -WorkerImage ronin:qualification-d2742-rf3-soak-3998 -StorageBackend postgres -TestGrep streaming -MultiBroker -SupervisorSoakSeconds 1800 -RequestTimeoutSeconds 240",
+    "docker image inspect ronin:qualification-d2742-rf3-soak-3998; docker image rm ronin:qualification-d2742-rf3-soak-3998; inspect scoped Docker and kind inventories"
+  ],
+  "result": {
+    "chosen_gap": "bounded PostgreSQL connect behavior discovered by D2741, followed by a current-candidate RF3 multi-broker 1,800-second supervisor soak; D2741 remains a separate diagnostic",
+    "implementation": "PASS_BOUNDED: 15-second connect_timeout is enforced in the pooled PostgreSQL core path and raw streaming checkpoint/table paths, with the checkpoint constructor connection explicitly closed",
+    "unit_preflight": "PASS_BOUNDED: 59 local connector/streaming/runtime/window/table/scheduler tests passed with 0 skips and 0 failures",
+    "postgres_runtime": "PASS_BOUNDED: 7/7 real PostgreSQL durability integration tests passed; the PostgreSQL 16.4 fixture was cleaned",
+    "live_product": "PASS_BOUNDED: 11/11 Playwright streaming cases passed with 0 skips and 0 failures over 1,989.78 seconds",
+    "api_traffic": "1,949/1,949 events correlated; 1,941 OK, 8 WARN, 0 ERROR and 0 uncorrelated events",
+    "application_logs": "INFO=1998, WARN=0, WARNING=8, ERROR=0, CRITICAL=0",
+    "worker_image_digest": "ronin@sha256:85615722dc54d91d934077113cfbe11a74050f7385a0b17e7730849db1dfd998",
+    "cleanup": "PASS: PostgreSQL, three Redpanda brokers, volume, network, live processes and the exact temporary worker image were removed; the final scoped Docker and kind inventory was empty",
+    "status_documents": "PASS: 19/19 status, capability and daily-progress regression tests after the D2741/D2742 documentation update"
+  },
+  "evidence_hashes": {
+    ".last-run.json": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+    "browser-live.log": "18be71fa4109409e30704d64a2649006e638d19d81ae5abaf24fa570ecad80fa",
+    "browser-live.xml": "8a371e54944e8a4417c58e287807d3d47bb1897714ca54e40de0b5853be2af03",
+    "index.html": "ded11f8410cad87bebf05895aaba9fb0a409525dafa97e711edde64fb3db30fa",
+    "live-api-traffic.json": "81a3c16f0a86f8b84996cf832b3971b133e20dc297ad88febb7dd294d15cc3f8",
+    "live-python-freeze.txt": "db77282ea781d08c9f570289c0d142e9da8b5c922c52652995cc3821ab0eb593",
+    "live-server.stderr.log": "ce350ac92817a567e24f72bb1127839997687176137ccef7a4c560ebf8bdc111",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "qualification-summary.json": "f4bc13969b57b124b391bac69d0937a18237c5d9381f3508b775b569eed4a9f0",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1"
+  },
+  "supporting_evidence_hashes": {
+    "build/cleanup-audit.log": "a96bbb6ed3f99cc48930a14aa47aec6a20167576487ff84694799f248c8525d4",
+    "build/docker-build.log": "a3ce74c2bd728d746230ab6025844e0c5536c535e09849635872ffdc785650ec",
+    "build/image-digest.txt": "a24208c061c0cf2ed4223f1b18f37b93eab4f71b51147fcd1fd5ceca3be576da",
+    "build/image-inspect.json": "7142a9743e67422255c89ddcb21b34bdaae5732147476c796fa19f34f6741543",
+    "build/image-inspect-after-run.json": "7142a9743e67422255c89ddcb21b34bdaae5732147476c796fa19f34f6741543",
+    "build/image-remove.log": "754dda1dfa56e58822c223f61c7f8d81ec301d595ce28db4eab2aa9707b0558a",
+    "build/source-sha.txt": "99f0d27590e531255b0b94b0d5c802f814851987c48ddcfe5d08a31e2e0e08f6",
+    "preflight/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/pytest.log": "c0b5d08abfbefc222650e489711f7f31f25f7dad5f1995552f3970405b633799",
+    "preflight/pytest.xml": "77204ddbe60cb5ed230d4141b5844ad8e9911ecc85646deb535b1ced722533e6",
+    "preflight/source-sha.txt": "99f0d27590e531255b0b94b0d5c802f814851987c48ddcfe5d08a31e2e0e08f6",
+    "postgres/pytest-output.log": "ba7fe16208938641c025e2f09ce9f44484f88020f0a00686140fa51949a12c09",
+    "postgres/pytest-postgres.log": "a09cd9d2d99f392c1fe3c8646ba7804c3e05ee3ecdca36247ea101ab62f5ee69",
+    "postgres/pytest-postgres.xml": "5d2837dfa991c399e7251dc2eb18a49edd86df7a4787209c15566244ea069bc9",
+    "postgres/pytest-timings.json": "6d2ba5908d96ae0bdfe66d6192596a65a3737dafec80d483fc2c45c957cf74b1",
+    "postgres/runner-timings.json": "226ce1504a2bd536b2e17ea8379013e2129725450e808ce655473d93252c0b5e",
+    "status-tests/source-sha.txt": "6be1386af661a3b7ef266b527ab341635c8f32725109e889d28db4cf16427644",
+    "status-tests/pytest.log": "4b65e28c1ce179e26c7cff753eaee575162634c74ce8c1a5f9f611352ba6b9cc",
+    "status-tests/pytest.xml": "da84c6cff6de88d0151673e3f907805b637f7501cf2e3bfa4b9a27522bb3f3d3"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "PASS_BOUNDED is limited to one current-candidate PostgreSQL streaming/RF3 cell; it is not indefinite operation, multi-failure quorum, HA, hosted-provider certification or complete P11 evidence.",
+    "The 8 WARN outcomes were correlated expected streaming warnings; there were no ERROR or CRITICAL application logs and no uncorrelated API events.",
+    "D2741 remains a separate NOT_PASS_DIAGNOSTIC and was not reattributed; the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

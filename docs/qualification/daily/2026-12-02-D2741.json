@@ -1,0 +1,81 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2741",
+  "date": "2026-12-02",
+  "status": "NOT_PASS_DIAGNOSTIC",
+  "candidate_sha": "c6c013a3c6b9dfee23cfbdc01517f743d661183d",
+  "source_boundary_sha": "c6c013a3c6b9dfee23cfbdc01517f743d661183d",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production change in D2741. The exact clean main candidate was inspected and exercised; the run diagnosed a bounded PostgreSQL connect-timeout failure without relaxing any assertion.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2741-live-rf3-soak-c6c0-run-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2741-rf3-soak-c6c0-build-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2741-preflight-c6c0-rf3-soak-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2742-status-tests-3998-20261202"
+  ],
+  "execution_scope": "clean-main bounded RF3 three-broker PostgreSQL supervisor-soak diagnostic with a 1,800-second supervisor soak and 240-second request timeout",
+  "commands": [
+    "git switch main; git rev-parse --verify c6c013a3c6b9dfee23cfbdc01517f743d661183d^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_connector_checkpoint.py tests/test_streaming_contracts.py tests/test_streaming_health.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_windows.py tests/test_stream_table.py tests/test_stream_scheduler_bridge.py tests/test_docker_qualification_contract.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2741-preflight-c6c0-rf3-soak-20261202\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2741-rf3-soak-c6c0 .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2741-live-rf3-soak-c6c0-run-20261202 -WorkerImage ronin:qualification-d2741-rf3-soak-c6c0 -StorageBackend postgres -TestGrep streaming -MultiBroker -SupervisorSoakSeconds 1800 -RequestTimeoutSeconds 240",
+    "docker image inspect ronin:qualification-d2741-rf3-soak-c6c0; docker image rm ronin:qualification-d2741-rf3-soak-c6c0; inspect scoped Docker and kind inventories"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate RF3 multi-broker 1,800-second supervisor soak; D2731 remains bound to its exact earlier candidate",
+    "preflight": "PASS_BOUNDED: 69 local connector/streaming/runtime/window/table/scheduler/Docker-contract tests passed with 0 skips and 0 failures",
+    "live_product": "NOT_PASS_DIAGNOSTIC: 11 Playwright cases executed, 10 passed, 0 skipped and 1 failed after 4,365.53 seconds",
+    "api_traffic": "921/921 events correlated; 912 OK, 8 WARN and 1 ERROR. The failing request was POST /v1/workspaces/default/streams/events%2Fsupervisor-soak/run with HTTP 500 after 3,250,725 ms",
+    "failure_cause": "The server recorded psycopg.errors.ConnectionTimeout during the supervisor-soak run. The raw PostgreSQL streaming/checkpoint/table connections had no explicit connect_timeout; this was diagnosed as a production bounded-connect gap, not Kafka or an assertion failure.",
+    "error_context_sha256": "A876A53FD1F3628B2BBECA51BD4C86FBAC461F0DDE8CFEFBE36B8F345D2B8FF8",
+    "worker_image_digest": "ronin@sha256:e5ba24852f71e39af8c73704089f62d738c3084f5cf0ef32c3a7d2bec97efe47",
+    "cleanup": "PASS: PostgreSQL, Redpanda, volume, network, live processes and the exact temporary worker image were removed; the final scoped Docker and kind inventory was empty",
+    "diagnosis": "No assertion was relaxed, D2718 was not retried or reattributed, and no evidence was promoted to P11 or release. D2742 addresses the diagnosed bounded PostgreSQL connect gap on a new candidate.",
+    "status_documents": "PASS: 19/19 status, capability and daily-progress regression tests after the D2741/D2742 documentation update"
+  },
+  "evidence_hashes": {
+    "browser-live.log": "2049a7bfc59a986fa0c27aa7f373923fcd597aee98120a666a4efd9d451b56fd",
+    "browser-live.xml": "f255c06b1dbf4bcb4dcf43c6a415b147fa175c4e8a3274db58d21386d4de660a",
+    "live-api-traffic.json": "924f088fe1c35f78c14859b7b5dad665719714654ebd84b8e64fda1583d5bf5d",
+    "live-python-freeze.txt": "8b0c26f4655fc51c6a9888e2265ca87ea5b0545772ecc73326fed0c0cc0beac7",
+    "live-server.stderr.log": "ef68a1e1a20d02eb294389b1b62ece19f5fd7eeb14cf5c3ae6d2c235db2dbf20",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "qualification-summary.json": "c9810ed2f588eb43e4bc198748a04685b9b57979a5daeb1e437408eac35528ef",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1"
+  },
+  "supporting_evidence_hashes": {
+    "build/docker-build.log": "f2a9f6378bc0c78f6cb52c954bf7db12cbcda2fb32923b98bf985b5ae6f3510a",
+    "build/image-digest.txt": "1f4364ed2bfbb4d8ccd983e9f33f6fc8d8eb0a66a0989c43f8c74e4a9d655d9d",
+    "build/image-inspect.json": "c6c723a2565ddbbf2e8b7b0e1b141e0c25bf912667cc910b8e43f8de43d60015",
+    "build/image-inspect-after-run.json": "c6c723a2565ddbbf2e8b7b0e1b141e0c25bf912667cc910b8e43f8de43d60015",
+    "build/image-remove.log": "b69227730f176b0bd9b8942d863a569f9a80ecc5144027515cd4d2f72348c8bf",
+    "build/live-runner.log": "9971f87162a521dccbb4c882da45af69fd32c06d232824190ae43cd384bc7675",
+    "build/cleanup-audit.log": "25f6bf0b6918b7e74229c00cda679bc7d342f9a9c706445ce86538cc2a606f53",
+    "build/source-sha.txt": "23d83becbdfcd9e44cc000f240cd777227144ab6e3c59ab2fbecb3d32ede4d72",
+    "preflight/source-sha.txt": "bfda2622efd97e6c73e72167859bf00b39feeabc05a455a9bdca30f6b07caf7",
+    "preflight/pytest.log": "a1292f131b1c06a8dbdfffa65db7a69a81ce7dd83899c36f48253cf16bb38f99",
+    "preflight/pytest.xml": "23d83becbdfcd9e44cc000f240cd777227144ab6e3c59ab2fbecb3d32ede4d72",
+    "status-tests/source-sha.txt": "6be1386af661a3b7ef266b527ab341635c8f32725109e889d28db4cf16427644",
+    "status-tests/pytest.log": "4b65e28c1ce179e26c7cff753eaee575162634c74ce8c1a5f9f611352ba6b9cc",
+    "status-tests/pytest.xml": "da84c6cff6de88d0151673e3f907805b637f7501cf2e3bfa4b9a27522bb3f3d3"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "The diagnostic is not a pass and is not promoted to P11 or release.",
+    "D2741 did not certify indefinite operation, HA, hosted providers, complete P11 or any human-owned release gate.",
+    "No historical D83-D2740 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
