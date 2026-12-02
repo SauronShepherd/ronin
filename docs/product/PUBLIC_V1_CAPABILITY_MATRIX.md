@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `74831429ed837a4ee1164707bf6d24ef8299eaad` (2026-12-02).
+**Observed source baseline:** `4bebc21b50c2085e77d73ee66dc0889b824bfc84` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1966,6 +1966,17 @@ PostgreSQL, Redpanda, worker, volumen y red PASS. La celda no certifica HA,
 operación indefinida, provider hosted, P11 completo ni release; P11 permanece
 `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10`
 gates). El handoff reproducible es `2026-12-02-D2740.md`.
+
+D2753 añade evidencia `PASS_BOUNDED` de provider/object-store sobre
+`main@4bebc21b50c2085e77d73ee66dc0889b824bfc84`, sin cambio de producción:
+preflight `46/46` y caso real S3 contra Floci `1/1`, con `26` deseleccionados,
+`0` skips y `0` fallos; cubrió PUT con respuesta perdida, retry, readback,
+digest/metadata y discovery. La imagen exacta fue
+`ronin@sha256:7f30099059c7e9cca13fe2f9b549ac0e7b4183390d9800a1bfa84e8f8c51b679`
+y cleanup PASS. Floci es local S3-compatible: no certifica AWS/Azure/GCP,
+IAM, provider hosted, P11 completo ni release. P11 permanece `in_progress`,
+P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10` gates). El handoff
+reproducible es `2026-12-02-D2753.md`.
 
 D2752 añade cualificación P13 `NOT_PASS_DIAGNOSTIC` sobre
 `main@74831429ed837a4ee1164707bf6d24ef8299eaad`, sin cambio de producción:
