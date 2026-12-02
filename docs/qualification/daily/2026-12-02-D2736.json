@@ -1,0 +1,89 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2736",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "e43c648476333c03d27f134eb5cbb6d4f18f45a9",
+  "source_boundary_sha": "e43c648476333c03d27f134eb5cbb6d4f18f45a9",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2736. The exact clean main candidate was exercised with a real Docker-built worker, PostgreSQL and three Redpanda brokers; only qualification and status documents are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2736-live-backpressure-rf3-e43-run-v2-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2736-backpressure-rf3-e43-build-v2-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2736-preflight-e43f-rf3-backpressure-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2736-status-tests-e43-20261202"
+  ],
+  "execution_scope": "clean-main bounded RF3 high-volume streaming backpressure qualification with an explicit 16,384-record fixture, cap/resume/drain/replay/reset assertions, real PostgreSQL, three Redpanda brokers and a Docker-built Ronin worker",
+  "commands": [
+    "git switch main; git rev-parse --verify e43c648476333c03d27f134eb5cbb6d4f18f45a9^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_stream_scheduler_bridge.py tests/test_scheduler_events.py tests/test_docker_qualification_contract.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2736-preflight-e43f-rf3-backpressure-20261202\\pytest.xml",
+    "docker build --file docker/Dockerfile --tag ronin:qualification-d2736-backpressure-rf3-e43 .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2736-live-backpressure-rf3-e43-run-v2-20261202 -WorkerImage ronin:qualification-d2736-backpressure-rf3-e43 -StorageBackend postgres -TestGrep 'streaming sustained backpressure' -MultiBroker -BackpressureRecords 16384 -BackpressureTimeoutSeconds 300 -RequestTimeoutSeconds 300",
+    "docker image inspect ronin:qualification-d2736-backpressure-rf3-e43; docker image inspect ronin:qualification-d2736-backpressure-rf3-e43 --format '{{index .RepoDigests 0}}'; docker image rm ronin:qualification-d2736-backpressure-rf3-e43; scoped docker ps/images/volumes/networks and kind get clusters"
+  ],
+  "result": {
+    "chosen_gap": "new P11 bounded RF3 high-volume backpressure cell on the current main candidate; prior D2731/D2735 evidence remains bound to its exact candidate",
+    "unit_preflight": "PASS_BOUNDED: 69 relevant streaming/runtime/scheduler/Docker-qualification tests passed with 0 failures",
+    "live_backpressure_case": "PASS_BOUNDED: 1 passed, 0 skipped, 0 failed over 16,384 records with three brokers, cap/resume, drain to lag zero, replay idle and reset-safe replay assertions",
+    "services": "real PostgreSQL, three Redpanda brokers, Ronin API and Docker-built Ronin worker",
+    "worker_image_digest": "ronin@sha256:2e6128fde52e9764cbad8666293093b1bac113a584e69842a5e44a98b6e65b96",
+    "api_traffic": "13/13 correlated structured HTTP events, all OK; 0 uncorrelated and 0 unexpected server/network errors",
+    "application_logs": "INFO=15, WARN=0, WARNING=0, ERROR=0, CRITICAL=0",
+    "cleanup": "PASS: PostgreSQL, all three Redpanda brokers, volume, network and exact Ronin qualification image removed; scoped Docker inventory and kind inventory are empty",
+    "status_documents": "PASS: 19/19 status, capability and daily-progress regression tests after the D2736 documentation update"
+  },
+  "evidence_hashes": {
+    "qualification-summary.json": "ae57101d236212e16e2f41a673b77579f1998a0b038b04ab2ed7113c52bbf548",
+    "browser-live.log": "b3b1459ed95a5e0611bb7c4321f925a0118a8ebd3a3d2642fcc0757ce4f497e6",
+    "browser-live.xml": "bacb3059312a83edd1c64f8a09b4514e71b7d3643d35091ee2558873fc9032ed",
+    "live-api-traffic.json": "218cab8863ee284a73b5b264843ae3e590beae2d970d532916eb0d3fc7dc9e99",
+    "live-server.stderr.log": "094752221cb768edd32950318b334e3fd04ed4c21fcb910158d5fd1596e59ef5",
+    "live-python-freeze.txt": "afa65e02d84a06917f1d0cc97f1757412854ae51bd8ce1a1d1ba11c3b4b3f9fb",
+    "docker-build.log": "02bf70f4e10ae10079cba8ec205a6531bb7d26036f11e41b16a3983e75b3895d",
+    "source-sha.txt": "50efe57591863ef569fabdc9e48e7c36cace504bd4d6c2cd65436941c2930a2d",
+    "image-digest.txt": "0eb924f1c893970663a1626b7e1e524862156866af2dc627d9eb7a246deeffc6",
+    "image-inspect.json": "e624cb6df3c437ea87246f60efa8f7cad6a80ecc76fc92b3f15c7c480424711f",
+    "image-remove.log": "e88b43972ca1ce46b2898d2e2642fde37eacbfc10731fdee1daa6f2e3bb9598f",
+    "cleanup-audit.log": "d554de1b596ab2eafd5ab70abed4f3707bdfab6e789412d3cdb2317289c1c762",
+    "runner-invocation-v2.log": "f046ff6c25be9dff11960492ba2231dadb5aab9aad811b7ac1e1427f4579231a"
+  },
+  "supporting_evidence_hashes": {
+    "preflight/source-sha.txt": "50efe57591863ef569fabdc9e48e7c36cace504bd4d6c2cd65436941c2930a2d",
+    "preflight/pytest.log": "f7b5b201c3704d8c988a22294c27dc8a7f6f45a162c87ebb593309f8b6d0c94b",
+    "preflight/pytest.xml": "3c9006a6c382924fdf44d65369c5e5e97ad34ebcdea3e8b6ad97228940fa6862",
+    "status/pytest.log": "029d57fffc316f8b692c3cc78dff3e65a5cd82264251008baaa82926773d5ee2",
+    "status/pytest.xml": "5a72ce90e141ef7217406ce210bb05e5de655bc76e7fdee8df94f9be73c9ec48"
+  },
+  "qualification_diagnostics": [
+    {
+      "scope": "first Docker build invocation",
+      "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2736-backpressure-rf3-e43-build-20261202",
+      "result": "NOT_QUALIFICATION_EVIDENCE: context omitted docker/Dockerfile and Docker stopped before creating an image or services",
+      "docker-build.log": "31728776ed9a9edff77e4c50f0d4b7944a3fa4ba987107131eb6a65ef88b8fb8",
+      "source-sha.txt": "50efe57591863ef569fabdc9e48e7c36cace504bd4d6c2cd65436941c2930a2d"
+    },
+    {
+      "scope": "first RF3 runner invocation",
+      "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2736-backpressure-rf3-e43-build-v2-20261202\\runner-rejected.log",
+      "result": "NOT_QUALIFICATION_EVIDENCE: the runner rejected -MultiBroker with a TestGrep lacking the required streaming selector before service startup; the corrected run used 'streaming sustained backpressure'",
+      "runner-rejected.log": "fa8aef1f2cf845a2c3e9f8c1cb007595c5905d85f68b500235c27ac706e57b6d"
+    }
+  ],
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "PASS_BOUNDED is limited to one current-candidate three-broker RF3 high-volume backpressure profile with explicit 16,384-record and 300-second bounds; it is not indefinite operation, multi-failure quorum, multi-worker HA or a production capacity claim.",
+    "The filtered live runner intentionally selected one Playwright case; route-wide, full multi-broker matrix and complete P11 evidence were not evaluated by this run.",
+    "No production files changed, no historical D83-D2735 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or retried.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
