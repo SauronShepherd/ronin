@@ -54,6 +54,10 @@ from .workspaces import (
 
 _POSTGRES_CONNECTION_LIMIT = 16
 _POSTGRES_CONNECTION_ACQUIRE_TIMEOUT_SECONDS = 5.0
+# Provider connections are part of the bounded runtime contract.  A TCP or
+# server-side connection attempt must not turn one HTTP operation into an
+# unbounded wait when PostgreSQL is unavailable.
+POSTGRES_CONNECT_TIMEOUT_SECONDS = 15
 
 
 class _PostgresConnectionPool:
@@ -153,6 +157,7 @@ def _connect_bounded(
                 autocommit=False,
                 row_factory=row_factory,
                 application_name=application_name,
+                connect_timeout=POSTGRES_CONNECT_TIMEOUT_SECONDS,
             ),
             None,
         )
@@ -163,6 +168,7 @@ def _connect_bounded(
             autocommit=False,
             row_factory=row_factory,
             application_name=application_name,
+            connect_timeout=POSTGRES_CONNECT_TIMEOUT_SECONDS,
         )
     )
     return _BoundedPostgresConnection(connection, pool)

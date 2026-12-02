@@ -8,6 +8,8 @@ from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
+from studio_storage.postgres_core import POSTGRES_CONNECT_TIMEOUT_SECONDS
+
 from .contracts import StreamBatch, StreamRecord
 
 
@@ -153,7 +155,7 @@ class PostgresStreamTable(SqliteStreamTable):
         except ImportError as exc:
             raise RuntimeError("PostgreSQL streaming requires the psycopg package") from exc
         self._connection: _PostgresConnectionAdapter = _PostgresConnectionAdapter(
-            psycopg.connect(dsn)
+            psycopg.connect(dsn, connect_timeout=POSTGRES_CONNECT_TIMEOUT_SECONDS)
         )
         self._connection.execute(
             "CREATE TABLE IF NOT EXISTS stream_table ("

@@ -10,6 +10,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from studio_core.canonical_json import encode as encode_canonical_json
+from studio_storage.postgres_core import POSTGRES_CONNECT_TIMEOUT_SECONDS
 
 from .contracts import StreamCheckpoint, StreamDefinition, StreamPosition
 
@@ -334,7 +335,7 @@ class PostgresStreamCheckpointStore(SqliteStreamCheckpointStore):
         self._dsn = dsn
         self._session_connection: object | None = None
         psycopg = self._psycopg()
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             connection.execute(
                 "CREATE TABLE IF NOT EXISTS stream_checkpoints ("
                 "stream_id TEXT PRIMARY KEY, checkpoint_json TEXT NOT NULL, "
@@ -364,7 +365,12 @@ class PostgresStreamCheckpointStore(SqliteStreamCheckpointStore):
         if self._session_connection is not None:
             return _PostgresSessionConnectionAdapter(self._session_connection)
         psycopg = self._psycopg()
-        return _PostgresConnectionAdapter(psycopg.connect(self._dsn))  # type: ignore[attr-defined]
+        return _PostgresConnectionAdapter(
+            psycopg.connect(  # type: ignore[attr-defined]
+                self._dsn,
+                connect_timeout=POSTGRES_CONNECT_TIMEOUT_SECONDS,
+            )
+        )
 
     @contextmanager
     def stream_session(self) -> Iterator[object]:
@@ -372,7 +378,10 @@ class PostgresStreamCheckpointStore(SqliteStreamCheckpointStore):
         if self._session_connection is not None:
             yield self._session_connection
             return
-        connection = self._psycopg().connect(self._dsn)  # type: ignore[attr-defined]
+        connection = self._psycopg().connect(  # type: ignore[attr-defined]
+            self._dsn,
+            connect_timeout=POSTGRES_CONNECT_TIMEOUT_SECONDS,
+        )
         self._session_connection = connection
         try:
             yield connection

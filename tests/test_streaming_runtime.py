@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -14,12 +15,15 @@ from studio_core import (
 from studio_core.scheduler_events import EventTriggerDefinition, EventTriggerId, SchedulerEventId
 from studio_execution.stream_scheduler import ingest_stream_record
 from studio_orchestrator import Instant
+from studio_storage import postgres_core
 from studio_storage.scheduler_events import SchedulerEventStore
 from studio_storage.workspaces import SqliteWorkspaceStore
 from studio_streaming import (
     KafkaInputRejected,
     KafkaStreamingRuntime,
     ParquetMicroBatchSink,
+    PostgresStreamCheckpointStore,
+    PostgresStreamTable,
     SqliteStreamCheckpointStore,
     SqliteStreamTable,
     StreamBatch,
@@ -36,6 +40,79 @@ from studio_streaming import (
 )
 
 EVENT_NOW = Instant("2026-11-18T10:00:00.000000Z")
+
+
+class _FakePostgresConnection:
+    def __init__(self) -> None:
+        self.closed = False
+
+    def execute(self, *_args: object, **_kwargs: object) -> _FakePostgresConnection:
+        return self
+
+    def commit(self) -> None:
+        return None
+
+    def rollback(self) -> None:
+        return None
+
+    def close(self) -> None:
+        self.closed = True
+
+    def __enter__(self) -> _FakePostgresConnection:
+        return self
+
+    def __exit__(self, *_args: object) -> None:
+        return None
+
+
+class _FakePostgres:
+    Connection = _FakePostgresConnection
+
+    def __init__(self) -> None:
+        self.calls: list[dict[str, object]] = []
+
+    def connect(self, dsn: str, **kwargs: object) -> _FakePostgresConnection:
+        self.calls.append({"dsn": dsn, **kwargs})
+        return _FakePostgresConnection()
+
+
+def test_postgres_streaming_connections_have_a_bounded_connect_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake = _FakePostgres()
+    dsn = "postgresql://streaming-timeout-bound"
+    monkeypatch.setattr(
+        postgres_core,
+        "_psycopg",
+        lambda: (fake, object()),
+    )
+
+    bounded = postgres_core._connect_bounded(
+        dsn,
+        application_name="streaming-test",
+        row_factory=object(),
+        psycopg_module=fake,
+    )
+    bounded.close()
+
+    monkeypatch.setattr(
+        PostgresStreamCheckpointStore,
+        "_psycopg",
+        staticmethod(lambda: fake),
+    )
+    store = PostgresStreamCheckpointStore(dsn)
+    with store.stream_session():
+        pass
+
+    monkeypatch.setitem(sys.modules, "psycopg", fake)
+    table = PostgresStreamTable(dsn)
+    table.close()
+
+    assert len(fake.calls) == 4
+    assert all(
+        call["connect_timeout"] == postgres_core.POSTGRES_CONNECT_TIMEOUT_SECONDS
+        for call in fake.calls
+    )
 
 
 class _Source:
