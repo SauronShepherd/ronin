@@ -1,0 +1,59 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2746",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "c9abde5e313d39523e0a8d293585cc41307960eb",
+  "source_boundary_sha": "c9abde5e313d39523e0a8d293585cc41307960eb",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production change in D2746. The exact clean main candidate was exercised against an isolated PostgreSQL 16.4 service; only this qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2746-python-postgres-full-c9ab-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2746-status-tests-c9ab-20261202"
+  ],
+  "execution_scope": "clean-main full non-performance Python/PostgreSQL runtime/backend regression against isolated PostgreSQL 16.4, with coverage, JUnit XML, timings and runner cleanup",
+  "commands": [
+    "git switch main; git rev-parse --verify c9abde5e313d39523e0a8d293585cc41307960eb^{commit}; git diff --check",
+    "powershell -NoProfile -File .\\tools\\run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2746-python-postgres-full-c9ab-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_public_v1_status.py tests/test_generate_public_v1_status.py tests/test_public_capability_matrix.py tests/test_ronin_daily_progress.py tests/test_capability_status.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2746-status-tests-c9ab-20261202\\pytest.xml"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate full Python/PostgreSQL runtime/backend regression after the bounded PostgreSQL connect fix; D2741 remains a separate exact-candidate diagnostic",
+    "full_suite": "PASS_BOUNDED: pytest collected 4801 items with 3 collection skips and finished with 4773 passed, 31 skipped, 0 failed and 13 warnings; pytest reported 1236.40 seconds and the runner reported 1247.062 seconds of pytest wall time and 1279.052 seconds total",
+    "postgres_service": "PostgreSQL 16.4 Alpine in an isolated qualification container; runner cleanup_status=succeeded and cleanup_error=null",
+    "skip_scope": "The 31 skips remain explicit and bounded: opt-in Docker/worker, Trino, SDP, OTLP, S3 and Azure endpoints, plus Windows symlink/privilege/POSIX limitations; they are not promoted to PASS",
+    "status_regression": "PASS: 19 status, capability and daily-progress regression tests passed in 5.98 seconds with 0 failures",
+    "cleanup": "PASS: the runner removed its isolated PostgreSQL resources; post-run scoped inventories show 0 Ronin containers, 0 qualification images, 0 Ronin volumes, 0 Ronin networks and no kind clusters"
+  },
+  "evidence_hashes": {
+    ".coverage": "de446220a3033c7ddcaa56f6d348662074d5add237b09a9071142d73f4795e24",
+    "pytest-output.log": "fab1ad29d85b2d95580f9f5c30c4540ebd850d0e6cafefe07a23eca5117beb4f",
+    "pytest-postgres.log": "d2607dde01fcac0bae9c58b63415578a9a15b26e610e1a4ae1c2f9d0fbf0b141",
+    "pytest-postgres.xml": "a02dbd9adddc915fd406550d97d59bf3273b2074b994aa21d528333b3a8aaf8f",
+    "pytest-timings.json": "888c6a35d0547cde37a820c89848aac91c028491f304a502cfb55be9c0ef30af",
+    "runner-timings.json": "a76ed1c6e8b92c1c2dc4f1b49400205853bbb186e797ca3ab805f6a2c9e411a2"
+  },
+  "supporting_evidence_hashes": {
+    "status-tests/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status-tests/pytest.log": "48a396743289422739ce12d023f766024e8ed5c4aea72269ea2c16a4befc8072",
+    "status-tests/pytest.xml": "35909a39acc408abedb2e8b870a23f6de7e37f631162a7c3463faa302e8124b0",
+    "status-tests/source-sha.txt": "1b4b749dd402c6400bd047a1d4004f3c8c277c0670bcbe2b48a377aea7a2b798"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "PASS_BOUNDED is a clean-candidate full local Python/PostgreSQL regression, not a complete P11 qualification or a release gate.",
+    "The explicit skips leave hosted providers, Docker worker/e2e, Trino, SDP, OTLP, S3/Azure external endpoints and Windows privilege-specific cases unqualified in this run.",
+    "No production files changed in D2746, no historical D83-D2745 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
