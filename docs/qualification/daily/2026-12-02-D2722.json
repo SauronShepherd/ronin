@@ -1,0 +1,79 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2722",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "d9da16eef213f5e597122fd31f4cf28e4e4e4b8e",
+  "source_boundary_sha": "d9da16eef213f5e597122fd31f4cf28e4e4e4b8e",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2722. Commit d9da16ee aligns the Docker qualification contract with the existing Alpine security lock: busybox/busybox-binsh r9, libcrypto3/libssl3 r0, musl/musl-utils r7 and a 29-entry runtime lock. The soak uses the exact current main source candidate.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2722-supervisor-soak-600-d9da-run-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2722-supervisor-soak-600-d9da-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2722-preflight-3f04-20261202-final3",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2722-preflight-3f04-20261202-final2",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2722-preflight-3f04-20261202-retry",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2722-preflight-3f04-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2722-status-tests-20261202"
+  ],
+  "execution_scope": "clean-main bounded continuous-operation qualification with default producer load, real PostgreSQL, single-broker Redpanda/Kafka, Ronin API and the exact Docker worker image",
+  "commands": [
+    "git switch main; git rev-parse HEAD; git diff --check",
+    "bundled Python 94 environment with PYTHONPATH=python and pytest_asyncio plugin: pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2722-live-d9da .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2722-supervisor-soak-600-d9da-run-20261202 -StorageBackend postgres -WorkerImage ronin:qualification-d2722-live-d9da -TestGrep 'supervisor soak' -SupervisorSoakSeconds 600 -RequestTimeoutSeconds 90",
+    "docker image inspect ronin:qualification-d2722-live-d9da; docker rmi ronin:qualification-d2722-live-d9da",
+    "docker ps -a --filter name=ronin; docker images; docker volume ls --filter name=ronin; docker network ls --filter name=ronin; kind get clusters"
+  ],
+  "result": {
+    "chosen_gap": "bounded continuous supervisor operation at default producer load",
+    "preflight": "PASS: 57/57 streaming Kafka, streaming runtime and Docker qualification contract tests",
+    "soak": "PASS_BOUNDED: 1/1 Playwright case; 600-second explicit supervisor window; 300 POST run cycles and 300 health checks plus the initial stream PUT",
+    "api_traffic": "601/601 events correlated with structured HTTP logs; OK=601, WARN=0, ERROR=0, uncorrelated=0",
+    "services": "real PostgreSQL, single-broker Redpanda/Kafka and Ronin API; worker image ronin@sha256:7922a957274049e25e91dc93411a144cfc562397ebf19addba50a361527c899e",
+    "application_logs": "INFO=603, WARN=0, WARNING=0, ERROR=0, CRITICAL=0",
+    "cleanup": "PASS: isolated containers, PostgreSQL volume, network and exact worker image removed; final scoped inventory has no Ronin resources and kind reports no clusters",
+    "regression": "The existing security lock contract now explicitly asserts the current package versions and 29 runtime entries; no runtime assertion was weakened and no production code changed.",
+    "status_documents": "PASS: 16/16 public status/capability tests"
+  },
+  "evidence_hashes": {
+    "run/qualification-summary.json": "f337bcc3f5a05643931e5d551b08224aa7045db7dd98dfa7084c0cc80eb11a24",
+    "run/browser-live.log": "d633a262379cc91803a5d971bfb00a9d1cb75ba432c0d46a9926e6a4156a0296",
+    "run/browser-live.xml": "e6d1a3109a7531314aa39959192410faff36d2882dc497f3acf45838f0c48938",
+    "run/live-api-traffic.json": "d916ad4b0049db4dff51f3254975aa987177fc509daf37492d49eed72ce6578e",
+    "run/live-python-freeze.txt": "5b0877475e7733fc1d9615e5cdc34145e2aa285587b89ee3bc1a8e350e5e31e7",
+    "run/live-server.stderr.log": "5266ab7e289462acb4a429f598ba290400add7aba9817e0715b66fe1214aa3b7",
+    "run/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
+    "run/image-inspect.json": "4eab84cd6de35dc3d18470ce5ec92472bf20f3fe147e3a478bf662042d2fedba",
+    "run/source-sha.txt": "c67e29636084120ba61ed8f5d611a8be293128200f0ab97eb509df85a9629e03"
+  },
+  "supporting_evidence_hashes": {
+    "build/docker-build.log": "ba087f4c8971203140b06a27e8e22c55ff72f3a61dae8519d8629cde9914ebb0",
+    "preflight-final/pytest.xml": "481ddb19f25b1243556eafc8a8556302264becfe685ec90b87a6b78439c9db70",
+    "preflight-final2/pytest.xml": "03d61ae0ed2c998555ba71ec395304868af29150a3e207411074dd1da47d7687",
+    "preflight-retry/pytest.xml": "79b9715d09ea9d282c0cba545f228058d36b56eb4da5056a9a271f667a1e1631",
+    "preflight-initial/pytest.xml": "15c68f932268daaa2456253429e70c370ebb8bd89f07953014fa29b446c4cfde",
+    "status/pytest.xml": "2d753dc33c56647334e6eb5d42d0894fd48c4e0e8706eb7e6fedd42f3e373861"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is one single-broker, 600-second bounded operation cell; it does not prove indefinite operation, production SLO, HA, multi-worker or multi-broker quorum recovery.",
+    "The filtered diagnostic did not run the route-wide live audit; it is not complete P11 qualification.",
+    "D2718's two-partition runAttempts <40 assertion was not changed or reattributed. D2721, D2719, D2720 and all earlier receipts remain bound to exact candidates.",
+    "The first preflight attempt was a harness configuration diagnostic with no tests executed; the later 56/57 and 56/57 runs exposed stale lock-contract expectations and are retained as diagnostics, while the final corrected preflight is 57/57.",
+    "Hosted-provider certification, the 23 human license decisions, current Docker Scout authorization, human security/legal/product/governance approvals, P13 evidence and release gates remain open. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
