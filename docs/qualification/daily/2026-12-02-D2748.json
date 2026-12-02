@@ -1,0 +1,90 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2748",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "c573c58e0887e721ae357557a6250935e424771d",
+  "source_boundary_sha": "c573c58e0887e721ae357557a6250935e424771d",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production change in D2748. The exact clean main candidate was exercised with same-candidate Docker acceptance and Helm/kind PostgreSQL recovery; only this qualification receipt and status documentation are added after the runs.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2748-helm-postgres-c573-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2748-docker-helm-c573-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2748-status-tests-c573-20261202"
+  ],
+  "execution_scope": "clean-main bounded Docker plus single-replica Helm/kind PostgreSQL deployment qualification with Secret boundary, install/readiness, upgrade/rollback, health/API, durable job, PostgreSQL restart recovery, deployment restart and job persistence",
+  "commands": [
+    "git switch main; git rev-parse --verify c573c58e0887e721ae357557a6250935e424771d^{commit}; git diff --check",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_docker_qualification.ps1 -ImageTag ronin:qualification-d2748-helm-c573 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2748-docker-helm-c573-20261202 -KeepImage",
+    "docker run --detach --name ronin-d2748-postgres --publish 127.0.0.1:58618:5432 --env POSTGRES_USER=ronin --env POSTGRES_PASSWORD=ronin --env POSTGRES_DB=ronin postgres:16.4-alpine",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_helm_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2748-helm-postgres-c573-20261202 -ImageRef ronin:qualification-d2748-helm-c573 -DockerEvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2748-docker-helm-c573-20261202 -StorageBackend postgres -PostgresDsn postgresql://ronin:ronin@host.docker.internal:58618/ronin -PostgresContainerName ronin-d2748-postgres",
+    "docker logs/inspect ronin-d2748-postgres; docker rm --force ronin-d2748-postgres; docker image rm --force ronin:qualification-d2748-helm-c573",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_public_v1_status.py tests/test_generate_public_v1_status.py tests/test_public_capability_matrix.py tests/test_ronin_daily_progress.py tests/test_capability_status.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2748-status-tests-c573-20261202\\pytest.xml"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded single-node Helm/kind deployment and PostgreSQL restart recovery, bound to same-candidate Docker acceptance",
+    "docker_acceptance": "PASS_BOUNDED: 27/27 real integration tests passed with 0 skips/failures in 261.79 seconds; strict v0.1 passed 15/15 with 0 skipped, 0 xfailed, 0 failed, 0 errors, 0 missing and 0 unexpected",
+    "worker_image_digest": "ronin@sha256:17745a7c034e284e49ce8780ae2fb76a6c2cd10a5f3424421aac5b0d13336e67",
+    "helm": "PASS_BOUNDED: Helm v4.3.1+gc0d08d0 lint, 4-resource Secret boundary, kind install/readiness, revision-2 upgrade, rollback to revision 1, health HTTP 200, Studio/API HTTP 200, durable queued job, PostgreSQL restart recovery, deployment restart and same-job persistence after pod restart",
+    "postgres_restart_recovery": true,
+    "deployment_restart_persistence": true,
+    "helm_cluster": "ronin-qa-c573c58e-bf105e1756",
+    "restart_job_id": "job-8bb5ae7652f245d4ab0eefcdb87a82e4",
+    "cleanup": "PASS: Helm receipt result=passed and isolated kind cluster removed; post-Helm cleanup removed PostgreSQL container and exact qualification image; post-run scoped inventories show 0 Ronin containers, 0 qualification images, 0 Ronin volumes, 0 Ronin networks and no kind clusters",
+    "status_regression": "PASS: 19 status, capability and daily-progress regression tests passed after the D2748 documentation update"
+  },
+  "evidence_hashes": {
+    "578a64ed576278b41efb0674\\6fe8b5ed650586effbcdab6b\\log.json": "a42741163354c0c6d0c8d219df5bee60ce43d7a6b8b11a3cde3af1f928b76fad",
+    "578a64ed576278b41efb0674\\6fe8b5ed650586effbcdab6b\\resource.json": "4aa7bcbe1c03546cfdc5666899463f974a669090f04d5b9941c25febc9444711",
+    "6b473fa6e0813a20214664e7\\4b63ffc0c99e0fb5f2dd5d9d\\log.json": "21feff61de4069d9d6e7d5e07b4af78701befdc4b209ab28e9721474da8a42dd",
+    "6b473fa6e0813a20214664e7\\4b63ffc0c99e0fb5f2dd5d9d\\resource.json": "c8159aa9f2345f051057d755b64bffe73fef08173d458cbf4bb0c66fbe85c7de",
+    "6d3bbd8d21087bd6e1b5c344\\08a3d3a6ff2df82377ad3dd6\\log.json": "236403a601cc43570efe62fdfe590f6289f2b6b6b517a9eda0afa0e095773890",
+    "6d3bbd8d21087bd6e1b5c344\\08a3d3a6ff2df82377ad3dd6\\resource.json": "844eace1670a7a29baba12e5d90ed96da42fb140efc8492df3078848fa0d0aff",
+    "b2b25919d5e4b9213a39997f\\d2be9ecf1d518d6837e4a3a7\\log.json": "558d5560d3b18bb10bfdac018ebcb09d1d42c079824c93ef564d05d8c4826c6c",
+    "b2b25919d5e4b9213a39997f\\d2be9ecf1d518d6837e4a3a7\\resource.json": "fb26745b00bb8b356b160715e5b0b34f2b6ab25792178ae286b093cc8449597c",
+    "ca88392f5765576764a68559\\27b4523a03bf669df8db6580\\log.json": "47f40afea17487d252019b8df1303b4df4b85f75ccfa1da5c2a0c1f48db88e0f",
+    "ca88392f5765576764a68559\\27b4523a03bf669df8db6580\\resource.json": "0f5d50b6d08958fbf9b1caecb794f39ecc5dc61b819960b08ff55a254fffa5d3",
+    "azurite-qualification.log": "9ce1dacc9014d4c0becdbdb8e0dc1d013c118282316dd0b79b05a280931444b6",
+    "docker-cleanup.json": "32fdddebe2bee990181867daaabfc15b81e5b8ffa3c2fa8d0be685f1f34f65e7",
+    "docker-pytest-output.log": "05887de3897ddc7de84cd568a91e58357414d65aa5f3f8e09e78bffbbded4d8a",
+    "docker-qualification.log": "7f8e13cb953cbd397f8bcfa2ff3e01715d6bf41f9709f38901d270a530ac916d",
+    "floci-s3-qualification.log": "90ca45b2e8f4671278ad820fbb7fc4c768ed6e54dc4f27f5d584eefcb9ecdaf3",
+    "postgres-qualification.log": "b08869118b571d5222d831558d2d29ea92262b5d11ad729429c621f611da9267",
+    "qualification-summary.json": "2f83f0bf0a5d08ed21a59512322404f0b4c0de99f5cf0c03fdc9f6a7f3a773f7",
+    "v01-acceptance-strict.json": "5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c",
+    "v01-acceptance.xml": "83db32e1a172dc9fe7308c0663a1f9088fd248adddf823bf868861e2f44dddb5",
+    "helm-qualification.json": "13023165bc76e19b57b79559bc2f379932da7314d267adbc35b46842e0964772",
+    "helm-qualification.log": "8e050ecb94629089c7063a78e00752c1804e41d23dd58652432dcb536c6c2b8d",
+    "kubernetes-resources.txt": "c29b16b15f42e30648f9d1de1df3ad6018205a469eff76c92c731e4291640402",
+    "port-forward-error.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "port-forward-restart-error.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "port-forward-restart.log": "bc8ec19e86b308cec997aacf7eb6d1b1728a1ee366f30f0346f86d8cf1a85d30",
+    "port-forward.log": "74f2380de05947b3853a524b5bb9b0fb9b8888951cb8bf57fd721fe892499d8c",
+    "post-helm-cleanup.json": "764c832e7d0066c01f0d70ec999c1ed619dbe2c51cd31798ec25de900c5050c5",
+    "postgres-container-inspect.json": "bc1f2b7536509e80f4d56a4daba26a05b8e092a2583f83031a8e981e26a91f51",
+    "postgres-container.log": "44284f62fa4896681b4b5bea6cb6ed3fd4fb5555b0683c8fcd6dbd615d84ef88"
+  },
+  "supporting_evidence_hashes": {
+    "status-tests/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status-tests/pytest.log": "c6d05fb2ad38063fba5c0729744039c64774a21edc0f865cfc062d6dc378a4b6",
+    "status-tests/pytest.xml": "f34bee34331055f385aba30e8387a3369a0e6310ebfcf030104ada047c5a17bc",
+    "status-tests/source-sha.txt": "2d779645a1619313bf105fa01000f0c8574c4804d81ef54f68e861b7167a5cb9"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "PASS_BOUNDED covers finite local Docker and single-replica kind/Helm recovery; it is not hosted Kubernetes, production HA, multi-worker operation, indefinite operation, complete P11 or release evidence.",
+    "Floci and Azurite are local compatible emulators, not AWS/Azure/GCP hosted provider, IAM or cloud-network certification.",
+    "No production files changed in D2748, no historical D83-D2747 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
