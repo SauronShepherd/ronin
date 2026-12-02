@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `b6cd8819f6d95964ce80bc324a5f71b345ee59a2` (2026-12-02).
+**Observed source baseline:** `10ae73f918695131329d49379cc151e129c6c61e` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1825,6 +1825,16 @@ Es una celda bounded de failover RF3 que cubre el caso omitido por el recorrido
 single-broker; no certifica HA indefinida, quórum ante múltiples fallos, cierre
 de P11 ni GO de release. El cleanup de PostgreSQL, brokers, volumen, red e
 imagen temporal terminó PASS.
+
+D2728 añade evidencia `PASS_BOUNDED` sobre el candidato
+`main@10ae73f918695131329d49379cc151e129c6c61e`: la matriz streaming filtrada
+con tres brokers RF3 pasó `11/11` casos sin skips ni fallos y correlacionó
+`219/219` eventos API (`211 OK`, `8 WARN` esperados), con `INFO=268`, ocho
+warnings esperados y cero errores/critical. Cubrió health, failover, backlog,
+drain, cap, backpressure, Parquet, soak, workflow por evento y límites de
+bytes. Es evidencia bounded filtrada, no auditoría route-wide no filtrada,
+operación indefinida, HA, provider hosted, cierre de P11 ni GO de release.
+El cleanup de PostgreSQL, brokers, volumen, red e imagen temporal terminó PASS.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66

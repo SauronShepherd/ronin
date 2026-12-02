@@ -1,0 +1,79 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2728",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "10ae73f918695131329d49379cc151e129c6c61e",
+  "source_boundary_sha": "10ae73f918695131329d49379cc151e129c6c61e",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2728. The broad bounded streaming matrix re-ran the existing runtime and contracts on clean main.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2728-live-multibroker-streaming-10ae-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2728-multibroker-full-10ae-build-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2728-preflight-10ae-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2728-status-tests-10ae-20261202"
+  ],
+  "execution_scope": "clean-main bounded broad streaming qualification with three-broker Redpanda RF3, real PostgreSQL, Ronin API and the exact Docker worker image; filtered to the streaming matrix",
+  "commands": [
+    "git switch main; git rev-parse HEAD; git diff --check; git diff --exit-code 61c06379e7f58abbbd0157212a5133ac2a7a87ad -- docker python packages",
+    "bundled Python 94 environment with PYTHONPATH=python and pytest_asyncio plugin: pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2728-preflight-10ae-20261202\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2728-multibroker-10ae .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2728-live-multibroker-streaming-10ae-20261202 -WorkerImage ronin:qualification-d2728-multibroker-10ae -StorageBackend postgres -TestGrep 'streaming' -MultiBroker -RequestTimeoutSeconds 240",
+    "docker image inspect ronin:qualification-d2728-multibroker-10ae; docker rmi ronin:qualification-d2728-multibroker-10ae",
+    "docker ps -a --filter name=ronin; docker images; docker volume ls --filter name=ronin; docker network ls --filter name=ronin; kind get clusters"
+  ],
+  "result": {
+    "chosen_gap": "broad streaming recovery/operation matrix under three-broker RF3, beyond the single focused failover case",
+    "preflight": "PASS: 57/57 exact-candidate streaming Kafka, streaming runtime and Docker qualification contract tests",
+    "live_case": "PASS_BOUNDED: 11/11 filtered Playwright streaming cases; 0 skipped and 0 case failures",
+    "api_traffic": "219/219 events correlated with structured HTTP logs; OK=211, WARN=8 expected, ERROR=0, uncorrelated=0",
+    "services": "real PostgreSQL, three-broker Redpanda/Kafka RF3 and Ronin API; worker image ronin@sha256:5b92e00d1179ed3f0cf345f71f0450d2212527a628dbc23b6af1949a63d5b42b",
+    "application_logs": "INFO=268, WARN=0, WARNING=8 expected, ERROR=0, CRITICAL=0",
+    "coverage": "The filtered matrix exercised stream health, empty partition, multi-broker failover, two-partition backlog, supervised drain, max-record cap, sustained backpressure, Parquet sink, supervisor soak, event workflow and byte boundaries. Route-wide audit is not counted for filtered diagnostics.",
+    "cleanup": "PASS: isolated PostgreSQL, three brokers, volume, network and exact worker image removed; final scoped Docker inventory has no Ronin resources and kind reports no clusters",
+    "regression": "No production code, runtime contract or D2718 assertion changed in D2728; the exact candidate preflight passed and the supported three-broker streaming selector completed.",
+    "status_documents": "PASS: 16/16 public status/capability tests after the D2728 documentation update; mandatory status checks pending final execution."
+  },
+  "evidence_hashes": {
+    "run/qualification-summary.json": "cef487dcc913d33b062792d4f0c1ced6c772496b223362e32b50de3635f6617e",
+    "run/browser-live.log": "ba767ff8388eeadf658cd9fea385fe83e4e65c1739edfe0d2e6c8b3f397b2376",
+    "run/browser-live.xml": "a36313d10278f341e57351f7a7eba1dc5baab7d4d358a6b0a971b4c684ad9ac3",
+    "run/live-api-traffic.json": "f1952caf31ed28403a9b08ade33441bf3c7677de1feab81c8de060c20704893e",
+    "run/live-python-freeze.txt": "359038236d7b5ba302ba3f3a45dd0be619babb5f1d69f165a9b6b35ac6bbce2b",
+    "run/live-server.stderr.log": "5ae2507b53d7148d6bb7b7527bf3a0b56f7ca80cceb0e7ef2d1a95e9d2e1d8d2",
+    "run/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
+    "run/image-digest.txt": "73c5614a091c19ef9a1df3b2fd454949592969a637732afe863840a6ea9b0eb9",
+    "run/image-inspect.json": "e01b398c3041667e28507878757856c53c53c07e1065523e4d29b2488ba1fe3d",
+    "run/source-sha.txt": "505a3ef100ba791ef22be515e9b2b62f162fd561ef6c7004c657d2017da14347"
+  },
+  "supporting_evidence_hashes": {
+    "build/docker-build.log": "d1bcae98ee7ada34f7cc1021617c4667a8f1a8392c9b152e793ced8c789f4c85",
+    "build/image-digest.txt": "73c5614a091c19ef9a1df3b2fd454949592969a637732afe863840a6ea9b0eb9",
+    "build/image-inspect.json": "79148a7a36a0c44ff6f4eabfd2bb89c952754881d993685853957a07f9d6800e",
+    "preflight/pytest.xml": "d69fb447c398bcc978a639f67ea4eed921ca4aeec7ee045d52e98587e81ea856",
+    "preflight/pytest.log": "4a9a6c7ee2b280a5bb935cc09d4742c29f6848b375330e447c586e048646993f",
+    "status/pytest.xml": "8ca0ab544da43e3f6bd028f8940505aced015c21dddd8e1c072737c564e8c541",
+    "status/pytest.log": "14f771bfa6129c7fc0d69ef72b74070523d7401bb59a9622e927f55e998011ba"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is a broad but filtered streaming matrix under three-broker RF3; the runner explicitly does not count its route-wide audit for filtered diagnostics, and it does not prove a full unfiltered product route run.",
+    "The matrix is bounded and local: it does not prove indefinite operation, production SLO, multi-worker HA, quorum behavior under multiple simultaneous failures, hosted-provider breadth or complete P11.",
+    "D2727's focused multi-broker failover, D2726's focused broker-restart result and the first D2721 multi-broker NOT_PASS_DIAGNOSTIC remain separate receipts on their exact candidates; D2728 does not overwrite or reclassify them.",
+    "D2718's prior runAttempts=40 NOT_PASS_DIAGNOSTIC remains bound to its exact candidate and the <40 assertion was not relaxed.",
+    "Hosted-provider certification, the 23 human license decisions, current Docker Scout authorization, human security/legal/product/governance approvals, P13 evidence and release gates remain open. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

@@ -3023,7 +3023,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `b6cd8819f6d95964ce80bc324a5f71b345ee59a2` (2026-12-02).
+**Observed source head:** `10ae73f918695131329d49379cc151e129c6c61e` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
@@ -3089,6 +3089,16 @@ Es una celda bounded de failover RF3 que cubre el caso omitido por el recorrido
 single-broker; no certifica HA indefinida, quórum ante múltiples fallos, cierre
 de P11 ni `GO` de release. El cleanup de PostgreSQL, brokers, volumen, red e
 imagen temporal terminó PASS.
+
+D2728 añade evidencia `PASS_BOUNDED` sobre el candidato
+`main@10ae73f918695131329d49379cc151e129c6c61e`: la matriz streaming filtrada
+con tres brokers RF3 pasó `11/11` casos sin skips ni fallos y correlacionó
+`219/219` eventos API (`211 OK`, `8 WARN` esperados), con `INFO=268`, ocho
+warnings esperados y cero errores/critical. Cubrió health, failover, backlog,
+drain, cap, backpressure, Parquet, soak, workflow por evento y límites de
+bytes. Es evidencia bounded filtrada, no auditoría route-wide no filtrada,
+operación indefinida, HA, provider hosted, cierre de P11 ni `GO` de release.
+El cleanup de PostgreSQL, brokers, volumen, red e imagen temporal terminó PASS.
 
 D136 live product qualification on candidate `abf0dfab5f2a36ee4a66bc30cdfd1047960421dd` executed 43 cases: 42 passed, 1 skipped, 0 failed. The strict runner therefore records FAIL; 448 API events were correlated across 24 API-backed routes and one UI-only route. The Ronin server used SQLite; PostgreSQL was only the ingestion/browser fixture. P11 remains in_progress, P13 blocked, and release remains NO-GO.
 
