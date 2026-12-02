@@ -1,0 +1,75 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2726",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "dcfce1ac5a6decde5b8598aa1f35fcf11dfdb9a9",
+  "source_boundary_sha": "dcfce1ac5a6decde5b8598aa1f35fcf11dfdb9a9",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2726. The current bounded three-broker RF3 recovery diagnostic re-ran the existing runtime and contracts on clean main.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2726-live-multibroker-dcfc-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2726-multibroker-dcfc-build-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2726-preflight-dcfc-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2726-status-tests-dcfc-20261202"
+  ],
+  "execution_scope": "clean-main bounded three-broker RF3 streaming recovery qualification with real PostgreSQL, Redpanda/Kafka, Ronin API and the exact Docker worker image",
+  "commands": [
+    "git switch main; git rev-parse HEAD; git diff --check; git diff --exit-code 61c06379e7f58abbbd0157212a5133ac2a7a87ad -- docker python packages",
+    "bundled Python 94 environment with PYTHONPATH=python and pytest_asyncio plugin: pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2726-preflight-dcfc-20261202\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2726-multibroker-dcfc .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2726-live-multibroker-dcfc-20261202 -WorkerImage ronin:qualification-d2726-multibroker-dcfc -StorageBackend postgres -TestGrep 'live streaming broker restart' -MultiBroker -RequestTimeoutSeconds 90",
+    "docker image inspect ronin:qualification-d2726-multibroker-dcfc; docker rmi ronin:qualification-d2726-multibroker-dcfc",
+    "docker ps -a --filter name=ronin; docker images; docker volume ls --filter name=ronin; docker network ls --filter name=ronin; kind get clusters"
+  ],
+  "result": {
+    "chosen_gap": "bounded multi-broker RF3 recovery on the current candidate",
+    "preflight": "PASS: 57/57 exact-candidate streaming Kafka, streaming runtime and Docker qualification contract tests",
+    "live_case": "PASS_BOUNDED: 1/1 focused Playwright case; three-broker RF3 topology and broker restart recovery completed",
+    "api_traffic": "9/9 events correlated with structured HTTP logs; OK=9, WARN=0, ERROR=0, uncorrelated=0",
+    "services": "real PostgreSQL, three-broker Redpanda/Kafka RF3 and Ronin API; worker image ronin@sha256:265b2636ccb74e79e70ca03922c122510fb4b463e26c6154cd385829edcde01a",
+    "application_logs": "INFO=11, WARN=0, WARNING=0, ERROR=0, CRITICAL=0",
+    "cleanup": "PASS: isolated PostgreSQL, three brokers, volume, network and exact worker image removed; final scoped Docker inventory has no Ronin resources and kind reports no clusters",
+    "regression": "No production code, runtime contract or D2718 assertion changed in D2726; the exact candidate preflight passed and the documented multi-broker runner path completed.",
+    "status_documents": "PASS: 16/16 public status/capability tests after exact-SHA correction; mandatory status checks passed."
+  },
+  "evidence_hashes": {
+    "run/qualification-summary.json": "7e334eeb4ee550b033f1a74a6df5f19a95d523e813bebe0a76ec660c61b9458b",
+    "run/browser-live.log": "46e32dd199ce2ae4a6427a640cc2c2ae4e804a1dfebc38bd177ea95472cd64cc",
+    "run/browser-live.xml": "da0aa209f5494bb3f1e03fbec6f20e6dc1518e1356c4e99beef2e6cac6887aa9",
+    "run/live-api-traffic.json": "6bfc88b40a2f4d3d4c99508fd1f957ce331a857f098862d68a7105213c6e3f1e",
+    "run/live-python-freeze.txt": "1dd87c87c93d77e3ba45a680c3e5189a8f9bd630ff8f623636d4deab35ffc8c2",
+    "run/live-server.stderr.log": "fe5bf2da9e7f0bde1cfc115f107b0a37282e42ad82f3aa0b8016ed42b3217715",
+    "run/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
+    "run/image-inspect.json": "16de7a8b63bd6b770bfde1964cc55889b0213fb9c5b4e31f0654d437017d28e8",
+    "run/source-sha.txt": "8d66b1f22a0301c27864280c964608ba27f5557fe9643db24e91e832acf089e1"
+  },
+  "supporting_evidence_hashes": {
+    "build/docker-build.log": "18c1048c7a67a9af098bf737541f93935676a5bfebf1eb222f96b19f9c10b6d7",
+    "build/image-digest.txt": "2acbd4a37bfab08b3c64062b18b6cbdf90c9b4e40c87a5cd7f3c8e6dec2b1449",
+    "preflight/pytest.xml": "5fedc8cd13ddcd96516ce1e4ecffb60ff223ad34b7354a184f97846e6607ede8",
+    "preflight/pytest.log": "63b6d57eb64b27c92c5b86ce1a38d11d50d53a8268074bb74d59c852608f7034",
+    "status/pytest.xml": "8f8f3f2b2e10d1eb0a313f8bbf64b7a136e45bc190e5e294bc7922cf18fad737",
+    "status/pytest.log": "226f1ac21bd4580935d6d41800e772d4822ca4fee0952a60df9b0f68aa19b75e"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is one focused, bounded three-broker RF3 recovery cell; it does not prove indefinite operation, production SLO, multi-worker HA, quorum behavior under multiple simultaneous failures or complete P11.",
+    "The first D2721 multi-broker attempt remains a separate NOT_PASS_DIAGNOSTIC on its exact candidate; D2726 is a new current-candidate PASS_BOUNDED result and does not reclassify or overwrite it.",
+    "D2718's prior runAttempts=40 NOT_PASS_DIAGNOSTIC remains bound to its exact candidate and the <40 assertion was not relaxed.",
+    "Hosted-provider certification, the 23 human license decisions, current Docker Scout authorization, human security/legal/product/governance approvals, P13 evidence and release gates remain open. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
