@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `be130384fd76b7a582667cb4b22f5007899542b1` (2026-12-02).
+**Observed source baseline:** `d824e7b0d75da7609dc5171563068f6099c46cf9` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1794,6 +1794,14 @@ y el cleanup aislado finalizó PASS. Es una celda de recuperación bounded
 single-broker; no es cobertura route-wide, operación indefinida, HA,
 certificación de provider hosted, cierre de P11 ni GO de release. D2718 sigue
 siendo NOT_PASS_DIAGNOSTIC en su candidato exacto y no se reatribuye.
+
+D2724 añade cualificación live route-wide `PASS_BOUNDED` sobre el candidato
+`main@d824e7b0d75da7609dc5171563068f6099c46cf9`: se ejecutaron `44` casos,
+`43` pasaron, hubo `1` skip explícito por el fixture single-broker y `0` fallos.
+La auditoría cubrió `25` rutas activas (`24` API-backed y `1` UI-only) y
+correlacionó `470/470` eventos (`446 OK`, `21 WARN` y `3 ERROR` esperados en
+rutas negativas/fault recovery). Cleanup PASS; no es evidencia de operación
+indefinida, HA, provider hosted, cierre de P11 ni GO de release.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66
