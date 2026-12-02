@@ -1,0 +1,80 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2740",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "940288928a30d0ededf16695ca99d0097babfdd4",
+  "source_boundary_sha": "940288928a30d0ededf16695ca99d0097babfdd4",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2740. The exact clean main candidate was exercised with PostgreSQL, Redpanda, Ronin API and a real Docker worker; only qualification and status documents are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2740-live-full-9402-run-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2740-route-wide-9402-build-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2740-preflight-9402-route-wide-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2740-status-tests-9402-20261202"
+  ],
+  "execution_scope": "clean-main bounded unfiltered live route-wide qualification with PostgreSQL, single-broker Redpanda, Ronin API, plugin routes and a real Docker worker",
+  "commands": [
+    "git switch main; git rev-parse --verify 940288928a30d0ededf16695ca99d0097babfdd4^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2740-preflight-9402-route-wide-20261202\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2740-route-wide-9402 .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2740-live-full-9402-run-20261202 -StorageBackend postgres -WorkerImage ronin:qualification-d2740-route-wide-9402 -RequestTimeoutSeconds 240",
+    "docker image inspect ronin:qualification-d2740-route-wide-9402; docker image rm ronin:qualification-d2740-route-wide-9402; inspect scoped Docker and kind inventories"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded unfiltered live route-wide operation; D2733 remains bound to its exact earlier candidate",
+    "preflight": "PASS_BOUNDED: 57 streaming/runtime/live-runner contract tests passed with 0 skips and 0 failures",
+    "live_product": "PASS_BOUNDED: 43 of 44 Playwright cases passed, 1 explicit single-broker multi-broker-failover skip, 0 failures",
+    "route_coverage": "25 active routes audited: 24 API-backed and 1 UI-only",
+    "api_traffic": "477/477 events correlated with structured HTTP logs; 453 OK, 21 WARN and 3 expected fault-recovery ERROR outcomes; 0 uncorrelated and 0 unexpected server/network errors",
+    "application_logs": "INFO=2277, WARN=0, WARNING=21, ERROR=3 expected, CRITICAL=0",
+    "worker_image_digest": "ronin@sha256:8b19e188480632c6f9d2b9e1b94471bfddc6068a5ea2204f31257bc5145149d1",
+    "cleanup": "PASS: PostgreSQL, Redpanda, volume, network, exact worker image and live processes were removed; scoped Docker inventory and kind inventory are empty",
+    "status_documents": "PASS: 19/19 status, capability and daily-progress regression tests after the D2740 documentation update"
+  },
+  "evidence_hashes": {
+    "browser-live.log": "01e34d13853296903125333e74c3169e47ca29d5316f74fb55e72af248cfafd3",
+    "browser-live.xml": "1ffbc664a4600a50c0520cb8b34a654268e93a4177afb86d570e15901ae5530f",
+    "live-api-traffic.json": "4a2bcb6fb6fbec1a1358e7afcf1e8b8cac7e75e469d75b52d696c14480f7d8cb",
+    "live-python-freeze.txt": "e3ad4ffbaaa50198b9cc71d930d19762fbebb184bd852e717ffcdba43a9dc119",
+    "live-server.stderr.log": "4ea5640eadbbda2e63d7bf4073d94f361d1cea0214432de28812504c31ad9828",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "qualification-summary.json": "f7c34c8cc9e925486715357e1246e4d4b2fbf7de3242e4f3e55943b6e9c70caa",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1"
+  },
+  "supporting_evidence_hashes": {
+    "build/docker-build.log": "01ffdc9d8576d8be97785fdb1126fbd66b8efeac12e98b838b963245176a3081",
+    "build/image-digest.txt": "11419e884bc779ed3295ac87c7dec91cf2771e4529c0c6c5796f6ad6219128b6",
+    "build/image-inspect.json": "acf40b3e835b266f11b78db9ef901331e57ba377bcd014e7dac24e283022e1a4",
+    "build/image-inspect-after-run.json": "acf40b3e835b266f11b78db9ef901331e57ba377bcd014e7dac24e283022e1a4",
+    "build/image-remove.log": "39300a0d0d9a59d897c7b8780d8adf895f4120bdc4e82f440d066ecf3902e644",
+    "build/live-runner.log": "2a6f799789f7369ed7b6eb2d28ab8d183442c5cddf2305e89f08ef512959f997",
+    "build/cleanup-audit.log": "3753ab827d77ee674a46cf65c29afd842471b19448f71a2dc5728704fcb579d5",
+    "build/source-sha.txt": "75d4d8cd59d236a5e4c066be3d7ac8c0e8d28c7743fac14b63db12cf6bb828e4",
+    "preflight/source-sha.txt": "aa00bb1b45a0fb48c73ed688847072a66ba812082df86c02e0010177021a6c41",
+    "preflight/pytest.log": "76b201cee9546d903dd85a0d9a5a0cc6c053f0a215473ef68bff9b9111075f7c",
+    "preflight/pytest.xml": "75d4d8cd59d236a5e4c066be3d7ac8c0e8d28c7743fac14b63db12cf6bb828e4",
+    "status-tests/source-sha.txt": "88fccf0649e1723d5e08280ed110a44e755374cd99443f70e78e9052ba743174",
+    "status-tests/pytest.log": "10ded098ff4b1b8066c749edd644e0a06fffc5fb2420fe271a1e6109919a5ec1",
+    "status-tests/pytest.xml": "75d4d8cd59d236a5e4c066be3d7ac8c0e8d28c7743fac14b63db12cf6bb828e4"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "PASS_BOUNDED is limited to one current-candidate unfiltered single-broker live route-wide run; the multi-broker failover case is an explicit allowed skip and remains covered only by dedicated RF3 receipts.",
+    "The 3 ERROR API outcomes are the expected fault-recovery interruption captured by the existing live tests; the runner reported zero unexpected server/network errors. This is not indefinite operation, HA, hosted-provider certification or complete P11 evidence.",
+    "No production files changed, no historical D83-D2739 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

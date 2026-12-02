@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `950d059de5241570a3d6220aca8ad46dd547f1c8` (2026-12-02).
+**Observed source baseline:** `940288928a30d0ededf16695ca99d0097babfdd4` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1956,6 +1956,16 @@ el cleanup fue PASS. Es evidencia bounded, no operación indefinida, HA,
 provider hosted, P11 completo ni release; P11 permanece `in_progress`, P13
 `blocked` y release `NO-GO` (`1/13` familias, `0/10` gates). El handoff
 reproducible es `2026-12-02-D2739.md`.
+
+D2740 añade live route-wide bounded sobre
+`main@940288928a30d0ededf16695ca99d0097babfdd4`: `43/44` casos PASS, `1` skip
+explícito del caso RF3 no aplicable a la fixture single-broker y `0` fallos;
+`25` rutas activas auditadas (`24` API-backed, `1` UI-only) y `477/477` eventos
+API correlacionados (`453 OK`, `21 WARN`, `3` ERROR esperados). Cleanup de
+PostgreSQL, Redpanda, worker, volumen y red PASS. La celda no certifica HA,
+operación indefinida, provider hosted, P11 completo ni release; P11 permanece
+`in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10`
+gates). El handoff reproducible es `2026-12-02-D2740.md`.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66
