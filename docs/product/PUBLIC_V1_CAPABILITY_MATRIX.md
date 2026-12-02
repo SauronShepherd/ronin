@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `4bebc21b50c2085e77d73ee66dc0889b824bfc84` (2026-12-02).
+**Observed source baseline:** `e62e1af5fd1a142c28f14c077cf0cc448c3b28c5` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1966,6 +1966,17 @@ PostgreSQL, Redpanda, worker, volumen y red PASS. La celda no certifica HA,
 operación indefinida, provider hosted, P11 completo ni release; P11 permanece
 `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10`
 gates). El handoff reproducible es `2026-12-02-D2740.md`.
+
+D2754 añade evidencia `PASS_BOUNDED` de provider/object-store sobre
+`main@e62e1af5fd1a142c28f14c077cf0cc448c3b28c5`, sin cambio de producción:
+preflight Azure Blob/registry/paging `75/75` y caso real contra Azurite `1/1`,
+con `26` deseleccionados, `0` skips y `0` fallos; cubrió discovery JSONL,
+lectura bounded, checkpoint snapshot y replay. La imagen exacta fue
+`ronin@sha256:89e459407c20b9d668d027d438c4ac026919f8ed1774e2fdb99cc663e57301a6`
+y cleanup PASS. Azurite es local Azure-compatible: no certifica Azure hosted,
+IAM, provider cloud, P11 completo ni release. P11 permanece `in_progress`, P13
+`blocked` y release `NO-GO` (`1/13` familias, `0/10` gates). El handoff
+reproducible es `2026-12-02-D2754.md`.
 
 D2753 añade evidencia `PASS_BOUNDED` de provider/object-store sobre
 `main@4bebc21b50c2085e77d73ee66dc0889b824bfc84`, sin cambio de producción:

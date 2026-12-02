@@ -3023,7 +3023,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `4bebc21b50c2085e77d73ee66dc0889b824bfc84` (2026-12-02).
+**Observed source head:** `e62e1af5fd1a142c28f14c077cf0cc448c3b28c5` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
@@ -3347,6 +3347,20 @@ D2743, D2742, D2741, D2740, D2739, D2738, D2737, D2736, D2735, D2734, D2733,
 D2732, D2731, D2730 y D2729 conservan sus candidatos y clasificaciones exactas.
 P11 continúa `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
 `0/10` gates). El handoff reproducible es `2026-12-02-D2747.md`.
+
+D2754 añade evidencia `PASS_BOUNDED` de provider/object-store sobre el candidato
+actual `main@e62e1af5fd1a142c28f14c077cf0cc448c3b28c5`, sin cambio de
+producción. El preflight Azure Blob/registry/paging pasó `75/75`; el caso real
+contra Azurite local pasó `1/1`, con `26` casos deseleccionados, `0` skips y
+`0` fallos. Cubrió discovery JSONL, lectura bounded, checkpoint snapshot y
+replay. La imagen exacta fue
+`ronin@sha256:89e459407c20b9d668d027d438c4ac026919f8ed1774e2fdb99cc663e57301a6`
+y cleanup PASS de Azurite, volumen, red e imagen. Es evidencia local
+Azure-compatible, no Azure hosted, IAM, provider cloud, P11 completo ni GO; no
+se reatribuyen D2738/D2745. P11 continúa `in_progress`, P13 `blocked` y
+release `NO-GO` (`1/13` familias, `0/10` gates). La evidencia y hashes están en
+`2026-12-02-D2754.json` y el handoff reproducible es
+`docs/qualification/handoffs/2026-12-02-D2754.md`.
 
 D2753 añade evidencia `PASS_BOUNDED` de provider/object-store sobre el candidato
 actual `main@4bebc21b50c2085e77d73ee66dc0889b824bfc84`, sin cambio de
