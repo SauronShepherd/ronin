@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `0ffb33035d5a87b98ed60cd3212d3ef72782ee4e` (2026-12-02).
+**Observed source baseline:** `c3c9cf5012d7d52e21d1e57a8a9688d1868b5910` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1934,6 +1934,18 @@ D2734, D2733, D2732, D2731, D2730 y D2729 mantienen sus candidatos y
 clasificaciones exactas; P11 permanece `in_progress`, P13 `blocked` y release
 `NO-GO` (`1/13` familias, `0/10` gates). El handoff reproducible es
 `2026-12-02-D2737.md`.
+
+D2738 añade evidencia `PASS_BOUNDED` sobre `main@c3c9cf5012d7d52e21d1e57a8a9688d1868b5910`:
+el conector Azure Blob JSON pasó `1/1` contra Azurite local con worker Docker
+real, `26` casos deseleccionados, `0` skips y `0` fallos. La celda cubrió
+configuración de container/blob, descubrimiento JSONL, lectura bounded por
+rango y replay de snapshot; el preflight pasó `75/75`. Cleanup de Azurite,
+volumen, red e imagen worker exacta PASS tras retirar la imagen retenida por
+`-KeepImage`. Es evidencia bounded Azure-compatible local, no certificación
+Azure hosted, IAM, P11 completo ni release. D2737, D2736, D2735, D2734, D2733,
+D2732, D2731, D2730 y D2729 mantienen sus candidatos y clasificaciones exactas;
+P11 permanece `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
+`0/10` gates). El handoff reproducible es `2026-12-02-D2738.md`.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66
