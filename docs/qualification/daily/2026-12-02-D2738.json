@@ -29,7 +29,7 @@
     "provider": "local Azurite Azure Blob-compatible emulator only; not Azure hosted, IAM, cloud networking or production provider certification",
     "worker_image_digest": "ronin@sha256:4af39043ff05196fb8dd3b22daf9508ea88c7c8bbe9d1e5af85be91e0afc7a85",
     "coverage": "container/blob setup, supported JSONL discovery, bounded range reads and replay of the committed snapshot",
-    "cleanup": "PASS: Azurite container, volume, network and exact Ronin qualification image removed; scoped Docker inventory and kind inventory are empty",
+    "cleanup": "PASS: Azurite container, volume, network, exact Ronin qualification image and the runner-created preexisting backup tag were removed; scoped Docker inventory and kind inventory are empty",
     "status_documents": "PASS: 19/19 status, capability and daily-progress regression tests after the D2738 documentation update"
   },
   "evidence_hashes": {
@@ -46,7 +46,10 @@
     "image-digest-after-run.txt": "7f9502b412f110d3386547efbb2e521ea77375ce2139c1bf688ed8f3cd74a2d9",
     "image-inspect-after-run.json": "d3e02888156388ecdfda7e789444d3045236f0a51b6a4d9c61a1bafa21eba1da",
     "image-remove.log": "cc58eac29ad7661a68befbea8986190bf512c2f752ff3d9ac7745a9f6fc79a44",
-    "cleanup-audit.log": "d554de1b596ab2eafd5ab70abed4f3707bdfab6e789412d3cdb2317289c1c762"
+    "cleanup-audit.log": "d554de1b596ab2eafd5ab70abed4f3707bdfab6e789412d3cdb2317289c1c762",
+    "preexisting-image-inspect.json": "fde271dd1064e545dff3a16fced2473c2c7858e0cbdb4506b16cf151fbd5475cc",
+    "preexisting-image-remove.log": "f7da77c4ac98d1e7e0c8fe0895fdb20222d2185fe20d4e7a2ef8eea88e97f2e7",
+    "cleanup-audit-final.log": "d554de1b596ab2eafd5ab70abed4f3707bdfab6e789412d3cdb2317289c1c762"
   },
   "supporting_evidence_hashes": {
     "preflight/source-sha.txt": "474456cdca3cb4291ebfda07070091c0bca842d06bc9025028a42c8651e09e45",
