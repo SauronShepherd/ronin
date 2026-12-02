@@ -1,0 +1,75 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2727",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "b6cd8819f6d95964ce80bc324a5f71b345ee59a2",
+  "source_boundary_sha": "b6cd8819f6d95964ce80bc324a5f71b345ee59a2",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2727. The dedicated bounded multi-broker failover case re-ran the existing runtime and contracts on clean main.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2727-live-multibroker-failover-b6cd-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2727-multibroker-failover-b6cd-build-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2727-preflight-b6cd-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2727-status-tests-b6cd-20261202"
+  ],
+  "execution_scope": "clean-main bounded dedicated three-broker RF3 streaming failover qualification with real PostgreSQL, Redpanda/Kafka, Ronin API and the exact Docker worker image",
+  "commands": [
+    "git switch main; git rev-parse HEAD; git diff --check; git diff --exit-code 61c06379e7f58abbbd0157212a5133ac2a7a87ad -- docker python packages",
+    "bundled Python 94 environment with PYTHONPATH=python and pytest_asyncio plugin: pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2727-preflight-b6cd-20261202\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2727-multibroker-b6cd .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2727-live-multibroker-failover-b6cd-20261202 -WorkerImage ronin:qualification-d2727-multibroker-b6cd -StorageBackend postgres -TestGrep 'live streaming multi-broker failover' -MultiBroker -RequestTimeoutSeconds 120",
+    "docker image inspect ronin:qualification-d2727-multibroker-b6cd; docker rmi ronin:qualification-d2727-multibroker-b6cd",
+    "docker ps -a --filter name=ronin; docker images; docker volume ls --filter name=ronin; docker network ls --filter name=ronin; kind get clusters"
+  ],
+  "result": {
+    "chosen_gap": "dedicated bounded multi-broker RF3 failover journey omitted by the default single-broker route run",
+    "preflight": "PASS: 57/57 exact-candidate streaming Kafka, streaming runtime and Docker qualification contract tests",
+    "live_case": "PASS_BOUNDED: 1/1 focused Playwright case; three-broker RF3 topology and multi-broker failover completed",
+    "api_traffic": "5/5 events correlated with structured HTTP logs; OK=5, WARN=0, ERROR=0, uncorrelated=0",
+    "services": "real PostgreSQL, three-broker Redpanda/Kafka RF3 and Ronin API; worker image ronin@sha256:e1458e03aa34d19d096bc6961b2ebe9843b2bf76061e47d01b412c7df5f179d6",
+    "application_logs": "INFO=7, WARN=0, WARNING=0, ERROR=0, CRITICAL=0",
+    "cleanup": "PASS: isolated PostgreSQL, three brokers, volume, network and exact worker image removed; final scoped Docker inventory has no Ronin resources and kind reports no clusters",
+    "regression": "No production code, runtime contract or D2718 assertion changed in D2727; the exact candidate preflight passed and the documented dedicated failover path completed.",
+    "status_documents": "PASS: 16/16 public status/capability tests after the D2727 documentation update; mandatory status checks pending final execution."
+  },
+  "evidence_hashes": {
+    "run/qualification-summary.json": "021e961cce32660ef15c436a885c71bf7067ae95cb4afe82d937577d40e95c71",
+    "run/browser-live.log": "227e7de66531d6d358e6e09addc38865055e98a79dc91cd354a2370814ed34f6",
+    "run/browser-live.xml": "591a8f1abcf3179c2b02e0559a42ea75d1005637b41a938d0747964f226cfe3d",
+    "run/live-api-traffic.json": "333402e42cfd6b2ed00f77a3ed4a7db04c27e22af223b1aa5604edbb1896ae58",
+    "run/live-python-freeze.txt": "984d646e4ec3e7c8326827fa6c40568ff79d1f2672dc0efc93ff4678714fbbf2",
+    "run/live-server.stderr.log": "5d72a9e9e53c27d78470e16d691018d1ba1c4c3feb8af14d79c9204b658960f1",
+    "run/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
+    "run/image-inspect.json": "9eb95e3bae0a7fcbabb994c975447b650125d98f673740b9f8dbaed2d872155c",
+    "run/source-sha.txt": "af3e9623a9163330f3f9e854e32dacb1f5bc854a4ccf9aa1e99b3f3978bdba30"
+  },
+  "supporting_evidence_hashes": {
+    "build/docker-build.log": "d616427abce81c011e2e329363fe51f2a3ff9df01baa649b341f2bcc4c35b84f",
+    "build/image-digest.txt": "00503a9f8a4ce301634b6e9c1ca6795804d06f2a81d3b7520309a37cad6e6d9c",
+    "preflight/pytest.xml": "86e73bc56585d79847c32669228ffef1cc2ef800a45021df4fa021374131beb9",
+    "preflight/pytest.log": "42bf9b1b52de0b404c02ade701658d7af1ddc678032cd43ad72938bfdcd1aad2",
+    "status/pytest.xml": "70a0b143ac27dab91879b37b655c6df5d325eae6f37bc6234dcec8e056bf4e68",
+    "status/pytest.log": "db3ba46ed99c7aaef328023435c940ecd87930f77e8ce9b9621b0b7545560f04"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is one focused, bounded three-broker RF3 failover cell; it does not prove indefinite operation, production SLO, multi-worker HA, quorum behavior under multiple simultaneous failures or complete P11.",
+    "D2726's focused broker-restart PASS_BOUNDED result and the first D2721 multi-broker NOT_PASS_DIAGNOSTIC remain separate receipts on their exact candidates; D2727 does not overwrite or reclassify either result.",
+    "D2718's prior runAttempts=40 NOT_PASS_DIAGNOSTIC remains bound to its exact candidate and the <40 assertion was not relaxed.",
+    "Hosted-provider certification, the 23 human license decisions, current Docker Scout authorization, human security/legal/product/governance approvals, P13 evidence and release gates remain open. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
