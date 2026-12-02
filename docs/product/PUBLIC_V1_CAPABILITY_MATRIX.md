@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `c573c58e0887e721ae357557a6250935e424771d` (2026-12-02).
+**Observed source baseline:** `0779488844df736fbdcd56b188f4c0507c35cc1b` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1966,6 +1966,19 @@ PostgreSQL, Redpanda, worker, volumen y red PASS. La celda no certifica HA,
 operación indefinida, provider hosted, P11 completo ni release; P11 permanece
 `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10`
 gates). El handoff reproducible es `2026-12-02-D2740.md`.
+
+D2749 añade live product/API/browser bounded sobre
+main@0779488844df736fbdcd56b188f4c0507c35cc1b: preflight 58/58, Playwright
+43/44 PASS, 1 skip explícito multi-broker y 0 fallos; 25 rutas activas
+auditadas (24 API-backed, 1 UI-only) y 472/472 eventos API correlacionados
+(448 OK, 21 WARN y 3 ERROR streaming_unavailable esperados durante
+fault-recovery). PostgreSQL, Redpanda single-broker, Ronin API y worker Docker
+real estuvieron activos; cleanup PASS e imagen exacta
+ronin@sha256:2e59631467ebf5d59f6a87c52d35c31ba4641f90359eb36ccae6eb74bb2d93db
+eliminada. Es evidencia local bounded, no RF3/HA, multi-worker, operación
+indefinida, provider hosted, P11 completo ni release; P11 permanece
+in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El
+handoff reproducible es 2026-12-02-D2749.md.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66

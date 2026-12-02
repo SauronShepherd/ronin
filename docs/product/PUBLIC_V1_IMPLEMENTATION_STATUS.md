@@ -3023,7 +3023,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `c573c58e0887e721ae357557a6250935e424771d` (2026-12-02).
+**Observed source head:** `0779488844df736fbdcd56b188f4c0507c35cc1b` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
@@ -3347,6 +3347,23 @@ D2743, D2742, D2741, D2740, D2739, D2738, D2737, D2736, D2735, D2734, D2733,
 D2732, D2731, D2730 y D2729 conservan sus candidatos y clasificaciones exactas.
 P11 continúa `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
 `0/10` gates). El handoff reproducible es `2026-12-02-D2747.md`.
+
+D2749 añade evidencia `PASS_BOUNDED` sobre el candidato actual
+main@0779488844df736fbdcd56b188f4c0507c35cc1b: el preflight contractual pasó
+58/58. La ruta live completa pasó 43/44 casos Playwright, con 1 skip explícito
+del caso multi-broker single-broker, 0 fallos, 25 rutas activas auditadas
+(24 API-backed y 1 UI-only) y 472/472 eventos API correlacionados. Hubo 448 OK,
+21 WARN esperados y 3 ERROR streaming_unavailable esperados durante
+fault-recovery, sin eventos no correlacionados ni errores inesperados de
+servidor/red. La imagen exacta fue
+ronin@sha256:2e59631467ebf5d59f6a87c52d35c31ba4641f90359eb36ccae6eb74bb2d93db
+y cleanup PASS. Es evidencia local, single-broker, single-worker y bounded; no
+certifica RF3/HA, multi-worker, operación indefinida, provider hosted, P11
+completo ni GO. D2748, D2747, D2746, D2745, D2744, D2743, D2742, D2741, D2740,
+D2739, D2738, D2737, D2736, D2735, D2734, D2733, D2732, D2731, D2730 y D2729
+conservan sus candidatos y clasificaciones exactas. P11 continúa in_progress,
+P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff
+reproducible es docs/qualification/handoffs/2026-12-02-D2749.md.
 
 D2748 añade evidencia `PASS_BOUNDED` sobre el candidato actual
 `main@c573c58e0887e721ae357557a6250935e424771d`: la aceptación Docker del
