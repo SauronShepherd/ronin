@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `bdc1ed846beebbf5382e3bf7bc0eed068d9b0a49` (2026-12-02).
+**Observed source baseline:** `50b30dd827788d3b78637742d3c08e8fbc104dde` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1966,6 +1966,8 @@ PostgreSQL, Redpanda, worker, volumen y red PASS. La celda no certifica HA,
 operación indefinida, provider hosted, P11 completo ni release; P11 permanece
 `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10`
 gates). El handoff reproducible es `2026-12-02-D2740.md`.
+
+D2757 añade evidencia PASS_BOUNDED sobre main@50b30dd827788d3b78637742d3c08e8fbc104dde, sin cambio de producción: preflight streaming/runtime/Docker 58/58, live route-wide 43/44 casos con 1 skip RF3 explícito y 0 fallos, 25 rutas auditadas (24 API-backed y 1 UI-only), 465/465 eventos API correlacionados (442 OK, 21 WARN y 2 ERROR 503 esperados durante recovery), imagen ronin@sha256:a27cb9883da7c813f199aa4daaca3427c4f8f232d85c359a7da3e37e6047c4c0 y cleanup PASS. Es evidencia local bounded single-broker/single-worker, no RF3/HA, multi-worker, operación indefinida, provider hosted, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-02-D2757.md.
 
 D2756 añade cualificación runtime/backend `PASS_BOUNDED` sobre
 `main@bdc1ed846beebbf5382e3bf7bc0eed068d9b0a49`, sin cambio de producción:
