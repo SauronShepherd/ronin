@@ -1,0 +1,74 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2731",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "20ddf1bdcfcc9867f9def2e99b6834da1f0f864f",
+  "source_boundary_sha": "20ddf1bdcfcc9867f9def2e99b6834da1f0f864f",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2731. The exact current main candidate was built and exercised in a three-broker RF3 PostgreSQL live qualification; only qualification and status documents will be added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2731-live-multibroker-streaming-soak-20dd-run-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2731-multibroker-streaming-soak-20dd-build-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2731-status-tests-20dd-20261202"
+  ],
+  "execution_scope": "clean-main bounded multi-broker RF3 streaming operation with real PostgreSQL, exact worker image and an explicit 1800-second supervisor soak",
+  "commands": [
+    "git switch main; git rev-parse --verify 20ddf1bdcfcc9867f9def2e99b6834da1f0f864f^{commit}; git diff --check",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2731-streaming-soak-20dd .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2731-live-multibroker-streaming-soak-20dd-run-20261202 -WorkerImage ronin:qualification-d2731-streaming-soak-20dd -StorageBackend postgres -TestGrep streaming -MultiBroker -SupervisorSoakSeconds 1800 -RequestTimeoutSeconds 240",
+    "docker image inspect ronin:qualification-d2731-streaming-soak-20dd; docker rmi ronin:qualification-d2731-streaming-soak-20dd; scoped docker ps/images/volumes/networks and kind get clusters"
+  ],
+  "result": {
+    "chosen_gap": "new bounded P11 operation: 1800-second supervisor soak inside the three-broker RF3 streaming matrix, on top of D2728's default 60-second multi-broker matrix",
+    "preflight": "PASS_BOUNDED: runner preflight completed on the clean exact candidate and used cached hash-locked Python/browser dependencies",
+    "live_case": "PASS_BOUNDED: 11/11 filtered Playwright streaming cases passed, 0 skipped and 0 failures",
+    "api_traffic": "1953/1953 events correlated with structured HTTP logs; OK=1945, WARN=8 expected, ERROR=0, uncorrelated=0",
+    "services": "real PostgreSQL, three Redpanda/Kafka brokers with RF3 and Ronin API; supervisorSoakSeconds=1800; worker image ronin@sha256:03e11de3922d16fa067fd6d8b2d7e5cbdf8598ce928f2da02c3a3a72216b9300",
+    "application_logs": "INFO=2002, WARN=0, WARNING=8 expected, ERROR=0, CRITICAL=0",
+    "coverage": "The matrix exercised health, empty partition, multi-broker failover, two-partition backlog, supervised drain, max-record cap, sustained backpressure, Parquet sink, 1800-second supervisor soak, event-independent streaming cases and byte boundaries. Route-wide audit is not counted for filtered diagnostics.",
+    "elapsed": "2010.86 seconds total; the supervisor test duration was 1948.94 seconds including bounded tail/drain",
+    "cleanup": "PASS: isolated PostgreSQL, three brokers, volume, network and exact worker image removed; no Ronin resources or kind clusters remain",
+    "status_documents": "PASS: 16/16 public status/capability tests after the D2731 documentation update"
+  },
+  "evidence_hashes": {
+    "source-sha.txt": "01fa3ccd253649b4e8164cf2b93a10eeffdae7f402e230dd061e70742e75b983",
+    "qualification-summary.json": "d9880364771e760e7664a7217bacd59266fee33daa8f4a2ca4f3e8e0e182b067",
+    "browser-live.log": "62463a2af2ad45b6da2694e64e8b6a64bace90f0a9c5c1a20942054fdc27e695",
+    "browser-live.xml": "3e75d73366f6756b445cd9af4f80cd892955b5a6e8e288fa190a76a32382870c",
+    "live-api-traffic.json": "fce9d41d6cd46b5ab70e9c3b2bfc02d43c69225accb163b1de6b1b3b227cefc8",
+    "live-python-freeze.txt": "8d417c65c92275f2ca79a80ad94945fcc86da7ca19498d48af30cd06b5303120",
+    "live-server.stderr.log": "567cb9c44b7bd3aaa2f149952176db408c77a428fb225bcaf9e4d2d21b83b00f",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runner.log": "7cb84912b071b445f7c21340b3a154ed45be6d64abe5f699408a16a7be15af2b",
+    "image-inspect-before-remove.json": "c33bad2553749ad02d44050c8c2924c1afc3f2f01a548402cbda4b4eaef442d4",
+    "image-remove.log": "0e29e62d90b7bebac8d6d3994b0c1d3948cba424c8515e68cebd9d80c05a34b6",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1"
+  },
+  "supporting_evidence_hashes": {
+    "build/docker-build.log": "bd5057526953c02da410f7c74c666ca268000ba415468add88ab2a9183188141",
+    "build/image-digest.txt": "8c98f4682e14e237c3155adefebd87d7e0ab383784285c7ffa138cd75f21fb31",
+    "build/image-inspect.json": "c33bad2553749ad02d44050c8c2924c1afc3f2f01a548402cbda4b4eaef442d4",
+    "build/runner.log": "7cb84912b071b445f7c21340b3a154ed45be6d64abe5f699408a16a7be15af2b",
+    "status/pytest.xml": "f500d0055972149c6a94113fdb717079b94e0ce871c58573ca3382a60638a803",
+    "status/pytest.log": "3b1773cc7340fc9d0df1ffd2b9afc52acdc06e2da4df7ab72d03d89a06cb79ef"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "D2731 is a broad but filtered streaming matrix under RF3. The runner explicitly does not count its route-wide audit for filtered diagnostics and the matrix does not prove indefinite operation, multi-worker HA, quorum behavior under multiple failures, hosted-provider breadth, complete P11 or release.",
+    "The first D2731 harness invocation against a precreated c374 directory was rejected before services; its small diagnostic artifacts remain at the exact c374 path and are not qualification evidence. The successful run is only the 20dd candidate path recorded here.",
+    "D2728 remains bound to its exact 10ae candidate and default-duration matrix; D2731 does not reattribute it. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `c374c32689edba0236e9fe3135bf487fc93bb190` (2026-12-02).
+**Observed source baseline:** `20ddf1bdcfcc9867f9def2e99b6834da1f0f864f` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1854,6 +1854,16 @@ locales de streaming. Es una celda backend/runtime bounded, no cierre de P11,
 HA, provider hosted ni release. D2729 sigue NOT_PASS_DIAGNOSTIC sin reatribución;
 P11 permanece `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
 `0/10` gates). El handoff reproducible es `2026-12-02-D2730.md`.
+
+D2731 añade evidencia `PASS_BOUNDED` sobre `main@20ddf1bdcfcc9867f9def2e99b6834da1f0f864f`:
+la matriz de streaming filtrada con tres brokers RF3 pasó `11/11` casos y
+ejecutó un supervisor soak explícito de `1800` segundos, con `1953/1953`
+eventos API correlacionados (`1945 OK`, `8 WARN` esperados), `INFO=2002` y
+cero errores/critical. Es operación bounded filtered, no cierre de P11, HA,
+provider hosted ni release. D2729 permanece NOT_PASS_DIAGNOSTIC y D2730
+PASS_BOUNDED en sus candidatos exactos; P11 permanece `in_progress`, P13
+`blocked` y release `NO-GO` (`1/13` familias, `0/10` gates). El handoff
+reproducible es `2026-12-02-D2731.md`.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66
