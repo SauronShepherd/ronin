@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `0779488844df736fbdcd56b188f4c0507c35cc1b` (2026-12-02).
+**Observed source baseline:** `a62153081e80262c030494538a287aca19f56f17` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1966,6 +1966,18 @@ PostgreSQL, Redpanda, worker, volumen y red PASS. La celda no certifica HA,
 operación indefinida, provider hosted, P11 completo ni release; P11 permanece
 `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10`
 gates). El handoff reproducible es `2026-12-02-D2740.md`.
+
+D2750 añade RF3 streaming multi-broker bounded sobre
+main@a62153081e80262c030494538a287aca19f56f17: preflight 58/58, lane enfocada
+11/11 Playwright PASS, 0 skips y 0 fallos; 216/216 eventos API correlacionados
+(208 OK y 8 WARN esperados), 0 errores inesperados y logs ERROR=0/CRITICAL=0.
+PostgreSQL, tres brokers Redpanda, Ronin API y worker Docker real estuvieron
+activos; cleanup PASS e imagen exacta
+ronin@sha256:11f0985e773953c7bd07be1f75363ad396b5fc7741b0eb1d95f3b0237d86107b
+eliminada. Es evidencia enfocada local y bounded, no route-wide, operación
+indefinida, multi-worker HA, provider hosted, P11 completo ni release; P11
+permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10
+gates). El handoff reproducible es 2026-12-02-D2750.md.
 
 D2749 añade live product/API/browser bounded sobre
 main@0779488844df736fbdcd56b188f4c0507c35cc1b: preflight 58/58, Playwright
