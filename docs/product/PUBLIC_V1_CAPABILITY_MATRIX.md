@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `c3c9cf5012d7d52e21d1e57a8a9688d1868b5910` (2026-12-02).
+**Observed source baseline:** `950d059de5241570a3d6220aca8ad46dd547f1c8` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1946,6 +1946,16 @@ Azure hosted, IAM, P11 completo ni release. D2737, D2736, D2735, D2734, D2733,
 D2732, D2731, D2730 y D2729 mantienen sus candidatos y clasificaciones exactas;
 P11 permanece `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
 `0/10` gates). El handoff reproducible es `2026-12-02-D2738.md`.
+
+D2739 añade runtime/backend PostgreSQL bounded sobre
+`main@950d059de5241570a3d6220aca8ad46dd547f1c8`: preflight local `58/58` y
+batería runtime/backend `65/65` (`58` locales y `7` casos PostgreSQL real),
+sin skips ni fallos. La imagen PostgreSQL estuvo fijada a
+`sha256:e62fbf9d3e2b49816a32c400ed2dba83e3b361e6833e624024309c35d334b412` y
+el cleanup fue PASS. Es evidencia bounded, no operación indefinida, HA,
+provider hosted, P11 completo ni release; P11 permanece `in_progress`, P13
+`blocked` y release `NO-GO` (`1/13` familias, `0/10` gates). El handoff
+reproducible es `2026-12-02-D2739.md`.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66
