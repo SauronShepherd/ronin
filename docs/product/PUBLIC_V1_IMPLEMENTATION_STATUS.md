@@ -3023,7 +3023,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `e62e1af5fd1a142c28f14c077cf0cc448c3b28c5` (2026-12-02).
+**Observed source head:** `946ffbaf385d126b8bddfe75018d976c74bf5f03` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
@@ -3347,6 +3347,21 @@ D2743, D2742, D2741, D2740, D2739, D2738, D2737, D2736, D2735, D2734, D2733,
 D2732, D2731, D2730 y D2729 conservan sus candidatos y clasificaciones exactas.
 P11 continúa `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
 `0/10` gates). El handoff reproducible es `2026-12-02-D2747.md`.
+
+D2755 añade una operación Docker completa `PASS_BOUNDED` sobre el candidato
+actual `main@946ffbaf385d126b8bddfe75018d976c74bf5f03`, sin cambio de
+producción. El preflight contractual pasó `44/44` en `0.89s`; la integración
+Docker completa pasó `27/27` sin skips ni fallos en `173.76s`, y strict v0.1
+pasó `15/15` con `0` skipped, `0` xfailed, `0` fallos, `0` errores, `0`
+missing y `0` unexpected. Cubrió worker/runtime Docker real, PostgreSQL,
+backup/restore, Floci/S3, Azurite/Azure y el journey v0.1; la imagen exacta
+fue `ronin@sha256:e403b2397a00551cf0d2e5951c368d5c094ac626e2b42b5b85ccc66de5465e2c`
+y cleanup PASS con inventarios scoped vacíos. Es evidencia local/emulada
+bounded, no operación indefinida, HA multi-worker, provider hosted, P11
+completo ni GO. La evidencia y hashes están en `2026-12-02-D2755.json` y el
+handoff reproducible es `docs/qualification/handoffs/2026-12-02-D2755.md`.
+P11 continúa `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
+`0/10` gates).
 
 D2754 añade evidencia `PASS_BOUNDED` de provider/object-store sobre el candidato
 actual `main@e62e1af5fd1a142c28f14c077cf0cc448c3b28c5`, sin cambio de

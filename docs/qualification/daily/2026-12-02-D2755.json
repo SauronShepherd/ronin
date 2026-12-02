@@ -1,0 +1,70 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2755",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "946ffbaf385d126b8bddfe75018d976c74bf5f03",
+  "source_boundary_sha": "946ffbaf385d126b8bddfe75018d976c74bf5f03",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2755. The exact clean main candidate was preflighted and exercised with the complete Docker acceptance runner; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2755-docker-full-946f-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2755-preflight-946f-docker-full-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2755-status-tests-946f-20261202"
+  ],
+  "execution_scope": "clean-main bounded complete Docker operational acceptance with PostgreSQL, worker, Floci, Azurite, backup/restore and strict v0.1",
+  "commands": [
+    "git switch main; git rev-parse --verify 946ffbaf385d126b8bddfe75018d976c74bf5f03^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_docker_qualification_contract.py tests/test_v01_acceptance_gate.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2755-preflight-946f-docker-full-20261202\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_docker_qualification.ps1 -ImageTag ronin:qualification-d2755-docker-full-946f -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2755-docker-full-946f-20261202",
+    "inspect docker-cleanup.json, qualification-summary.json, v01-acceptance-strict.json, v01-acceptance.xml, worker digest and scoped Docker/kind inventories",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded complete Docker operation; D2747/D2748 remain bound to their exact earlier candidates",
+    "preflight": "PASS_BOUNDED: 44 Docker runner-contract and strict-gate tests passed with 0 skips and 0 failures in 0.89s",
+    "docker_integration": "PASS_BOUNDED: 27/27 real Docker integration tests passed with 0 skips and 0 failures in 173.76s",
+    "strict_v01": "PASS_BOUNDED: 15/15 live strict v0.1 checks passed with 0 skipped, 0 xfailed, 0 failed, 0 errors, 0 missing and 0 unexpected",
+    "fixtures": "Real Docker worker/runtime, PostgreSQL-backed journeys and appliance backup/restore, Floci S3-compatible emulator, Azurite Azure Blob-compatible emulator and the frozen v0.1 journey",
+    "worker_image_digest": "ronin@sha256:e403b2397a00551cf0d2e5951c368d5c094ac626e2b42b5b85ccc66de5465e2c",
+    "cleanup": "PASS: docker-cleanup.json status=passed, image_cleanup=succeeded and failures=[]; post-run scoped inventories show 0 Ronin containers, 0 qualification images, 0 Ronin volumes, 0 Ronin networks and no kind clusters",
+    "status_documents": "PASS: 20 status, capability, matrix, publication and daily-progress regression tests passed after the D2755 documentation update"
+  },
+  "evidence_hashes": {
+    "preflight/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/git-diff-check.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/pytest.log": "b8cfd34562750979002e0acaa7cb69c4a62664dfb9175c8bf03712b6bf5ca286",
+    "preflight/pytest.xml": "0b8f61b03897c6e0a212bf172d6763d381ea663e0c5bca61af26f4978b736c9a",
+    "preflight/source-sha.txt": "52321fc1984ac7d1e9a9665eaaecaef0a7dae404bf05e664a94ea194fad471fb",
+    "run/azurite-qualification.log": "3e7d4b4bcfb0a13feb20a00a0e32053abf62a5bf2b43ede639ff1dec667eee0a",
+    "run/docker-cleanup.json": "9760635e28be5c6d72ad30a3d072bee020bbff276570f69cc034f1b1d8df0d99",
+    "run/docker-pytest-output.log": "24f7cccc5f79973cfdb5eabd5ab0cf7e6f28bdb4ec2bae69b2bbc7202a61c007",
+    "run/docker-qualification.log": "7901e78f49bcdfc9218593613c44bc685d8e8d2f4b0cd61b750e943d8c6f1d4b",
+    "run/floci-s3-qualification.log": "7c15339531b1c3629e015dcb19390fa77a4d9851f156c31a269e4ac897730d39",
+    "run/postgres-qualification.log": "2dd9aada32efe315f5f02adf3ac824853a2b301bde516b2d02655185bd3de024",
+    "run/qualification-summary.json": "afeb17fdf0228ef74622748700122f0af028d056b4cafaae1f9da2425c9e2bbb",
+    "run/v01-acceptance-strict.json": "5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c",
+    "run/v01-acceptance.xml": "53328f7c06977bee8f57a40a7114350c5742c4bedeaf2971d32f6f478f8788df",
+    "status/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status/pytest.log": "d4adfa56bab8dea368492eb9bd3c54895be97807291e7172a05978dfe7e46b41",
+    "status/pytest.xml": "43d31c3a7cec3c8a3dc55e01a8c03372b63160fd5006079f4c1796dfc68c679a",
+    "status/source-sha.txt": "52321fc1984ac7d1e9a9665eaaecaef0a7dae404bf05e664a94ea194fad471fb"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local Docker/emulator evidence. It does not prove indefinite operation, multi-worker HA, hosted Kubernetes/provider behavior, external provider certification or complete P11.",
+    "Floci and Azurite are local emulators; their passing cells do not certify AWS/Azure/GCP, IAM or cloud networking.",
+    "No production files changed, no historical D83-D2754 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

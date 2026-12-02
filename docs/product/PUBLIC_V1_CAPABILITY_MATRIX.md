@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `e62e1af5fd1a142c28f14c077cf0cc448c3b28c5` (2026-12-02).
+**Observed source baseline:** `946ffbaf385d126b8bddfe75018d976c74bf5f03` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1966,6 +1966,19 @@ PostgreSQL, Redpanda, worker, volumen y red PASS. La celda no certifica HA,
 operación indefinida, provider hosted, P11 completo ni release; P11 permanece
 `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10`
 gates). El handoff reproducible es `2026-12-02-D2740.md`.
+
+D2755 añade una operación Docker completa `PASS_BOUNDED` sobre
+`main@946ffbaf385d126b8bddfe75018d976c74bf5f03`, sin cambio de producción:
+preflight contractual `44/44`, integración Docker `27/27` sin skips/fallos en
+`173.76s` y strict v0.1 `15/15` con cero skipped, xfailed, fallos, errores,
+missing o unexpected. Cubrió worker/runtime real, PostgreSQL, backup/restore,
+Floci/S3, Azurite/Azure y el journey v0.1; la imagen exacta fue
+`ronin@sha256:e403b2397a00551cf0d2e5951c368d5c094ac626e2b42b5b85ccc66de5465e2c`
+y cleanup PASS con inventarios scoped vacíos. Es evidencia local/emulada
+bounded, no operación indefinida, HA multi-worker, provider hosted, P11
+completo ni GO. P11 permanece `in_progress`, P13 `blocked` y release `NO-GO`
+(`1/13` familias, `0/10` gates). El handoff reproducible es
+`2026-12-02-D2755.md`.
 
 D2754 añade evidencia `PASS_BOUNDED` de provider/object-store sobre
 `main@e62e1af5fd1a142c28f14c077cf0cc448c3b28c5`, sin cambio de producción:
