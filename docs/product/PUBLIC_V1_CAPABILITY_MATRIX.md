@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `85077ae54add8eb4015a4722a2c12953b33dd2c8` (2026-12-02).
+**Observed source baseline:** `9fe7785a38c176db95e3595b1ebf552b945f97d9` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1875,6 +1875,18 @@ no cierre completo de P11, HA, provider hosted ni release. D2731, D2730 y
 D2729 mantienen sus candidatos y clasificaciones exactas; P11 permanece
 `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10`
 gates). El handoff reproducible es `2026-12-02-D2732.md`.
+
+D2733 añade evidencia `PASS_BOUNDED` sobre `main@9fe7785a38c176db95e3595b1ebf552b945f97d9`:
+la cualificación live route-wide no filtrada pasó `43/44` casos, con un único
+skip explícito y permitido del caso multi-broker en single-broker, `0` fallos
+y auditoría de `25` rutas activas (`24` API-backed y `1` UI-only). Se
+correlacionaron `470/470` eventos API (`446 OK`, `21 WARN` y `3 ERROR`
+esperados durante fault recovery), sin errores inesperados de servidor/red.
+Es evidencia bounded de cobertura integrada, no cierre completo de P11, HA,
+provider hosted ni release. D2732, D2731, D2730 y D2729 mantienen sus
+candidatos y clasificaciones exactas; P11 permanece `in_progress`, P13
+`blocked` y release `NO-GO` (`1/13` familias, `0/10` gates). El handoff
+reproducible es `2026-12-02-D2733.md`.
 
 The D67 scaled backpressure slice passes `1/1` with a real local
 single-broker Redpanda fixture and `12/12` correlated `OK` events. The D66

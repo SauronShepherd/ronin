@@ -1,0 +1,82 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2733",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "9fe7785a38c176db95e3595b1ebf552b945f97d9",
+  "source_boundary_sha": "9fe7785a38c176db95e3595b1ebf552b945f97d9",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "61c06379e7f58abbbd0157212a5133ac2a7a87ad",
+  "production_change": "No production runtime change in D2733. The exact clean main candidate was built and exercised through the unfiltered live route-wide qualification; only qualification and status documents are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2733-live-full-9fe7-run-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2733-full-9fe7-build-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2733-preflight-9fe7-v2-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2733-preflight-9fe7-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2733-status-tests-9fe7-20261202"
+  ],
+  "execution_scope": "clean-main unfiltered route-wide live product qualification with real PostgreSQL, Kafka/Redpanda, Ronin API, Performance plugin and an immutable worker image",
+  "commands": [
+    "git switch main; git rev-parse --verify 9fe7785a38c176db95e3595b1ebf552b945f97d9^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2733-preflight-9fe7-v2-20261202\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2733-full-9fe7 .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2733-live-full-9fe7-run-20261202 -StorageBackend postgres -WorkerImage ronin:qualification-d2733-full-9fe7 -RequestTimeoutSeconds 240",
+    "docker image inspect ronin:qualification-d2733-full-9fe7; docker rmi ronin:qualification-d2733-full-9fe7; scoped docker ps/images/volumes/networks and kind get clusters",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_capability_status.py tests/test_generate_public_v1_status.py tests/test_public_capability_matrix.py tests/test_public_v1_status.py tests/test_ronin_daily_progress.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2733-status-tests-9fe7-20261202\\pytest.xml"
+  ],
+  "result": {
+    "chosen_gap": "current-candidate unfiltered route-wide live qualification; D2732 covered the dedicated event-workflow cell but did not provide route-wide audit evidence",
+    "preflight": "PASS_BOUNDED: 57 tests passed with 0 failures across Kafka, streaming runtime and Docker live-runner contracts",
+    "live_case": "PASS_BOUNDED: 43/44 Playwright cases passed, 1 explicitly allowed single-broker multi-broker skip, 0 failures",
+    "route_coverage": "PASS_BOUNDED: 25 active routes audited, 24 API-backed and 1 UI-only",
+    "api_traffic": "470/470 events correlated with structured HTTP logs; OK=446, WARN=21, ERROR=3 expected fault-recovery outcomes, uncorrelated=0 and unexpected server/network errors=0",
+    "services": "real PostgreSQL, single Kafka/Redpanda broker, Ronin API, Performance plugin and worker image ronin@sha256:a6607bde8da74e4cd67442b0d16f8d1d2d2fc287539dfb47efed0d351d58d9dc",
+    "application_logs": "INFO=2270, WARN=0, WARNING=21, ERROR=3 expected fault-recovery events, CRITICAL=0",
+    "coverage": "The unfiltered suite exercised the route inventory, ingestion, authorization, streaming health/recovery/backlog/drain/cap/backpressure/Parquet/soak/event-workflow/byte-boundary cases, bundles, operator authorization and Docker-worker notebook. The single multi-broker case is intentionally skipped because this cell uses one broker.",
+    "elapsed": "336 seconds total; Playwright duration 302.71 seconds",
+    "cleanup": "PASS: isolated PostgreSQL, broker, volume, network and exact worker image removed; scoped Docker inventory is empty and kind reports no clusters",
+    "status_documents": "PASS: 19/19 status, capability and daily-progress regression tests after the D2733 documentation update"
+  },
+  "evidence_hashes": {
+    "source-sha.txt": "cb9da9d79e8397308ef8749e2d12a54daf9fe81cfbe2988fee1c011d7522179f",
+    "qualification-summary.json": "ff3cf35ff554570a78f2d8f05302cdd8a4b030fd699472969a575b751995004b",
+    "browser-live.log": "e773ea3a1dc73775c2bda2d575021b98908c02360da5abddf12088c583cbd0dc",
+    "browser-live.xml": "0e9f3b985785e86ef111d34500977d83da9c0e2494bff717a0e52513880038ef",
+    "live-api-traffic.json": "0461d6835e2928d0b3a5301890e97b93e95050a660d63b0641ce7d7fa0d74bac",
+    "live-python-freeze.txt": "7addd924baea53599ffbaa259db961ed16dc2bc5137f8935ccac8e0bea8a1936",
+    "live-server.stderr.log": "08496c7b0767613f8a48c2a1d1f15d95c4f893d5481d002edcf22f3b8401ef01",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1"
+  },
+  "supporting_evidence_hashes": {
+    "build/docker-build.log": "fc64b80ebe01d2810e177bde0bdd3f653257903c2e0b1eb098d8e9defffd6d9d",
+    "build/image-digest.txt": "f97b66f73799c757f2b4642f53527b0eb096d8acbc2e520c7cf17df590232751",
+    "build/image-inspect.json": "13c73520068a203679a88da1b3d7b002a1ec06d127f4b8a9c09d0e03cd5e846b",
+    "build/image-remove.log": "62c024e8c508682b563f0dfb052943b47809fdc2505ca5b418562b9a1de5c9c0",
+    "build/cleanup-audit.json": "729efacf4c25d0fa886e89a5b3fdf7e47326e30feaf61e8939d203cc9d0594ae",
+    "build/runner-invocation.log": "0171bc752612a7e6d249b257087c79c4d6b6fe4db3330f60f0eedc9b9502e094",
+    "preflight/pytest.log": "8bb2c755db1356ffb7257c0e104bbf4c90cdc914e9a6232c3fd963bda831e0b",
+    "preflight/pytest.xml": "e90aa21083ae0a866ce099356516cf9cf88d27397ccb75429877ffbbea7ac110",
+    "preflight-diagnostic/pytest.log": "20197f2bcb857101a64d2d16b0a13e917cd269d6bd7f05871ad9e26c8ed31fc4",
+    "status/pytest.log": "02519fe1c05825b21e5f5be2b10008749fd020fd50b3509dfe05e2c6379860ee",
+    "status/pytest.xml": "321dded55d13a241bd8a644f02dcf29f52b245da5aad522bbe892d39ae2d0e0d"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "D2733 is bounded current-candidate route-wide evidence. The single-broker topology intentionally skips only the multi-broker failover case; the run does not prove indefinite operation, multi-worker HA, quorum behavior under multiple failures, hosted-provider breadth, complete P11 or release.",
+    "The three 503 ERROR API outcomes are the expected fault-recovery interruption captured by the existing live test; the runner classified the run as passed and reported zero unexpected server/network errors. D2732 remains the dedicated event-workflow evidence because the unfiltered runner summary marks its fixture flag false even though the case executed.",
+    "The first D2733 preflight invocation used an invalid PowerShell junitxml argument, ran zero tests and created no services; its log is retained as a harness diagnostic and is not promoted. D2732, D2731, D2730, D2729 and all earlier receipts remain bound to exact candidates with no historical reattribution.",
+    "P11 remains in_progress; P13 remains blocked by license decisions and unavailable external security/provider/human approvals; release remains NO-GO."
+  ]
+}
