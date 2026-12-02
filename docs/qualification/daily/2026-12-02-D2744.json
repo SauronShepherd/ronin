@@ -1,0 +1,65 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2744",
+  "date": "2026-12-02",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "8c1070886c1a209cba8d07093c8e125c7c60b1ab",
+  "source_boundary_sha": "8c1070886c1a209cba8d07093c8e125c7c60b1ab",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production change in D2744. The exact clean main candidate was exercised against a local Floci S3-compatible object store; only this qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2744-s3-provider-docker-8c10-20261202",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2744-preflight-8c10-s3-provider-20261202",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2744-status-tests-8c10-20261202"
+  ],
+  "execution_scope": "clean-main bounded S3-compatible provider/object-store retry/read/discovery qualification against local Floci with a real Docker-built Ronin worker",
+  "commands": [
+    "git switch main; git rev-parse --verify 8c1070886c1a209cba8d07093c8e125c7c60b1ab^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_s3_json_connector.py tests/test_ml_provider_adapters.py tests/test_artifact_paging_contract.py tests/test_docker_qualification_contract.py --junitxml C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2744-preflight-8c10-s3-provider-20261202\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2744-s3-provider-docker-8c10-20261202 -ImageTag ronin:qualification-d2744-s3-8c10 -TestFilter s3_json_sink_put_read_and_retry_round_trip",
+    "docker image inspect ronin:qualification-d2744-s3-8c10; inspect docker-cleanup.json; inspect scoped Docker and kind inventories"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate S3-compatible provider/object-store cell; D2734 and D2720 remain bound to their exact earlier candidates",
+    "unit_preflight": "PASS_BOUNDED: 46 S3 connector/provider-adapter/artifact-paging/Docker-contract tests passed with 0 skips and 0 failures",
+    "docker_s3_case": "PASS_BOUNDED: 1 passed, 26 deselected, 0 skipped and 0 failed",
+    "provider": "local Floci S3-compatible object store only; not AWS, Azure, GCP, IAM or hosted-provider certification",
+    "coverage": "S3 JSON sink writes after a simulated lost response, retries with the same qualification idempotency key, reads back the committed object and discovers it",
+    "worker_image_digest": "ronin@sha256:cca3df93063154781fa1ae100140bb48b78b102b8ebf1d5688e08290e8ed339c",
+    "cleanup": "PASS: Floci container, volume, network and exact Ronin qualification image removed; scoped Docker inventory and kind inventory are empty",
+    "status_documents": "PASS: 19/19 status, capability and daily-progress regression tests after the D2744 documentation update"
+  },
+  "evidence_hashes": {
+    "docker-cleanup.json": "fd3559c801e46bc0a4fb895ff9c3a98cabfb16f8bbe2a02138d9b7ebf861bd69",
+    "docker-pytest-output.log": "cd1dc92c9cccecf1a0a2be29d3bf3d0b514f4854295e802601843e90433b1aba",
+    "docker-qualification.log": "1c058d19ca197d9997e9db8d30647a4e4871d9af861d4f63e9f73e156911e7dc",
+    "floci-s3-qualification.log": "906a1c876bd0b3255a0284c046d8479ee5218888a3f7c8c715e3c00b205632ac",
+    "v01-acceptance.xml": "ba78c5fe65c7ed6b9cbdc641bbab4d50e5019b901ff7edd9d2afe10523635781"
+  },
+  "supporting_evidence_hashes": {
+    "preflight/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/pytest.log": "3d7648150fc508995ba9bae290692a40009c523e5146499d4b9208d93b9b03f2",
+    "preflight/pytest.xml": "8f8fd0bddbe5e4dc2e874caefe22ae3e5fb9f8221bd182b934a0731e65df6406",
+    "preflight/source-sha.txt": "c341bb5ccf9b1033924870430c43b40e9cd38e85394de4d99504a2b2ea4fc591",
+    "status-tests/source-sha.txt": "c341bb5ccf9b1033924870430c43b40e9cd38e85394de4d99504a2b2ea4fc591",
+    "status-tests/pytest.log": "47c4053772f4b030048e186cf7533200c87f75a52c5cbf823d6aacecd3591666",
+    "status-tests/pytest.xml": "c3446d2ec8f0a971ac88997eccb4b7b41f1ba5413d5d9d946843a979b531cdf5"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "PASS_BOUNDED is limited to one local Floci S3-compatible provider cell; it is not AWS/Azure/GCP hosted qualification, IAM certification or complete P11 evidence.",
+    "The filtered Docker run is diagnostic and intentionally omits the strict v0.1 acceptance gate; the selected provider case itself passed with zero skips/failures.",
+    "No production files changed in D2744, no historical D83-D2743 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
