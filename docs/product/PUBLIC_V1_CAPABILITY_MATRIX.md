@@ -1761,7 +1761,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `d6d9bbc3fb46720af64b37a162a85601aa27eec3` (2026-12-02).
+**Observed source baseline:** `74831429ed837a4ee1164707bf6d24ef8299eaad` (2026-12-02).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
@@ -1966,6 +1966,18 @@ PostgreSQL, Redpanda, worker, volumen y red PASS. La celda no certifica HA,
 operación indefinida, provider hosted, P11 completo ni release; P11 permanece
 `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10`
 gates). El handoff reproducible es `2026-12-02-D2740.md`.
+
+D2752 añade cualificación P13 `NOT_PASS_DIAGNOSTIC` sobre
+`main@74831429ed837a4ee1164707bf6d24ef8299eaad`, sin cambio de producción:
+preflight `153/153`, Gitleaks árbol/historia `0` findings, pip-audit `0`
+vulnerabilidades en ambos locks y Trivy `0/0` vulnerabilidades/secretos en
+imagen y filesystem. La imagen exacta fue
+`ronin@sha256:6caadfb7a58ba08c90c7788d8f914746cf22dac4985f8d27dd08729a53bd13d1`
+y cleanup PASS. La licencia Python 3.13 permanece fail-closed con `23`
+decisiones humanas; Docker Scout y provider hosted no estaban disponibles o
+autorizados. No se promueve P13: P11 permanece `in_progress`, P13 `blocked` y
+release `NO-GO` (`1/13` familias, `0/10` gates). El handoff reproducible es
+`2026-12-02-D2752.md`.
 
 D2751 añade recuperación scheduler/backend PostgreSQL bounded sobre
 main@d6d9bbc3fb46720af64b37a162a85601aa27eec3: preflight 115/115 e integración
