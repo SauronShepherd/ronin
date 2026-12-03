@@ -1,0 +1,71 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2761",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "d20d8711824812c6c1e93b691fbab0f227531f14",
+  "source_boundary_sha": "d20d8711824812c6c1e93b691fbab0f227531f14",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2761. The clean main candidate was preflighted and qualified against a loopback-only digest-pinned Spark Connect 4.2.0 service with hash-locked pyspark-client dependencies; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2761-spark-d20-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2761-preflight-d20-spark-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2761-status-tests-d20-20261203"
+  ],
+  "execution_scope": "clean-main bounded local Spark Connect 4.2.0 provider qualification with loopback gRPC, hash-locked pyspark-client 4.2.0 and one real data-engineering smoke",
+  "commands": [
+    "git switch main; git rev-parse --verify d20d8711824812c6c1e93b691fbab0f227531f14^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_spark_connect_qualification_contract.py tests/test_data_engineering_qualification.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2761-preflight-d20-spark-20261203\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_spark_connect_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2761-spark-d20-20261203",
+    "docker image inspect apache/spark@sha256:84a4eedb1abcf36a90808d5a1310e3e910b78c85d85aaa1599e31af5f862ed59; docker image rm --force apache/spark@sha256:84a4eedb1abcf36a90808d5a1310e3e910b78c85d85aaa1599e31af5f862ed59; inspect post-live-cleanup.json and scoped Docker/kind inventories",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded Spark Connect provider operation after D2756 retained Spark/provider execution as an explicit skip",
+    "preflight": "PASS_BOUNDED: Spark Connect qualification contracts/data-engineering tests passed 5/5 with 0 skips and 0 failures in 1.45s",
+    "live": "PASS_BOUNDED: real Spark Connect 4.2.0 smoke passed 1/1 selected test, 0 skips/failures and 2 filtered-out non-selected cases; pytest 11.23s, server startup 0.027s and total runner elapsed 77.581s",
+    "coverage": "Loopback Spark Connect gRPC endpoint with pyspark-client 4.2.0; the selected data-engineering smoke executed a real select-1 path and pipeline execution",
+    "provider_image": "apache/spark@sha256:84a4eedb1abcf36a90808d5a1310e3e910b78c85d85aaa1599e31af5f862ed59",
+    "client_cache_lock_sha256": "73f8b5cf31b1ec0156cbe1c9b0bf6314d07f4b19fea11d772d95ddb391a712d1",
+    "cleanup": "PASS: runner removed the Spark Connect container; the exact newly pulled Spark image was removed with exit 0; post-live-cleanup.json shows empty containers, Ronin qualification images, Spark images, volumes, networks and kind clusters; hash-locked client cache remains outside runtime resources",
+    "status_documents": "PASS: exact public status/capability/daily-progress/publication contract regression passed 20/20 with 0 failures after the D2761 documentation update"
+  },
+  "evidence_hashes": {
+    "preflight/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/git-diff-check.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/git-diff-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preflight/pytest.log": "4a3224fafd4125f0b5b5670a65b8187532561de6730b534772236033431cff53",
+    "preflight/pytest.xml": "d264d4effc30fb58976bc4df5d440770d802c8f9c5f42b49ae2ef6604ec6b077",
+    "preflight/source-sha.txt": "f3106c17e8eb648e7597b1a26d469d706504a7aaa7603307a648f6db4230f66b",
+    "run/image-remove.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "run/image-remove.log": "dfc3e2d777e91ba227ab7feafc6ca58a2e9431574104544b28349bfc9239c0ae",
+    "run/post-live-cleanup.json": "bd2c6460f2334067a67d4b5ec8ea5f532e82d0159b4e697e83353c16b6486e81",
+    "run/pyspark-client-install.json": "04ea59f524787a12685dca8fb1c6a8b052f8cb1f17b27c42b9b609bb0f028b97",
+    "run/pytest-timings.json": "7ad1fd4b8c6250f8161e2c29c209232d40d891824b5291b0f36a07ac1a69c8a3",
+    "run/qualification.json": "91936805eecd2024170bf2360ba9e040a527061548b5731f11436c7c3ce9b4be",
+    "run/qualification.log": "399cc92fab7db2dee0d297c2239af33fe278d5a9ae9bb5c7fd25a6fd421d43ab",
+    "run/spark-container.log": "b1a59d5bbf4c03d5c7273b1dea4182d4652d53c523764ce4ae102a8c35f144c1",
+    "run/spark-junit.xml": "2084a2ca2b3a25db9a56388d1ae858e244dbf0f63f3b412d89705184d4dd32ba",
+    "status/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "status/pytest.log": "28a59616c822021599930b31ef46ad8a01d807bd8979e66da0b5886da3e6a759",
+    "status/pytest.xml": "91072f3dc40cd7317cdfcfe0bdc9ddf3eeba171c02e4da587c33a2f818e49066",
+    "status/source-sha.txt": "f3106c17e8eb648e7597b1a26d469d706504a7aaa7603307a648f6db4230f66b"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local loopback Spark Connect evidence. It does not certify hosted Spark, cluster scheduling, credentials, network policy, SLA, indefinite operation, multi-worker HA or complete P11.",
+    "The runner selected one exact smoke and filtered out two other tests in the same file; filtered-out tests remain not qualified and were not converted to skips or passes.",
+    "No production files changed, no historical D83-D2760 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

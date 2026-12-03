@@ -3023,7 +3023,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `d1356fc8beda262db093186d804e844326148893` (2026-12-03).
+**Observed source head:** `d20d8711824812c6c1e93b691fbab0f227531f14` (2026-12-03).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
@@ -3347,6 +3347,8 @@ D2743, D2742, D2741, D2740, D2739, D2738, D2737, D2736, D2735, D2734, D2733,
 D2732, D2731, D2730 y D2729 conservan sus candidatos y clasificaciones exactas.
 P11 continúa `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
 `0/10` gates). El handoff reproducible es `2026-12-02-D2747.md`.
+
+D2761 añade evidencia PASS_BOUNDED de provider/runtime Spark Connect local sobre main@d20d8711824812c6c1e93b691fbab0f227531f14, sin cambio de producción. El preflight de contratos/data-engineering pasó 5/5 en 1.45s. La imagen digest-pinned apache/spark@sha256:84a4eedb1abcf36a90808d5a1310e3e910b78c85d85aaa1599e31af5f862ed59 arrancó Spark Connect 4.2.0 en loopback con pyspark-client 4.2.0 hash-locked y el smoke real pasó 1/1, con 0 skips/fallos y 2 casos filtrados por selección. La imagen y el contenedor fueron eliminados y cleanup PASS. Es evidencia local bounded loopback-only, no Spark hosted/cluster, operación indefinida, multi-worker HA, P11 completo ni GO. La evidencia y hashes están en 2026-12-03-D2761.json y el handoff reproducible es docs/qualification/handoffs/2026-12-03-D2761.md. P11 continúa in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates).
 
 D2760 añade evidencia PASS_BOUNDED de provider/observability OTLP local sobre main@d1356fc8beda262db093186d804e844326148893, sin cambio de producción. El preflight de contratos/exporter pasó 8/8 en 3.67s. La imagen digest-pinned otel/opentelemetry-collector-contrib@sha256:45392d534c1edcc809c2d112394029246bc679d2ae5ea7081414a1fc74f2c621 arrancó un collector OTLP/HTTP en loopback y la prueba real de trazas, métricas y logs pasó 1/1 sin skips/fallos. El contenedor y la imagen recién descargada fueron eliminados y cleanup PASS. Es evidencia local bounded loopback-only, no collector hosted/cloud, retención, SLA, operación indefinida, multi-worker HA, P11 completo ni GO. La evidencia y hashes están en 2026-12-03-D2760.json y el handoff reproducible es docs/qualification/handoffs/2026-12-03-D2760.md. P11 continúa in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates).
 
