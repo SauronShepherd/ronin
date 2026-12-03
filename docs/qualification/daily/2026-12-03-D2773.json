@@ -1,0 +1,78 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2773",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "07d33feaccc127c2395bb757984da0c6fe3aca5a",
+  "source_boundary_sha": "07d33feaccc127c2395bb757984da0c6fe3aca5a",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2773. The clean main candidate was inspected, preflighted and exercised against an isolated local Floci S3-compatible object store; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2773-s3-provider-docker-07d-run-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2773-preflight-07d-s3-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2773-status-tests-07d-20261203"
+  ],
+  "execution_scope": "clean-main bounded S3-compatible object-store qualification against local loopback Floci; filtered Docker diagnostic only, without strict v0.1 acceptance",
+  "commands": [
+    "git switch main; git rev-parse --verify 07d33feaccc127c2395bb757984da0c6fe3aca5a^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_s3_json_connector.py tests/test_ml_provider_adapters.py tests/test_artifact_paging_contract.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2773-preflight-07d-s3-20261203\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2773-s3-provider-docker-07d-run-20261203 -ImageTag ronin:qualification-d2773-s3-07d -TestFilter s3_json_sink_put_read_and_retry_round_trip",
+    "docker image inspect ronin:qualification-d2773-s3-07d; docker ps -a; docker images --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded local S3-compatible provider/object-store cell after D2772 runtime qualification",
+    "preflight": "PASS_BOUNDED: 46 S3 connector/provider-adapter/artifact-paging/Docker-contract tests passed with 0 skips and 0 failures in 1.29s",
+    "docker_s3_case": "PASS_BOUNDED: 1 passed, 26 deselected, 0 skipped and 0 failed in 4.52s",
+    "coverage": "S3 JSON sink put/read round trip against Floci, simulated lost response after provider commit, retry with the same qualification idempotency key, digest/metadata verification and bounded discovery",
+    "provider": "Local Floci S3-compatible object store only; not AWS, Azure, GCP, IAM or hosted-provider certification",
+    "worker_image_digest": "ronin@sha256:4102fa2f6ce239c12c2b433822d5251286423cfaa5d2d3668b66038db47447ba",
+    "cleanup": "PASS: Floci container, volume, network and exact Ronin qualification image removed; post-cleanup inventory has zero scoped resources and kind reports no clusters",
+    "status_documents": "PASS: exact 20-test status/publication/progress regression passed in 5.19s; no public gate is promoted by this bounded provider cell"
+  },
+  "evidence_hashes": {
+    "preflight/command.txt": "bc6f4bc6559d5b3de2fc7a871d77d23fe42273b2f673022b675cf51a4a9daa66",
+    "preflight/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/git-diff-check.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/pytest.log": "9fc00202495e408624d62145e649ab84f625433e09c2ebf05b27483260972918",
+    "preflight/pytest.xml": "dc2417914547b89222606a90cbff1f13a8626b94e7b6916d450b9f30b7dd1568",
+    "preflight/source-sha.txt": "0b31c76214a82f8d09b3220e2fb02cf742f80c02f9b932539be52f764c740887",
+    "preflight/sha256-manifest.json": "012b256a47de7d1d8cfb64ce574ec43c32c37c2a6741e80432baa3c37aefb02b",
+    "run/command.txt": "be7a7b9e2369a46bdafc8367d2a1fa4eed9f348d5f4698fae58680b5304aef50",
+    "run/docker-cleanup.json": "8ac284b5d177b6cbad1808734d95ac2c75fda387654155f343cc671580943b01",
+    "run/docker-pytest-output.log": "a34cfdd212ccadb002c4b2a5eff5d08301b013ee5725dd1cb9c08c7b1b2484af",
+    "run/docker-qualification.log": "f8a9f5858964dda8cdf87a43b63180433f3866232966b5cdf69b8bfa3c023c0a",
+    "run/floci-s3-qualification.log": "cdb169b09395e73dbd26831e1cb05fc710f98321399d7d39073f26450aaaaa9f",
+    "run/image-inspect-removed.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "run/image-inspect-removed.log": "59eb4b4a590f6a9aec71c579d811bb1608abcee003a006fd35e0e2c2341ba06b",
+    "run/post-cleanup-inventory.json": "8648e76e6c9dbcbd93e80c902224cd3af954b68fd33f87d68b73a9d0c1153950",
+    "run/runner-console.log": "177ce2c9b4dc0315a44f254f6cb33f79c27638b38ebf12ae34b1594486b6a5c7",
+    "run/runner-exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "run/v01-acceptance.xml": "2064713d77c27d01f7e794a25b0230be49af9352e81cfc9100e7c04051cf6460",
+    "run/sha256-manifest.json": "7ad9b060eae30c7795e13464790567637063c2343fc12a180be78208e2a30726",
+    "status/command.txt": "8c412dfae6f12ea925dc63c8bf9bbdf5db67f65663e988046b378ce4e43dfd4f",
+    "status/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status/pytest.log": "bc3125c0a357c1608032ef2ded6e7ab07ab2aef965af65af7ccb83f988b1f836",
+    "status/pytest.xml": "c544ed31c47ddd61585491c0006b9370e48b90cb22e82ad920dd51c75787df12",
+    "status/source-sha.txt": "0b31c76214a82f8d09b3220e2fb02cf742f80c02f9b932539be52f764c740887",
+    "status/sha256-manifest.json": "fbe76b4b41512c72ebd06e6f81c932425520f31934129810c84f925bb6ce58c7"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local S3-compatible evidence only. Floci is an emulator and does not certify AWS/Azure/GCP, IAM, hosted-provider availability, production network behavior or external compliance.",
+    "The filtered Docker runner intentionally omitted strict v0.1 acceptance and 26 unrelated cases; no deselected case is promoted to PASS.",
+    "The first invocation was rejected before tests because the runner evidence directory was non-empty; it is preserved at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2773-s3-provider-docker-07d-precondition with manifest c4f6e2d95aab1309de17f6e2deda6451aa22bd3658eeb38e170b872dfb5ea600 and is not qualification evidence.",
+    "No production files changed, no historical D83-D2772 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

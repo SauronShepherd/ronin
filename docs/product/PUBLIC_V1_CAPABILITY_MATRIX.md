@@ -1761,7 +1761,17 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `e49876bc81641f7aae73962066831973a9f6eaf8` (2026-12-03).
+**Observed source baseline:** `07d33feaccc127c2395bb757984da0c6fe3aca5a` (2026-12-03).
+
+D2773 aporta evidencia `PASS_BOUNDED` de provider/object store S3-compatible
+local sobre `main@07d33feaccc127c2395bb757984da0c6fe3aca5a`: preflight `46/46`,
+runner Docker filtrado `1/1` PASS con `26` casos deseleccionados y `0` skips o
+fallos; Floci S3-compatible en loopback cubrió put/read/retry/discovery y la
+imagen exacta `ronin@sha256:4102fa2f6ce239c12c2b433822d5251286423cfaa5d2d3668b66038db47447ba`
+fue eliminada con cleanup PASS. Es evidencia local bounded, no certifica
+AWS/Azure/GCP, IAM, provider hosted, HA multi-worker, operación indefinida ni
+cierre de P11/P13; release unchanged: `NO-GO`, `P11=in_progress`,
+`P13=blocked`. El handoff reproducible es `2026-12-03-D2773.md`.
 
 D2772 aporta evidencia `PASS_BOUNDED` de runtime/backend Python/PostgreSQL
 sobre `main@e49876bc81641f7aae73962066831973a9f6eaf8`: preflight `203 PASS`,
