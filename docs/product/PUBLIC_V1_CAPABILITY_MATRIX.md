@@ -1761,7 +1761,9 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `86655a9b35640b1d2695f9f79705686cde11cbe5` (2026-12-03).
+**Observed source baseline:** `c5085d12a6cfab230dc626358f3de99710d0b367` (2026-12-03).
+
+D2764 añade evidencia PASS_BOUNDED sobre main@c5085d12a6cfab230dc626358f3de99710d0b367, sin cambio de producción: preflight event-workflow 58/58, worker digest-pinned ronin@sha256:dd7f05ff06971a0e6eb46f3903a60cdfa6cee6a3ec0f6e0ec00f07c074712ad8, live filtrado 1/1, 12/12 API correlacionados (12 OK), ERROR/CRITICAL=0/0, 0 errores inesperados e imagen eliminada con cleanup PASS. El registro produjo una entrega de workflow, un run durable legible y replay idempotente sin duplicado. Es evidencia local bounded single-broker filtrada, no route-wide, operación indefinida, RF3/HA, multi-worker, hosted provider, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-03-D2764.md.
 
 D2763 añade evidencia PASS_BOUNDED sobre main@86655a9b35640b1d2695f9f79705686cde11cbe5, sin cambio de producción: preflight supervisor-soak 58/58, worker digest-pinned ronin@sha256:13814d2cf68895153e1145ffa2ef5c88fe1ced1fea7a2b7fbf3950d369c74adc, live filtrado 1/1 de 300 segundos, 303/303 API correlacionados (303 OK), ERROR/CRITICAL=0/0, 0 errores inesperados e imagen eliminada con cleanup PASS. Es evidencia local bounded single-broker filtrada y finita, no route-wide, operación indefinida, RF3/HA, multi-worker, hosted provider, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-03-D2763.md.
 

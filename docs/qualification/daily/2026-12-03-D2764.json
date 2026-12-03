@@ -1,0 +1,82 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2764",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "c5085d12a6cfab230dc626358f3de99710d0b367",
+  "source_boundary_sha": "c5085d12a6cfab230dc626358f3de99710d0b367",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2764. The clean main candidate was preflighted, built into an immutable worker image and exercised through a focused live event-trigger workflow journey; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2764-live-event-workflow-c508-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2764-preflight-c508-event-workflow-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2764-build-c508-event-workflow-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2764-status-tests-c508-20261203"
+  ],
+  "execution_scope": "clean-main bounded focused single-broker streaming event-trigger workflow with PostgreSQL, Redpanda, Ronin API and real Docker worker",
+  "commands": [
+    "git switch main; git rev-parse --verify c5085d12a6cfab230dc626358f3de99710d0b367^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2764-preflight-c508-event-workflow-20261203\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2764-event-workflow-c508 .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2764-live-event-workflow-c508-20261203 -StorageBackend postgres -WorkerImage ronin:qualification-d2764-event-workflow-c508 -TestGrep \"live streaming event workflow\" -RequestTimeoutSeconds 240",
+    "docker image inspect ronin:qualification-d2764-event-workflow-c508; docker image rm --force ronin:qualification-d2764-event-workflow-c508; inspect post-live-cleanup.json and scoped Docker/kind inventories",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded focused event-trigger workflow operation; D2757/D2758/D2763 remain separate lanes and their eventWorkflow=false or route-wide limitations are preserved",
+    "preflight": "PASS_BOUNDED: 58 streaming/runtime/Docker runner contract tests passed with 0 skips and 0 failures in 23.61s",
+    "build": "PASS_BOUNDED: immutable worker image built with digest ronin@sha256:dd7f05ff06971a0e6eb46f3903a60cdfa6cee6a3ec0f6e0ec00f07c074712ad8",
+    "live": "PASS_BOUNDED: 1/1 focused Playwright event-workflow case passed in 6.93s; 0 skips/failures; total runner 41.78s",
+    "api_correlation": "12/12 API events correlated; 12 OK; 0 uncorrelated and 0 unexpected authorization/server/network errors; application ERROR/CRITICAL=0/0",
+    "event_workflow": "A committed stream record triggered one delivered event-trigger workflow run, the durable workflow run was readable, replay found no duplicate record and the delivery remained idempotent",
+    "worker_image_digest": "ronin@sha256:dd7f05ff06971a0e6eb46f3903a60cdfa6cee6a3ec0f6e0ec00f07c074712ad8",
+    "cleanup": "PASS: isolated PostgreSQL, Redpanda, volume and network were removed by the live runner; exact worker image was removed with exit 0; post-live-cleanup.json and scoped inventories show 0 Ronin containers, 0 qualification images, 0 Ronin volumes, 0 Ronin networks and no kind clusters",
+    "status_documents": "PASS: D2764 is reflected in PUBLIC_V1_IMPLEMENTATION_STATUS.md, PUBLIC_V1_CAPABILITY_MATRIX.md and public-v1-status.json; the exact candidate and historical evidence remain unchanged, and the status regression passed 20/20"
+  },
+  "evidence_hashes": {
+    "preflight/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/git-diff-check.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/pytest.log": "c002d9fb6319db67681b963788c54e191771ce1c37049250d546cf9c1076bd2e",
+    "preflight/pytest.xml": "7410334bdb8a0aefd18020cdd804646b66175bf6beea29a07641423912bb34f2",
+    "preflight/source-sha.txt": "9b7fd4e965cb0dcda1017e53b1f4d95dbfb06543621ced931630f0db2812ff9c",
+    "build/docker-build.log": "e579acfefb105519dcd03eb9d2b72eb0e17d42db73d35236ec5f80e8f4227d80",
+    "build/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "build/image-inspect.json": "28c764ea4b4fd705e6b764f864121143d417d358339c6617ad8f140c5e67cfcc",
+    "build/image-repository-digests.json": "4e244492139c9a0ce17b4eb19762d60c4c7968b2086c882188c058d1a1d8a670",
+    "build/source-sha.txt": "9b7fd4e965cb0dcda1017e53b1f4d95dbfb06543621ced931630f0db2812ff9c",
+    "run/browser-live.log": "37c755a159199dc4d820576f744bceb34363660965211a720e3db1e7345826b0",
+    "run/browser-live.xml": "db2c16db0a88181c9cc396c578b778312c917d95d7e4132118d19d018cfd324c",
+    "run/image-remove.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "run/image-remove.log": "21dfb289bd534dd86602167764d22c6533e3595f4e3be53fd2d0a1851e940fc9",
+    "run/live-api-traffic.json": "8641366daf1a97ec5d34da282848ed27b8f758b0ed368b23256aef31baafcbdc",
+    "run/live-python-freeze.txt": "c22d6ac4af4111cd3eae16c22056ada00e2fc7c5537d8684b69a0097043f3178",
+    "run/live-server.stderr.log": "d50d832b1c82f07533ea65fa8c6858e018ae63ee28e51f2c232fa008b429eb32",
+    "run/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/post-live-cleanup.json": "0c57d1def33b23f49efad9614a3be6ab3adb6325a26389412bd028c5682ddc57",
+    "run/qualification-summary.json": "c87ebd94faf0ba3836e6b87beaba63060de5acff4c7e8a8d9e52c0d73f4e8123",
+    "run/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
+    "status/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "status/pytest.log": "f1213c93bf5eddcc7f60d9417ddd047d03aafd94d4039ef82d09affc6a3f7f60",
+    "status/pytest.xml": "5f7876a69114055e30f2192725c82c027a9145e8acc39ef4903907379adea3eb",
+    "status/source-sha.txt": "9b7fd4e965cb0dcda1017e53b1f4d95dbfb06543621ced931630f0db2812ff9c"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local single-broker event-trigger workflow evidence. It does not prove route-wide operation, indefinite operation, RF3/HA, multi-failure quorum, multi-worker behavior, hosted provider behavior, external provider certification or complete P11.",
+    "The filtered lane is not route-wide; routeCoverage.audited=false and 24 API-backed plus 1 UI-only routes are not a route-wide result.",
+    "No production files changed, no historical D83-D2763 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
