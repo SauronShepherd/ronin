@@ -1761,7 +1761,9 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `8d988adc49969326ee510402ba810f66e5af1cd9` (2026-12-03).
+**Observed source baseline:** `a85f1a146f671b533debc9710e5e529d3a7d63ce` (2026-12-03).
+
+D2759 añade evidencia PASS_BOUNDED sobre main@a85f1a146f671b533debc9710e5e529d3a7d63ce, sin cambio de producción: preflight Trino/query-engine 8/8, servicio real Trino 484 con imagen digest-pinned en loopback, 4/4 casos reales, 0 skips/fallos, evidencia de byte budget, QueryFlux terminal y reclaim de worker SIGKILL sin duplicado; contenedor e imagen fueron eliminados y cleanup PASS. Es evidencia local bounded provider/runtime, no Trino hosted/cloud, SLA, operación indefinida, multi-worker HA, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-03-D2759.md.
 
 D2758 añade evidencia PASS_BOUNDED sobre main@8d988adc49969326ee510402ba810f66e5af1cd9, sin cambio de producción: preflight streaming/runtime/Docker 58/58, live RF3 multi-broker 11/11 casos, tres brokers saludables con replication factor 3, 217/217 eventos API correlacionados (209 OK, 8 WARN esperados), ERROR/CRITICAL=0, imagen ronin@sha256:7945b7c14f511fd21ffe23020c997f597c24c1f418c7de426654b5d5f3cc22bb y cleanup PASS. Es evidencia local bounded RF3, no multi-failure quorum, multi-worker HA, operación indefinida, provider hosted, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-02-D2758.md.
 

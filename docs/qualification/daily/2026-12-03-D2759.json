@@ -1,0 +1,69 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2759",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "a85f1a146f671b533debc9710e5e529d3a7d63ce",
+  "source_boundary_sha": "a85f1a146f671b533debc9710e5e529d3a7d63ce",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2759. The clean main candidate was preflighted and qualified against a loopback-only digest-pinned Trino 484 service; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2759-trino-a85f-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2759-preflight-a85f-trino-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2759-status-tests-a85f-20261203"
+  ],
+  "execution_scope": "clean-main bounded local Trino 484 provider qualification with loopback HTTP, digest-pinned Docker service and real QueryFlux worker process recovery",
+  "commands": [
+    "git switch main; git rev-parse --verify a85f1a146f671b533debc9710e5e529d3a7d63ce^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_trino_qualification_contract.py tests/test_query_engine_qualification.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2759-preflight-a85f-trino-20261203\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_trino_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2759-trino-a85f-20261203",
+    "docker image inspect trinodb/trino@sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f; docker image rm --force trinodb/trino@sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f; inspect post-live-cleanup.json and scoped Docker/kind inventories",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded Trino provider/runtime operation after D2756 retained Trino as an explicit skip",
+    "preflight": "PASS_BOUNDED: Trino runner/query-engine contracts passed 8/8 with 0 skips and 0 failures in 5.28s",
+    "live": "PASS_BOUNDED: real Trino 484 qualification passed 4/4 selected tests, 0 skips/failures; pytest 18.34s, service startup 21.277s and total runner elapsed 243.965s",
+    "coverage": "Digest-pinned loopback Trino HTTP covered prepared scalar bindings, exact result byte budget and one-byte rejection, QueryFlux terminal evidence persistence and worker-process SIGKILL lease reclaim without duplicate completion",
+    "provider_image": "trinodb/trino@sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f",
+    "cleanup": "PASS: runner removed the Trino container; the exact newly pulled Trino image was removed with exit 0; post-live-cleanup.json shows empty containers, Ronin qualification images, Trino images, volumes, networks and kind clusters",
+    "status_documents": "PASS: exact public status/capability/daily-progress/publication contract regression passed 20/20 with 0 failures after the D2759 documentation update"
+  },
+  "evidence_hashes": {
+    "preflight/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/git-diff-check.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/git-diff-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preflight/pytest.log": "1c6af29edbb68b0bf6f6abfcdd008a27ac9ad083a9b8559e4cdabec8a02cf603",
+    "preflight/pytest.xml": "2ab74deb693f540620dc86cf6839ea6e3b7a465ba05b1f85ec2f7cbe566b0f1c",
+    "preflight/source-sha.txt": "dd038e23d10e0f5efa01ab4e1721b36928143b208507c927842895419f18e2e8",
+    "run/image-remove.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "run/image-remove.log": "41a8df08c415fab460b654de9c2e1ded0c7aa8fe9b22f5861699e92fd8b1a3c3",
+    "run/post-live-cleanup.json": "ccd6aa653397679b2d88955f6543fd111c06281bad66ae62ea9333c1c9034849",
+    "run/pytest-timings.json": "13358aa18dda818f0f9beda0b25ce2e2c26f4fe748447d49cdb4be0938889de4",
+    "run/qualification.json": "bbb28b09dae28335475191eecd3f9b57ff63fdae9884be6ab6f2aad0002457e3",
+    "run/qualification.log": "747947c97018ab9f1d29b9b1d9c81e4cb785d41515b3f5357d0ebbc08dc2d6ec",
+    "run/trino-container.log": "76f71f883889c8a27e6e5f08f1e185cfc4118b9407f107a1ab27d28e6b5209c9",
+    "run/trino-junit.xml": "58c578840e30203b11923f236ddabc91a6206db5dfc5e1d3dc686fd2c7a37fa9",
+    "status/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "status/pytest.log": "f1590340003881afe8ebf031e9a9cf4c94a3d773dc11d5d28f14f96c1331795a",
+    "status/pytest.xml": "0206ac11cb9ed0b2b56fbf947fd15fe8bd76e9b60e100fa1aabe0c828ce5e3c1",
+    "status/source-sha.txt": "dd038e23d10e0f5efa01ab4e1721b36928143b208507c927842895419f18e2e8"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local loopback Trino evidence. It does not certify a hosted Trino/cloud provider, credentials, network policy, SLA, indefinite operation, multi-worker HA or complete P11.",
+    "The selected tests exercise the exact real service and worker-process recovery, but not every QueryFlux/query-engine route or external provider matrix.",
+    "No production files changed, no historical D83-D2758 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
