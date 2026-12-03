@@ -1,0 +1,52 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2785",
+  "date": "2026-12-03",
+  "status": "NOT_PASS_DIAGNOSTIC",
+  "candidate_sha": "d41b233dfbae7ef793c61f1d7e36fda46f5d60df",
+  "source_boundary_sha": "d41b233dfbae7ef793c61f1d7e36fda46f5d60df",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2785. The existing bounded PostgreSQL connect-timeout implementation was requalified against the original 1800-second RF3 three-broker lane.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2785-live-rf3-soak-1800-d41-run-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2785-preflight-d41-rf3-soak-1800-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2785-build-d41-rf3-soak-1800-20261203"
+  ],
+  "execution_scope": "clean-main RF3 three-broker streaming diagnostic with isolated PostgreSQL, real Ronin API, 1800-second supervisor soak request and the unmodified two-partition backlog assertion",
+  "commands": [
+    "git switch main; git rev-parse --verify d41b233dfbae7ef793c61f1d7e36fda46f5d60df^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_connector_checkpoint.py tests/test_streaming_contracts.py tests/test_streaming_health.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_windows.py tests/test_stream_table.py tests/test_stream_scheduler_bridge.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2785-preflight-d41-rf3-soak-1800-20261203\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2785-rf3-soak-1800-d41 .",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2785-live-rf3-soak-1800-d41-run-20261203 -WorkerImage ronin:qualification-d2785-rf3-soak-1800-d41 -StorageBackend postgres -TestGrep streaming -MultiBroker -SupervisorSoakSeconds 1800 -RequestTimeoutSeconds 240",
+    "docker image rm --force ronin:qualification-d2785-rf3-soak-1800-d41; docker ps -a; docker image ls --all; docker volume ls; docker network ls; kind get clusters"
+  ],
+  "result": {
+    "chosen_gap": "re-run the original 1800-second RF3 supervisor soak after the bounded PostgreSQL connect fix",
+    "preflight": "PASS: 86 passed, 0 skipped and 0 failures in 63.44s",
+    "build": "PASS: exact worker image ronin@sha256:14838b7088e260ec2c9318e231637afb163c5086630e2e488435773df4f56638",
+    "live": "NOT_PASS_DIAGNOSTIC: 10/11 Playwright cases passed and 1 failed; the two-partition backlog case received one strict HTTP 503 streaming_unavailable health response at request req-1ffbf5e637f7457ebbdbd89bc8e16e2e. The run correlated 1939/1939 API events (1930 OK, 8 expected WARN, 1 ERROR), with application ERROR=1 and CRITICAL=0; the requested 1800-second supervisor case was not promoted.",
+    "cleanup": "PASS: the runner removed PostgreSQL, all three brokers, volume and network; the exact image was removed with exit 0; final inventory has zero containers, zero ronin image tags, zero anonymous volumes, no kind network and kind reports No kind clusters found."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "a5cfdf72fc9ba32679275f351c6a989a1c4abc8cee15b5429237c856791f7529",
+    "build/sha256-manifest.json": "7b5384950555aef4dafc36770dc3bb0fc613e5460385414a7e5423cffcbca453",
+    "live/sha256-manifest.json": "a5283b1c68d7ffd135aacb5396587a41e443fbe8ad80ba58b028133e3939618b"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This diagnostic preserves the strict runAttempts <40 assertion and does not infer a pass from lag, record consumption or partial API correlation.",
+    "D2785 made no production change and does not reattribute D2718, D2741 or any D83-D2784 evidence.",
+    "The local Redpanda/PostgreSQL fixtures are not hosted-provider, indefinite-operation, multi-worker HA, P13 or release evidence.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

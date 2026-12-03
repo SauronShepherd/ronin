@@ -1,0 +1,67 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2786",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "source_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "implementation_commit_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "Added a bounded three-attempt Kafka health watermark retry that recreates the short-lived consumer with exponential backoff after transient provider failures; persistent failures remain StreamingUnavailable/HTTP 503 and public assertions were not relaxed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2786-live-rf3-health-retry-2a3-run-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2786-preflight-2a3-kafka-health-retry-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2786-python-postgres-full-2a3-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2786-build-2a3-rf3-health-retry-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2786-status-tests-2a3-r2-20261203"
+  ],
+  "execution_scope": "clean-main production retry fix with affected unit/integration/runtime regression, full non-performance Python/PostgreSQL suite and RF3 three-broker live streaming qualification with a 1800-second supervisor soak",
+  "commands": [
+    "git switch main; git rev-parse --verify 2a3ea7737ffa70188f93bb26f1f82bde1a23cc18^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_connector_checkpoint.py tests/test_streaming_contracts.py tests/test_streaming_health.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_windows.py tests/test_stream_table.py tests/test_stream_scheduler_bridge.py tests/test_docker_qualification_contract.py",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/integration/test_workspace_project_http_api.py",
+    "pwsh -NoProfile -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2786-python-postgres-full-2a3-20261203",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2786-rf3-health-retry-2a3 .",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2786-live-rf3-health-retry-2a3-run-20261203 -WorkerImage ronin:qualification-d2786-rf3-health-retry-2a3 -StorageBackend postgres -TestGrep streaming -MultiBroker -SupervisorSoakSeconds 1800 -RequestTimeoutSeconds 240",
+    "docker image rm --force ronin:qualification-d2786-rf3-health-retry-2a3; docker ps -a; docker image ls --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m pytest -p no:cacheprovider -q tests/test_generate_public_v1_status.py tests/test_public_capability_matrix.py tests/test_public_v1_status.py tests/test_capability_status.py tests/test_publication_contract.py tests/test_ronin_daily_progress.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2786-status-tests-2a3-20261203\\pytest.xml"
+  ],
+  "result": {
+    "chosen_gap": "bounded Kafka health recovery after a transient broker failover",
+    "preflight": "PASS_BOUNDED: 87 passed, 0 skipped and 0 failures; the related HTTP integration module passed 61/61 on the same candidate",
+    "full_runtime": "PASS_BOUNDED: 4774 passed, 31 explicit skips, 0 failures and 13 warnings from 4805 collected non-performance tests against isolated PostgreSQL 16.4; runner cleanup_status=succeeded",
+    "build": "PASS: exact worker image ronin@sha256:25d998faa8d20716347ae190120e0e45d7321772a7148311fdfc8bdd00a0eb58",
+    "live": "PASS_BOUNDED: 11/11 filtered Playwright cases, 0 skipped and 0 failures over a 1800-second supervisor soak; 1951/1951 API events correlated (1943 OK, 8 expected WARN), 0 unexpected authorization/server/network errors and application ERROR=0, CRITICAL=0",
+    "cleanup": "PASS: runner removed PostgreSQL, all three brokers, volume and network; exact Ronin image removed with exit 0; final inventory has zero containers, zero ronin image tags, zero anonymous volumes, no kind network and kind reports No kind clusters found.",
+    "status_documents": "PASS: exact status regression passed 20/20 in 6.32s; no public gate is promoted by this bounded cell"
+  },
+  "status_regression": {
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2786-status-tests-2a3-r2-20261203",
+    "result": "20 passed, 0 failed in 1.19s",
+    "exit_code": 0,
+    "manifest_sha256": "ac82feb31beb07791a34d178d41a071f8cee0dbb3d0f6d0106482c290ad0ae0b"
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "4eee67a497602ac9e8f4c950b8256ee4c84bb4841eebf3fe3f8edbe54528e1c6",
+    "full-python-postgres/sha256-manifest.json": "38192c02570a715fd0df2288e614c57df8690962e8340d4c41ccbed5a5d3aed3",
+    "build/sha256-manifest.json": "d6f6bfc3a34180fbd76c9d06df0b6e77c530862b24a0f4de71a82e31e85eef17",
+    "live/sha256-manifest.json": "6cbbd7c7aa6ad0073d50e39c4e3045505a9245edf22f1278d6b355c6d199fabf",
+    "status_regression/sha256-manifest.json": "ac82feb31beb07791a34d178d41a071f8cee0dbb3d0f6d0106482c290ad0ae0b"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local RF3/Redpanda/PostgreSQL evidence, not indefinite operation, multi-worker HA, hosted provider certification, complete P11, P13 or release certification.",
+    "The live selection is streaming-focused and route-wide audit is false; the complete 25-route product journey is not reattributed to this cell.",
+    "D2785 remains a separate NOT_PASS_DIAGNOSTIC and D2718 remains unchanged with runAttempts <40; no historical evidence was reattributed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
