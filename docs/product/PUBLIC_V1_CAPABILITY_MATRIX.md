@@ -1763,6 +1763,19 @@ machine-readable [`public-v1-status.json`](public-v1-status.json).
 
 **Observed source baseline:** `b7654c85e7dc32faaf7843f1128c61d9c0b9188d` (2026-12-03).
 
+D2777 aporta evidencia `PASS_BOUNDED` de despliegue y recuperación Helm/kind
+sobre `main@b7654c85e7dc32faaf7843f1128c61d9c0b9188d`, sin cambio de producción:
+Docker downstream `27/27` y strict v0.1 `15/15` PASS, con imagen exacta
+`ronin@sha256:8bc52b2c5f5dad38fcc85d7558080298a9a16cf7bca0071a1bacb9176e33d2e4`.
+Helm `v4.3.1` pasó lint y render secret-boundary (`4` recursos), kind aislado
+desplegó la réplica única con readiness, health/Studio/API `200`, upgrade a
+revisión `2`, rollback a revisión `1` y persistencia de job queued tras restart;
+cleanup PASS eliminó clúster e imagen. El chart público limita replicas a `1`,
+por lo que no es evidencia de HA multi-worker, operación indefinida, Kubernetes
+hosted ni cierre de P11/P13; release unchanged: `NO-GO`, `P11=in_progress`,
+`P13=blocked`. El receipt es `2026-12-03-D2777.json` y el handoff reproducible
+es `2026-12-03-D2777.md`.
+
 D2776 aporta evidencia `PASS_BOUNDED` de operación Docker completa sobre
 `main@b7654c85e7dc32faaf7843f1128c61d9c0b9188d`, sin cambio de producción:
 preflight `44/44`, integración Docker `27/27` y strict v0.1 `15/15`, todos sin

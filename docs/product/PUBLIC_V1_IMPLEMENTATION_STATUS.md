@@ -3348,6 +3348,22 @@ D2732, D2731, D2730 y D2729 conservan sus candidatos y clasificaciones exactas.
 P11 continúa `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
 `0/10` gates). El handoff reproducible es `2026-12-02-D2747.md`.
 
+D2777 añade evidencia `PASS_BOUNDED` de despliegue y recuperación Helm/kind
+sobre el candidato `main@b7654c85e7dc32faaf7843f1128c61d9c0b9188d`, sin cambio
+de producción. El Docker acceptance downstream pasó `27/27` y strict v0.1
+`15/15`, sin skips ni fallos, con imagen exacta
+`ronin@sha256:8bc52b2c5f5dad38fcc85d7558080298a9a16cf7bca0071a1bacb9176e33d2e4`.
+Helm `v4.3.1` pasó lint, renderizó `4` recursos con token confinado a Secret,
+desplegó la réplica única en kind aislado, alcanzó readiness, health/Studio/API
+HTTP `200`, upgrade a revisión `2`, rollback a revisión `1` y persistencia del
+job queued tras restart del deployment. Cleanup PASS eliminó clúster e imagen y
+dejó inventarios acotados vacíos. El chart público mantiene deliberadamente una
+réplica; esto no certifica HA multi-worker, operación indefinida, Kubernetes o
+provider hosted, P11 completo, P13 ni GO. La evidencia y hashes están en
+`2026-12-03-D2777.json` y el handoff reproducible es
+`docs/qualification/handoffs/2026-12-03-D2777.md`. P11 continúa `in_progress`,
+P13 `blocked` y release `NO-GO` (`1/13` familias, `0/10` gates).
+
 D2776 añade evidencia `PASS_BOUNDED` de operación Docker completa sobre el
 candidato publicado `main@b7654c85e7dc32faaf7843f1128c61d9c0b9188d`, sin cambio
 de producción. El preflight pasó `44/44` sin skips ni fallos; el runner Docker
