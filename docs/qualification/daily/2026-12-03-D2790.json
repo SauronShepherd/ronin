@@ -1,0 +1,69 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2790",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "10923cab11d7734ee19af2472ebcd7be3aa6ca5d",
+  "source_boundary_sha": "10923cab11d7734ee19af2472ebcd7be3aa6ca5d",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2790. A new clean-main bounded Helm/kind operation and recovery lane was qualified with the existing production boundary and an isolated real PostgreSQL 16.4 service.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2790-helm-postgres-1092-run-20261203-r2",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2790-preflight-1092-helm-postgres-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2790-docker-helm-1092-run-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2790-postgres-1092-r1-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2790-status-tests-1092-20261203-r3"
+  ],
+  "diagnostic_evidence_not_promoted": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2790-preflight-a99-helm-postgres-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2790-helm-postgres-1092-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2790-status-tests-1092-20261203"
+  ],
+  "execution_scope": "clean-main bounded local Helm v4.3.1/kind one-replica operation with real PostgreSQL 16.4: chart contract preflight, Docker prerequisite, install/readiness, health and authorized API, upgrade/rollback, queued-job durability after PostgreSQL restart and same-job persistence after deployment restart",
+  "commands": [
+    "git switch main; git rev-parse --verify 10923cab11d7734ee19af2472ebcd7be3aa6ca5d^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_docker_qualification_contract.py tests/test_v01_acceptance_gate.py tests/test_helm_chart_structure.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2790-preflight-1092-helm-postgres-20261203\\pytest.xml",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2790-helm-1092 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2790-docker-helm-1092-run-20261203 -KeepImage",
+    "docker run --detach --name ronin-d2790-postgres-r1 --publish 0.0.0.0:60000:5432 --env POSTGRES_USER=ronin --env POSTGRES_PASSWORD=ronin --env POSTGRES_DB=ronin postgres:16.4",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_helm_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2790-helm-postgres-1092-run-20261203-r2 -ImageRef ronin:qualification-d2790-helm-1092 -DockerEvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2790-docker-helm-1092-run-20261203 -StorageBackend postgres -PostgresDsn postgresql://ronin:ronin@host.docker.internal:60000/ronin -PostgresContainerName ronin-d2790-postgres-r1",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_generate_public_v1_status.py tests/test_public_capability_matrix.py tests/test_public_v1_status.py tests/test_capability_status.py tests/test_publication_contract.py tests/test_ronin_daily_progress.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2790-status-tests-1092-20261203-r2\\pytest.xml",
+    "docker rm --force ronin-d2790-postgres-r1; docker image rm --force ronin:qualification-d2790-helm-1092; docker image rm --force postgres:16.4; docker volume rm 39df3961a5b0be3f6b9fb6815184d3299c23f1e9ecbb9a6f097197e109a3b6d5; docker network rm kind; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "bounded Helm/kind PostgreSQL operation and restart recovery not represented by the preceding D2789 scheduler daemon cell",
+    "preflight": "PASS_BOUNDED: 46 passed, 0 skipped and 0 failures in 2.37s; wall-clock evidence 4.731s",
+    "docker_prerequisite": "PASS_BOUNDED: 27/27 real Docker integration tests passed and strict v0.1 passed 15/15 with zero skips, failures, errors, missing or unexpected steps; exact image ronin@sha256:65964cdfe96ebc80622567dd1c3307fda21024edae49f9074cb947c2ab40a555",
+    "helm_runtime": "PASS_BOUNDED: Helm v4.3.1 lint, Secret boundary, isolated kind, image load, install/readiness, upgrade revision 2, rollback revision 1, health HTTP 200, Studio HTTP 200, authorized jobs API HTTP 200, queued-job creation, PostgreSQL restart recovery and deployment restart persistence all passed",
+    "recovery_cases": "Queued job job-8509336a6ffa4a8fb8313a91ccc3a3c4 remained durable after PostgreSQL restart and the same job ID survived the deployment restart",
+    "status_documents": "PASS: exact status/publication/progress regression passed 20/20 in 1.02s with exit code 0 after the official generator synchronized JSON, implementation status and capability matrix and the final D2790 receipt/handoff were added",
+    "cleanup": "PASS: kind cluster, temporary PostgreSQL container, Ronin image tag/digest, postgres:16.4 image, anonymous volume and kind network removed; final inventory has zero containers, Ronin/qualification images, anonymous volumes, kind networks and kind clusters; named fraud-graph-arena_fga-local-data and fakebrick-ci were preserved"
+  },
+  "evidence_hashes": {
+    "diagnostic-preflight/sha256-manifest.json": "851b75695535e0e991809185f502531b1f947fbeab69466b66ecd6760609d02d",
+    "preflight/sha256-manifest.json": "72086fbbfa2a0a066856c0d0ddce9d753963a0cfb61c02abccc13fd8c81c0e53",
+    "docker/sha256-manifest.json": "7214ba2092d8c28d0dc4c23993661e76499dcabf63ba58b052b738b88ae26f03",
+    "diagnostic-helm/sha256-manifest.json": "46c83c0848a71efe2e488ecd325aa08068028265efa289d3a7cbcaf14ee53efb",
+    "helm/sha256-manifest.json": "8ce4f31846bc8e52bc35acdfe1e950e69fb53b3aa1e76e2136b85d076ec89f58",
+    "postgres-setup/sha256-manifest.json": "fdcff994463ce5d19b1064f06d9b48ee6eb9a20bd1db701db47e1101649694b4",
+    "diagnostic-status/sha256-manifest.json": "d7fb988cbbec8b56a458247173ce15f5b9022d9366a5f0ab79c8a9d3fd8be3b7",
+    "status-regression/sha256-manifest.json": "c07a8e4711e9552009302a6b9611c66914e311c7538de41bb146036f3ce95540"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local Helm/kind/PostgreSQL recovery evidence, not indefinite operation, multi-worker HA, hosted provider behavior, Kubernetes production certification or complete P11.",
+    "No production runtime files changed; the production boundary remains D2786 commit 2a3ea7737ffa70188f93bb26f1f82bde1a23cc18.",
+    "The malformed preflight, non-empty-directory wrapper attempt and temporary status-ledger divergence are retained as diagnostics and are not promoted to PASS evidence.",
+    "No historical D83-D2789 evidence was reattributed, the D2718 strict runAttempts <40 assertion was not changed or relaxed, P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

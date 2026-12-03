@@ -1,5 +1,16 @@
 # Ronin Public v1 implementation status
 
+## D2790 — Helm/kind PostgreSQL recovery sobre el candidato actual (2026-12-03)
+
+- Candidato exacto: `main@10923cab11d7734ee19af2472ebcd7be3aa6ca5d`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
+- Brecha P11 elegida: repetir una operación local bounded de Helm/kind con PostgreSQL real, incluyendo upgrade/rollback, durabilidad de un job queued después de reiniciar PostgreSQL y persistencia del mismo job ID después de reiniciar el deployment.
+- Resultado: `PASS_BOUNDED`. El preflight de contrato/chart pasó `46/46`; el prerequisite Docker del mismo candidato pasó `27/27` y strict v0.1 `15/15`, sin skips/fallos/errors/missing/unexpected; Helm v4.3.1 pasó lint, frontera Secret, cluster kind de una réplica, image load, install/readiness, upgrade revision 2, rollback revision 1, health/Studio/API HTTP 200, creación durable, recuperación PostgreSQL y restart del deployment.
+- Imagen exacta compartida por Docker y Helm: `ronin@sha256:65964cdfe96ebc80622567dd1c3307fda21024edae49f9074cb947c2ab40a555`. El job verificado tras ambos reinicios fue `job-8509336a6ffa4a8fb8313a91ccc3a3c4`.
+- Evidence: Helm `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2790-helm-postgres-1092-run-20261203-r2`; Docker `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2790-docker-helm-1092-run-20261203`; preflight válido `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2790-preflight-1092-helm-postgres-20261203`; setup PostgreSQL `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2790-postgres-1092-r1-20261203`.
+- SHA-256 de manifests: preflight `72086fbbfa2a0a066856c0d0ddce9d753963a0cfb61c02abccc13fd8c81c0e53`; Docker `7214ba2092d8c28d0dc4c23993661e76499dcabf63ba58b052b738b88ae26f03`; Helm `8ce4f31846bc8e52bc35acdfe1e950e69fb53b3aa1e76e2136b85d076ec89f58`; setup `fdcff994463ce5d19b1064f06d9b48ee6eb9a20bd1db701db47e1101649694b4`.
+- Cleanup PASS: cluster kind, contenedor PostgreSQL, volumen anónimo `39df3961…`, red `kind`, imagen Ronin temporal y `postgres:16.4` fueron eliminados; el inventario final tiene cero contenedores, imágenes Ronin/qualification, volúmenes anónimos, red kind y clusters kind. Se conservaron únicamente recursos nombrados ajenos (`fraud-graph-arena_fga-local-data`, `fakebrick-ci`).
+- El primer preflight con el test inexistente `tests/test_helm_qualification_contract.py` y el primer wrapper con directorio no vacío se conservan como diagnósticos no promovidos, sin reatribuir evidencia. D2790 es evidencia local bounded: no certifica HA multi-worker, operación indefinida, hosted provider, P13 ni release GO; `P11=in_progress`, `P13=blocked`, release `NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D1668 — Helm/kind PostgreSQL restart persistence actual (2026-11-30)
 
 - Candidate exacto: `main@6bf5b2114523950912cdd89b43a943f8d7f2a2be`.
@@ -3023,7 +3034,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `a99e832ce4e8314b93d3f46734c7bf15dc5407e8` (2026-12-03).
+**Observed source head:** `10923cab11d7734ee19af2472ebcd7be3aa6ca5d` (2026-12-03).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

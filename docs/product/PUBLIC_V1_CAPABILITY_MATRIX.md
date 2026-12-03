@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2790 — Helm/kind PostgreSQL recovery sobre el candidato actual (2026-12-03)
+
+- `PASS_BOUNDED` sobre `main@10923cab11d7734ee19af2472ebcd7be3aa6ca5d`: Docker `27/27`, strict v0.1 `15/15`, preflight `46/46` y Helm/kind v4.3.1 con una réplica y PostgreSQL real.
+- Helm pasó lint, Secret boundary, install/readiness, upgrade/rollback, health/Studio/API HTTP 200, durabilidad del job tras reinicio PostgreSQL y persistencia del mismo job ID tras reinicio del deployment. Imagen compartida: `ronin@sha256:65964cdfe96ebc80622567dd1c3307fda21024edae49f9074cb947c2ab40a555`.
+- Evidence: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2790-helm-postgres-1092-run-20261203-r2`; cleanup final sin contenedores, imágenes Ronin/qualification, volúmenes anónimos, red kind ni clusters kind.
+- Es evidencia local bounded y no cierra HA, hosted provider, P13 ni release; release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D1668 — Helm/kind PostgreSQL restart persistence actual (2026-11-30)
 
 - Helm/kind PostgreSQL: PASS en lint, Secret, install/readiness, upgrade/rollback, health/API, restart PostgreSQL y restart deployment sobre `main@6bf5b2114523950912cdd89b43a943f8d7f2a2be`.
@@ -1761,7 +1768,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `a99e832ce4e8314b93d3f46734c7bf15dc5407e8` (2026-12-03).
+**Observed source baseline:** `10923cab11d7734ee19af2472ebcd7be3aa6ca5d` (2026-12-03).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
