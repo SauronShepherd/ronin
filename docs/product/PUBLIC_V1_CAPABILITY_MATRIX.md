@@ -1761,7 +1761,21 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `45689a0c41e85035c563ffe3fc136b3e40c057d8` (2026-12-03).
+**Observed source baseline:** `2bd619214192e242318a316533b3959fb6c14384` (2026-12-03).
+
+D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
+el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
+de producción. El preflight enfocado pasó `86/86` sin skips ni fallos; la imagen
+exacta fue `ronin@sha256:b8f0bcf8a2f9d5e9368616f2514b50fae3ee5d7f3b536241568f224ae70ec84d`.
+El runner live pasó `11/11` casos streaming, `0` skips y `0` fallos; el supervisor
+soak duró `608.261s` con parámetro `600s`, y correlacionó `757/757` eventos API
+(`749 OK`, `8 WARN` esperados), sin errores inesperados ni logs `ERROR`/`CRITICAL`.
+Cleanup PASS eliminó servicios e imagen, con cero contenedores, tags `ronin:*`,
+volúmenes anónimos o red `kind`; kind reporta no clusters. Esta evidencia local
+bounded no certifica operación indefinida, HA multi-worker, provider hosted ni
+cierre de P11/P13; release unchanged: `NO-GO`, `P11=in_progress`,
+`P13=blocked`. El receipt es `2026-12-03-D2784.json` y el handoff reproducible
+es `2026-12-03-D2784.md`.
 
 D2783 aporta evidencia `PASS_BOUNDED` de regresión runtime/backend sobre el
 candidato actual `main@45689a0c41e85035c563ffe3fc136b3e40c057d8`, sin cambio de

@@ -1,0 +1,66 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2784",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "2bd619214192e242318a316533b3959fb6c14384",
+  "source_boundary_sha": "2bd619214192e242318a316533b3959fb6c14384",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2784. The clean main candidate was inspected, built and qualified with the existing live RF3 runner; only qualification evidence and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2784-live-rf3-soak-600-2bd-run-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2784-preflight-2bd-rf3-soak-600-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2784-build-2bd-rf3-soak-600-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2783-cleanup-reconciliation-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2784-status-tests-2bd-20261203"
+  ],
+  "execution_scope": "clean-main bounded RF3 multi-broker streaming qualification with isolated PostgreSQL, three Redpanda brokers, real Ronin API and a 600-second supervisor soak",
+  "commands": [
+    "git switch main; git rev-parse --verify 2bd619214192e242318a316533b3959fb6c14384^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_connector_checkpoint.py tests/test_streaming_contracts.py tests/test_streaming_health.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_windows.py tests/test_stream_table.py tests/test_stream_scheduler_bridge.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2784-preflight-2bd-rf3-soak-600-20261203\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2784-rf3-soak-600-2bd .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2784-live-rf3-soak-600-2bd-run-20261203 -WorkerImage ronin:qualification-d2784-rf3-soak-600-2bd -StorageBackend postgres -TestGrep streaming -MultiBroker -SupervisorSoakSeconds 600 -RequestTimeoutSeconds 240",
+    "docker image rm --force ronin:qualification-d2784-rf3-soak-600-2bd; docker ps -a; docker images --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new bounded RF3 multi-broker operation with a 600-second supervisor soak",
+    "preflight": "PASS_BOUNDED: 86 passed, 0 skipped and 0 failures in 35.35s across streaming, checkpoint, scheduler-bridge and qualification-contract paths",
+    "build": "PASS: exact worker image ronin@sha256:b8f0bcf8a2f9d5e9368616f2514b50fae3ee5d7f3b536241568f224ae70ec84d built from candidate 2bd619214192e242318a316533b3959fb6c14384",
+    "live": "PASS_BOUNDED: 11/11 filtered Playwright cases, 0 skipped, 0 case failures; supervisor soak testcase duration 608.261s with requested 600s; 757/757 API events correlated (749 OK, 8 expected WARN), 0 unexpected authorization gaps or server/network errors and 0 ERROR/CRITICAL application logs",
+    "service": "Isolated PostgreSQL plus three Redpanda brokers with real Ronin API and worker image; runner duration 786.48s and Playwright duration 735.02s",
+    "cleanup": "PASS: runner removed PostgreSQL, three brokers, volume and network; exact Ronin image was removed with exit 0; final inventory has zero containers, zero Ronin tags, zero anonymous volumes, no kind network and kind reports No kind clusters found. Pre-existing named fraud-graph-arena_fga-local-data, fakebrick-ci and Docker default networks/images were preserved",
+    "status_documents": "PASS: exact D2784 status regression passed 20/20 in 6.28s; no public gate is promoted by this bounded runtime cell"
+  },
+  "status_regression": {
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2784-status-tests-2bd-20261203",
+    "result": "20 passed, 0 failed in 6.28s",
+    "exit_code": 0,
+    "manifest_sha256": "bc141095666d81946dbf443777f94ddc92d5fe006db1273529a988244cad9586"
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "f5ae06bc2c20b71bc45a1985ecbdeec2c3dd2326f079df62269f0acb9e888e74",
+    "build/sha256-manifest.json": "e5aea61d9fbd47e8c9ee849d3ea011194056e3a2b8e8061807c01218bb66a574",
+    "live/sha256-manifest.json": "0dffc9b67fbf6c415da233ae25af7a88dd3158347ef62ee1be611d0d1d0f5ec5",
+    "cleanup-reconciliation/sha256-manifest.json": "12ed3a2d42a187d6a9178779ece7a382cc96df5fad438fa062f35046cf722634",
+    "status_regression/sha256-manifest.json": "bc141095666d81946dbf443777f94ddc92d5fe006db1273529a988244cad9586"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local RF3/Redpanda/PostgreSQL evidence, not indefinite operation, hosted provider behavior, multi-worker HA, complete P11 or release certification.",
+    "The live selection is streaming-focused and the runner explicitly reports route-wide audit false; the 25-route full product journey is not reattributed to this cell.",
+    "The three brokers and object stores are local qualification fixtures, not hosted provider certification; hosted credentials and external provider authorization remain unavailable.",
+    "No production files changed, no historical D83-D2783 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
