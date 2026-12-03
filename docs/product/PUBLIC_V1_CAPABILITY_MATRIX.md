@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2798 — PostgreSQL streaming checkpoint/table bounded (2026-12-03)
+
+- `PASS_BOUNDED` sobre `main@9691aa5a15e1d79a3e75b87aa2d8828f4682b033`: preflight `63/63`; integración PostgreSQL 16.4 `7/7` casos reales, `0` skips/fallos/deselections y cleanup PASS.
+- La evidencia cubre CAS concurrente con fencing, reapertura durable, append/replay idempotente, rollback atómico de conflictos y recuperación del procesador desde checkpoint durable; no modifica ni relaja la aserción histórica de D2718.
+- Evidence: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2798-live-postgres-stream-969-20261203-v2`; manifest `6873ed21e738ab2d3c7bf4ed84ca6b56f7c988448ad4c26699764a3f06c80081`; preflight `52ad33dfb65b7e2f9c609f80683fd18a59d8abb7599bc746d02adc45c5bbf780`.
+- Es runtime/backend local bounded, no certifica P11 completo, operación indefinida, HA productiva, hosted providers, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2797 — Diagnóstico automatizado P13 security/supply-chain (2026-12-03)
 
 - `NOT_PASS_DIAGNOSTIC` sobre `main@ddd526cdcc246f07fcbf615ee09c6f60e048100f`: preflight `153/153`, Gitleaks tree/history limpio, pip-audit test/dev limpio y Trivy imagen/filesystem `0/0`; cleanup PASS.
@@ -1814,7 +1821,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `ddd526cdcc246f07fcbf615ee09c6f60e048100f` (2026-12-03).
+**Observed source baseline:** `9691aa5a15e1d79a3e75b87aa2d8828f4682b033` (2026-12-03).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

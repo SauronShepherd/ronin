@@ -1,0 +1,59 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2798",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "9691aa5a15e1d79a3e75b87aa2d8828f4682b033",
+  "source_boundary_sha": "9691aa5a15e1d79a3e75b87aa2d8828f4682b033",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2798. The exact clean main candidate was qualified through the real PostgreSQL streaming checkpoint/table integration lane; the bounded PostgreSQL connect-timeout contract was exercised without altering the strict D2718 assertion.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2798-live-postgres-stream-969-20261203-v2",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2798-preflight-969-stream-postgres-20261203-v2",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2798-preflight-969-stream-postgres-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2798-live-postgres-stream-969-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2798-status-tests-969-stream-postgres-20261203"
+  ],
+  "execution_scope": "Current-candidate runtime/backend qualification of tests/integration/test_postgres_streaming_checkpoint_real.py against isolated PostgreSQL 16.4: checkpoint bundle CAS/reopen, stale-writer fencing, stream-table replay/idempotency, atomic conflict rollback and processor checkpoint recovery.",
+  "commands": [
+    "git switch main; git rev-parse --verify 9691aa5a15e1d79a3e75b87aa2d8828f4682b033^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_streaming_contracts.py tests/test_streaming_runtime.py tests/test_streaming_health.py tests/test_streaming_kafka.py tests/test_stream_table.py tests/test_streaming_bundle.py tests/test_stream_scheduler_bridge.py tests/test_streaming_windows.py tests/test_storage_ports.py --junitxml=<preflight>/pytest.xml",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory <live> -TestPath tests/integration/test_postgres_streaming_checkpoint_real.py",
+    "docker ps -a; docker image ls --no-trunc; docker volume ls; docker network ls; kind get clusters",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_generate_public_v1_status.py tests/test_public_capability_matrix.py tests/test_public_v1_status.py tests/test_capability_status.py tests/test_publication_contract.py tests/test_ronin_daily_progress.py --junitxml=<status>/pytest.xml",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 runtime/backend bounded operation: direct real-PostgreSQL streaming checkpoint and stream-table qualification on the exact current main candidate.",
+    "preflight": "PASS_BOUNDED: 63 passed in 52.22s, 0 failures, exit code 0.",
+    "live_postgres_streaming": "PASS_BOUNDED: 7/7 selected integration cases passed in 6.11s, 0 skips/failures/deselections; runner total 41.728s; isolated PostgreSQL 16.4 and cleanup_status=succeeded.",
+    "coverage": "The lane passed concurrent CAS fencing, durable checkpoint reopen, concurrent duplicate append idempotency, replay without duplicate rows, mixed-batch conflict rollback and processor recovery from a durable checkpoint.",
+    "cleanup": "PASS: the official runner removed its isolated PostgreSQL container; the captured global inventory has 0 containers, 0 Ronin/qualification/d2798 images, 0 anonymous volumes, 0 scoped networks and no kind clusters; the unrelated named fraud-graph-arena_fga-local-data volume and pre-existing base images were preserved.",
+    "status_documents": "PASS: final status/publication/progress regression passed 20/20 in 1.92s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2798-status-tests-969-stream-postgres-20261203-v2 and its manifest is 9b51f26b7edec62ddb75474c8a468f870c82e5208790fe546dd08e80d5ee3067."
+  },
+  "evidence_hashes": {
+    "preflight-v2/sha256-manifest.json": "52ad33dfb65b7e2f9c609f80683fd18a59d8abb7599bc746d02adc45c5bbf780",
+    "live/sha256-manifest.json": "6873ed21e738ab2d3c7bf4ed84ca6b56f7c988448ad4c26699764a3f06c80081",
+    "live/cleanup-inventory.txt": "adc0d7c0a0fa6a113a796e84fba669abfc7e04303751aae106becfa34879bdde",
+    "preflight-initial-diagnostic/sha256-manifest.json": "1241f9ac8d2a4f735f367f0d12f8b560ea6ba2092ae05eb115f965a35a9567cc",
+    "live-initial-diagnostic/sha256-manifest.json": "e65a34d1683fc7527c473352c154565daa51f6fd352f6e3acc7e3ecb771b0ff3",
+    "status-regression/sha256-manifest.json": "9b51f26b7edec62ddb75474c8a468f870c82e5208790fe546dd08e80d5ee3067"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is a focused bounded integration lane, not the complete Python/PostgreSQL suite, indefinite operation, HA production topology, hosted-provider certification or a complete P11 qualification.",
+    "The first preflight and first runner invocations are retained as unpromoted diagnostics: one had a malformed junit path and the other violated the runner's initially-empty evidence-directory contract.",
+    "D2718 remains historical NOT_PASS_DIAGNOSTIC; D2798 does not reattribute it and does not relax runAttempts <40.",
+    "D2798 does not provide hosted provider credentials, human security/legal/license/product/governance approvals or any basis for P13/release promotion. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

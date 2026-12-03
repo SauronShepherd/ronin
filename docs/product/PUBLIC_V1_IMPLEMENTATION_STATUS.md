@@ -1,5 +1,16 @@
 # Ronin Public v1 implementation status
 
+## D2798 — PostgreSQL streaming checkpoint/table bounded (2026-12-03)
+
+- Candidato exacto: `main@9691aa5a15e1d79a3e75b87aa2d8828f4682b033`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
+- Brecha P11 elegida: runtime/backend real de checkpoints CAS y tablas de streaming sobre PostgreSQL 16.4 aislado, separada de la suite no-performance y de las rutas Playwright; no hubo cambio de producción.
+- Resultado: `PASS_BOUNDED`. Preflight streaming/storage `63/63`; integración PostgreSQL `7/7` casos reales, `0` skips/fallos/deselections, pytest `6.11s`, runner `41.728s`, cleanup del runner PASS.
+- Cobertura: fencing concurrente de writer obsoleto, reapertura durable, append concurrente idempotente, replay sin duplicados, rollback atómico ante conflicto y recuperación del procesador desde checkpoint durable.
+- Evidence: preflight `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2798-preflight-969-stream-postgres-20261203-v2`; live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2798-live-postgres-stream-969-20261203-v2`.
+- SHA-256 de manifests: preflight `52ad33dfb65b7e2f9c609f80683fd18a59d8abb7599bc746d02adc45c5bbf780`; live `6873ed21e738ab2d3c7bf4ed84ca6b56f7c988448ad4c26699764a3f06c80081`.
+- Cleanup PASS: cero contenedores, imágenes Ronin/qualification/d2798 o temporales, volúmenes anónimos, redes scoped y clusters kind; el volumen nombrado ajeno se conservó.
+- Es evidencia local bounded y no cierra P11 completo ni certifica operación indefinida, HA de producción, providers hosted, P13 o release; `P11=in_progress`, `P13=blocked`, release `NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2797 — Diagnóstico automatizado P13 security/supply-chain (2026-12-03)
 
 - Candidato exacto: `main@ddd526cdcc246f07fcbf615ee09c6f60e048100f`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
@@ -3111,7 +3122,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `ddd526cdcc246f07fcbf615ee09c6f60e048100f` (2026-12-03).
+**Observed source head:** `9691aa5a15e1d79a3e75b87aa2d8828f4682b033` (2026-12-03).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
