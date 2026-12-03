@@ -1,0 +1,88 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2771",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "f1de7e61e3366bebfc4b79c9b0d1e930aeae54e2",
+  "source_boundary_sha": "f1de7e61e3366bebfc4b79c9b0d1e930aeae54e2",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2771. The clean main candidate was inspected, preflighted, built and exercised through the focused bounded RF3 local streaming lane; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2771-live-rf3-f1d-run-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2771-preflight-f1d-rf3-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2771-build-f1d-rf3-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2771-status-tests-f1d-20261203"
+  ],
+  "execution_scope": "clean-main focused bounded RF3 streaming qualification against local PostgreSQL and three-broker Redpanda replication factor 3, with an immutable Docker worker process; no route-wide audit or hosted provider",
+  "commands": [
+    "git switch main; git rev-parse --verify f1de7e61e3366bebfc4b79c9b0d1e930aeae54e2^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2771-preflight-f1d-rf3-20261203\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2771-rf3-f1d .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2771-live-rf3-f1d-run-20261203 -StorageBackend postgres -WorkerImage ronin:qualification-d2771-rf3-f1d -TestGrep streaming -MultiBroker -SupervisorSoakSeconds 60 -RequestTimeoutSeconds 240",
+    "docker image inspect ronin:qualification-d2771-rf3-f1d; docker image rm --force ronin:qualification-d2771-rf3-f1d; docker image inspect ronin:qualification-d2771-rf3-f1d",
+    "docker ps -a; docker images --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded RF3 multi-broker streaming operation, kept separate from D2758 and D2770 exact candidates",
+    "preflight": "PASS_BOUNDED: 58 streaming Kafka/runtime/Docker runner contract tests passed with 0 skips and 0 failures in 14.14s",
+    "build": "PASS_BOUNDED: Docker worker built from the exact candidate with --pull=false; immutable digest ronin@sha256:e8c0be7c1ebc70aa4f5b22aa18acf7894b02f128ea1a94b78de088ed29adfdcd",
+    "live": "PASS_BOUNDED: 11 focused Playwright streaming cases passed, 0 skips and 0 failures in 213.99s",
+    "services": "Three healthy Redpanda brokers with replication factor 3, isolated PostgreSQL and Ronin API",
+    "api_outcomes": "218/218 API events correlated with structured HTTP logs: 210 OK, 8 expected WARN validation outcomes, 0 uncorrelated events and 0 unexpected authorization/server/network errors",
+    "application_logs": "INFO=267, WARN=0, WARNING=8, ERROR=0, CRITICAL=0",
+    "worker": "The live runner started the worker process from the immutable digest and captured empty stdout/stderr; this focused streaming lane does not claim Notebook route execution",
+    "cleanup": "PASS: isolated PostgreSQL, all three Redpanda brokers, volume, network, Ronin processes and the temporary worker image were removed; scoped Docker inventories are empty and kind reports no clusters",
+    "status_documents": "PASS: exact 20-test status/publication/progress regression passed in 1.27s; daily progress, public status, capability status and diff checks pass"
+  },
+  "evidence_hashes": {
+    "preflight/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/git-diff-check.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/pytest.log": "4f1a335f131b5f857af359f5517d25905d35b0932039e1302886aee0a72c0b0a",
+    "preflight/pytest.xml": "c8ba3eb5098e662654b8a74bc86f647ad235574fa1ca772af398fcf56fcc9843",
+    "preflight/source-sha.txt": "d0a7894800660e8daf42652bf4310a7a50df11375813dde82dce5f22e7a72873",
+    "preflight/sha256-manifest.json": "fe4fd0f1797085c4e9e257db78dbd389935274b92f5d86968428fd84ec80c403",
+    "build/docker-build.log": "c24232a228c2df41f4732f415060171db6954c52c9c393616c370e7ad2db56d2",
+    "build/worker-digest.txt": "9ea2a9b746740ee858e2799bec10d11c3aeb6a3d19bfbf99d589198656247dde",
+    "build/image-inspect.json": "83b2fce7ac92ea171319acd0f3cd6a2a95d9ab6eee0976862467b0b137413c64",
+    "build/image-inspect-after-live.json": "83b2fce7ac92ea171319acd0f3cd6a2a95d9ab6eee0976862467b0b137413c64",
+    "build/image-remove.log": "3aa4a7be717071416e6a23a0eefe126914e612c3263bbb7cf3d46038f187930f",
+    "build/image-inspect-removed.log": "949b0911510aa70a9a8dcd6d1fc7b90fb422d4edfc92594703d38ea129a13462",
+    "build/sha256-manifest.json": "67748a0f82091fac22eaee82a3682c0889b7de476d28c3f2cdb3297b520b59f0",
+    "live/browser-live-artifacts/.last-run.json": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+    "live/browser-live-html/index.html": "38cef2dd2f7a12667e0a2304b92e2bdf5524a7e75da3dcbf19299dcb45ed0ee5",
+    "live/browser-live.log": "35f8161b754d3dd10df35924af5cdb565108ae5cddd6f50e919af227aa6d69e8",
+    "live/browser-live.xml": "6bbe78c69870f04c850e54c429aa6baa6866490198cdd302157ffc0d14a57a92",
+    "live/live-api-traffic.json": "be84dcc4f65719b0609db3b76206fd43f65274311af7b10b5a4b8f4429d85a59",
+    "live/live-python-freeze.txt": "ca9df274e2168bb6cdf27c448f543ca98af6f5268c7f402a34dc2508b16b66d6",
+    "live/live-server.stderr.log": "1a1eeb1ab35cb106b673cd1020e4b381534e12a3810855ebf44b3df9771ca932",
+    "live/qualification-summary.json": "bbd951bb1adff8eb1a3331439753f40043c28047f1761583e9636915bab916eb",
+    "live/runner-console.log": "3626cdf6cc55c270dec1424c505903f78f642e46390290fae11ca448f6723155",
+    "live/post-cleanup-inventory.json": "a8042541f726b4e76244b2619743330288c257dd2ffc534ec00148d1217934b3",
+    "live/sha256-manifest.json": "0e7fab5463554725d76798bac330e234d4e4e71cbccaa8edf108a84018e9c107",
+    "status/command.txt": "bf692da5cf81440c60d954efbee2ac46c0cf37c34a717ef177d74442caf792e7",
+    "status/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "status/pytest.log": "e1f7c328b27b6303d5cdbe0ba5c3e2c645a722e2794011d1ac7d6b76f7d7d5f9",
+    "status/pytest.xml": "e3c4ad900158e5c95dc3fab38b0b2e80b13d622faf8bc18d85271e099201e9d3",
+    "status/source-sha.txt": "d0a7894800660e8daf42652bf4310a7a50df11375813dde82dce5f22e7a72873",
+    "status/sha256-manifest.json": "fbc0582b8bc22e9942f0d278cba8a515ea6976b1228bd9ef37aef35787490741"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is focused local RF3 evidence with three brokers, replication factor 3 and a single worker process; it is not a route-wide audit, multi-worker HA qualification, quórum-under-multiple-failure proof or indefinite operation.",
+    "The worker image was started and captured but this filtered streaming lane does not exercise Notebook Studio; D2770 remains the separate route-wide worker evidence on its exact prior candidate.",
+    "No production files changed, no historical D83-D2770 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "Local services do not certify hosted providers, human license/security/legal/product decisions, complete P11, P13 or release GO.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

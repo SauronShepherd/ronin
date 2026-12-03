@@ -1761,7 +1761,18 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `d1d4db81812c6db48d08c9354886693441d0732a` (2026-12-03).
+**Observed source baseline:** `f1de7e61e3366bebfc4b79c9b0d1e930aeae54e2` (2026-12-03).
+
+D2771 aporta evidencia `PASS_BOUNDED` de RF3 multi-broker live con PostgreSQL,
+Redpanda de tres brokers, Ronin API y worker Docker real sobre
+`main@f1de7e61e3366bebfc4b79c9b0d1e930aeae54e2`: preflight `58/58`, live
+`11/11` PASS, `218/218` API correlacionados (`210 OK`, `8` WARN esperados),
+`0` errores inesperados, ERROR/CRITICAL=0/0 y cleanup PASS. La imagen exacta
+`ronin@sha256:e8c0be7c1ebc70aa4f5b22aa18acf7894b02f128ea1a94b78de088ed29adfdcd`
+fue eliminada. Es evidencia local bounded RF3, no certifica route-wide en este
+candidato, multi-worker HA, provider hosted, operación indefinida, P11 completo
+ni GO. P11 permanece `in_progress`, P13 `blocked` y release `NO-GO` (`1/13`
+familias, `0/10` gates). El handoff reproducible es `2026-12-03-D2771.md`.
 
 D2770 aporta evidencia `PASS_BOUNDED` de route-wide live con PostgreSQL,
 Redpanda single-broker, Ronin API, browser y worker Docker real sobre
