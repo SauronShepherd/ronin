@@ -1761,7 +1761,9 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `50b30dd827788d3b78637742d3c08e8fbc104dde` (2026-12-02).
+**Observed source baseline:** `8d988adc49969326ee510402ba810f66e5af1cd9` (2026-12-03).
+
+D2758 añade evidencia PASS_BOUNDED sobre main@8d988adc49969326ee510402ba810f66e5af1cd9, sin cambio de producción: preflight streaming/runtime/Docker 58/58, live RF3 multi-broker 11/11 casos, tres brokers saludables con replication factor 3, 217/217 eventos API correlacionados (209 OK, 8 WARN esperados), ERROR/CRITICAL=0, imagen ronin@sha256:7945b7c14f511fd21ffe23020c997f597c24c1f418c7de426654b5d5f3cc22bb y cleanup PASS. Es evidencia local bounded RF3, no multi-failure quorum, multi-worker HA, operación indefinida, provider hosted, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-02-D2758.md.
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks pasaron `48/48`
