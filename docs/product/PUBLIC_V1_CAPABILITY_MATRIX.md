@@ -1761,7 +1761,9 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `e3d6cb07de88b292951b621c1c3df76ef23304d0` (2026-12-03).
+**Observed source baseline:** `a1b64b2568507ed2ae8e395e5eedca33b3d1b566` (2026-12-03).
+
+D2769 añade evidencia PASS_BOUNDED sobre main@a1b64b2568507ed2ae8e395e5eedca33b3d1b566, sin cambio de producción: preflight streaming/Kafka/runtime/Docker 58/58, bundle live 11/12 PASS con 1 skip explícito multi-broker single-broker, 225/225 API correlacionados (214 OK, 8 WARN esperados y 3 HTTP 503 recovery ERROR esperados), 0 fallos inesperados y cleanup PASS. Es evidencia local bounded single-broker filtrada, sin worker ni route-wide audit; no certifica multi-broker, operación indefinida, HA, hosted provider, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-03-D2769.md.
 
 D2768 añade evidencia PASS_BOUNDED sobre main@e3d6cb07de88b292951b621c1c3df76ef23304d0, sin cambio de producción: preflight streaming/Kafka/runtime/Docker 58/58, live byte-boundary 1/1, 13/13 API correlacionados (11 OK, 2 WARN esperados), límites positivos 1 y 8 con lag cero, límite 9 rechazado dos veces como HTTP 422 `stream_input_rejected` sin avance de lag, ERROR/CRITICAL=0/0 y cleanup PASS. Es evidencia local bounded single-broker filtrada, sin worker ni route-wide audit; no certifica operación indefinida, HA, hosted provider, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-03-D2768.md.
 

@@ -1,0 +1,69 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2769",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "a1b64b2568507ed2ae8e395e5eedca33b3d1b566",
+  "source_boundary_sha": "a1b64b2568507ed2ae8e395e5eedca33b3d1b566",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2769. The clean main candidate was inspected, preflighted and exercised through the complete bounded local streaming test bundle; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2769-live-streaming-bundle-a1b-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2769-preflight-a1b-streaming-bundle-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2769-status-tests-a1b-20261203"
+  ],
+  "execution_scope": "clean-main bounded focused streaming bundle against local single-broker Redpanda/PostgreSQL with no worker image",
+  "commands": [
+    "git switch main; git rev-parse --verify a1b64b2568507ed2ae8e395e5eedca33b3d1b566^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2769-preflight-a1b-streaming-bundle-20261203\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2769-live-streaming-bundle-a1b-20261203 -StorageBackend postgres -TestGrep streaming -RequestTimeoutSeconds 240",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded streaming operation bundle covering health, empty partitions, single-broker restart, backlog, supervised drain, cap/resume, sustained backpressure, Parquet replay, supervisor soak, event workflow and byte boundaries",
+    "preflight": "PASS_BOUNDED: 58 streaming Kafka/runtime/Docker runner contract tests passed with 0 skips and 0 failures in 54.65s",
+    "live": "PASS_BOUNDED: 12 filtered Playwright cases executed; 11 passed, 1 explicit multi-broker skip, 0 failures; 225/225 API events correlated",
+    "api_outcomes": "214 OK, 8 expected WARN (invalid_request/stream_input_rejected), 3 expected HTTP 503 ERROR streaming_unavailable outcomes from the broker-restart scenario, 0 unexpected authorization/server/network errors",
+    "application_logs": "INFO=271, WARN=0, WARNING=8, ERROR=3 expected recovery records, CRITICAL=0",
+    "cleanup": "PASS: isolated Redpanda, PostgreSQL, volume and network were removed by the runner; scoped Docker inventories are empty and no kind clusters remain",
+    "status_documents": "PASS: D2769 documentation and the required 20-test status regression passed; hashes are recorded below"
+  },
+  "evidence_hashes": {
+    "preflight/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/git-diff-check.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/pytest.log": "658bb3e990f5952afa420f9549755dc19ce68a0fe65171f0544f40c904d1798e",
+    "preflight/pytest.xml": "2f6c259cf4420fce11692b7509b9f22c3570ae1637e04a6aff1dbddd7e75a2f9",
+    "preflight/source-sha.txt": "b4fa1852331eb5537d80b8717482a4864f767a57453d8dac317fab8cc6f57c94",
+    "live/browser-live-artifacts/.last-run.json": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+    "live/browser-live-html/index.html": "17e8c6d0090aa4182836384d9f1ea03ac34b754933609b6ef5f36814e2cdc7ec",
+    "live/browser-live.log": "286a88a72b8a5b22bb5ba5e3047adc7a6ac73a586d8a7c5359bb43477508a673",
+    "live/browser-live.xml": "e090a6cfd257016808e8675d2b9a97be879d4e5ab6a7b5ecd1d3abf04929d4fd",
+    "live/live-api-traffic.json": "0868ff7d2ae9160aa2bc3a921e5042d025aab394e1d39c48d0c68cab055095ca",
+    "live/live-python-freeze.txt": "504aafecc1ad859c0eca6208e06d249870ed5d561eb282c7683e416b6b9e4614",
+    "live/live-server.stderr.log": "85e24e424502a97a55c43c49a78af044da730f034beef87cfb211bc87447ed7b",
+    "live/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/qualification-summary.json": "5aed24e8e79937fa9da7d645335442736f837018c2449321e2c46d7006bc8eeb",
+    "live/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
+    "status/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status/pytest.log": "bcc6021abaaebcfd16cde4d2186d25c6fee98c0a89da8c1bc5574b92ed819be9",
+    "status/pytest.xml": "04664b83e64a7802af04e7aced3f87c9700f81a85897e0c7d30299cc4913b459",
+    "status/source-sha.txt": "b4fa1852331eb5537d80b8717482a4864f767a57453d8dac317fab8cc6f57c94"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local single-broker Redpanda/PostgreSQL evidence with no worker image and no route-wide audit. It does not prove indefinite operation, HA, hosted provider behavior, external provider certification or complete P11.",
+    "The one skipped test is the explicit multi-broker failover case, which requires the three-broker diagnostic; the three expected HTTP 503 ERROR records are retained as broker-restart recovery evidence, not hidden or relabeled as OK.",
+    "No production files changed, no historical D83-D2768 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
