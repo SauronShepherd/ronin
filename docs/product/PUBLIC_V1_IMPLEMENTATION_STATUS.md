@@ -1,5 +1,16 @@
 # Ronin Public v1 implementation status
 
+## D2795 — Provider/object-store local Floci/Azurite sobre main (2026-12-03)
+
+- Candidato exacto: `main@e4bf496c28eaf7cf4a2437e90af3040f2c67bb9c`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
+- Brecha P11 elegida: provider/object-store reproducible para los adaptadores S3 JSON y Azure Blob JSONL, con Floci y Azurite locales digest-bound; no hay credenciales hosted y la arquitectura mantiene los providers cloud fuera de Ronin OSS.
+- Resultado: `PASS_BOUNDED`. Preflight contractual/runtime `97/97`; Docker filtrado `2/2` casos reales, `25` deselected, `0` skips/fallos. S3 pasó pérdida de respuesta tras PUT, retry con la misma idempotency key, digest/readback, discovery y paginación; Azure pasó discovery, lectura JSONL, checkpoint snapshot y replay vacío.
+- Imagen exacta: `ronin@sha256:564e2dd65964a9553f8a9bcd00d6df060780fa8f0e5a70f6d6dddc54a60023d8`.
+- Evidence: preflight `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2795-preflight-e4b-provider-20261203`; live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2795-live-provider-e4b-20261203`.
+- SHA-256 de manifests: preflight `530cd926155e6f034a5e4f4896f96af1238e316abdcdbf436d440ac238ddd646`; live `225c6292c27da4a5ebcf190237bc7dc92570167f437385c0cc0e93c361ea0192`.
+- Cleanup PASS: Floci, Azurite, sus volúmenes/redes y la imagen temporal fueron retirados; inventario posterior sin contenedores, imágenes Ronin/qualification, volúmenes anónimos, proyectos compose ni clusters/red kind.
+- Es evidencia de providers locales emulados, no certificación hosted ni cierre automático de P11/P13 o release; `P11=in_progress`, `P13=blocked`, release `NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2794 — Suite completa Python/PostgreSQL del candidato publicado (2026-12-03)
 
 - Candidato exacto: `main@a04fe455c5755ecb41071ec329f8e82ebc0fa651`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
@@ -3078,7 +3089,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `a04fe455c5755ecb41071ec329f8e82ebc0fa651` (2026-12-03).
+**Observed source head:** `e4bf496c28eaf7cf4a2437e90af3040f2c67bb9c` (2026-12-03).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

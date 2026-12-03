@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2795 — Provider/object-store local Floci/Azurite sobre main (2026-12-03)
+
+- `PASS_BOUNDED` sobre `main@e4bf496c28eaf7cf4a2437e90af3040f2c67bb9c`: preflight `97/97`; Docker provider lane `2/2` casos reales, `25` deselected, `0` skips/fallos, con S3 JSON contra Floci y Azure Blob JSONL contra Azurite.
+- La evidencia cubre retry/readback/discovery S3 y discovery/checkpoint/replay Azure; imagen `ronin@sha256:564e2dd65964a9553f8a9bcd00d6df060780fa8f0e5a70f6d6dddc54a60023d8` y cleanup PASS. Manifests: `530cd926155e6f034a5e4f4896f96af1238e316abdcdbf436d440ac238ddd646`, `225c6292c27da4a5ebcf190237bc7dc92570167f437385c0cc0e93c361ea0192`.
+- Es evidencia local emulada y no hosted-provider certification, P11 completo, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2794 — Suite completa Python/PostgreSQL del candidato publicado (2026-12-03)
 
 - `PASS_BOUNDED` sobre `main@a04fe455c5755ecb41071ec329f8e82ebc0fa651`: suite no-performance completa con PostgreSQL 16.4 aislado, `4774/4805` casos PASS, `31` skips explícitos, `0` fallos y `13` warnings; `test_exit_code=0` y cleanup PASS.
@@ -1795,7 +1801,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `a04fe455c5755ecb41071ec329f8e82ebc0fa651` (2026-12-03).
+**Observed source baseline:** `e4bf496c28eaf7cf4a2437e90af3040f2c67bb9c` (2026-12-03).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

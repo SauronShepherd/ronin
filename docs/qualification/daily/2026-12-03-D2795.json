@@ -1,0 +1,54 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2795",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "e4bf496c28eaf7cf4a2437e90af3040f2c67bb9c",
+  "source_boundary_sha": "e4bf496c28eaf7cf4a2437e90af3040f2c67bb9c",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2795. The current clean main candidate was exercised against local Floci and Azurite provider emulators only; no hosted provider credentials or claim were used.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2795-live-provider-e4b-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2795-preflight-e4b-provider-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2795-status-tests-e4b-20261203"
+  ],
+  "execution_scope": "clean-main provider/object-store qualification for S3 JSON against local Floci and Azure Blob JSONL against local Azurite, with digest-bound Docker image and explicit cleanup",
+  "commands": [
+    "git switch main; git rev-parse --verify e4bf496c28eaf7cf4a2437e90af3040f2c67bb9c^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_docker_qualification_contract.py tests/test_s3_json_connector.py tests/test_azure_blob_json_connector.py tests/test_s3_artifacts.py tests/test_artifact_qualification.py tests/test_cloud_studio_floci_qualification.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2795-preflight-e4b-provider-20261203\\pytest.xml",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2795-live-provider-e4b-20261203 -ImageTag ronin:qualification-d2795-provider-e4b -TestFilter \"s3_json_connector_real or azure_blob_connector_real\"",
+    "docker ps -a; docker image ls --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new provider/object-store lane for local S3-compatible and Azure-compatible services",
+    "preflight": "PASS_BOUNDED: 97 passed, 0 skipped and 0 failures in 1.25s",
+    "live_runtime": "PASS_BOUNDED: 2/2 selected real Docker integration cases passed, 25 deselected, 0 skipped and 0 failed in 5.15s",
+    "s3": "PASS_BOUNDED: lost-response-after-PUT retry, stable idempotency-key metadata, deterministic digest/readback, discovery and paginated discovery against local Floci",
+    "azure": "PASS_BOUNDED: JSONL discovery, field/read round-trip, snapshot checkpoint and empty replay against local Azurite",
+    "worker_image_digest": "ronin@sha256:564e2dd65964a9553f8a9bcd00d6df060780fa8f0e5a70f6d6dddc54a60023d8",
+    "cleanup": "PASS: Docker runner removed Floci, Azurite, their compose volumes/networks and the exact worker image; final inventory has no Ronin temporary resources or kind clusters",
+    "status_documents": "PASS: final status/publication/progress regression passed 20/20 in 0.93s with exit code 0"
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "530cd926155e6f034a5e4f4896f96af1238e316abdcdbf436d440ac238ddd646",
+    "live/sha256-manifest.json": "225c6292c27da4a5ebcf190237bc7dc92570167f437385c0cc0e93c361ea0192",
+    "status-regression/sha256-manifest.json": "b3664a1b793c794501a719281458035b86e34092fe0f9789ce52dcbe079b9fe8"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "Floci and Azurite are local emulators; this receipt is not evidence for AWS, Azure or another hosted provider and does not infer unavailable hosted credentials or approvals.",
+    "This is bounded provider/object-store evidence, not complete P11, indefinite operation, production HA, P13 or release certification.",
+    "No production runtime files changed; D2718, D2785, D2786, D2794 and all earlier receipts remain bound to their exact candidates, P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
