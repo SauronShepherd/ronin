@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2797 — Diagnóstico automatizado P13 security/supply-chain (2026-12-03)
+
+- `NOT_PASS_DIAGNOSTIC` sobre `main@ddd526cdcc246f07fcbf615ee09c6f60e048100f`: preflight `153/153`, Gitleaks tree/history limpio, pip-audit test/dev limpio y Trivy imagen/filesystem `0/0`; cleanup PASS.
+- El inventario de Python 3.13 se generó tras instalar el lock exacto, pero la política de licencias falla cerradamente por `23` decisiones humanas ausentes. No se convierte en PASS ni en aprobación P13.
+- Evidence: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2797-p13-security-ddd-20261203`; manifest `b10d4daa32f5561be62c0bd25b03e06234f27c7eeba5bb331dcdb25e33ad361f`.
+- No cubre hosted providers, Docker Scout, canal privado de security ni aprobaciones humanas. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2796 — Matriz provider/runtime Trino, OTLP y Spark Connect (2026-12-03)
 
 - `PASS_BOUNDED` sobre `main@68618b2318c83228d369a3a2acc7cadc3ae9998f`: preflight `21/21`; Trino `4/4`, OTLP `1/1` y Spark Connect `1/1` con servicios locales digest-pinned y `0` skips/fallos en lo seleccionado; Spark conserva `2` filtrados explícitos.
@@ -1807,7 +1814,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `68618b2318c83228d369a3a2acc7cadc3ae9998f` (2026-12-03).
+**Observed source baseline:** `ddd526cdcc246f07fcbf615ee09c6f60e048100f` (2026-12-03).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

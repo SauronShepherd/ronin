@@ -1,0 +1,67 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2797",
+  "date": "2026-12-03",
+  "status": "NOT_PASS_DIAGNOSTIC",
+  "candidate_sha": "ddd526cdcc246f07fcbf615ee09c6f60e048100f",
+  "source_boundary_sha": "ddd526cdcc246f07fcbf615ee09c6f60e048100f",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2797. The exact clean main candidate was subjected to current automated security and supply-chain checks only; no hosted provider, private security channel or human approval was inferred.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2797-p13-security-ddd-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2797-preflight-ddd-p13-v2-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2797-preflight-ddd-p13-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2797-status-tests-ddd-20261203"
+  ],
+  "execution_scope": "current-candidate automated P13 security and supply-chain qualification on clean main: 153 contractual supply-chain tests, Gitleaks working tree/history, hash-locked pip-audit test/dev locks, exact Python 3.13 lock installation and fail-closed license policy review, plus digest-pinned Trivy image/filesystem scans",
+  "commands": [
+    "git switch main; git rev-parse --verify ddd526cdcc246f07fcbf615ee09c6f60e048100f^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_license_qualification.py tests/test_license_policy_profile.py tests/test_sbom_provenance.py tests/test_supply_chain_evidence.py tests/test_container_sbom.py tests/test_release_supply_chain_generators.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2797-preflight-ddd-p13-v2-20261203\\preflight-v2-pytest.xml",
+    "gitleaks detect --source . --no-git --redact --report-format json --report-path gitleaks-working-tree.json",
+    "gitleaks detect --source . --log-opts=--all --redact --report-format json --report-path gitleaks-history.json",
+    "pip-audit -r requirements-test.lock --require-hashes --strict --disable-pip --format json --output pip-audit-test.json",
+    "pip-audit -r requirements-dev.lock --require-hashes --strict --disable-pip --format json --output pip-audit-dev.json",
+    "Python 3.13 venv -m pip install --require-hashes -r requirements-dev.lock",
+    "Python 3.13 venv -m tools.license_qualification --lock requirements-dev.lock --write-inventory generated-inventory-py313-venv.json",
+    "Python 3.13 venv -m tools.license_qualification --lock requirements-dev.lock --inventory generated-inventory-py313-venv.json",
+    "docker pull aquasec/trivy:0.76.1",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2797-security-ddd .",
+    "docker run --rm --mount type=bind,source=<evidence>,target=/e --mount type=bind,source=<repo>,target=/workspace,readonly aquasec/trivy:0.76.1 image --input /e/ronin-image.tar --scanners vuln,secret --format json --output /e/trivy-image.json",
+    "docker run --rm --mount type=bind,source=<evidence>,target=/e --mount type=bind,source=<repo>,target=/workspace,readonly aquasec/trivy:0.76.1 fs --scanners vuln,secret --skip-version-check --skip-files **/*.pyc --skip-dirs /workspace/.git --skip-dirs /workspace/.tmp --timeout 10m --format json --output /e/trivy-filesystem.json /workspace",
+    "docker image rm --force ronin:qualification-d2797-security-ddd; docker image rm --force aquasec/trivy:0.76.1",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "current-candidate automated P13 security/supply-chain qualification, without changing production or inventing human/security/legal approval",
+    "preflight": "PASS_BOUNDED: 153 passed in 16.31s, 0 failures, exit code 0; the first attempt with an explicitly duplicated pytest_asyncio plugin is retained separately as an unpromoted diagnostic",
+    "gitleaks": "PASS_BOUNDED: working-tree and all-history scans exit 0 with empty JSON findings; working-tree log records only the known permission warning for generated .tmp/pytest content",
+    "pip_audit": "PASS_BOUNDED: requirements-test.lock and requirements-dev.lock both passed --require-hashes --strict with 0 known vulnerabilities",
+    "license": "NOT_PASS_DIAGNOSTIC: a fresh Python 3.13 venv installed the exact requirements-dev.lock with hashes and generated an inventory, but fail-closed policy review reports 23 missing human review decisions; the system Python 3.13 attempt remains a separate duplicate-distribution/marker diagnostic",
+    "trivy": "PASS_BOUNDED automated scan: image digest sha256:bff7c0fb5ae94b1096f8e2f301e1dc449452dcafe667f10908bbff9ec9e8afbc and filesystem scan both exit 0 with 0 vulnerabilities and 0 secrets; Trivy runner digest sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c",
+    "cleanup": "PASS: exact Python 3.13 venv, Ronin qualification image tag and Trivy image tag were removed; post-scan inventory has 0 containers, 0 qualification/temporary images, 0 anonymous volumes, 0 scoped networks and no kind clusters; unrelated named fraud-graph-arena_fga-local-data was preserved",
+    "status_documents": "PASS: final status/publication/progress regression passed 20/20 in 5.56s with exit code 0"
+  },
+  "evidence_hashes": {
+    "preflight-v2/sha256-manifest.json": "6f877fad999d10a7d82ab4b05f4d059884030837166c1e7eb6321579a8231adc",
+    "security/sha256-manifest.json": "b10d4daa32f5561be62c0bd25b03e06234f27c7eeba5bb331dcdb25e33ad361f",
+    "preflight-initial-diagnostic/sha256-manifest.json": "8107289aaacf6be09131c759be2bc4a2b83dc2c02c1c015bf0799547abcda34f",
+    "status-regression/sha256-manifest.json": "bf5b01774694a7e8a5f4e949a8538656866803310ad7494fe9ea8fcdf5528d98"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "The automated controls do not replace the 23 missing human license-policy decisions, human security/legal/product/governance approvals, Docker Scout or private security-channel review.",
+    "Hosted provider credentials, hosted object-store certification, private network/security policy, SLA/HA and manual visual/governance evidence remain unavailable; no hosted claim is made.",
+    "The working-tree Gitleaks run reports a permission warning for generated .tmp/pytest content; the scan still exits 0 with no findings, and the filesystem Trivy scope explicitly excludes .git, .tmp and generated pyc files.",
+    "D2797 is NOT_PASS_DIAGNOSTIC for P13 and does not promote P13, P11 or release. P11 remains in_progress, P13 remains blocked and release remains NO-GO; all D83-D2796 and D2718 receipts remain bound to their historical candidates."
+  ]
+}

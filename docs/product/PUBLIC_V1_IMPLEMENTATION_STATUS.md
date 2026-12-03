@@ -1,5 +1,16 @@
 # Ronin Public v1 implementation status
 
+## D2797 — Diagnóstico automatizado P13 security/supply-chain (2026-12-03)
+
+- Candidato exacto: `main@ddd526cdcc246f07fcbf615ee09c6f60e048100f`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
+- Brecha elegida: controles automatizados actuales de seguridad/supply chain sobre el candidato limpio, sin cambio de producción ni inferencia de aprobación humana, legal, security o governance.
+- Resultado: `NOT_PASS_DIAGNOSTIC`. Preflight contractual `153/153`; Gitleaks tree/history sin findings; pip-audit test/dev sin vulnerabilidades conocidas; Trivy imagen/filesystem `0` vulnerabilidades y `0` secretos.
+- Licencias: un venv Python 3.13 instaló el lock exacto con hashes y generó inventario, pero la política fail-closed requiere `23` decisiones humanas ausentes. La tentativa global 3.13 por distribuciones duplicadas/markers queda como diagnóstico no promovido.
+- Evidence: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2797-p13-security-ddd-20261203`; preflight válido `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2797-preflight-ddd-p13-v2-20261203`.
+- SHA-256 de manifests: security `b10d4daa32f5561be62c0bd25b03e06234f27c7eeba5bb331dcdb25e33ad361f`; preflight `6f877fad999d10a7d82ab4b05f4d059884030837166c1e7eb6321579a8231adc`.
+- Cleanup PASS: venv, tags de imagen Ronin/Trivy y recursos runtime temporales retirados; inventario posterior sin contenedores, imágenes qualification/temporales, volúmenes anónimos, redes scoped ni clusters kind.
+- El diagnóstico no desbloquea P13 ni release y no reatribuye evidencia histórica; `P11=in_progress`, `P13=blocked`, release `NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2796 — Matriz provider/runtime Trino, OTLP y Spark Connect (2026-12-03)
 
 - Candidato exacto: `main@68618b2318c83228d369a3a2acc7cadc3ae9998f`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
@@ -3100,7 +3111,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `68618b2318c83228d369a3a2acc7cadc3ae9998f` (2026-12-03).
+**Observed source head:** `ddd526cdcc246f07fcbf615ee09c6f60e048100f` (2026-12-03).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
