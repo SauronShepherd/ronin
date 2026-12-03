@@ -1761,7 +1761,9 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `a85f1a146f671b533debc9710e5e529d3a7d63ce` (2026-12-03).
+**Observed source baseline:** `d1356fc8beda262db093186d804e844326148893` (2026-12-03).
+
+D2760 añade evidencia PASS_BOUNDED sobre main@d1356fc8beda262db093186d804e844326148893, sin cambio de producción: preflight OTLP/exporter 8/8, collector real OTLP/HTTP digest-pinned en loopback, prueba de trazas/métricas/logs 1/1, 0 skips/fallos, imagen y contenedor eliminados y cleanup PASS. Es evidencia local bounded observability/provider, no collector hosted/cloud, retención, SLA, operación indefinida, multi-worker HA, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-03-D2760.md.
 
 D2759 añade evidencia PASS_BOUNDED sobre main@a85f1a146f671b533debc9710e5e529d3a7d63ce, sin cambio de producción: preflight Trino/query-engine 8/8, servicio real Trino 484 con imagen digest-pinned en loopback, 4/4 casos reales, 0 skips/fallos, evidencia de byte budget, QueryFlux terminal y reclaim de worker SIGKILL sin duplicado; contenedor e imagen fueron eliminados y cleanup PASS. Es evidencia local bounded provider/runtime, no Trino hosted/cloud, SLA, operación indefinida, multi-worker HA, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-03-D2759.md.
 

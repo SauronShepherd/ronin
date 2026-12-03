@@ -1,0 +1,70 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2760",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "d1356fc8beda262db093186d804e844326148893",
+  "source_boundary_sha": "d1356fc8beda262db093186d804e844326148893",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2760. The clean main candidate was preflighted and qualified against a loopback-only digest-pinned OpenTelemetry Collector Contrib service; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2760-otlp-d135-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2760-preflight-d135-otlp-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2760-status-tests-d135-20261203"
+  ],
+  "execution_scope": "clean-main bounded local OTLP/HTTP collector qualification with digest-pinned OpenTelemetry Collector Contrib and real traces, metrics and logs export",
+  "commands": [
+    "git switch main; git rev-parse --verify d1356fc8beda262db093186d804e844326148893^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_otlp_qualification_contract.py tests/test_otlp_exporter.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2760-preflight-d135-otlp-20261203\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_otlp_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2760-otlp-d135-20261203",
+    "docker image inspect otel/opentelemetry-collector-contrib@sha256:45392d534c1edcc809c2d112394029246bc679d2ae5ea7081414a1fc74f2c621; docker image rm --force otel/opentelemetry-collector-contrib@sha256:45392d534c1edcc809c2d112394029246bc679d2ae5ea7081414a1fc74f2c621; inspect post-live-cleanup.json and scoped Docker/kind inventories",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded OTLP collector/provider operation after D2756 retained OTLP as an explicit skip",
+    "preflight": "PASS_BOUNDED: OTLP qualification contracts/exporter tests passed 8/8 with 0 skips and 0 failures in 3.67s",
+    "live": "PASS_BOUNDED: real OTLP/HTTP collector acceptance passed 1/1 selected test, 0 skips/failures; pytest 2.58s, collector startup 0.037s and total runner elapsed 27.618s",
+    "coverage": "Digest-pinned loopback OpenTelemetry Collector Contrib accepted traces, metrics and logs through the real OTLP/HTTP path",
+    "provider_image": "otel/opentelemetry-collector-contrib@sha256:45392d534c1edcc809c2d112394029246bc679d2ae5ea7081414a1fc74f2c621",
+    "cleanup": "PASS: runner removed the collector container; the exact newly pulled collector image was removed with exit 0; post-live-cleanup.json shows empty containers, Ronin qualification images, collector images, volumes, networks and kind clusters",
+    "status_documents": "PASS: exact public status/capability/daily-progress/publication contract regression passed 20/20 with 0 failures after the D2760 documentation update"
+  },
+  "evidence_hashes": {
+    "preflight/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/git-diff-check.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/git-diff-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preflight/pytest.log": "61b4d470fdd42b1654ac807742369ce8830ac158f81555afd87a92d20997dca6",
+    "preflight/pytest.xml": "9821e44eb5b6f39d537df110edaa3a823b3e30ecf7981a9e22ec6bb0cf7ec44e",
+    "preflight/source-sha.txt": "d7351337e5f6a1c45cda41b5ceae9392425ef796506fd9eb8c8deb0de6cffe6d",
+    "run/collector-config.yaml": "70fadb1729b17ce44d54a68864049b4b8a922d8656f29eea66373b19343aa811",
+    "run/collector-container.log": "e854d904fb584285a6d2f7a366a386136b6ae5075fccabedb01f8864cf565108",
+    "run/image-remove.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "run/image-remove.log": "89f917944b138c6c97295944257282e913247bf88b20a3276e534625133592ec",
+    "run/otlp-junit.xml": "62ef07872c8eae667b53b9105299be5589d2627b4a1337e69d96d6791882e55b",
+    "run/post-live-cleanup.json": "3fa6157b56ea7bdf84afdccfe392a8817b671b3a2734f3e9711ee35740097d3b",
+    "run/pytest-timings.json": "cea52e3df64c1eb1e69be36dfcd3b446f0d0eaf14776d2bb0133292be0a531c2",
+    "run/qualification.json": "af3c6107f219a4aea370e158c2629c5276c64aa154ea02ebce763eebdd42ed92",
+    "run/qualification.log": "b58160b28f58371846a47449bcffd20b9689e781e53fd04f2684086a412493bc",
+    "status/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "status/pytest.log": "f1f0cc1d2eb506e0c14f1b4bc6fd8c189ac972391f537cf89ceb847f4690f920",
+    "status/pytest.xml": "5dabeb60808e96936757f9cc416cb79446732e052cfc83af6d564126679c3fc7",
+    "status/source-sha.txt": "d7351337e5f6a1c45cda41b5ceae9392425ef796506fd9eb8c8deb0de6cffe6d"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local loopback OTLP/HTTP evidence. It does not certify a hosted collector, credentials, network policy, retention, SLA, indefinite operation, multi-worker HA or complete P11.",
+    "The selected case exercises traces, metrics and logs acceptance through the exact collector; it does not qualify every collector exporter, protocol or external observability provider.",
+    "No production files changed, no historical D83-D2759 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

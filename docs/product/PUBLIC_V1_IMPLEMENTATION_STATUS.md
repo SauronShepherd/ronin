@@ -3023,7 +3023,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `a85f1a146f671b533debc9710e5e529d3a7d63ce` (2026-12-03).
+**Observed source head:** `d1356fc8beda262db093186d804e844326148893` (2026-12-03).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
@@ -3347,6 +3347,8 @@ D2743, D2742, D2741, D2740, D2739, D2738, D2737, D2736, D2735, D2734, D2733,
 D2732, D2731, D2730 y D2729 conservan sus candidatos y clasificaciones exactas.
 P11 continúa `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
 `0/10` gates). El handoff reproducible es `2026-12-02-D2747.md`.
+
+D2760 añade evidencia PASS_BOUNDED de provider/observability OTLP local sobre main@d1356fc8beda262db093186d804e844326148893, sin cambio de producción. El preflight de contratos/exporter pasó 8/8 en 3.67s. La imagen digest-pinned otel/opentelemetry-collector-contrib@sha256:45392d534c1edcc809c2d112394029246bc679d2ae5ea7081414a1fc74f2c621 arrancó un collector OTLP/HTTP en loopback y la prueba real de trazas, métricas y logs pasó 1/1 sin skips/fallos. El contenedor y la imagen recién descargada fueron eliminados y cleanup PASS. Es evidencia local bounded loopback-only, no collector hosted/cloud, retención, SLA, operación indefinida, multi-worker HA, P11 completo ni GO. La evidencia y hashes están en 2026-12-03-D2760.json y el handoff reproducible es docs/qualification/handoffs/2026-12-03-D2760.md. P11 continúa in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates).
 
 D2759 añade evidencia PASS_BOUNDED de provider/runtime Trino local sobre main@a85f1a146f671b533debc9710e5e529d3a7d63ce, sin cambio de producción. El preflight de contratos Trino/query-engine pasó 8/8 en 5.28s. La imagen digest-pinned trinodb/trino@sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f arrancó Trino 484 en loopback y la suite real pasó 4/4 casos, 0 skips/fallos: bindings escalares, byte budget exacto y rechazo one-byte-less, evidencia terminal de QueryFlux y reclaim de worker SIGKILL sin duplicado. El contenedor y la imagen recién descargada fueron eliminados y cleanup PASS. Es evidencia local bounded loopback-only, no provider hosted/cloud, SLA, operación indefinida, multi-worker HA, P11 completo ni GO. La evidencia y hashes están en 2026-12-03-D2759.json y el handoff reproducible es docs/qualification/handoffs/2026-12-03-D2759.md. P11 continúa in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates).
 
