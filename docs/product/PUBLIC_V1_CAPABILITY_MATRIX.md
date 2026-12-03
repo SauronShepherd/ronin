@@ -1,5 +1,19 @@
 # Ronin Public v1 capability matrix
 
+## D2793 — RF3 streaming multi-broker del candidato route-wide (2026-12-03)
+
+- `PASS_BOUNDED` sobre `main@dd797dcef6a96a050d47118fefc189691c5924b0`: preflight `87/87`, RF3 `11/11`, `1951/1951` eventos correlacionados y strict two-partition `runAttempts <40` PASS sin cambios; imagen `ronin@sha256:8ca31462bb0c443f6a92a9780ce12c44f039140799e96e2784260317d162eb43`.
+- Failover multi-broker, replay/reset, backpressure, Parquet, supervisor soak, event workflow y byte boundaries pasaron; cleanup PASS.
+- Evidencia live: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2793-live-rf3-dd7-run-20261203`.
+- Es la selección RF3 bounded complementaria a D2792, no certifica operación indefinida, HA de producción, hosted provider, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
+## D2792 — Live route-wide con PostgreSQL y worker Docker (2026-12-03)
+
+- `PASS_BOUNDED` sobre `main@dd797dcef6a96a050d47118fefc189691c5924b0`: preflight `58/58`, route-wide `43/44` PASS con `1` skip RF3 explícito, `466/466` eventos correlacionados y `25` rutas auditadas (`24` API-backed, `1` UI-only); imagen `ronin@sha256:1ab1f3973ac63ba007423fddc0e89aaadbf3079fe6829823c563373c4d3f946d`.
+- El skip RF3 se conserva como skip, y D2793 lo cubre por separado sobre el mismo candidato; cleanup PASS.
+- Evidencia live: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2792-live-route-dd7-run-20261203`.
+- Es evidencia route-wide bounded, no cierre automático de P11 ni certificación de HA/hosted provider, P13 o release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2791 — RF3 streaming multi-broker sobre el candidato actual (2026-12-03)
 
 - `PASS_BOUNDED` sobre `main@8b5f223891a1f3cba62ef8aac567173203470fec`: preflight `87/87`, HTTP `61/61`, imagen digest-bound `ronin@sha256:5486512fc3a05f1178b7a272a84473f4e3a2cd96851f3cd376e26e97df330e6e`, RF3 Playwright `11/11` y `1949/1949` eventos API correlacionados.
@@ -1775,7 +1789,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `8b5f223891a1f3cba62ef8aac567173203470fec` (2026-12-03).
+**Observed source baseline:** `dd797dcef6a96a050d47118fefc189691c5924b0` (2026-12-03).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

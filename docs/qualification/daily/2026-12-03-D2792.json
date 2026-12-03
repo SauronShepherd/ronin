@@ -1,0 +1,58 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2792",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "dd797dcef6a96a050d47118fefc189691c5924b0",
+  "source_boundary_sha": "dd797dcef6a96a050d47118fefc189691c5924b0",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2792. The current clean main candidate was exercised with a real PostgreSQL, single-broker Redpanda and Docker worker route-wide operation.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2792-live-route-dd7-run-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2792-preflight-dd7-route-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2792-build-dd7-route-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2793-live-rf3-dd7-run-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2793-status-tests-dd7-20261203-r3"
+  ],
+  "execution_scope": "clean-main bounded route-wide live operation over 25 active routes, 24 API-backed and 1 UI-only, with PostgreSQL, single-broker Redpanda, Ronin API and a digest-bound Docker worker",
+  "commands": [
+    "git switch main; git rev-parse --verify dd797dcef6a96a050d47118fefc189691c5924b0^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2792-preflight-dd7-route-20261203\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2792-route-dd7 .",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2792-live-route-dd7-run-20261203 -StorageBackend postgres -WorkerImage ronin:qualification-d2792-route-dd7 -RequestTimeoutSeconds 240",
+    "docker image rm --force ronin:qualification-d2792-route-dd7; docker ps -a; docker image ls --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "current-candidate bounded route-wide live operation as broader P11 evidence",
+    "preflight": "PASS_BOUNDED: 58 passed, 0 skipped and 0 failures in 27.81s",
+    "live_runtime": "PASS_BOUNDED: 43/44 Playwright cases passed, 1 explicit RF3 skip, 0 failures; 25 routes audited (24 API-backed, 1 UI-only); runner elapsed 341.23s",
+    "api_correlation": "466/466 API events correlated; 443 OK, 21 WARN and 2 expected recovery ERROR outcomes; 0 uncorrelated events, authorization gaps or unexpected server/network errors",
+    "skip": "The exact skipped case was live streaming multi-broker failover resumes from the durable checkpoint; D2793 is the separate same-candidate RF3 qualification for that case",
+    "worker_image_digest": "ronin@sha256:1ab1f3973ac63ba007423fddc0e89aaadbf3079fe6829823c563373c4d3f946d",
+    "status_documents": "PASS: final exact status/publication/progress regression passed 20/20 in 0.83s with exit code 0 after D2792 and D2793 receipts, handoffs and ledgers were finalized",
+    "cleanup": "PASS: isolated PostgreSQL, Redpanda, volume and network were removed by the live runner; exact worker image was removed separately; final inventory has zero Ronin temporary resources and no kind clusters"
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "0d3fc22277a745ff23b08942783f3b941fe68ab17d069a144335cdf331d91371",
+    "build/sha256-manifest.json": "e57cd4e215b8f13f4660ac700330d575b6676fd1d0a6f6643acf31870eb820d2",
+    "live/sha256-manifest.json": "ab9ed958dac026012af04d7053ed56d59f44e92cf3675a25f1ffa3b834d346ac",
+    "status-regression/sha256-manifest.json": "7f1decab097cabb4742ac4978bf550818c916800d9680a8709d0ee12d08125ae"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded route-wide local evidence with one explicit RF3 skip; it is not indefinite operation, production HA, hosted provider certification or complete P11.",
+    "D2793 separately qualifies the skipped RF3 case on the same source candidate; the two receipts remain separate and do not manufacture a route-wide 44/44 result.",
+    "No production runtime files changed; D2718 and earlier receipts remain bound to their exact candidates, P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

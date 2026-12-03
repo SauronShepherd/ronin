@@ -1,0 +1,57 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2793",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "dd797dcef6a96a050d47118fefc189691c5924b0",
+  "source_boundary_sha": "dd797dcef6a96a050d47118fefc189691c5924b0",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2793. The same clean main candidate as D2792 was exercised against real three-broker Redpanda and PostgreSQL services with the existing Kafka health-retry production boundary.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2793-live-rf3-dd7-run-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2793-preflight-dd7-rf3-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2793-build-dd7-rf3-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2792-live-route-dd7-run-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2793-status-tests-dd7-20261203-r3"
+  ],
+  "execution_scope": "clean-main bounded filtered RF3 streaming qualification with real PostgreSQL, three Redpanda brokers, Ronin API and digest-bound Docker worker: multi-broker failover, two-partition backlog, restart-safe replay, backpressure, Parquet, supervisor soak, event workflow and byte-boundary cases",
+  "commands": [
+    "git switch main; git rev-parse --verify dd797dcef6a96a050d47118fefc189691c5924b0^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_connector_checkpoint.py tests/test_streaming_contracts.py tests/test_streaming_health.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_windows.py tests/test_stream_table.py tests/test_stream_scheduler_bridge.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2793-preflight-dd7-rf3-20261203\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2793-rf3-dd7 .",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2793-live-rf3-dd7-run-20261203 -WorkerImage ronin:qualification-d2793-rf3-dd7 -StorageBackend postgres -TestGrep streaming -MultiBroker -SupervisorSoakSeconds 1800 -RequestTimeoutSeconds 240",
+    "docker image rm --force ronin:qualification-d2793-rf3-dd7; docker ps -a; docker image ls --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "same-candidate RF3 three-broker streaming complement to the D2792 route-wide audit",
+    "preflight": "PASS_BOUNDED: 87 passed, 0 skipped and 0 failures in 24.21s",
+    "live_runtime": "PASS_BOUNDED: 11/11 filtered Playwright cases passed in 1951.13s; runner elapsed 1952.13s; 1951/1951 API events correlated, 1943 OK and 8 expected WARN, application ERROR/CRITICAL=0/0",
+    "strict_backlog": "PASS_BOUNDED: live streaming drains a two-partition backlog in bounded micro-batches passed with runAttempts <40 unchanged",
+    "worker_image_digest": "ronin@sha256:8ca31462bb0c443f6a92a9780ce12c44f039140799e96e2784260317d162eb43",
+    "status_documents": "PASS: final exact status/publication/progress regression passed 20/20 in 0.83s with exit code 0 after D2792 and D2793 receipts, handoffs and ledgers were finalized",
+    "cleanup": "PASS: isolated PostgreSQL, all three brokers, volume and network were removed by the live runner; exact worker image was removed separately; final inventory has zero Ronin temporary resources and no kind clusters"
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "d5c21029ed62b84083f002748e357e026e0a3d6efdacb0f1f5a6f1f74a9a7a05",
+    "build/sha256-manifest.json": "0ab032031d03e5d06cb1a53570f16ad84c8acf9944a252a289468905b0d8110a",
+    "live/sha256-manifest.json": "9b9514a286238e76fdf192bc8cc2df6b39f870774b63c1638303d1a78fae7776",
+    "status-regression/sha256-manifest.json": "7f1decab097cabb4742ac4978bf550818c916800d9680a8709d0ee12d08125ae"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is filtered bounded RF3 streaming evidence, not the route-wide live audit or complete P11 family qualification; it does not certify indefinite operation, production HA, hosted provider behavior or release.",
+    "D2792 remains the separate same-candidate route-wide receipt with one explicit RF3 skip; these receipts do not collapse into an unrecorded 44/44 claim.",
+    "No production runtime files changed; D2718, D2785, D2786 and earlier receipts remain bound to their exact candidates, P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
