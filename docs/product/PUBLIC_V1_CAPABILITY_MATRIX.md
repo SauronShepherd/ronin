@@ -1761,7 +1761,19 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `dc53cb98149e4103af679f0afc9a98a3b21fd644` (2026-12-03).
+**Observed source baseline:** `38d849d538b4b5ba7b3537bfce6c6a34262ea0db` (2026-12-03).
+
+D2781 aporta evidencia `PASS_BOUNDED` de recuperación single-broker sobre
+`main@38d849d538b4b5ba7b3537bfce6c6a34262ea0db`, sin cambio de producción:
+preflight `86/86` PASS, imagen exacta
+`ronin@sha256:e2132aa8855382732edf7f6908f5e9f229beaf6303adb6c54dc1d84326455960`,
+caso live de broker restart `1/1` PASS, `10/10` eventos correlacionados con
+`8 OK` y `2` `503 streaming_unavailable` esperados durante la interrupción, y
+cleanup PASS. La recuperación posterior pasó y los errores esperados no se
+ocultan. Esta evidencia local no certifica RF3/HA, operación indefinida, provider
+hosted ni cierre de P11/P13; release unchanged: `NO-GO`, `P11=in_progress`,
+`P13=blocked`. El receipt es `2026-12-03-D2781.json` y el handoff reproducible
+es `2026-12-03-D2781.md`.
 
 D2780 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 `main@dc53cb98149e4103af679f0afc9a98a3b21fd644`, sin cambio de producción:

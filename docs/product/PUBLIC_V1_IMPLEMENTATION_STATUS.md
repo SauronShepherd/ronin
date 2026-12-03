@@ -3023,7 +3023,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `dc53cb98149e4103af679f0afc9a98a3b21fd644` (2026-12-03).
+**Observed source head:** `38d849d538b4b5ba7b3537bfce6c6a34262ea0db` (2026-12-03).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
@@ -3347,6 +3347,20 @@ D2743, D2742, D2741, D2740, D2739, D2738, D2737, D2736, D2735, D2734, D2733,
 D2732, D2731, D2730 y D2729 conservan sus candidatos y clasificaciones exactas.
 P11 continúa `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
 `0/10` gates). El handoff reproducible es `2026-12-02-D2747.md`.
+
+D2781 añade evidencia `PASS_BOUNDED` de recuperación single-broker sobre el
+candidato `main@38d849d538b4b5ba7b3537bfce6c6a34262ea0db`, sin cambio de
+producción. El preflight pasó `86/86` sin skips ni fallos; la imagen exacta fue
+`ronin@sha256:e2132aa8855382732edf7f6908f5e9f229beaf6303adb6c54dc1d84326455960`.
+El caso live de reinicio de broker pasó `1/1`, con PostgreSQL real, `10/10`
+eventos API correlacionados (`8 OK` y `2` respuestas `503 streaming_unavailable`
+esperadas durante la interrupción), recuperación posterior del health/run y
+cleanup PASS. Los dos ERROR de aplicación quedan representados como esperados;
+no hubo gaps inesperados de autorización ni errores inesperados de servidor/red.
+Es evidencia local bounded: no certifica RF3/HA, operación indefinida, provider
+hosted, P11 completo, P13 ni GO. La evidencia y hashes están en
+`2026-12-03-D2781.json` y el handoff reproducible es
+`docs/qualification/handoffs/2026-12-03-D2781.md`.
 
 D2780 añade evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato `main@dc53cb98149e4103af679f0afc9a98a3b21fd644`, sin cambio de

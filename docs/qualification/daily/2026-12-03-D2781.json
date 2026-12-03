@@ -1,0 +1,59 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2781",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "38d849d538b4b5ba7b3537bfce6c6a34262ea0db",
+  "source_boundary_sha": "38d849d538b4b5ba7b3537bfce6c6a34262ea0db",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2781. The clean main candidate was inspected, built and exercised; only qualification evidence and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2781-live-broker-restart-38d-run-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2781-preflight-38d-broker-restart-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2781-build-38d-broker-restart-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2781-status-tests-38d-20261203"
+  ],
+  "execution_scope": "clean-main bounded single-broker Redpanda and PostgreSQL restart-recovery qualification with durable checkpoint resume, 60-second supervisor parameter and 240-second request timeout",
+  "commands": [
+    "git switch main; git rev-parse --verify 38d849d538b4b5ba7b3537bfce6c6a34262ea0db^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_connector_checkpoint.py tests/test_streaming_contracts.py tests/test_streaming_health.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_windows.py tests/test_stream_table.py tests/test_stream_scheduler_bridge.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2781-preflight-38d-broker-restart-20261203\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2781-broker-restart-38d .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2781-live-broker-restart-38d-run-20261203 -WorkerImage ronin:qualification-d2781-broker-restart-38d -StorageBackend postgres -TestGrep live streaming broker restart -SupervisorSoakSeconds 60 -RequestTimeoutSeconds 240",
+    "docker image inspect ronin:qualification-d2781-broker-restart-38d; docker image rm --force ronin:qualification-d2781-broker-restart-38d; inspect scoped Docker and kind inventories",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate single-broker restart recovery from durable checkpoint",
+    "preflight": "PASS_BOUNDED: 86 focused connector, streaming, runtime, window, table, scheduler and Docker-contract tests passed with 0 skips and 0 failures in 23.79s",
+    "build": "PASS_BOUNDED: exact worker image built from clean candidate 38d849d538b4b5ba7b3537bfce6c6a34262ea0db as ronin@sha256:e2132aa8855382732edf7f6908f5e9f229beaf6303adb6c54dc1d84326455960",
+    "live_product": "PASS_BOUNDED: 1/1 filtered Playwright broker-restart case passed, 0 skipped and 0 case failures in 13.5s",
+    "api_traffic": "10/10 real API events correlated; 8 OK and 2 expected 503 streaming_unavailable ERROR events during the intentional broker interruption, with 0 unexpected authorization gaps and 0 unexpected server/network errors",
+    "recovery": "The health and run requests recovered after broker restart and the durable checkpoint resume assertion passed; the expected outage events are preserved rather than hidden",
+    "cleanup": "PASS: PostgreSQL, the single Redpanda broker, volume, network, live processes and the exact temporary worker image were removed; scoped inventories are empty and kind reports No kind clusters found",
+    "status_documents": "PASS_BOUNDED: the exact D2781 status regression passed 20/20 with 0 failures in 1.23s; this validates ledger consistency only and does not promote a complete P11/P13 or release gate"
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "7e5040b221509f91517785faac8adebb68d1e50e2b9a07e099d9861ece37731d",
+    "build/sha256-manifest.json": "34c152a6063d4e421884f7a8fca4628b430492ca9e7e38ad3482f3b3e3bf4f0e",
+    "live/sha256-manifest.json": "fcd26511399253fb226f5903d8d1ff4879d5da3eb4972064fe4161f18d8c06d3",
+    "status/sha256-manifest.json": "ffc284a255490295d90e7c85e5f6859d51479f2640657ca5096d96497113804d"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local single-broker recovery evidence, not indefinite operation, RF3/HA, hosted provider behavior, complete P11 or release certification.",
+    "The two 503 streaming_unavailable responses and two corresponding ERROR log entries are expected during the intentional broker interruption and are not suppressed or relabeled as OK.",
+    "The filtered runner does not audit all product routes and does not qualify a worker-backed notebook journey.",
+    "No production files changed, no historical D83-D2780 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
