@@ -1761,7 +1761,22 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `7c78e9d46d1c4899ad638e8f9746b23be28c9dc7` (2026-12-03).
+**Observed source baseline:** `b7654c85e7dc32faaf7843f1128c61d9c0b9188d` (2026-12-03).
+
+D2776 aporta evidencia `PASS_BOUNDED` de operación Docker completa sobre
+`main@b7654c85e7dc32faaf7843f1128c61d9c0b9188d`, sin cambio de producción:
+preflight `44/44`, integración Docker `27/27` y strict v0.1 `15/15`, todos sin
+skips, xfails, fallos, errores, missing ni unexpected. Cubrió worker/runtime,
+PostgreSQL, backup/restore, reclaim, Floci/S3, Azurite/Azure y el journey v0.1;
+la imagen exacta fue
+`ronin@sha256:6025b3f4290febf35635d2095a5d87008d25ed46c64c608c77821cde31229987`
+y fue eliminada con cleanup PASS. Los inventarios Docker acotados quedaron
+vacíos y kind reportó cero clústeres. Las observaciones de recursos de
+cancelación/timeout permanecen no disponibles, sin inferir métricas. Es
+operación local bounded, no certifica operación indefinida, HA multi-worker,
+providers hosted ni cierre de P11/P13; release unchanged: `NO-GO`,
+`P11=in_progress`, `P13=blocked`. El receipt es `2026-12-03-D2776.json` y el
+handoff reproducible es `2026-12-03-D2776.md`.
 
 D2775 aporta evidencia `PASS_BOUNDED` de operación Docker completa sobre
 `main@7c78e9d46d1c4899ad638e8f9746b23be28c9dc7`, sin cambio de producción:

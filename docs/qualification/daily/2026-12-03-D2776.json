@@ -1,0 +1,92 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2776",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "b7654c85e7dc32faaf7843f1128c61d9c0b9188d",
+  "source_boundary_sha": "b7654c85e7dc32faaf7843f1128c61d9c0b9188d",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2776. The clean main candidate was preflighted and exercised through complete Docker acceptance; only qualification evidence and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2776-docker-full-b76-run-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2776-preflight-b76-docker-full-20261203"
+  ],
+  "execution_scope": "clean-main bounded complete Docker operational acceptance on the published candidate, with PostgreSQL, worker, Floci, Azurite, backup/restore and strict v0.1",
+  "commands": [
+    "git switch main; git rev-parse --verify b7654c85e7dc32faaf7843f1128c61d9c0b9188d^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_docker_qualification_contract.py tests/test_v01_acceptance_gate.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2776-preflight-b76-docker-full-20261203\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_docker_qualification.ps1 -ImageTag ronin:qualification-d2776-docker-full-b76 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2776-docker-full-b76-run-20261203",
+    "docker image inspect ronin:qualification-d2776-docker-full-b76; docker ps -a; docker images --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded complete Docker operation on the published main candidate, preparing an exact downstream Helm qualification",
+    "preflight": "PASS_BOUNDED: 44 Docker runner-contract and strict-gate tests passed with 0 skips and 0 failures in 0.59s",
+    "docker_integration": "PASS_BOUNDED: 27/27 real Docker integration tests passed with 0 skips and 0 failures in 180.78s",
+    "strict_v01": "PASS_BOUNDED: 15/15 live strict v0.1 checks passed with 0 skipped, 0 xfailed, 0 failed, 0 errors, 0 missing and 0 unexpected; strict_success=true",
+    "fixtures": "Real Docker worker/runtime, PostgreSQL-backed journeys and appliance backup/restore, Floci S3-compatible emulator, Azurite Azure Blob-compatible emulator and the frozen v0.1 journey",
+    "worker_image_digest": "ronin@sha256:6025b3f4290febf35635d2095a5d87008d25ed46c64c608c77821cde31229987",
+    "cleanup": "PASS: docker-cleanup.json status=passed, image_cleanup=succeeded and failures=[]; post-run scoped inventories show zero Ronin containers, qualification images, Ronin volumes, Ronin networks and kind clusters",
+    "status_documents": "PASS: exact D2776 status/publication/progress regression passed 20/20 in 3.62s with exit code 0; no public gate is promoted by this bounded local operation cell"
+  },
+  "evidence_hashes": {
+    "preflight/command.txt": "cde65467fcfae1d310a1c6e7b987f70cef264af490e4bd4af57aee60f230db61",
+    "preflight/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/git-diff-check.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/pytest.log": "f31400b1078d254c77390cb54553fa7fe5e654b4854ad7934e2579c2a360f917",
+    "preflight/pytest.xml": "5f418dca71e114f5fc07decc2230239bcd377f4ae04982af2ee6dfb779ea550a",
+    "preflight/source-sha.txt": "b59b9f95c43b9f368ec5b01699e3c996d47604cadd123b3a7a9bc0765de5194d",
+    "preflight/sha256-manifest.json": "7d96d39644fd13e15279cb3f67d4bf2dc041c6eb475ce002648161496bba11cf",
+    "run/578a64ed576278b41efb0674/6fe8b5ed650586effbcdab6b/log.json": "a42741163354c0c6d0c8d219df5bee60ce43d7a6b8b11a3cde3af1f928b76fad",
+    "run/578a64ed576278b41efb0674/6fe8b5ed650586effbcdab6b/resource.json": "6d82b6dcb3013999b9a5262fe9e8f148015866827066435ed9bb1bed54d556bd",
+    "run/6b473fa6e0813a20214664e7/4b63ffc0c99e0fb5f2dd5d9d/log.json": "0951a42f7517bd693db670d5e7d16abf37aac04d4167fd73c646b7f85fc7fb8e",
+    "run/6b473fa6e0813a20214664e7/4b63ffc0c99e0fb5f2dd5d9d/resource.json": "684ad8493168f1782668ff152b0d42e202b0e61c9d2c04e27ecc1f6701f4ac83",
+    "run/6d3bbd8d21087bd6e1b5c344/08a3d3a6ff2df82377ad3dd6/log.json": "236403a601cc43570efe62fdfe590f6289f2b6b6b517a9eda0afa0e095773890",
+    "run/6d3bbd8d21087bd6e1b5c344/08a3d3a6ff2df82377ad3dd6/resource.json": "f870250eaa7837ab8f5a1a133f1c8c9220afe7b93eb1609260d065168e88a2d8",
+    "run/azurite-qualification.log": "f387c8e20b821692074ecbc3e5639b5eb278644a2d033b036be06b991a92b161",
+    "run/b2b25919d5e4b9213a39997f/d2be9ecf1d518d6837e4a3a7/log.json": "636edc5f740af1c78f00e96afc3259fd7a5b738d0fe6803f514b41f0ab5f6aa1",
+    "run/b2b25919d5e4b9213a39997f/d2be9ecf1d518d6837e4a3a7/resource.json": "c638e1c14dced48c89a8c0712ac1b88b57f25c406bee5be290cd80983bcfda87",
+    "run/ca88392f5765576764a68559/27b4523a03bf669df8db6580/log.json": "c44854ad7d2fc14cb2c225221a7dab2017f510485d448df5d3b680d6bd6227af",
+    "run/ca88392f5765576764a68559/27b4523a03bf669df8db6580/resource.json": "de1be478df56181545e716cd99d411e1d6f7f08dc13a306a7c478ddd0110c775",
+    "run/command.txt": "d3ff064cb84437a57d4e242d2bb90b38cd98513ef7c8229256638e4dc4c452d5",
+    "run/docker-cleanup.json": "b401ef0b2f197095d248b44412fc5a5946c8b26b7086ac00885c369b2f90a511",
+    "run/docker-pytest-output.log": "95c5c280a30cf41c720949f161664a61f80536b7f30038da360666a62910be55",
+    "run/docker-qualification.log": "23b67b3028215943549eca15fcee92044715737a3129b75a0d411c16cb8192a3",
+    "run/floci-s3-qualification.log": "d89f30dc1b29770776f733e473639aea749dbfba6cbde4ef11c0980a3c181cc4",
+    "run/image-inspect-removed.exit": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+    "run/image-inspect-removed.log": "b12a158554082dd1a85fbe333e4fb40133c863486f666210091f84434e7911b3",
+    "run/post-cleanup-inventory.json": "afc538b32b5ea33da172025ff22426d7077bfb3dfb6a3dfa0d078b3551f55b84",
+    "run/postgres-qualification.log": "1e4d65b00d29be26916ab67db288c5b0f596fb882a85a027dc8ad2e77657bcd8",
+    "run/qualification-summary.json": "9267d81bc83788a6bb2b46c01a19f1e435ee2cddbd2d5d438c1da14b2944ab66",
+    "run/runner-console.log": "23b67b3028215943549eca15fcee92044715737a3129b75a0d411c16cb8192a3",
+    "run/runner-exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "run/v01-acceptance-strict.json": "5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c",
+    "run/v01-acceptance.xml": "e8eca31824c3703674acd8694022c330e0ef759212c1fd018e97a99d4fb373de",
+    "run/sha256-manifest.json": "c1b821366fc6589a24a56a769fde0048cbcd458681dc403951f61eac18ad4542",
+    "status/command.txt": "ab7726b7a4253c5663f2851a6d0aa728d4ef7fbeee75a0ff3c962ee8c2b5be8c",
+    "status/elapsed-seconds.txt": "cdf20b7b6511a67a26332b40c40afa88c440704982fe8694201b9047e2f652e7",
+    "status/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "status/pytest.log": "946e4ca3502f36ee15121f5ad32ce6cf07589b12131dc76b20792adf09127255",
+    "status/pytest.xml": "8f92d375421c086660ebe03b23c0d9778ffa861710cf827395026fdee655af9d",
+    "status/source-sha.txt": "4261f356f11b258f9bfba44a6b8cb9e25dcbb508641943dc3c128fcd4c333309",
+    "status/sha256-manifest.json": "aa0fb79c68efe1578abd7cf472a120dc4d5616747f6944a814fac89a54060178"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local Docker/emulator evidence. It does not prove indefinite operation, multi-worker HA, hosted Kubernetes/provider behavior, external provider certification or complete P11.",
+    "Floci and Azurite are local emulators; their passing cells do not certify AWS/Azure/GCP, IAM or cloud networking.",
+    "The qualification summary records cancellation/timeout resource observations as unavailable; no CPU/memory metric is claimed for those probes. The corresponding bounded cancellation/timeout tests and strict gate still passed.",
+    "No production files changed, no historical D83-D2775 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
