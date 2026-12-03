@@ -1761,7 +1761,25 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `ca675dc04c045ac2ae2ca8c2d8a386cb9a66e9fb` (2026-12-03).
+**Observed source baseline:** `45689a0c41e85035c563ffe3fc136b3e40c057d8` (2026-12-03).
+
+D2783 aporta evidencia `PASS_BOUNDED` de regresión runtime/backend sobre el
+candidato actual `main@45689a0c41e85035c563ffe3fc136b3e40c057d8`, sin cambio de
+producción. El preflight de 45 rutas PostgreSQL/scheduler pasó `203` tests, dejó
+`60` skips explícitos y no tuvo fallos. La suite completa no-performance con
+PostgreSQL 16.4 aislado pasó `4773/4804`, con `31` skips explícitos, `0` fallos y
+`13` warnings; el runner reportó `test_exit_code=0` y cleanup exitoso. Los skips
+no se cuentan como passes. La evidencia runtime es
+`C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2783-python-postgres-full-456-20261203`,
+con manifiesto `e65a25d899a230979a0ed1f0cb4e527230ed9503b19c4025279faebbf444dab4`;
+el preflight tiene manifiesto
+`81c9f96c58a25454387ba010bf217c10c879c009f3cb89439d871e83b71c6297`.
+Cleanup PASS dejó inventarios scoped vacíos, `kind` sin clústeres y preservó la
+base previa `postgres:16.4-alpine`. Esta evidencia local bounded no certifica
+operación indefinida, HA multi-worker, provider hosted ni cierre de P11/P13;
+release unchanged: `NO-GO`, `P11=in_progress`, `P13=blocked`. El receipt es
+`2026-12-03-D2783.json` y el handoff reproducible es
+`2026-12-03-D2783.md`.
 
 D2782 aporta evidencia `PASS_BOUNDED` de recuperación worker/backend PostgreSQL
 sobre `main@ca675dc04c045ac2ae2ca8c2d8a386cb9a66e9fb`, sin cambio de producción:

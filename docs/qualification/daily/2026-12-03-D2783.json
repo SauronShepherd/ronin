@@ -1,0 +1,76 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2783",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "45689a0c41e85035c563ffe3fc136b3e40c057d8",
+  "source_boundary_sha": "45689a0c41e85035c563ffe3fc136b3e40c057d8",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2783. The clean main candidate was inspected and qualified with the official isolated PostgreSQL suite; only qualification evidence and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2783-python-postgres-full-456-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2783-preflight-456-python-postgres-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2783-status-tests-456-r3-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2783-status-tests-456-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2783-status-tests-456-r2-20261203"
+  ],
+  "execution_scope": "clean-main full non-performance Python/PostgreSQL runtime/backend qualification against isolated PostgreSQL 16.4 with coverage and explicit skip accounting",
+  "commands": [
+    "git switch main; git rev-parse --verify 45689a0c41e85035c563ffe3fc136b3e40c057d8^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q [the 45 PostgreSQL/scheduler test paths recorded in preflight/command.txt] --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2783-preflight-456-python-postgres-20261203\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2783-python-postgres-full-456-20261203",
+    "docker ps -a; docker images --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate full bounded Python/PostgreSQL runtime/backend qualification",
+    "preflight": "PASS_BOUNDED: 203 passed, 60 explicit skips and 0 failures in 33.51s across 45 PostgreSQL and scheduler paths",
+    "runtime": "PASS_BOUNDED: 4773 passed, 31 explicit skips, 0 failures and 13 warnings in the 4804-test non-performance suite; pytest wall time 804.44s",
+    "service": "Isolated PostgreSQL 16.4 Alpine container; runner timings report test_exit_code=0, cleanup_status=succeeded, cleanup_error=null and total wall time 812.572s",
+    "coverage": "Full suite coverage was enabled by the official runner; pytest JUnit, coverage database, timings and skip reasons are retained",
+    "cleanup": "PASS: isolated PostgreSQL container and temporary resources were removed; post-cleanup scoped inventories contain zero containers, qualification images, volumes or networks and kind reports No kind clusters found. The pre-existing postgres:16.4-alpine runner base is explicitly preserved",
+    "status_documents": "PASS: exact D2783 status regression passed 20/20 in 1.02s; no public gate is promoted by this bounded runtime cell"
+  },
+  "status_regression": {
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2783-status-tests-456-r3-20261203",
+    "result": "20 passed, 0 failed in 1.02s",
+    "exit_code": 0,
+    "manifest_sha256": "ed57459f3c12cb3baaef789adeb1ae923054d63ab32a3a40299b71029e8f2f90",
+    "diagnostic_attempts": [
+      {
+        "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2783-status-tests-456-20261203",
+        "result": "No tests collected because the first PowerShell invocation passed the literal JUnit path expression to pytest",
+        "manifest_sha256": "4faec3fb7ab16b517ec455a7d51ebb6e7b2e1821d8e068783a4f09c7e1d21103"
+      },
+      {
+        "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2783-status-tests-456-r2-20261203",
+        "result": "18 passed and 2 failed because the implementation ledger still had the previous observed SHA; corrected before the final rerun",
+        "manifest_sha256": "b5c5b0993002ebc099868f43f2c15b7d89233a582ad06de02fea1e23595f01d9"
+      }
+    ]
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "81c9f96c58a25454387ba010bf217c10c879c009f3cb89439d871e83b71c6297",
+    "runtime/sha256-manifest.json": "e65a25d899a230979a0ed1f0cb4e527230ed9503b19c4025279faebbf444dab4",
+    "status_regression/sha256-manifest.json": "ed57459f3c12cb3baaef789adeb1ae923054d63ab32a3a40299b71029e8f2f90",
+    "status_regression_initial_attempt/sha256-manifest.json": "4faec3fb7ab16b517ec455a7d51ebb6e7b2e1821d8e068783a4f09c7e1d21103",
+    "status_regression_divergence/sha256-manifest.json": "b5c5b0993002ebc099868f43f2c15b7d89233a582ad06de02fea1e23595f01d9"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local Python/PostgreSQL runtime evidence, not indefinite operation, hosted provider behavior, complete P11 or release certification.",
+    "The 31 suite skips remain explicit for Docker opt-in, S3/Trino/OTLP/externals without endpoints, hosted/provider credentials, worker e2e opt-in and Windows/POSIX limitations; they are not counted as passes.",
+    "No production files changed, no historical D83-D2782 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
