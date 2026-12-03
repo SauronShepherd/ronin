@@ -1,0 +1,60 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2779",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "9258f44f9089a1a2bbdaf1e4c249558fa2c81dbb",
+  "source_boundary_sha": "9258f44f9089a1a2bbdaf1e4c249558fa2c81dbb",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2779. The exact Docker image and acceptance receipt from the same clean main candidate were reused; only qualification evidence and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2779-helm-postgres-925-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2778-preflight-925-helm-pg-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2778-helm-postgres-docker-925-run-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2779-postgres-setup-925-r4-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2778-helm-postgres-925-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2779-status-tests-925-r3-20261203"
+  ],
+  "execution_scope": "clean-main bounded PostgreSQL Helm/kind deployment, upgrade/rollback and restart recovery using fixed host port 60000 and the exact current-candidate Docker digest",
+  "commands": [
+    "git switch main; git rev-parse --verify 9258f44f9089a1a2bbdaf1e4c249558fa2c81dbb^{commit}; git diff --check",
+    "docker run --detach --name ronin-d2779-postgres-r4 --publish 0.0.0.0:60000:5432 --env POSTGRES_USER=ronin --env POSTGRES_PASSWORD=ronin --env POSTGRES_DB=ronin postgres:16.4",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_helm_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2779-helm-postgres-925-20261203 -ImageRef ronin:qualification-d2778-helm-pg-925 -DockerEvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2778-helm-postgres-docker-925-run-20261203 -StorageBackend postgres -PostgresDsn postgresql://ronin:ronin@host.docker.internal:60000/ronin -PostgresContainerName ronin-d2779-postgres-r4",
+    "docker rm --force ronin-d2779-postgres-r4; docker image rm --force ronin:qualification-d2778-helm-pg-925; docker image rm --force postgres:16.4; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "bounded PostgreSQL Helm recovery retry with a stable host port after D2778's dynamic-port diagnostic",
+    "docker_prerequisite": "PASS_BOUNDED: 27/27 real Docker integration tests and strict v0.1 15/15 passed with zero skips/failures; exact image ronin@sha256:7c54e305193e5f753449437001dda5e11b49ee33c148de1a8c12136b84b0a709",
+    "helm": "PASS_BOUNDED: Helm v4.3.1 linted the chart, rendered 4 resources with token confined to Secret, deployed one replica in isolated kind, reached readiness, returned health/Studio/API HTTP 200, upgraded to revision 2, rolled back to revision 1, restarted PostgreSQL while the queued job remained durable, restarted the Ronin deployment and preserved the same queued job ID",
+    "postgres": "PostgreSQL 16.4 real container postgres@sha256:e62fbf9d3e2b49816a32c400ed2dba83e3b361e6833e624024309c35d334b412 on fixed host port 60000; postgres_restart_recovery=true and restart_persistence=true",
+    "cleanup": "PASS: isolated kind cluster, r4 PostgreSQL container, Ronin qualification image and locally pulled postgres:16.4 image were removed; temporary scoped inventories are empty and kind reports no clusters. The pre-existing runner base postgres:16.4-alpine is explicitly recorded as preserved, not a temporary qualification image.",
+    "status_documents": "PASS_BOUNDED: the final D2779 status regression passed 20/20 with 0 failures in 0.98s; this validates ledger consistency only and does not promote a complete P11/P13 or release gate"
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "dad24cb0ddcae67299c1f6eacfc9081d92573db9fe1ce179811ba10999d47311",
+    "docker/sha256-manifest.json": "811add403994f8441b23b13e3bb1dba3deaffd12bd2df2d0174d3632cd7c8703",
+    "helm/sha256-manifest.json": "fec6a18844348dd27344aad237f95e901a339a46aa4d224d9f709faaca7de6f2",
+    "postgres-r4/sha256-manifest.json": "d45ddda6789ab5333bf4bc3f622a34188537597c369e7b7fc853127d7fc71371",
+    "status/sha256-manifest.json": "0f0d6e335f21b369ac65de57628c843076d734dba03e7d5f0da744acbb5d0e23"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local Docker/kind evidence for the public single-replica chart. It does not prove indefinite operation, multi-worker HA, hosted Kubernetes/provider behavior, external provider certification or complete P11.",
+    "The stable port 60000 is a host qualification parameter; D2778's dynamic-port failure remains preserved and is not reclassified.",
+    "The public chart contract caps replicas at one; this cell does not qualify HA or multi-worker operation.",
+    "The locally pulled postgres:16.4 image was removed after the run; the runner's pre-existing postgres:16.4-alpine base image is explicitly outside the temporary cleanup scope.",
+    "No production files changed, no historical D83-D2778 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

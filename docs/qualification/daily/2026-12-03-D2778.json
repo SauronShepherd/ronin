@@ -1,0 +1,65 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2778",
+  "date": "2026-12-03",
+  "status": "NOT_PASS_DIAGNOSTIC",
+  "candidate_sha": "9258f44f9089a1a2bbdaf1e4c249558fa2c81dbb",
+  "source_boundary_sha": "9258f44f9089a1a2bbdaf1e4c249558fa2c81dbb",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2778. The clean main candidate passed Docker acceptance, but the first PostgreSQL Helm recovery attempt is retained as a NOT_PASS_DIAGNOSTIC because the dynamically published host port changed across docker restart and the qualification runner retained the stale DSN.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2778-helm-postgres-925-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2778-preflight-925-helm-pg-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2778-helm-postgres-docker-925-run-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2778-postgres-setup-925-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2778-postgres-setup-925-r2-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2778-postgres-setup-925-r3-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2779-status-tests-925-r3-20261203"
+  ],
+  "execution_scope": "clean-main bounded PostgreSQL Helm/kind recovery diagnostic with exact Docker prerequisite; two fixed-port preconditions were rejected by Windows and the dynamic-port run failed closed at PostgreSQL restart recovery",
+  "commands": [
+    "git switch main; git rev-parse --verify 9258f44f9089a1a2bbdaf1e4c249558fa2c81dbb^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_docker_qualification_contract.py tests/test_v01_acceptance_gate.py tests/test_helm_chart_structure.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2778-preflight-925-helm-pg-20261203\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_docker_qualification.ps1 -ImageTag ronin:qualification-d2778-helm-pg-925 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2778-helm-postgres-docker-925-run-20261203 -KeepImage",
+    "docker run --detach --name ronin-d2778-postgres-r3 --publish 0.0.0.0::5432 --env POSTGRES_USER=ronin --env POSTGRES_PASSWORD=ronin --env POSTGRES_DB=ronin postgres:16.4",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_helm_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2778-helm-postgres-925-20261203 -ImageRef ronin:qualification-d2778-helm-pg-925 -DockerEvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2778-helm-postgres-docker-925-run-20261203 -StorageBackend postgres -PostgresDsn postgresql://ronin:ronin@host.docker.internal:64110/ronin -PostgresContainerName ronin-d2778-postgres-r3",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new bounded Helm/kind PostgreSQL restart-recovery qualification",
+    "preflight": "PASS_BOUNDED: 46 focused Docker, strict-gate and Helm chart tests passed with 0 skips and 0 failures in 2.14s",
+    "docker_integration": "PASS_BOUNDED: 27/27 real Docker integration tests and strict v0.1 15/15 passed with zero skips/failures; exact image ronin@sha256:7c54e305193e5f753449437001dda5e11b49ee33c148de1a8c12136b84b0a709 was retained for downstream qualification",
+    "helm_before_failure": "PASS_BOUNDED: Helm lint, Secret boundary, kind install/readiness, upgrade revision 2, rollback revision 1, health/Studio/API HTTP 200 and queued job creation passed",
+    "failure": "NOT_PASS_DIAGNOSTIC: dynamic PostgreSQL publish was host port 64110 at startup and 58363 after docker restart; run_helm_qualification.ps1 retained the initial DSN, received an unexpected connection termination and did not set postgres_restart_recovery or restart_persistence true",
+    "root_cause_boundary": "The failure is in the local dynamic-port qualification setup/runner contract, not evidence of a Ronin data-loss or production runtime assertion failure. D2779 retries the same source/image with fixed host port 60000.",
+    "cleanup": "PASS for the isolated kind cluster and r3 container; the exact Ronin image was intentionally retained for D2779, and final image cleanup is recorded by D2779",
+    "status_documents": "PASS_BOUNDED: the final combined D2778/D2779 status regression passed 20/20 with 0 failures in 0.98s; this validates ledger consistency only and does not promote this diagnostic to a public gate"
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "dad24cb0ddcae67299c1f6eacfc9081d92573db9fe1ce179811ba10999d47311",
+    "docker/sha256-manifest.json": "811add403994f8441b23b13e3bb1dba3deaffd12bd2df2d0174d3632cd7c8703",
+    "helm/sha256-manifest.json": "eb00a6d5d0aa5f2ab12458f80ec65c5c879814dfc78fcf75006b8e519a1de127",
+    "postgres-r1/sha256-manifest.json": "2e68608acea5774d7b584ef723a7de7cf766a9037e7f877ab7b827d980cf5646",
+    "postgres-r2/sha256-manifest.json": "9def4ff5026d074fc851c9f1a0bdeb56fe3b12425173e17107e828edd611d6cf",
+    "postgres-r3/sha256-manifest.json": "bb3dc229b03a021d4dba1a305fe6e4375a3e87fed0549efc8b7a779d37611aab",
+    "status/sha256-manifest.json": "0f0d6e335f21b369ac65de57628c843076d734dba03e7d5f0da744acbb5d0e23"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is a failed bounded local diagnostic, not release evidence and not a production failure claim.",
+    "The two fixed ports 55439 and 55440 were rejected by Windows excluded port ranges before PostgreSQL could start; those preconditions are preserved separately.",
+    "The dynamic port 64110 changed to 58363 after docker restart; the stale DSN caused the runner's restart-recovery request to fail closed.",
+    "No production files changed, no historical D83-D2777 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

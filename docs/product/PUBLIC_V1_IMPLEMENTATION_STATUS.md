@@ -3023,7 +3023,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `b7654c85e7dc32faaf7843f1128c61d9c0b9188d` (2026-12-03).
+**Observed source head:** `9258f44f9089a1a2bbdaf1e4c249558fa2c81dbb` (2026-12-03).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
@@ -3348,7 +3348,32 @@ D2732, D2731, D2730 y D2729 conservan sus candidatos y clasificaciones exactas.
 P11 continúa `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
 `0/10` gates). El handoff reproducible es `2026-12-02-D2747.md`.
 
-D2777 añade evidencia `PASS_BOUNDED` de despliegue y recuperación Helm/kind
+D2779 añade evidencia `PASS_BOUNDED` de recuperación PostgreSQL en Helm/kind
+sobre el candidato `main@9258f44f9089a1a2bbdaf1e4c249558fa2c81dbb`, sin cambio
+de producción. El Docker acceptance downstream pasó `27/27` y strict v0.1
+`15/15`, sin skips ni fallos, con imagen exacta
+`ronin@sha256:7c54e305193e5f753449437001dda5e11b49ee33c148de1a8c12136b84b0a709`.
+Helm `v4.3.1` pasó lint, Secret boundary, instalación/readiness en kind,
+health/Studio/API HTTP `200`, upgrade a revisión `2`, rollback a revisión `1`,
+reinicio del PostgreSQL real y persistencia del mismo job queued tras reinicio
+del deployment. Cleanup PASS eliminó clúster, contenedor PostgreSQL e imágenes
+temporales; el inventario conserva explícitamente la imagen previa
+`postgres:16.4-alpine` del runner como no temporal. Es evidencia local bounded:
+no certifica HA multi-worker, operación indefinida, Kubernetes o provider hosted,
+P11 completo, P13 ni GO. La evidencia y hashes están en
+`2026-12-03-D2779.json` y el handoff reproducible es
+`docs/qualification/handoffs/2026-12-03-D2779.md`.
+
+D2778 queda conservado como `NOT_PASS_DIAGNOSTIC` separado sobre el mismo
+candidato: el setup dinámico publicó PostgreSQL en `64110` y lo expuso en
+`58363` después del restart, mientras el runner conservó el DSN inicial. La
+desconexión acotó un problema del setup/runner local y no se convierte en fallo
+de producción ni en PASS; D2779 lo reintentó con puerto fijo permitido `60000`.
+Su evidencia y hashes están en `2026-12-03-D2778.json` y el handoff reproducible
+es `docs/qualification/handoffs/2026-12-03-D2778.md`.
+
+P11 continúa `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
+`0/10` gates). D2777 añade evidencia `PASS_BOUNDED` de despliegue y recuperación Helm/kind
 sobre el candidato `main@b7654c85e7dc32faaf7843f1128c61d9c0b9188d`, sin cambio
 de producción. El Docker acceptance downstream pasó `27/27` y strict v0.1
 `15/15`, sin skips ni fallos, con imagen exacta

@@ -1761,7 +1761,32 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `b7654c85e7dc32faaf7843f1128c61d9c0b9188d` (2026-12-03).
+**Observed source baseline:** `9258f44f9089a1a2bbdaf1e4c249558fa2c81dbb` (2026-12-03).
+
+D2779 aporta evidencia `PASS_BOUNDED` de recuperación PostgreSQL en Helm/kind
+sobre `main@9258f44f9089a1a2bbdaf1e4c249558fa2c81dbb`, sin cambio de producción:
+Docker downstream `27/27` y strict v0.1 `15/15` PASS, con imagen exacta
+`ronin@sha256:7c54e305193e5f753449437001dda5e11b49ee33c148de1a8c12136b84b0a709`.
+Helm `v4.3.1` pasó lint, Secret boundary, instalación/readiness en kind,
+health/Studio/API `200`, upgrade a revisión `2`, rollback a revisión `1`,
+reinicio PostgreSQL con job queued durable y restart del deployment con el mismo
+job. Cleanup PASS eliminó los recursos temporales; la imagen previa
+`postgres:16.4-alpine` del runner queda explícitamente fuera del scope temporal.
+Es evidencia local bounded y no certifica HA multi-worker, operación indefinida,
+Kubernetes hosted, providers hosted ni cierre de P11/P13; release unchanged:
+`NO-GO`, `P11=in_progress`, `P13=blocked`. El receipt es
+`2026-12-03-D2779.json` y el handoff reproducible es
+`2026-12-03-D2779.md`.
+
+D2778 aporta el diagnóstico separado `NOT_PASS_DIAGNOSTIC` del mismo candidato:
+el puerto PostgreSQL dinámico cambió de `64110` a `58363` tras restart y el DSN
+retenido por el runner quedó obsoleto. No se reclasifica como PASS ni se atribuye
+a producción; D2779 repitió la celda con puerto fijo permitido `60000`. El receipt
+es `2026-12-03-D2778.json` y el handoff reproducible es
+`2026-12-03-D2778.md`.
+
+P11 permanece `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
+`0/10` gates).
 
 D2777 aporta evidencia `PASS_BOUNDED` de despliegue y recuperación Helm/kind
 sobre `main@b7654c85e7dc32faaf7843f1128c61d9c0b9188d`, sin cambio de producción:
