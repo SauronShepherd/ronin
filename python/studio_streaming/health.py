@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable, Mapping
 from contextlib import suppress
 from datetime import UTC, datetime
@@ -10,6 +11,9 @@ from typing import Any
 from .checkpoint import SqliteStreamCheckpointStore
 from .contracts import StreamCheckpoint
 from .kafka import KafkaDependencyError, _kafka
+
+_KAFKA_HEALTH_MAX_ATTEMPTS = 3
+_KAFKA_HEALTH_RETRY_BACKOFF_SECONDS = 0.25
 
 
 def stream_health(
@@ -108,46 +112,59 @@ class KafkaStreamingHealthReader:
             "enable.auto.offset.store": False,
         }
         consumer: Any | None = None
-        try:
-            consumer = consumer_factory(config)
-            high_watermarks: dict[int, int] = {}
-            for partition in definition.source.partitions:
-                low, high = consumer.get_watermark_offsets(
-                    TopicPartition(definition.source.resource, partition),
-                    timeout=self._timeout_seconds,
-                    cached=False,
+        last_error: Exception | None = None
+        for attempt in range(_KAFKA_HEALTH_MAX_ATTEMPTS):
+            consumer = None
+            try:
+                # Recreate the short-lived consumer on every bounded attempt. A
+                # failover can leave a librdkafka consumer with stale metadata;
+                # retrying the same instance would not exercise a fresh broker
+                # discovery path.
+                consumer = consumer_factory(config)
+                high_watermarks: dict[int, int] = {}
+                for partition in definition.source.partitions:
+                    low, high = consumer.get_watermark_offsets(
+                        TopicPartition(definition.source.resource, partition),
+                        timeout=self._timeout_seconds,
+                        cached=False,
+                    )
+                    if low < 0 or high < low:
+                        raise StreamingUnavailable("Kafka returned invalid partition watermarks")
+                    # Kafka high watermark is exclusive; stream_health accepts the last
+                    # available offset, so an empty partition is represented as -1.
+                    high_watermarks[partition] = high - 1
+                runtime_id = self._checkpoints.runtime_stream_id(workspace_key, stream_id)
+                checkpoint = self._checkpoints.get(runtime_id)
+                projection = stream_health(stream_id, checkpoint, latest_offsets=high_watermarks)
+                projection.update(
+                    {
+                        "observed_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+                        "source_status": "available",
+                        "status": "healthy" if projection["healthy"] else "lagging",
+                        "empty_partitions": sorted(
+                            str(partition)
+                            for partition, latest in high_watermarks.items()
+                            if latest == -1
+                        ),
+                    }
                 )
-                if low < 0 or high < low:
-                    raise StreamingUnavailable("Kafka returned invalid partition watermarks")
-                # Kafka high watermark is exclusive; stream_health accepts the last
-                # available offset, so an empty partition is represented as -1.
-                high_watermarks[partition] = high - 1
-            runtime_id = self._checkpoints.runtime_stream_id(workspace_key, stream_id)
-            checkpoint = self._checkpoints.get(runtime_id)
-            projection = stream_health(stream_id, checkpoint, latest_offsets=high_watermarks)
-            projection.update(
-                {
-                    "observed_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
-                    "source_status": "available",
-                    "status": "healthy" if projection["healthy"] else "lagging",
-                    "empty_partitions": sorted(
-                        str(partition)
-                        for partition, latest in high_watermarks.items()
-                        if latest == -1
-                    ),
-                }
-            )
-            return projection
-        except StreamingUnavailable:
-            raise
-        except Exception as exc:
-            # Provider exception text can contain endpoints or credentials; keep
-            # the public error stable and leave diagnostic detail to server logs.
-            raise StreamingUnavailable("Kafka broker health could not be read") from exc
-        finally:
-            if consumer is not None:
-                with suppress(Exception):
-                    consumer.close()
+                return projection
+            except StreamingUnavailable:
+                raise
+            except Exception as exc:
+                last_error = exc
+                if attempt + 1 < _KAFKA_HEALTH_MAX_ATTEMPTS:
+                    time.sleep(_KAFKA_HEALTH_RETRY_BACKOFF_SECONDS * (2**attempt))
+            finally:
+                if consumer is not None:
+                    with suppress(Exception):
+                        consumer.close()
+
+        # Provider exception text can contain endpoints or credentials; keep the
+        # public error stable and leave diagnostic detail to server logs.
+        if last_error is None:  # pragma: no cover - the loop always makes an attempt
+            raise StreamingUnavailable("Kafka broker health could not be read")
+        raise StreamingUnavailable("Kafka broker health could not be read") from last_error
 
 
 __all__ = ("KafkaStreamingHealthReader", "StreamingUnavailable", "stream_health")

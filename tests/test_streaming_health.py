@@ -129,6 +129,60 @@ def test_kafka_health_reader_reports_unknown_stream_as_not_found(tmp_path) -> No
         reader.health("workspace-1", "missing")
 
 
+def test_kafka_health_reader_retries_transient_broker_health(
+    tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import studio_streaming.health as streaming_health
+
+    store = SqliteStreamCheckpointStore(tmp_path / "streams.sqlite3")
+    store.commit_stream_bundle_import(
+        "workspace-1", (_stream_definition(),), {"events/main": "reset"}
+    )
+    attempts = 0
+    closed: list[bool] = []
+
+    class Consumer:
+        def __init__(self, _config):
+            nonlocal attempts
+            attempts += 1
+            self.failed = attempts == 1
+
+        def get_watermark_offsets(self, topic_partition, *, timeout, cached):
+            assert timeout == 3
+            assert cached is False
+            if self.failed:
+                raise RuntimeError("broker metadata refresh is transient")
+            return (0, 1) if topic_partition[1] == 0 else (0, 0)
+
+        def close(self):
+            closed.append(True)
+
+    monkeypatch.setattr(
+        streaming_health,
+        "_kafka",
+        lambda: (Consumer, lambda topic, partition: (topic, partition), -191, -2),
+    )
+    monkeypatch.setattr(streaming_health.time, "sleep", lambda _seconds: None)
+    connection = SimpleNamespace(
+        connector_id="kafka",
+        options=(("bootstrap.servers", "127.0.0.1:19092"),),
+        secret_refs=(),
+    )
+    reader = KafkaStreamingHealthReader(
+        store,
+        lambda _workspace, _connection_id: connection,
+        lambda _reference: "secret",
+        consumer_factory=Consumer,
+    )
+
+    result = reader.health("workspace-1", "events/main")
+
+    assert result["source_status"] == "available"
+    assert result["lag"] == {"0": 1, "1": 0}
+    assert attempts == 2
+    assert len(closed) == 2
+
+
 def test_kafka_health_reader_redacts_broker_exception(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
