@@ -1,0 +1,77 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2774",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "79f1e67ab037ac6d024b621a954c191502ff65f4",
+  "source_boundary_sha": "79f1e67ab037ac6d024b621a954c191502ff65f4",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2774. The clean main candidate was inspected, preflighted and exercised against an isolated local Azurite Azure Blob-compatible object store; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2774-azure-blob-docker-79f-run-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2774-preflight-79f-azure-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2774-status-tests-79f-20261203"
+  ],
+  "execution_scope": "clean-main bounded Azure Blob-compatible object-store qualification against local loopback Azurite; filtered Docker diagnostic only, without strict v0.1 acceptance",
+  "commands": [
+    "git switch main; git rev-parse --verify 79f1e67ab037ac6d024b621a954c191502ff65f4^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_azure_blob_json_connector.py tests/test_connector_registry.py tests/test_artifact_paging_contract.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2774-preflight-79f-azure-20261203\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2774-azure-blob-docker-79f-run-20261203 -ImageTag ronin:qualification-d2774-azure-79f -TestFilter azure_blob_discovers_reads_and_replays_snapshot_against_azurite",
+    "docker image inspect ronin:qualification-d2774-azure-79f; docker ps -a; docker images --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded local Azure Blob-compatible provider/object-store cell after D2773 provider qualification",
+    "preflight": "PASS_BOUNDED: 75 Azure connector/registry/paging/Docker-contract tests passed with 0 skips and 0 failures in 8.41s",
+    "docker_azure_case": "PASS_BOUNDED: 1 passed, 26 deselected, 0 skipped and 0 failed in 6.30s against local Azurite",
+    "coverage": "container/blob setup, supported JSONL discovery, bounded reads and replay of the committed snapshot without duplicate rows; secret reference representation does not expose the account key",
+    "provider": "Local Azurite Azure Blob-compatible emulator only; not Azure hosted, IAM, cloud networking or production provider certification",
+    "worker_image_digest": "ronin@sha256:ffec31d8ef072533c45b7ea29f5da2cfe90d1a02c8fb1a4359965bfc3f325fae",
+    "cleanup": "PASS: Azurite container, volume, network and exact Ronin qualification image removed; post-cleanup inventory has zero scoped resources and kind reports no clusters",
+    "status_documents": "PASS: exact 20-test status/publication/progress regression passed in 5.62s; no public gate is promoted by this bounded provider cell"
+  },
+  "evidence_hashes": {
+    "preflight/command.txt": "7389dde3c8dd9f4fdfa0069500cf88889edd26ddf1409f607b5ad65ee8229df2",
+    "preflight/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/git-diff-check.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/pytest.log": "8c3ac1267610b56e328fdb25062a913928ae02e9203240ce4a2778673faf003f",
+    "preflight/pytest.xml": "43bcc5cb8e0ca1d34f7417891fc5de9cb81dd062d33e04d9e4ac06f323b8c2e6",
+    "preflight/source-sha.txt": "0b06114a9a48beb625861c333ad4ccab576eae2ca22f8120729798779675c785",
+    "preflight/sha256-manifest.json": "a0376098cc6d993d266cac1e5eba6a6156183581f206d59c515715058d53bbb9",
+    "run/azurite-qualification.log": "3e85c1ef165f47d47ad2c80379f92d3d857eae5a547efe2e45f881743b3e380f",
+    "run/command.txt": "a0f7dbbb3bf329f4caac60a0a6dd420fed973ed8870f44bd067ecf0f5d47476b",
+    "run/docker-cleanup.json": "244c486806f0ca5097f12a5f297c063cfa2e8c6a337f5cd79a1181dd3c67ab55",
+    "run/docker-pytest-output.log": "89b82ab6abc6058f18871725edab95734a3f4059b3b9a740f9fa443bec07bd29",
+    "run/docker-qualification.log": "8c2a8f21776646113b2f3f8ec0604d5326df4ed5901aee1c609950b2410b5346",
+    "run/image-inspect-removed.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "run/image-inspect-removed.log": "63b7721132aaed0fcc96e40a7bfe17741bd17b5a7e11f2e57945b7524ccb7082",
+    "run/post-cleanup-inventory.json": "6ce8eb42dba9cbdad6199b2a07d51fa5de9f2a5100d1ddb1441e216218ef9213",
+    "run/runner-console.log": "21e2df4fc69dcef82cbeb10dcae1245f43780090116030b9c1b2d31acbe47a5d",
+    "run/runner-exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "run/sha256-manifest.json": "ade30c6c39d508a6603994623a73d6ce1eed47981a757f640d7b199c301697ca",
+    "run/v01-acceptance.xml": "f9ec7b76babbe829863dd39d8347c2164428c32a0b7e472f2e9b7f93807c4444",
+    "status/command.txt": "2df18a4c58708d6b4572ef6b038947b81bd22e47aa3b4436cfb5b0fa43f6acb3",
+    "status/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status/pytest.log": "3aae4e1a14738cf5c5c02b9b58ce7bdcfb806c845e0257f77c4efaff8f38581d",
+    "status/pytest.xml": "811e4f7da714986868c193f3ab9e552d273b99d7e979b05cacf0291b635be464",
+    "status/source-sha.txt": "0b06114a9a48beb625861c333ad4ccab576eae2ca22f8120729798779675c785",
+    "status/sha256-manifest.json": "37224f644795f8f58f2c14f799c452087ec1ba795939b478eced044d2915dc2f"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local Azure Blob-compatible evidence only. Azurite is an emulator and does not certify Azure hosted, IAM, cloud networking, production provider behavior or external compliance.",
+    "The filtered Docker runner intentionally omitted strict v0.1 acceptance and 26 unrelated cases; no deselected case is promoted to PASS.",
+    "No production files changed, no historical D83-D2773 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

@@ -1761,7 +1761,18 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `07d33feaccc127c2395bb757984da0c6fe3aca5a` (2026-12-03).
+**Observed source baseline:** `79f1e67ab037ac6d024b621a954c191502ff65f4` (2026-12-03).
+
+D2774 aporta evidencia `PASS_BOUNDED` de provider/object store Azure
+Blob-compatible local sobre `main@79f1e67ab037ac6d024b621a954c191502ff65f4`:
+preflight `75/75`, runner Docker filtrado `1/1` PASS con `26` casos
+deseleccionados y `0` skips o fallos; Azurite cubrió discovery JSONL, lectura,
+snapshot y replay sin duplicados, y la imagen exacta
+`ronin@sha256:ffec31d8ef072533c45b7ea29f5da2cfe90d1a02c8fb1a4359965bfc3f325fae`
+fue eliminada con cleanup PASS. Es evidencia local bounded, no certifica Azure
+hosted, IAM, cloud networking, HA multi-worker, operación indefinida ni cierre
+de P11/P13; release unchanged: `NO-GO`, `P11=in_progress`, `P13=blocked`. El
+handoff reproducible es `2026-12-03-D2774.md`.
 
 D2773 aporta evidencia `PASS_BOUNDED` de provider/object store S3-compatible
 local sobre `main@07d33feaccc127c2395bb757984da0c6fe3aca5a`: preflight `46/46`,
