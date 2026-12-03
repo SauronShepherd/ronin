@@ -1,0 +1,61 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2780",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "dc53cb98149e4103af679f0afc9a98a3b21fd644",
+  "source_boundary_sha": "dc53cb98149e4103af679f0afc9a98a3b21fd644",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2780. The clean main candidate was inspected, built and exercised; only qualification evidence and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2780-live-rf3-soak-dc5-run-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2780-preflight-dc5-rf3-soak-r2-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2780-preflight-dc5-rf3-soak-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2780-build-dc5-rf3-soak-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2780-status-tests-dc5-20261203"
+  ],
+  "execution_scope": "clean-main bounded RF3 three-broker Redpanda plus PostgreSQL supervisor-soak qualification with a 300-second supervisor window and 240-second request timeout",
+  "commands": [
+    "git switch main; git rev-parse --verify dc53cb98149e4103af679f0afc9a98a3b21fd644^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_connector_checkpoint.py tests/test_streaming_contracts.py tests/test_streaming_health.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_windows.py tests/test_stream_table.py tests/test_stream_scheduler_bridge.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2780-preflight-dc5-rf3-soak-r2-20261203\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2780-rf3-soak-dc5 .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2780-live-rf3-soak-dc5-run-20261203 -WorkerImage ronin:qualification-d2780-rf3-soak-dc5 -StorageBackend postgres -TestGrep streaming -MultiBroker -SupervisorSoakSeconds 300 -RequestTimeoutSeconds 240",
+    "docker image inspect ronin:qualification-d2780-rf3-soak-dc5; docker image rm --force ronin:qualification-d2780-rf3-soak-dc5; inspect scoped Docker and kind inventories",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new bounded RF3 multi-broker supervisor-soak operation on the current main candidate",
+    "preflight": "PASS_BOUNDED: 86 focused connector, streaming, runtime, window, table, scheduler and Docker-contract tests passed with 0 skips and 0 failures in 27.93s",
+    "build": "PASS_BOUNDED: exact worker image built from clean candidate dc53cb98149e4103af679f0afc9a98a3b21fd644 as ronin@sha256:1cc64ffd6c7d8b4ee1c7270bd03628589b43abfe28dee2644283e1f1a58a5d96",
+    "live_product": "PASS_BOUNDED: 11/11 filtered Playwright streaming cases passed, 0 skipped and 0 case failures in 7.2 minutes; the three-broker RF3 fixture, real PostgreSQL and Ronin API were ready",
+    "api_traffic": "459/459 real API events correlated with structured HTTP logs; 451 OK, 8 expected WARN, 0 unexpected authorization gaps and 0 unexpected server/network errors",
+    "operation": "The supervisor-soak case ran with 300 seconds, three brokers and request timeout 240 seconds; application logs reported 0 ERROR and 0 CRITICAL",
+    "cleanup": "PASS: PostgreSQL, three Redpanda brokers, volume, network, live processes and the exact temporary worker image were removed; scoped inventories are empty and kind reports No kind clusters found",
+    "status_documents": "PASS_BOUNDED: the exact D2780 status regression passed 20/20 with 0 failures in 1.10s; this validates ledger consistency only and does not promote a complete P11/P13 or release gate"
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "2ad50f10907445bde05ab7dd716465936cfa7f52f334443c315482ea0f44eafa",
+    "preflight-initial-diagnostic/sha256-manifest.json": "8f7d998b2652fcc1fd4d477ef9a33dc92805d5689b59c01f257236a5c620e6ca",
+    "build/sha256-manifest.json": "b8f5dc9cf1abd8ea2833b05772e95d86dbf6a23b1490a1794fab108de257446a",
+    "live/sha256-manifest.json": "bd80bd4f38b12f18e9dc72e70c2ad7c14503941f8ba5678eae2aa0c5cdeab95c",
+    "status/sha256-manifest.json": "58c9de7c9ccc1bc321cf3e2e13b86e4c218905fc85e7f09e778810a3ea5662ec"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local RF3 Docker/PostgreSQL evidence, not indefinite operation, hosted provider behavior, multi-worker HA, complete P11 or release certification.",
+    "The filtered streaming runner does not audit all product routes; this cell must not be promoted to route-wide coverage or a full release gate.",
+    "The initial preflight invocation failed before collection because pytest_asyncio was already auto-registered; it is preserved separately and is not counted. The corrected preflight is the 86/86 PASS above.",
+    "No production files changed, no historical D83-D2779 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

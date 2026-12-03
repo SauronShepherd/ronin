@@ -1761,7 +1761,20 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `9258f44f9089a1a2bbdaf1e4c249558fa2c81dbb` (2026-12-03).
+**Observed source baseline:** `dc53cb98149e4103af679f0afc9a98a3b21fd644` (2026-12-03).
+
+D2780 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
+`main@dc53cb98149e4103af679f0afc9a98a3b21fd644`, sin cambio de producción:
+preflight `86/86` PASS, imagen exacta
+`ronin@sha256:1cc64ffd6c7d8b4ee1c7270bd03628589b43abfe28dee2644283e1f1a58a5d96`,
+runner live streaming `11/11` PASS sobre tres brokers Redpanda y PostgreSQL real,
+`459/459` eventos API correlacionados (`451 OK`, `8 WARN` esperados), sin errores
+inesperados y cleanup PASS. El soak fue bounded a `300s` con timeout de request
+`240s`; la ruta completa no fue auditada. Esta evidencia local no certifica
+operación indefinida, HA multi-worker, provider hosted ni cierre de P11/P13;
+release unchanged: `NO-GO`, `P11=in_progress`, `P13=blocked`. El receipt es
+`2026-12-03-D2780.json` y el handoff reproducible es
+`2026-12-03-D2780.md`.
 
 D2779 aporta evidencia `PASS_BOUNDED` de recuperación PostgreSQL en Helm/kind
 sobre `main@9258f44f9089a1a2bbdaf1e4c249558fa2c81dbb`, sin cambio de producción:
