@@ -1,0 +1,64 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2796",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "68618b2318c83228d369a3a2acc7cadc3ae9998f",
+  "source_boundary_sha": "68618b2318c83228d369a3a2acc7cadc3ae9998f",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2796. The current clean main candidate was exercised against digest-pinned loopback Trino, OTLP Collector Contrib and Spark Connect services only; no hosted provider credentials or claim were used.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2796-trino-686-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2796-preflight-686-providers-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2796-otlp-686-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2796-spark-686-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2796-status-tests-686-20261203"
+  ],
+  "execution_scope": "clean-main bounded local provider/runtime matrix for Trino 484, OTLP/HTTP Collector Contrib and Spark Connect 4.2.0, with digest-pinned images, loopback-only endpoints and isolated cleanup",
+  "commands": [
+    "git switch main; git rev-parse --verify 68618b2318c83228d369a3a2acc7cadc3ae9998f^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_trino_qualification_contract.py tests/test_query_engine_qualification.py tests/test_otlp_qualification_contract.py tests/test_otlp_exporter.py tests/test_spark_connect_qualification_contract.py tests/test_data_engineering_qualification.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2796-preflight-686-providers-20261203\\pytest.xml",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_trino_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2796-trino-686-20261203",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_otlp_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2796-otlp-686-20261203",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_spark_connect_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2796-spark-686-20261203",
+    "docker ps -a; docker image ls --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "current-candidate runtime/provider matrix for the Trino, OTLP and Spark lanes previously skipped by the full suite",
+    "preflight": "PASS_BOUNDED: 21 passed, 0 skipped and 0 failures in 6.73s",
+    "trino": "PASS_BOUNDED: real Trino 484 passed 4/4 selected tests, 0 skips/failures, service/pytest/cleanup phases 12.211s/9.24s/1.048s and total runner elapsed 80.439s",
+    "otlp": "PASS_BOUNDED: real OTLP/HTTP Collector Contrib passed 1/1 selected test, 0 skips/failures, service/pytest/cleanup phases 0.027s/1.976s/1.018s and total runner elapsed 13.048s",
+    "spark": "PASS_BOUNDED: real Spark Connect 4.2.0 passed 1/1 selected smoke, 2 filtered-out cases retained as not executed, 0 skips/failures and total runner elapsed 59.387s",
+    "provider_images": [
+      "trinodb/trino@sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f",
+      "otel/opentelemetry-collector-contrib@sha256:45392d534c1edcc809c2d112394029246bc679d2ae5ea7081414a1fc74f2c621",
+      "apache/spark@sha256:84a4eedb1abcf36a90808d5a1310e3e910b78c85d85aaa1599e31af5f862ed59"
+    ],
+    "cleanup": "PASS: all three runners report cleanup_status=succeeded; their containers and exact provider images were removed and final inventories contain no temporary provider/Ronin resources or kind clusters",
+    "status_documents": "PASS: final status/publication/progress regression passed 20/20 in 0.92s with exit code 0"
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "21717cff63a2affc7462719c19f2898f2501dc203f91353b534ff3017ff8652f",
+    "trino/sha256-manifest.json": "6df92d998d04fed65f545ffc79cc4142c8d7b6745b29d9ae5a08800752c04de8",
+    "otlp/sha256-manifest.json": "be906e1df89c16e6fbb6c36784d1f81554de4025100ff26c6d9d0655de99dfe4",
+    "spark/sha256-manifest.json": "62255d350bdee3401471db37481a58fe8884adce144f713601528d4710f0352b",
+    "status-regression/sha256-manifest.json": "412c6e6de58db36ecfd1ac9f3ef9e25144c3e66876b541c47c25ac47872fd36f"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "Trino, OTLP and Spark services are local loopback providers; this receipt is not evidence for hosted services, credentials, network policy, SLA or HA.",
+    "Spark executed one selected smoke and retains two filtered-out tests as not executed; no filtered-out case was converted into PASS.",
+    "This is bounded provider/runtime evidence, not complete P11, indefinite operation, production HA, P13 or release certification. No production runtime files changed and earlier receipts remain bound to their exact candidates."
+  ]
+}

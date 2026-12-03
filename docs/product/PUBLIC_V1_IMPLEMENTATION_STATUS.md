@@ -1,5 +1,16 @@
 # Ronin Public v1 implementation status
 
+## D2796 — Matriz provider/runtime Trino, OTLP y Spark Connect (2026-12-03)
+
+- Candidato exacto: `main@68618b2318c83228d369a3a2acc7cadc3ae9998f`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
+- Brecha P11 elegida: repetir sobre el candidato actual los providers runtime que la suite completa dejó como skip, con servicios digest-pinned y loopback-only; no hubo cambio de producción.
+- Resultado: `PASS_BOUNDED`. Preflight conjunto `21/21`; Trino 484 `4/4`, OTLP Collector `1/1` y Spark Connect 4.2.0 `1/1`, sin skips/fallos en los casos seleccionados. Spark conserva `2` casos filtrados explícitamente, no promovidos.
+- Imágenes exactas: Trino `trinodb/trino@sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f`; OTLP `otel/opentelemetry-collector-contrib@sha256:45392d534c1edcc809c2d112394029246bc679d2ae5ea7081414a1fc74f2c621`; Spark `apache/spark@sha256:84a4eedb1abcf36a90808d5a1310e3e910b78c85d85aaa1599e31af5f862ed59`.
+- Evidence: preflight `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2796-preflight-686-providers-20261203`; Trino `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2796-trino-686-20261203`; OTLP `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2796-otlp-686-20261203`; Spark `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2796-spark-686-20261203`.
+- SHA-256 de manifests: preflight `21717cff63a2affc7462719c19f2898f2501dc203f91353b534ff3017ff8652f`; Trino `6df92d998d04fed65f545ffc79cc4142c8d7b6745b29d9ae5a08800752c04de8`; OTLP `be906e1df89c16e6fbb6c36784d1f81554de4025100ff26c6d9d0655de99dfe4`; Spark `62255d350bdee3401471db37481a58fe8884adce144f713601528d4710f0352b`.
+- Cleanup PASS: cada runner retiró su servicio/imagen temporal; inventarios posteriores sin contenedores, imágenes de qualification/providers, volúmenes anónimos, red kind ni clusters kind. El cache hash-locked de `pyspark-client` permanece fuera de recursos runtime.
+- Es evidencia local loopback bounded, no certificación hosted, HA, operación indefinida, P13 o release; `P11=in_progress`, `P13=blocked`, release `NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2795 — Provider/object-store local Floci/Azurite sobre main (2026-12-03)
 
 - Candidato exacto: `main@e4bf496c28eaf7cf4a2437e90af3040f2c67bb9c`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
@@ -3089,7 +3100,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `e4bf496c28eaf7cf4a2437e90af3040f2c67bb9c` (2026-12-03).
+**Observed source head:** `68618b2318c83228d369a3a2acc7cadc3ae9998f` (2026-12-03).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

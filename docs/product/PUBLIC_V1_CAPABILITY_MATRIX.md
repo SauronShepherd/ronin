@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2796 — Matriz provider/runtime Trino, OTLP y Spark Connect (2026-12-03)
+
+- `PASS_BOUNDED` sobre `main@68618b2318c83228d369a3a2acc7cadc3ae9998f`: preflight `21/21`; Trino `4/4`, OTLP `1/1` y Spark Connect `1/1` con servicios locales digest-pinned y `0` skips/fallos en lo seleccionado; Spark conserva `2` filtrados explícitos.
+- Evidencia y manifests: preflight `21717cff63a2affc7462719c19f2898f2501dc203f91353b534ff3017ff8652f`; Trino `6df92d998d04fed65f545ffc79cc4142c8d7b6745b29d9ae5a08800752c04de8`; OTLP `be906e1df89c16e6fbb6c36784d1f81554de4025100ff26c6d9d0655de99dfe4`; Spark `62255d350bdee3401471db37481a58fe8884adce144f713601528d4710f0352b`. Cleanup PASS.
+- Es evidencia loopback local y no hosted-provider certification, P11 completo, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2795 — Provider/object-store local Floci/Azurite sobre main (2026-12-03)
 
 - `PASS_BOUNDED` sobre `main@e4bf496c28eaf7cf4a2437e90af3040f2c67bb9c`: preflight `97/97`; Docker provider lane `2/2` casos reales, `25` deselected, `0` skips/fallos, con S3 JSON contra Floci y Azure Blob JSONL contra Azurite.
@@ -1801,7 +1807,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `e4bf496c28eaf7cf4a2437e90af3040f2c67bb9c` (2026-12-03).
+**Observed source baseline:** `68618b2318c83228d369a3a2acc7cadc3ae9998f` (2026-12-03).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
