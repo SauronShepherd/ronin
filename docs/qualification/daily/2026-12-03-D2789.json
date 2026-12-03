@@ -1,0 +1,53 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2789",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "a99e832ce4e8314b93d3f46734c7bf15dc5407e8",
+  "source_boundary_sha": "a99e832ce4e8314b93d3f46734c7bf15dc5407e8",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2789. The clean main candidate was exercised against the real PostgreSQL scheduler store for bounded daemon lease and process-crash recovery; the production boundary remains the D2786 Kafka health retry commit.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2789-postgres-scheduler-daemon-a99-run-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2789-preflight-a99-scheduler-daemon-20261203"
+  ],
+  "execution_scope": "clean-main bounded PostgreSQL 16.4 scheduler daemon recovery: expired leadership lease reacquisition without duplicate schedule fire and child-process crash replay without duplicate job persistence",
+  "commands": [
+    "git switch main; git rev-parse --verify a99e832ce4e8314b93d3f46734c7bf15dc5407e8^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_scheduler_daemon.py tests/test_scheduler_controller.py tests/test_scheduler_leadership.py tests/test_scheduler_execution_outbox.py tests/test_scheduler_fencing.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2789-preflight-a99-scheduler-daemon-20261203\\pytest.xml",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2789-postgres-scheduler-daemon-a99-run-20261203 -TestPath tests/integration/test_postgres_workflow_store_real.py -TestFilter scheduler_daemon",
+    "docker ps -a; docker image ls --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "bounded PostgreSQL scheduler daemon lease/process-crash recovery not represented by the prior Docker/streaming cells",
+    "preflight": "PASS_BOUNDED: 29 passed, 0 skipped and 0 failures in 13.45s; wall-clock evidence 14.949s",
+    "live_runtime": "PASS_BOUNDED: 2/2 selected real PostgreSQL integration tests passed, 0 selected skips/failures, 19 deselected; pytest reported 8.94s and runner total wall time was 18.166s",
+    "recovery_cases": "Expired leader lease was reacquired at generation 2 without a duplicate schedule fire; a child process killed after job commit was replayed/dispatched once, persisted one idempotency row and completed the run successfully",
+    "service": "postgres:16.4-alpine isolated loopback service; runner cleanup_status=succeeded",
+    "cleanup": "PASS: isolated PostgreSQL container removed; post-run inventory has zero Ronin/qualification containers/images/volumes/networks and kind reports No kind clusters found",
+    "status_documents": "PASS: exact status/publication/progress regression passed 20/20 in 5.45s with exit code 0; no public gate is promoted by this bounded recovery cell"
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "3be59fe0d3d400acaca68be6efd23b62dbf07afd0e6f964be5505ab0e60b5326",
+    "run/sha256-manifest.json": "642d813109d982c7d72987296d227c892a7294bf00495b7cd1db7765c0f087cc",
+    "status-regression/sha256-manifest.json": "4f62890fa12bd8ec519c2fd796e3b18072c46b9829771fad84d0c41caad6c1c0"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local PostgreSQL scheduler recovery evidence, not indefinite operation, multi-worker HA, hosted provider behavior, Kubernetes certification or complete P11.",
+    "The selected runner is filtered and coverage-disabled; the full Python/PostgreSQL suite remains separately bound to D2786's exact production candidate.",
+    "No production files changed, no historical D83-D2788 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
