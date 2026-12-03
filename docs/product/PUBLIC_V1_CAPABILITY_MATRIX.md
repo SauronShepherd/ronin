@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2799 — Backpressure 512 current candidate bounded (2026-12-03)
+
+- `PASS_BOUNDED` sobre `main@a661f15f10a9e27806c7d50b34b71e0cef7ad10f`: preflight `87/87`; caso live `1/1`, `12/12` eventos API correlacionados y todos OK, cleanup PASS.
+- La celda usa PostgreSQL y Redpanda single-broker con `backpressureRecords=512` y `backpressureTimeoutSeconds=300`; no incluye route-wide ni worker-backed execution y no reatribuye D61/D65/D67/D70/D92/D93/D2793.
+- Evidence: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2799-live-backpressure512-a661-20261203`; manifest `836cdcc319788761043bb7564166be740666017f2fa1334f42b97855998e5d98`; preflight `4a17b0138db3da199366151889a3b2eae72b20095e342132b4d99bbb372a1651`.
+- Es evidencia live local bounded, no certifica P11 completo, operación indefinida, HA productiva, hosted providers, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2798 — PostgreSQL streaming checkpoint/table bounded (2026-12-03)
 
 - `PASS_BOUNDED` sobre `main@9691aa5a15e1d79a3e75b87aa2d8828f4682b033`: preflight `63/63`; integración PostgreSQL 16.4 `7/7` casos reales, `0` skips/fallos/deselections y cleanup PASS.
@@ -1821,7 +1828,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `9691aa5a15e1d79a3e75b87aa2d8828f4682b033` (2026-12-03).
+**Observed source baseline:** `a661f15f10a9e27806c7d50b34b71e0cef7ad10f` (2026-12-03).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

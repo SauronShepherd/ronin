@@ -1,0 +1,55 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2799",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "a661f15f10a9e27806c7d50b34b71e0cef7ad10f",
+  "source_boundary_sha": "a661f15f10a9e27806c7d50b34b71e0cef7ad10f",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2799. The exact clean main candidate was qualified through the live single-broker PostgreSQL/Redpanda backpressure lane with explicit 512-record and 300-second bounds.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2799-live-backpressure512-a661-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2799-preflight-a661-backpressure512-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2799-status-tests-a661-backpressure512-20261203"
+  ],
+  "execution_scope": "Current-candidate live streaming backpressure qualification with PostgreSQL metadata, single-broker Redpanda, Ronin API and the official Playwright case 'live streaming sustained backpressure drains configured records with reset-safe replay'; route-wide and worker-backed journeys were not selected.",
+  "commands": [
+    "git switch main; git rev-parse --verify a661f15f10a9e27806c7d50b34b71e0cef7ad10f^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_connector_checkpoint.py tests/test_streaming_contracts.py tests/test_streaming_health.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_windows.py tests/test_stream_table.py tests/test_stream_scheduler_bridge.py tests/test_docker_qualification_contract.py --junitxml=<preflight>/pytest.xml",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory <live> -TestGrep \"sustained backpressure\" -StorageBackend postgres -BackpressureRecords 512 -BackpressureTimeoutSeconds 300",
+    "docker ps -a; docker image ls --no-trunc; docker volume ls; docker network ls; kind get clusters",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_generate_public_v1_status.py tests/test_public_capability_matrix.py tests/test_public_v1_status.py tests/test_capability_status.py tests/test_publication_contract.py tests/test_ronin_daily_progress.py --junitxml=<status>/pytest.xml",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 operation bounded: current-candidate sustained backpressure with an explicit 512-record fixture and 300-second backpressure timeout against PostgreSQL and single-broker Redpanda.",
+    "preflight": "PASS_BOUNDED: 87 passed in 34.95s, 0 failures, exit code 0.",
+    "live_backpressure": "PASS_BOUNDED: 1/1 selected Playwright case passed in 25.9s; runner elapsed 84.47s; 12/12 API events correlated and all were OK; 0 skips, 0 case failures, 0 authorization gaps and 0 unexpected server/network errors.",
+    "bounds": "qualification-summary.json records backpressureRecords=512, backpressureTimeoutSeconds=300, single-broker=true, PostgreSQL=true, Ronin API=true and workerImage=null; route-wide audit was not selected.",
+    "cleanup": "PASS: the official runner removed its PostgreSQL/Redpanda containers, volume and network; the captured global inventory has 0 containers, 0 Ronin/qualification/d2799 images, 0 anonymous volumes, 0 scoped networks and no kind clusters; the unrelated named fraud-graph-arena_fga-local-data volume and pre-existing base images were preserved.",
+    "status_documents": "PASS: final status/publication/progress regression passed 20/20 in 2.52s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2799-status-tests-a661-backpressure512-20261203 and its manifest is 40878be7ca9d696b00394792f486a058000ba3eccaaf7dde369e82eaed155c5a."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "4a17b0138db3da199366151889a3b2eae72b20095e342132b4d99bbb372a1651",
+    "live/sha256-manifest.json": "836cdcc319788761043bb7564166be740666017f2fa1334f42b97855998e5d98",
+    "live/cleanup-inventory.txt": "9f1c9caab16d382bcb576abf84d736ef6bf7e7317b12ee52626a9ecc2a95eb32",
+    "status-regression/sha256-manifest.json": "40878be7ca9d696b00394792f486a058000ba3eccaaf7dde369e82eaed155c5a"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is a focused current-candidate bounded diagnostic, not route-wide coverage, worker-backed execution, indefinite operation, HA production topology, hosted-provider certification or complete P11 qualification.",
+    "Historical D61/D65/D67/D70/D92/D93 and D2793 backpressure evidence remains bound to its exact candidate; D2799 does not reattribute it.",
+    "D2718 remains historical NOT_PASS_DIAGNOSTIC and its strict runAttempts <40 assertion was not changed or claimed by D2799.",
+    "D2799 does not provide hosted provider credentials or human security/legal/license/product/governance approvals. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
