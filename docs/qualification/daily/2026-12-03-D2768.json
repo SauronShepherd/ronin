@@ -1,0 +1,70 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2768",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "e3d6cb07de88b292951b621c1c3df76ef23304d0",
+  "source_boundary_sha": "e3d6cb07de88b292951b621c1c3df76ef23304d0",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2768. The clean main candidate was inspected, preflighted and exercised through a focused local byte-boundary streaming lane; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2768-live-byte-boundary-e3d-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2768-preflight-e3d-byte-boundary-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2768-status-tests-e3d-20261203"
+  ],
+  "execution_scope": "clean-main bounded focused local single-broker Redpanda/PostgreSQL near-record, near-batch and over-batch byte-boundary checks",
+  "commands": [
+    "git switch main; git rev-parse --verify e3d6cb07de88b292951b621c1c3df76ef23304d0^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2768-preflight-e3d-byte-boundary-20261203\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2768-live-byte-boundary-e3d-20261203 -StorageBackend postgres -TestGrep 'live streaming enforces near-record and near-batch byte boundaries' -RequestTimeoutSeconds 240",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded streaming byte-budget operation: accept near-record and near-batch limits, reject an over-batch request without advancing lag",
+    "preflight": "PASS_BOUNDED: 58 streaming Kafka/runtime/Docker runner contract tests passed with 0 skips and 0 failures in 28.01s",
+    "live": "PASS_BOUNDED: 1/1 filtered Playwright case passed with 0 skips/failures; 13/13 API events correlated, 11 OK and 2 expected WARN outcomes",
+    "positive_boundaries": "one-record near-record limit and eight-record near-batch limit both returned HTTP 200, consumed the exact records and reached lag zero",
+    "negative_boundary": "two HTTP 422 stream_input_rejected responses for the over-batch request were expected WARN outcomes; lag remained 9 after both rejections",
+    "logs": "application levels INFO=13, WARN=0, WARNING=2, ERROR=0, CRITICAL=0",
+    "cleanup": "PASS: isolated Redpanda, PostgreSQL, volume and network were removed by the runner; scoped Docker inventories are empty and no kind clusters remain",
+    "status_documents": "PASS: D2768 documentation and the required 20-test status regression passed; hashes are recorded below"
+  },
+  "evidence_hashes": {
+    "preflight/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/git-diff-check.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/pytest.log": "d82251642fc1cdf69a417dd67de5ae506c2972b78ea57ccdcc36080a7d083b73",
+    "preflight/pytest.xml": "23909f13e797db06e756f133dea88d99744382f7816c40cfc98be562e83632f9",
+    "preflight/source-sha.txt": "f7c5d317f05d9e1734c524f0fd0e8746dd20679e41be061c716372689d35487e",
+    "live/browser-live-artifacts/.last-run.json": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+    "live/browser-live-html/index.html": "ae085e793d9413169c6febf4268dffcf263e80d0d1d73e5b9a9e09440c2d334c",
+    "live/browser-live.log": "ef87e3d687c3ee55c967d6634820d83afcda80f21fa26424c07663697bafa1c2",
+    "live/browser-live.xml": "81df27fca28649c1d1ef88c97f52b5fa8d1a782a20d0e2181c7de6c8ff0635fe",
+    "live/live-api-traffic.json": "e5e511c6db250d8f0fda7d92ea61842b3e980aaec25241782e8f6ba5b4235528",
+    "live/live-python-freeze.txt": "510b46b89c3a3915dfc67edd3758d6ab7fad5550cff7048373542b0aac07ce30",
+    "live/live-server.stderr.log": "df91df4c6dab404eb19ef88c0196cd988596fa36286cbfb74021693bf7939ed6",
+    "live/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/qualification-summary.json": "1e7c0482ebc5b0c4140866de17ffb59c6a9896b491db5312c745a770fdda4c77",
+    "live/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
+    "status/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status/pytest.log": "b99f75579e71b073aac017a459036f9eded92f2794c6f71b53bbaf4de659cf6f",
+    "status/pytest.xml": "db9d9fc444bc517a322cec888985a35b9fa31671510481fd49ec31bb8a54d14f",
+    "status/source-sha.txt": "f7c5d317f05d9e1734c524f0fd0e8746dd20679e41be061c716372689d35487e"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local single-broker Redpanda/PostgreSQL evidence with no worker image and no route-wide audit. It does not prove indefinite operation, HA, hosted provider behavior, external provider certification or complete P11.",
+    "The two WARN outcomes are expected HTTP 422 stream_input_rejected responses for the over-batch boundary; they are not promoted to errors or hidden.",
+    "No production files changed, no historical D83-D2767 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

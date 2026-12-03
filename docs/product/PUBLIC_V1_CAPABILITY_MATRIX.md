@@ -1761,7 +1761,9 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `b482d1b1a732fdaec83f7c65d22c19faa5cd1bdf` (2026-12-03).
+**Observed source baseline:** `e3d6cb07de88b292951b621c1c3df76ef23304d0` (2026-12-03).
+
+D2768 añade evidencia PASS_BOUNDED sobre main@e3d6cb07de88b292951b621c1c3df76ef23304d0, sin cambio de producción: preflight streaming/Kafka/runtime/Docker 58/58, live byte-boundary 1/1, 13/13 API correlacionados (11 OK, 2 WARN esperados), límites positivos 1 y 8 con lag cero, límite 9 rechazado dos veces como HTTP 422 `stream_input_rejected` sin avance de lag, ERROR/CRITICAL=0/0 y cleanup PASS. Es evidencia local bounded single-broker filtrada, sin worker ni route-wide audit; no certifica operación indefinida, HA, hosted provider, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-03-D2768.md.
 
 D2767 añade evidencia PASS_BOUNDED sobre main@b482d1b1a732fdaec83f7c65d22c19faa5cd1bdf, sin cambio de producción: preflight streaming/Kafka/runtime/Docker 58/58, live empty-partition 1/1, 4/4 API correlacionados (4 OK), health inicial con lag 1/0 y empty_partitions=["1"], drain de 1 registro/1 fila, health final con lag 0/0 y empty_partitions=["1"], ERROR/CRITICAL=0/0 y cleanup PASS. Es evidencia local bounded single-broker filtrada, sin worker ni route-wide audit; no certifica operación indefinida, HA, churn de particiones, hosted provider, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-03-D2767.md.
 
