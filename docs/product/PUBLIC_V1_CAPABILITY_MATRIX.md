@@ -1761,7 +1761,18 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `f1de7e61e3366bebfc4b79c9b0d1e930aeae54e2` (2026-12-03).
+**Observed source baseline:** `e49876bc81641f7aae73962066831973a9f6eaf8` (2026-12-03).
+
+D2772 aporta evidencia `PASS_BOUNDED` de runtime/backend Python/PostgreSQL
+sobre `main@e49876bc81641f7aae73962066831973a9f6eaf8`: preflight `203 PASS`,
+`60 SKIP`, `0` fallos; el suite no-performance reportó `4773/4804` PASS,
+`31` skips explícitos, `0` fallos y `13` warnings con PostgreSQL 16.4 aislado,
+con cleanup PASS e inventarios Docker acotados vacíos. Los skips de
+Docker/worker, multi-broker, S3/Azure, Trino, OTLP, SDP y privilegios de
+plataforma permanecen explícitos. Es evidencia local bounded, no certifica
+providers hosted, HA multi-worker, operación indefinida ni cierre de P11/P13;
+release unchanged: `NO-GO`, `P11=in_progress`, `P13=blocked`. El handoff
+reproducible es `2026-12-03-D2772.md`.
 
 D2771 aporta evidencia `PASS_BOUNDED` de RF3 multi-broker live con PostgreSQL,
 Redpanda de tres brokers, Ronin API y worker Docker real sobre
