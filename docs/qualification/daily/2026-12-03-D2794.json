@@ -1,0 +1,50 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2794",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "a04fe455c5755ecb41071ec329f8e82ebc0fa651",
+  "source_boundary_sha": "a04fe455c5755ecb41071ec329f8e82ebc0fa651",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2794. The clean published main candidate was exercised against an isolated PostgreSQL 16.4 service by the official full non-performance Python suite.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2794-python-postgres-full-a04-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2794-status-tests-a04-20261203"
+  ],
+  "execution_scope": "clean-main full non-performance Python/PostgreSQL runtime/backend qualification against isolated PostgreSQL 16.4, with coverage and JUnit/timing output retained",
+  "commands": [
+    "git switch main; git rev-parse --verify a04fe455c5755ecb41071ec329f8e82ebc0fa651^{commit}; git diff --check",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2794-python-postgres-full-a04-20261203",
+    "docker ps -a; docker images --all; docker volume ls; docker network ls; kind get clusters",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_generate_public_v1_status.py tests/test_public_capability_matrix.py tests/test_public_v1_status.py tests/test_capability_status.py tests/test_publication_contract.py tests/test_ronin_daily_progress.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2794-status-tests-a04-20261203\\pytest.xml",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new runtime/backend qualification: official full non-performance Python suite with real isolated PostgreSQL",
+    "suite": "PASS_BOUNDED: 4774 passed, 31 skipped, 0 failed and 13 warnings out of 4805 cases; pytest 740.40s, runner total 756.0s",
+    "runner": "PASS: test_exit_code=0, source_commit=a04fe455c5755ecb41071ec329f8e82ebc0fa651, worktree_clean=true, cleanup_status=succeeded and cleanup_error=null",
+    "skip_boundary": "The 31 skips remain explicit for Docker/worker/multi-broker opt-in, S3/Azurite/OTLP/Trino/Spark external services not configured, and Windows symlink/POSIX limitations; no skip was promoted to PASS",
+    "cleanup": "PASS: the runner removed its isolated PostgreSQL service; the captured global inventory has no containers, Ronin/qualification images, anonymous volumes, kind network or kind clusters",
+    "status_documents": "PASS: final status/publication/progress regression passed 20/20 in 1.01s with exit code 0"
+  },
+  "evidence_hashes": {
+    "sha256-manifest.json": "a56137643cbb2b815ec5e6eff0cb85741cb4e2212699e51bf4aeecd5c32c8705",
+    "status-regression/sha256-manifest.json": "1b3abdd40a3d2dd270ed0fafea7967055fec692713716c80015df2f1463d34e7"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local runtime/backend evidence, not complete P11, indefinite operation, production HA, hosted provider behavior, P13 or release certification.",
+    "The external-provider, Docker opt-in and platform-specific skips remain explicit and require their configured environments or authorized human review; this receipt does not infer those results.",
+    "No production runtime files changed; D2718, D2785, D2786 and all earlier receipts remain bound to their exact candidates, P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

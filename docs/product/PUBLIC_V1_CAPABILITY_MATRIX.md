@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2794 — Suite completa Python/PostgreSQL del candidato publicado (2026-12-03)
+
+- `PASS_BOUNDED` sobre `main@a04fe455c5755ecb41071ec329f8e82ebc0fa651`: suite no-performance completa con PostgreSQL 16.4 aislado, `4774/4805` casos PASS, `31` skips explícitos, `0` fallos y `13` warnings; `test_exit_code=0` y cleanup PASS.
+- Evidence: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2794-python-postgres-full-a04-20261203`; manifest `a56137643cbb2b815ec5e6eff0cb85741cb4e2212699e51bf4aeecd5c32c8705`.
+- Los skips de provider externo, Docker opt-in y capacidades específicas de Windows permanecen representados; no se convierten en PASS. Es evidencia runtime/backend bounded, no certifica P11 completo, hosted provider, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2793 — RF3 streaming multi-broker del candidato route-wide (2026-12-03)
 
 - `PASS_BOUNDED` sobre `main@dd797dcef6a96a050d47118fefc189691c5924b0`: preflight `87/87`, RF3 `11/11`, `1951/1951` eventos correlacionados y strict two-partition `runAttempts <40` PASS sin cambios; imagen `ronin@sha256:8ca31462bb0c443f6a92a9780ce12c44f039140799e96e2784260317d162eb43`.
@@ -1789,7 +1795,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `dd797dcef6a96a050d47118fefc189691c5924b0` (2026-12-03).
+**Observed source baseline:** `a04fe455c5755ecb41071ec329f8e82ebc0fa651` (2026-12-03).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
