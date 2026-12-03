@@ -1,0 +1,73 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2788",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "80a6aad79703e5d27f2a5588f0857da552f3e52a",
+  "source_boundary_sha": "80a6aad79703e5d27f2a5588f0857da552f3e52a",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2788. The clean main candidate was exercised against the digest-pinned local Floci provider through the complete Terraform lifecycle; the production boundary remains the D2786 Kafka health retry commit.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2788-floci-terraform-80a6-run-20261203-r2",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2788-preflight-80a6-floci-terraform-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2788-preflight-6a8-floci-terraform-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2788-floci-terraform-80a6-run-20261203"
+  ],
+  "execution_scope": "clean-main bounded local Floci provider qualification with digest-pinned Floci 2.1.0, Terraform 1.13.5, AWS provider 6.65.0, S3 bucket and SQS queue apply/observation/refresh/destroy and empty-state verification",
+  "commands": [
+    "git switch main; git rev-parse --verify 80a6aad79703e5d27f2a5588f0857da552f3e52a^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_cloud_studio_floci_qualification.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2788-preflight-80a6-floci-terraform-20261203\\pytest.xml",
+    "docker compose -p ronin-d2788-floci-80a6-r2 -f examples/cloud-studio/compose.floci.yaml up -d floci",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe tools/cloud_studio_floci_qualification.py --endpoint http://127.0.0.1:50281 --backend floci --workspace C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2788-floci-terraform-80a6-run-20261203-r2\\terraform-workspace --terraform --terraform-executable C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d1753-terraform-bin\\terraform.exe --command-timeout-seconds 300 --evidence C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2788-floci-terraform-80a6-run-20261203-r2\\qualification.json",
+    "docker compose -p ronin-d2788-floci-80a6-r2 -f examples/cloud-studio/compose.floci.yaml down --volumes --remove-orphans; docker ps -a; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "current-candidate local external-provider/object-store lifecycle coverage through Floci and Terraform",
+    "preflight": "PASS_BOUNDED: 13 passed, 0 skipped and 0 failures in 0.76s; wall-clock evidence 1.843s",
+    "provider": "PASS_BOUNDED: Floci health HTTP 200; Terraform plan, validate, apply, refresh, destroy and state list all returned exit code 0",
+    "terraform": "Terraform 1.13.5, SHA-256 37095373bcf2775655502ac42bcfbcbac2927a351952a2c9c478072782a96e1c",
+    "resources": "After apply the real Floci data plane exposed s3://qualification-bucket and sqs://qualification-queue; after destroy Terraform state and Floci fixture inventory were both empty",
+    "provider_image": "floci/floci:2.1.0@sha256:f5aa8c18302cedb4f2385f5c4e455b3efc77fee6bf7b6e5d1712b2817ba102db",
+    "cleanup": "PASS: compose down --volumes --remove-orphans exit 0; no project containers or volumes remained; global inventory has zero Ronin/qualification resources and kind reports No kind clusters found",
+    "status_documents": "PASS: exact status/publication/progress regression passed 20/20 in 5.33s with exit code 0; no public gate is promoted by this bounded local provider cell"
+  },
+  "initial_attempts": [
+    {
+      "status": "NOT_COUNTED",
+      "reason": "A valid 13-test preflight was first stored under a directory named with the previous 6a8 prefix even though source-sha.txt correctly recorded 80a6; it was rerun under the exact 80a6 path and is not promoted.",
+      "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2788-preflight-6a8-floci-terraform-20261203",
+      "manifest_sha256": "348d1c6523aba546f88b7a7b221487ba835bb67fa7ed45051f19adfe7ff947c1"
+    },
+    {
+      "status": "NOT_COUNTED",
+      "reason": "The first Floci wrapper started the pinned service but failed before qualification because PowerShell used if as an invalid expression while writing readiness.txt; compose cleanup still passed.",
+      "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2788-floci-terraform-80a6-run-20261203",
+      "manifest_sha256": "1fa859a1c8807eee1796810f4296d8b396b0f5316a4f8b0aca9e35f9e491d5a4"
+    }
+  ],
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "5579d4629b96bfb1d23d1fb44a200feeb2d1c98ee4ab0ee6a684737fdac2692d",
+    "run/sha256-manifest.json": "eb6af240669ce0ed2d17be255fa54d560277d16bbae92a5f146c21158de4588d",
+    "initial-preflight/sha256-manifest.json": "348d1c6523aba546f88b7a7b221487ba835bb67fa7ed45051f19adfe7ff947c1",
+    "initial-run/sha256-manifest.json": "1fa859a1c8807eee1796810f4296d8b396b0f5316a4f8b0aca9e35f9e491d5a4",
+    "status-regression/sha256-manifest.json": "14c17d20064d2c05764d19c349e0505e37287048871b8edb0830e04786604257"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local Floci/Terraform evidence, not AWS cloud, Azure cloud, Apache Ozone, IAM, cloud networking, SLA or hosted-provider certification.",
+    "The provider lane exercises the Cloud Studio S3/SQS Terraform lifecycle and does not qualify every object-store connector, every failure mode or complete P2/P11.",
+    "No production files changed, no historical D83-D2787 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
