@@ -1761,7 +1761,9 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `d9903f1d91579947357c170c0fc5543bc3d862dd` (2026-12-03).
+**Observed source baseline:** `b482d1b1a732fdaec83f7c65d22c19faa5cd1bdf` (2026-12-03).
+
+D2767 añade evidencia PASS_BOUNDED sobre main@b482d1b1a732fdaec83f7c65d22c19faa5cd1bdf, sin cambio de producción: preflight streaming/Kafka/runtime/Docker 58/58, live empty-partition 1/1, 4/4 API correlacionados (4 OK), health inicial con lag 1/0 y empty_partitions=["1"], drain de 1 registro/1 fila, health final con lag 0/0 y empty_partitions=["1"], ERROR/CRITICAL=0/0 y cleanup PASS. Es evidencia local bounded single-broker filtrada, sin worker ni route-wide audit; no certifica operación indefinida, HA, churn de particiones, hosted provider, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-03-D2767.md.
 
 D2766 añade evidencia PASS_BOUNDED sobre main@d9903f1d91579947357c170c0fc5543bc3d862dd, sin cambio de producción: preflight Helm/Docker 29/29, Docker integración 27/27 y strict v0.1 15/15, worker digest-pinned ronin@sha256:1777e2b10c25dfb980411dff3dfaafcd192c54bfd67d8016b68d728340a1134e, Helm v4.3.1 single-replica kind con 4 recursos y token confinado al Secret, install/readiness/upgrade/rollback PASS, health/Studio/jobs HTTP 200 y job durable persistente tras reinicio de PostgreSQL y deployment. Cleanup PASS. Es evidencia local bounded single-replica, no Kubernetes hosted, HA, multi-worker, operación indefinida, hosted provider, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-03-D2766.md.
 

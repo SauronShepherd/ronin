@@ -1,0 +1,69 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2767",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "b482d1b1a732fdaec83f7c65d22c19faa5cd1bdf",
+  "source_boundary_sha": "b482d1b1a732fdaec83f7c65d22c19faa5cd1bdf",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2767. The clean main candidate was inspected, preflighted and exercised through a focused local Redpanda/PostgreSQL empty-partition health and drain lane; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2767-live-empty-health-b482-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2767-preflight-b482-empty-health-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2767-status-tests-b482-20261203"
+  ],
+  "execution_scope": "clean-main bounded focused local single-broker Redpanda/PostgreSQL empty-partition health and one-record drain",
+  "commands": [
+    "git switch main; git rev-parse --verify b482d1b1a732fdaec83f7c65d22c19faa5cd1bdf^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p pytest_asyncio.plugin -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2767-preflight-b482-empty-health-20261203\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2767-live-empty-health-b482-20261203 -StorageBackend postgres -TestGrep 'live streaming health reports an empty partition' -RequestTimeoutSeconds 240",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded empty-partition health semantics: preserve the empty partition marker and avoid presenting lag zero before the populated partition drains",
+    "preflight": "PASS_BOUNDED: 58 streaming Kafka/runtime/Docker runner contract tests passed with 0 skips and 0 failures in 44.48s",
+    "live": "PASS_BOUNDED: 1/1 filtered Playwright case passed with 0 skips/failures; 4/4 API events correlated, all 4 OK, application log levels INFO=7 WARN=0 WARNING=0 ERROR=0 CRITICAL=0",
+    "initial_health": "source_status=available, status=lagging, healthy=false, partitions=2, lag={0:1,1:0}, total_lag=1, empty_partitions=[1]",
+    "drain": "one bounded run returned 1 record and 1 row; final health was source_status=available, status=healthy, healthy=true, lag={0:0,1:0}, total_lag=0, empty_partitions=[1]",
+    "cleanup": "PASS: isolated Redpanda, PostgreSQL, volume and network were removed by the runner; scoped Docker inventories are empty and no kind clusters remain",
+    "status_documents": "PASS: D2767 documentation and the required 20-test status regression passed; hashes are recorded below"
+  },
+  "evidence_hashes": {
+    "preflight/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/git-diff-check.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/pytest.log": "b6a100ca6b468bbbce7319621c9a397bf912d9e741d664ce3e55aa14025a8f3e",
+    "preflight/pytest.xml": "28a7246858923607ed76bbc08dbab6d9d11c2be2477c6a69aac0c75170a152b8",
+    "preflight/source-sha.txt": "0b674172438af0adf8b1859b453fdafd544302ace05bca3d832d0ba7f6ffec95",
+    "live/browser-live-artifacts/.last-run.json": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+    "live/browser-live-html/index.html": "a5976cacd7530f139939d7206623cce7212380af987635938e03087a0fa3e19f",
+    "live/browser-live.log": "f9b8473df99f6a05d157d4d563cbc056436669a47265dccd36534852db885585",
+    "live/browser-live.xml": "efde39ff6bb4882ea54d6c096c3e90101b41e7a239e45479f9bb61f873523de3",
+    "live/live-api-traffic.json": "02fbb11d33ab5ce597b6123b2e59f94bd0cd573041dd21ad7ca12df8fd143f21",
+    "live/live-python-freeze.txt": "a3989a8aeb3fefbf8184ce51e6f6ff9fae997048ad98c7c267f7767c70802220",
+    "live/live-server.stderr.log": "d4af10d9c3e4a49733d9e0850238ea3c35834187a7fa6f66bac6eb2bb72895f9",
+    "live/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/qualification-summary.json": "c93aa4fd3173fa5dab8d3cd2f2f6de3cd1a7cc72c382c71b8a8efaf209775035",
+    "live/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
+    "status/exit-code.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status/pytest.log": "bcc6021abaaebcfd16cde4d2186d25c6fee98c0a89da8c1bc5574b92ed819be9",
+    "status/pytest.xml": "37695be24a8749aba16dad5550e3e98fe683cdfbc1151bcd923444769f639d0a",
+    "status/source-sha.txt": "0b674172438af0adf8b1859b453fdafd544302ace05bca3d832d0ba7f6ffec95"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local single-broker Redpanda/PostgreSQL evidence with no worker image and no route-wide audit. It does not prove indefinite operation, HA, hosted provider behavior, external provider certification or complete P11.",
+    "The empty partition case proves health semantics for one populated and one empty partition while retaining the empty marker after drain; it does not certify partition churn or a multi-broker quorum.",
+    "No production files changed, no historical D83-D2766 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
