@@ -1,0 +1,82 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2765",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "2e266d9b35e38acf9326ec605160a27c8742324e",
+  "source_boundary_sha": "2e266d9b35e38acf9326ec605160a27c8742324e",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2765. The clean main candidate was preflighted, built into an immutable worker image and exercised through a focused live Parquet reset/replay journey; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2765-live-parquet-2e26-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2765-preflight-2e26-parquet-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2765-build-2e26-parquet-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2765-status-tests-2e26-20261203"
+  ],
+  "execution_scope": "clean-main bounded focused single-broker streaming Parquet sink reset/replay with PostgreSQL, Redpanda, Ronin API and real Docker worker",
+  "commands": [
+    "git switch main; git rev-parse --verify 2e266d9b35e38acf9326ec605160a27c8742324e^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2765-preflight-2e26-parquet-20261203\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2765-parquet-2e26 .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2765-live-parquet-2e26-20261203 -StorageBackend postgres -WorkerImage ronin:qualification-d2765-parquet-2e26 -TestGrep \"live streaming parquet sink\" -RequestTimeoutSeconds 240",
+    "docker image inspect ronin:qualification-d2765-parquet-2e26; docker image rm --force ronin:qualification-d2765-parquet-2e26; inspect post-live-cleanup.json and scoped Docker/kind inventories",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded focused Parquet sink reset/replay operation; D2764 event workflow and earlier route-wide/RF3 cells remain separate exact-candidate evidence",
+    "preflight": "PASS_BOUNDED: 58 streaming/runtime/Docker runner contract tests passed with 0 skips and 0 failures in 18.79s",
+    "build": "PASS_BOUNDED: immutable worker image built with digest ronin@sha256:b1396671966ff1e06b9890c21f7ab12cfffe5c1c4b009a2d7aa445d614abe07a",
+    "live": "PASS_BOUNDED: 1/1 focused Playwright Parquet case passed in 18.40s; 0 skips/failures; total runner 48.39s",
+    "api_correlation": "11/11 API events correlated; 11 OK; 0 uncorrelated and 0 unexpected authorization/server/network errors; application ERROR/CRITICAL=0/0",
+    "parquet_recovery": "The bounded stream consumed 64 records, stopped at 10 records, drained the remaining 54, replayed idle, reset and replayed 7 records twice, and both reset runs produced parquet-batch sink commits without duplicate failure",
+    "worker_image_digest": "ronin@sha256:b1396671966ff1e06b9890c21f7ab12cfffe5c1c4b009a2d7aa445d614abe07a",
+    "cleanup": "PASS: isolated PostgreSQL, Redpanda, volume and network were removed by the live runner; exact worker image was removed with exit 0; post-live-cleanup.json and scoped inventories show 0 Ronin containers, 0 qualification images, 0 Ronin volumes, 0 Ronin networks and no kind clusters",
+    "status_documents": "PASS: D2765 is reflected in PUBLIC_V1_IMPLEMENTATION_STATUS.md, PUBLIC_V1_CAPABILITY_MATRIX.md and public-v1-status.json; the exact candidate and historical evidence remain unchanged, and the status regression passed 20/20"
+  },
+  "evidence_hashes": {
+    "preflight/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/git-diff-check.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/pytest.log": "2be2b8a8959c77ba0fe2874f013e189e4c538fac2b9d2a648d2b97fecd1ef387",
+    "preflight/pytest.xml": "b874e70fb2d87bd76167c8dacfe6e444bdd3e3d1f9fffb32d9f567bbe63f4607",
+    "preflight/source-sha.txt": "ed2f0933521f66894c14cb23b6f39970625581c00b16571396b7f0123165ee54",
+    "build/docker-build.log": "2275cea2f9d10d09a9585b2c1db257158fd92077db6c99db943240d2e2897a99",
+    "build/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "build/image-inspect.json": "1d00d59c96039db3830daa80642871f178c4ef0e4729e1396bf502011b5545ad",
+    "build/image-repository-digests.json": "e73bbf565d87e45f47ac12ea6cb87ea6480b21ff1cc35c5cd4f1a2538b5064bf",
+    "build/source-sha.txt": "ed2f0933521f66894c14cb23b6f39970625581c00b16571396b7f0123165ee54",
+    "run/browser-live.log": "caef8b95f1f495e0940b23dbda9b46d0a9f7203b4fb37b50adf33e5fe34ddd13",
+    "run/browser-live.xml": "ca14d84682e2b34d2cd7c1f0d3532d0c09890382dd2cda206e249c8a98ef2dd6",
+    "run/image-remove.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "run/image-remove.log": "3eb2fce45a0f301af4ac1690241bbd1ee3fcadacd418eaff5b5d1dc9cd85ac7f",
+    "run/live-api-traffic.json": "5a3f9fe9164b79d565ff2ca5fd755f52f49cc7630f8e2636a7cb99d78fcd2036",
+    "run/live-python-freeze.txt": "561e2fd688bc829b7a099806707ee28101625082a39bbf52cd0e1f40ae01202c",
+    "run/live-server.stderr.log": "3831fd7624809e061e627addb34e9c04bfce68e6b3abee166de6362a9b7e29ca",
+    "run/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/post-live-cleanup.json": "673221aed9eae6909c4f1db6969488edefd7290e1fcc0a88e62f3a09c556c95e",
+    "run/qualification-summary.json": "ad997814ae7211bc479a4e29bb8e6e6d03624eeebf2afa71a794f686bbbbbca9",
+    "run/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
+    "status/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "status/pytest.log": "cb6640a6d2768d4f78859063993fca8863b0a7b7a1b828ae7da58f3bc3ad00e6",
+    "status/pytest.xml": "076dd6a670a70edd6dc7aa40cb3dc28c9a0895d2627f205c963529a1de2f7858",
+    "status/source-sha.txt": "ed2f0933521f66894c14cb23b6f39970625581c00b16571396b7f0123165ee54"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local single-broker Parquet sink reset/replay evidence. It does not prove route-wide operation, indefinite operation, RF3/HA, multi-failure quorum, multi-worker behavior, hosted provider behavior, external provider certification or complete P11.",
+    "The filtered lane is not route-wide; routeCoverage.audited=false and 24 API-backed plus 1 UI-only routes are not a route-wide result.",
+    "No production files changed, no historical D83-D2764 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
