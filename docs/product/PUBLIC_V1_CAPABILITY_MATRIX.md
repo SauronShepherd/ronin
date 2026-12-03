@@ -1761,7 +1761,9 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `d20d8711824812c6c1e93b691fbab0f227531f14` (2026-12-03).
+**Observed source baseline:** `0d41f2d9a9995a752b71d14aad0225b86ecf9bbc` (2026-12-03).
+
+D2762 añade evidencia PASS_BOUNDED sobre main@0d41f2d9a9995a752b71d14aad0225b86ecf9bbc, sin cambio de producción: preflight broker-restart 58/58, worker digest-pinned ronin@sha256:c8e9bd3fd1f83487a43901baf96da684bf0baa0328ba7bbcbb0a658d1527c5c7, live filtrado 1/1, 11/11 API correlacionados, 8 OK y 3 HTTP 503 esperados con ERROR/CRITICAL=3/0, 0 errores inesperados e imagen eliminada con cleanup PASS. Es evidencia local bounded single-broker filtrada, no route-wide, RF3/HA, multi-worker, hosted provider, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-03-D2762.md.
 
 D2761 añade evidencia PASS_BOUNDED sobre main@d20d8711824812c6c1e93b691fbab0f227531f14, sin cambio de producción: preflight Spark Connect/data-engineering 5/5, Spark Connect real 4.2.0 digest-pinned en loopback, smoke 1/1, 0 skips/fallos, dos casos filtrados, cliente pyspark 4.2.0 hash-locked, imagen y contenedor eliminados y cleanup PASS. Es evidencia local bounded provider/runtime, no Spark hosted/cluster, operación indefinida, multi-worker HA, P11 completo ni GO. P11 permanece in_progress, P13 blocked y release NO-GO (1/13 familias, 0/10 gates). El handoff reproducible es 2026-12-03-D2761.md.
 

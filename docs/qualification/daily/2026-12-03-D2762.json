@@ -1,0 +1,81 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2762",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "0d41f2d9a9995a752b71d14aad0225b86ecf9bbc",
+  "source_boundary_sha": "0d41f2d9a9995a752b71d14aad0225b86ecf9bbc",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2762. The clean main candidate was preflighted, built into an immutable worker image and exercised through a focused single-broker broker-restart recovery journey; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2762-live-broker-restart-0d41-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2762-preflight-0d41-broker-restart-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2762-build-0d41-broker-restart-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2762-status-tests-0d41-20261203"
+  ],
+  "execution_scope": "clean-main bounded focused single-broker streaming broker-restart recovery with PostgreSQL, Redpanda, Ronin API and real Docker worker",
+  "commands": [
+    "git switch main; git rev-parse --verify 0d41f2d9a9995a752b71d14aad0225b86ecf9bbc^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2762-preflight-0d41-broker-restart-20261203\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2762-broker-restart-0d41 .",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2762-live-broker-restart-0d41-20261203 -StorageBackend postgres -WorkerImage ronin:qualification-d2762-broker-restart-0d41 -TestGrep \"live streaming broker restart\" -RequestTimeoutSeconds 240",
+    "docker image inspect ronin:qualification-d2762-broker-restart-0d41; docker image rm --force ronin:qualification-d2762-broker-restart-0d41; inspect post-live-cleanup.json and scoped Docker/kind inventories",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate bounded focused broker-restart recovery operation; D2757 route-wide and D2758 RF3 evidence remain bound to their exact candidates",
+    "preflight": "PASS_BOUNDED: 58 streaming/runtime/Docker runner contract tests passed with 0 skips and 0 failures in 27.00s",
+    "build": "PASS_BOUNDED: immutable worker image built with digest ronin@sha256:c8e9bd3fd1f83487a43901baf96da684bf0baa0328ba7bbcbb0a658d1527c5c7",
+    "live": "PASS_BOUNDED: 1/1 focused Playwright broker-restart case passed in 28.2s; 0 skips/failures; total runner 72.18s",
+    "api_correlation": "11/11 API events correlated; 8 OK and 3 expected HTTP 503 ERROR outcomes during broker restart recovery; 0 uncorrelated and 0 unexpected authorization/server/network errors; application ERROR/CRITICAL=3/0 are the visible expected recovery entries",
+    "recovery": "The broker-restart journey resumed from the durable checkpoint and passed the runner's required health/run outage audit; no duplicate or unexpected server/network outcome was reported",
+    "worker_image_digest": "ronin@sha256:c8e9bd3fd1f83487a43901baf96da684bf0baa0328ba7bbcbb0a658d1527c5c7",
+    "cleanup": "PASS: isolated PostgreSQL, Redpanda, volume and network were removed by the live runner; exact worker image was removed with exit 0; post-live-cleanup.json and scoped inventories show 0 Ronin containers, 0 qualification images, 0 Ronin volumes, 0 Ronin networks and no kind clusters",
+    "status_documents": "PASS: D2762 is reflected in PUBLIC_V1_IMPLEMENTATION_STATUS.md, PUBLIC_V1_CAPABILITY_MATRIX.md and public-v1-status.json; the exact candidate and historical evidence remain unchanged, and the status regression passed 20/20"
+  },
+  "evidence_hashes": {
+    "preflight/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/git-diff-check.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/git-diff-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preflight/pytest.log": "bb95a3d2568c2f80910bc0e876513ca17d454d347375ece407e934068d3aa61d",
+    "preflight/pytest.xml": "3452f9852a14781bfda6ae5d553712c596e031a0afd4478b6ef4e246ace07ac1",
+    "preflight/source-sha.txt": "a4c85bd0b0157eca8857fea570da6aeca449a6b12c58c817677812b19c340540",
+    "build/docker-build.log": "cdd4ef69c30d50d980f35c494b74acaa3b7a9dd4fd4c048d8f0f372928794ddf",
+    "build/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "build/image-inspect.json": "a3b182b380379301788b8758f4e26752c93180dc0dbc28d3754853ea30ca1ce0",
+    "build/image-repository-digests.json": "9da949189eda3cbf4a50b697a0d26c9aee1944abed438ac627b47423207651d3",
+    "build/source-sha.txt": "a4c85bd0b0157eca8857fea570da6aeca449a6b12c58c817677812b19c340540",
+    "run/browser-live.log": "6104b3391a2afffe3ddb61a219a064e2af78da8578fab6931d21500e9dfed2ab",
+    "run/browser-live.xml": "fb91ce69b7b15396bf0bd346010cbf50972918fb8ba3e22ec3bc2adc6fb0e1c1",
+    "run/live-api-traffic.json": "18fc7d5e66590fbfbc5ca6c322b40d1bf20a4e196f80ae14c3a2eebaff6b4727",
+    "run/live-python-freeze.txt": "c1a70d16b5852f80ffe7f20c40f7e24b82aad3dacf96ac122607d175b0915846",
+    "run/live-server.stderr.log": "4df7a2fdc3586352843a2993b94d074062ea51d4ba698e01fdf97ab64016b69a",
+    "run/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run/post-live-cleanup.json": "9d9b9ef03d87ea50908650f80eb71e90040064aef22ae3213628df63ddc69060",
+    "run/qualification-summary.json": "4b915c26183bef158236a9a3f51725dae81750c00bf95f791b5e15e1076bdac6",
+    "run/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
+    "status/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "status/pytest.log": "dbe74d89b341b1cf47bbe486d52a02d92d5ed174d3ea354d7ca2e8a7c916b075",
+    "status/pytest.xml": "4eb5684296e2c4f3468e6f23d5298ae4314ef928c7b96e2b875ca4d7bc29e6ae",
+    "status/source-sha.txt": "a4c85bd0b0157eca8857fea570da6aeca449a6b12c58c817677812b19c340540"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local single-broker broker-restart evidence. It does not prove RF3/HA, multi-failure quorum, multi-worker behavior, indefinite operation, hosted provider behavior, external provider certification or complete P11.",
+    "The filtered lane is not route-wide; routeCoverage.audited=false and 24 API-backed plus 1 UI-only routes are not a route-wide result. The three ERROR outcomes and application ERROR=3 are the expected 503 recovery signals and remain explicit.",
+    "No production files changed, no historical D83-D2761 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
