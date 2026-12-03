@@ -1,0 +1,62 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2791",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "8b5f223891a1f3cba62ef8aac567173203470fec",
+  "source_boundary_sha": "8b5f223891a1f3cba62ef8aac567173203470fec",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2791. The clean current main candidate was exercised against the existing Kafka health-retry production boundary with real three-broker Redpanda and PostgreSQL services.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2791-live-rf3-stream-8b5-run-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2791-preflight-8b5-rf3-stream-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2791-http-8b5-rf3-stream-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2791-build-8b5-rf3-stream-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2791-status-tests-8b5-20261203-r2"
+  ],
+  "execution_scope": "clean-main bounded filtered RF3 streaming qualification with real PostgreSQL, three Redpanda brokers, Ronin API and digest-bound Docker worker: streaming/checkpoint/health/contract preflight, affected HTTP integration, multi-broker failover, two-partition backlog, restart-safe replay, backpressure, Parquet, supervisor soak, event workflow and byte-boundary cases",
+  "commands": [
+    "git switch main; git rev-parse --verify 8b5f223891a1f3cba62ef8aac567173203470fec^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_connector_checkpoint.py tests/test_streaming_contracts.py tests/test_streaming_health.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_windows.py tests/test_stream_table.py tests/test_stream_scheduler_bridge.py tests/test_docker_qualification_contract.py",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/integration/test_workspace_project_http_api.py",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2791-rf3-stream-8b5 .",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2791-live-rf3-stream-8b5-run-20261203 -WorkerImage ronin:qualification-d2791-rf3-stream-8b5 -StorageBackend postgres -TestGrep streaming -MultiBroker -SupervisorSoakSeconds 1800 -RequestTimeoutSeconds 240",
+    "docker image rm --force ronin:qualification-d2791-rf3-stream-8b5; docker ps -a; docker image ls --all; docker volume ls; docker network ls; kind get clusters",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_generate_public_v1_status.py tests/test_public_capability_matrix.py tests/test_public_v1_status.py tests/test_capability_status.py tests/test_publication_contract.py tests/test_ronin_daily_progress.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2791-status-tests-8b5-20261203\\pytest.xml",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "current-candidate RF3 multi-broker streaming operation and strict two-partition backlog recovery after the Kafka health-retry production boundary",
+    "preflight": "PASS_BOUNDED: 87 passed, 0 skipped and 0 failures in 34.03s",
+    "http_integration": "PASS_BOUNDED: 61 passed, 0 skipped and 0 failures in 39.70s",
+    "build": "PASS_BOUNDED: exact image ronin@sha256:5486512fc3a05f1178b7a272a84473f4e3a2cd96851f3cd376e26e97df330e6e built from the clean candidate",
+    "live_runtime": "PASS_BOUNDED: 11/11 filtered Playwright cases passed in 1951.42s; live runner elapsed 2032.39s; 1949/1949 API events correlated, outcomes 1941 OK and 8 expected WARN, application ERROR/CRITICAL=0/0",
+    "strict_backlog": "PASS_BOUNDED: live streaming drains a two-partition backlog in bounded micro-batches passed with the existing runAttempts <40 assertion unchanged",
+    "status_documents": "PASS: final exact status/publication/progress regression passed 20/20 in 0.88s with exit code 0 after the D2791 receipt, handoff and ledgers were finalized",
+    "cleanup": "PASS: runner removed PostgreSQL, all three brokers, compose volume and network; exact Ronin image removed separately; final inventory has zero containers, Ronin/qualification images, anonymous volumes, kind networks and kind clusters"
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "64395bcea4032164b6611aa442feb6adc028dbc0ce50885be91c3f6397214b92",
+    "http/sha256-manifest.json": "cdb68906de1850cc72de2d3c620d2fff76621d341ff30e30b77cbba440201ac2",
+    "build/sha256-manifest.json": "2d1658477f5ca45fa7e2b7a918a8230a6dc20cd25d624efdff3fef985b1650b0",
+    "live/sha256-manifest.json": "e789a958329d0d599ef40771ca9b02aa6758ac1b7f5dfc1a231a3c17cf2883e0",
+    "status-regression/sha256-manifest.json": "1395554cfc1fbe599fb663327aff60231f36edbc921ccf3f6c8d096a818879e7"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is filtered bounded RF3 streaming evidence, not the route-wide live audit or complete P11 family qualification; it does not certify indefinite operation, production HA, hosted provider behavior, Kubernetes production or release.",
+    "No production runtime files changed; the production boundary remains D2786 commit 2a3ea7737ffa70188f93bb26f1f82bde1a23cc18.",
+    "D2718, D2785 and D2786 remain separately bound to their exact candidates; D2791 does not reattribute historical evidence and does not change or relax runAttempts <40.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

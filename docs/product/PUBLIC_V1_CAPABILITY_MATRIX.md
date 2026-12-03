@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2791 — RF3 streaming multi-broker sobre el candidato actual (2026-12-03)
+
+- `PASS_BOUNDED` sobre `main@8b5f223891a1f3cba62ef8aac567173203470fec`: preflight `87/87`, HTTP `61/61`, imagen digest-bound `ronin@sha256:5486512fc3a05f1178b7a272a84473f4e3a2cd96851f3cd376e26e97df330e6e`, RF3 Playwright `11/11` y `1949/1949` eventos API correlacionados.
+- El backlog de dos particiones pasó la aserción estricta `runAttempts <40`; el supervisor soak de `1800s`, failover multi-broker, replay/reset, backpressure, Parquet, workflow y límites de bytes también pasaron. Errores/critical de aplicación `0/0`; cleanup PASS.
+- Evidencia live: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2791-live-rf3-stream-8b5-run-20261203`.
+- Es una selección streaming bounded y no route-wide; no cierra la familia P11 ni certifica HA/hosted provider, P13 o release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2790 — Helm/kind PostgreSQL recovery sobre el candidato actual (2026-12-03)
 
 - `PASS_BOUNDED` sobre `main@10923cab11d7734ee19af2472ebcd7be3aa6ca5d`: Docker `27/27`, strict v0.1 `15/15`, preflight `46/46` y Helm/kind v4.3.1 con una réplica y PostgreSQL real.
@@ -1768,7 +1775,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `10923cab11d7734ee19af2472ebcd7be3aa6ca5d` (2026-12-03).
+**Observed source baseline:** `8b5f223891a1f3cba62ef8aac567173203470fec` (2026-12-03).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

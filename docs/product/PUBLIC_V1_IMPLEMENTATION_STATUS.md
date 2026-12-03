@@ -1,5 +1,16 @@
 # Ronin Public v1 implementation status
 
+## D2791 — RF3 streaming multi-broker sobre el candidato actual (2026-12-03)
+
+- Candidato exacto: `main@8b5f223891a1f3cba62ef8aac567173203470fec`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
+- Brecha P11 elegida: repetir el RF3 de streaming con tres brokers y PostgreSQL real en el candidato limpio actual, manteniendo la aserción estricta del backlog de dos particiones y el soak de supervisor de `1800s`.
+- Resultado: `PASS_BOUNDED`. Preflight streaming/checkpoint/health/contract `87/87` y regresión HTTP `61/61`; imagen worker exacta `ronin@sha256:5486512fc3a05f1178b7a272a84473f4e3a2cd96851f3cd376e26e97df330e6e`; Playwright RF3 `11/11`, `0` skips/fallos, `1949/1949` eventos API correlacionados (`1941 OK`, `8 WARN` esperados), errores/critical de aplicación `0/0`, elapsed `2032.39s`.
+- El caso `live streaming drains a two-partition backlog in bounded micro-batches` pasó sin relajar `runAttempts <40`; también pasaron failover multi-broker, empty partition, reset/replay, backpressure, Parquet, supervisor soak, event workflow y byte boundaries.
+- Evidence: preflight `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2791-preflight-8b5-rf3-stream-20261203`; HTTP `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2791-http-8b5-rf3-stream-20261203`; build `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2791-build-8b5-rf3-stream-20261203`; live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2791-live-rf3-stream-8b5-run-20261203`.
+- SHA-256 de manifests: preflight `64395bcea4032164b6611aa442feb6adc028dbc0ce50885be91c3f6397214b92`; HTTP `cdb68906de1850cc72de2d3c620d2fff76621d341ff30e30b77cbba440201ac2`; build `2d1658477f5ca45fa7e2b7a918a8230a6dc20cd25d624efdff3fef985b1650b0`; live `e789a958329d0d599ef40771ca9b02aa6758ac1b7f5dfc1a231a3c17cf2883e0`.
+- Cleanup PASS: runner eliminó PostgreSQL, los tres brokers, volumen y red compose; después se eliminó la imagen exacta. Inventario final: cero contenedores, imágenes Ronin/qualification, volúmenes anónimos, red kind y clusters kind; se conservaron recursos nombrados ajenos.
+- Es una selección streaming bounded, no una auditoría route-wide ni cierre de la familia P11; no certifica operación indefinida, HA de producción, hosted provider, P13 o release GO. D2718 y D2785 siguen históricos sin reatribución; `P11=in_progress`, `P13=blocked`, release `NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2790 — Helm/kind PostgreSQL recovery sobre el candidato actual (2026-12-03)
 
 - Candidato exacto: `main@10923cab11d7734ee19af2472ebcd7be3aa6ca5d`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
@@ -3034,7 +3045,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `10923cab11d7734ee19af2472ebcd7be3aa6ca5d` (2026-12-03).
+**Observed source head:** `8b5f223891a1f3cba62ef8aac567173203470fec` (2026-12-03).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
