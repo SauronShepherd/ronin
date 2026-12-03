@@ -3023,7 +3023,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `38d849d538b4b5ba7b3537bfce6c6a34262ea0db` (2026-12-03).
+**Observed source head:** `ca675dc04c045ac2ae2ca8c2d8a386cb9a66e9fb` (2026-12-03).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
@@ -3347,6 +3347,22 @@ D2743, D2742, D2741, D2740, D2739, D2738, D2737, D2736, D2735, D2734, D2733,
 D2732, D2731, D2730 y D2729 conservan sus candidatos y clasificaciones exactas.
 P11 continúa `in_progress`, P13 `blocked` y release `NO-GO` (`1/13` familias,
 `0/10` gates). El handoff reproducible es `2026-12-02-D2747.md`.
+
+D2782 añade evidencia `PASS_BOUNDED` de recuperación worker/backend PostgreSQL
+sobre el candidato `main@ca675dc04c045ac2ae2ca8c2d8a386cb9a66e9fb`, sin cambio
+de producción. El preflight pasó `78/78` sin skips ni fallos; el runner oficial
+Docker filtrado pasó `1/1` caso real con `26` deselected y `0` fallos en `40.65s`.
+Tres resultados de celda quedaron persistidos antes del `SIGKILL`; tras esperar
+el lease de producción de `30s`, el worker sustituto reclamó el mismo run,
+reutilizó las `3` celdas, ejecutó las `2` restantes, completó el job y dejó un
+único evento de intento exitoso. La imagen exacta fue
+`ronin@sha256:1e64feca2ce7da5f121e4fa68d73c94a0bdc153cc02853972f03ec89edf71e25`.
+Cleanup PASS eliminó la imagen propia, PostgreSQL, contenedores descendientes y
+recursos temporales; `postgres:16.4-alpine` queda explícitamente como base
+previa preservada. Es evidencia local bounded: no certifica operación
+indefinida, HA multi-worker, provider hosted, P11 completo, P13 ni GO. La
+evidencia y hashes están en `2026-12-03-D2782.json` y el handoff reproducible
+es `docs/qualification/handoffs/2026-12-03-D2782.md`.
 
 D2781 añade evidencia `PASS_BOUNDED` de recuperación single-broker sobre el
 candidato `main@38d849d538b4b5ba7b3537bfce6c6a34262ea0db`, sin cambio de

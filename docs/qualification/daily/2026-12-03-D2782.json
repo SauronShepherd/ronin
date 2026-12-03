@@ -1,0 +1,55 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2782",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "ca675dc04c045ac2ae2ca8c2d8a386cb9a66e9fb",
+  "source_boundary_sha": "ca675dc04c045ac2ae2ca8c2d8a386cb9a66e9fb",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "39985ccc1bd2ff1a1e78bd19bb731a7228ff7dba",
+  "production_change": "No production runtime change in D2782. The clean main candidate was inspected, exercised through the official Docker qualification runner and cleaned; only qualification evidence and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2782-docker-worker-crash-ca6-run-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2782-preflight-ca6-worker-crash-20261203",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2782-status-tests-ca6-20261203"
+  ],
+  "execution_scope": "clean-main filtered official Docker worker runtime qualification with real PostgreSQL, SIGKILL after three persisted checkpoints, 30-second lease expiry and replacement worker reclaim",
+  "commands": [
+    "git switch main; git rev-parse --verify ca675dc04c045ac2ae2ca8c2d8a386cb9a66e9fb^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_worker_execution.py tests/test_worker_runtime.py tests/test_postgres_jobstore_contract.py tests/test_scheduler_fencing.py tests/test_docker_qualification_contract.py tests/test_v01_acceptance_gate.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2782-preflight-ca6-worker-crash-20261203\\pytest.xml",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2782-docker-worker-crash-ca6-run-20261203 -ImageTag ronin:qualification-d2782-worker-crash-ca6 -TestFilter real_process_sigkill_reclaims_postgres_run_and_reuses_three_cells",
+    "docker ps -a; docker images; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "new current-candidate PostgreSQL worker crash/reclaim runtime recovery",
+    "preflight": "PASS_BOUNDED: 78 worker, runtime, PostgreSQL job-store, scheduler-fencing, Docker-contract and strict-gate tests passed with 0 skips and 0 failures in 16.19s",
+    "docker_runtime": "PASS_BOUNDED: the official runner selected 1 test, passed 1, deselected 26, skipped 0 and failed 0 in 40.65s against real PostgreSQL and a worker container",
+    "recovery": "Three cell results were persisted before SIGKILL; after the production 30-second lease interval the replacement worker reclaimed the same run, reused all 3 persisted cells, executed 2 remaining cells, completed the job successfully and emitted one successful worker-attempt event",
+    "worker_image": "ronin@sha256:1e64feca2ce7da5f121e4fa68d73c94a0bdc153cc02853972f03ec89edf71e25",
+    "cleanup": "PASS: official runner removed PostgreSQL, child worker containers, the owned Ronin image and temporary resources; post-run scoped inventories are empty and kind reports No kind clusters found. The pre-existing postgres:16.4-alpine runner base remains explicitly preserved",
+    "runner_note": "The runner emitted a benign docker image inspect warning for the absent qualification tag during pre-existing-image detection; the selected test passed and docker-cleanup.json reports status passed with image_cleanup succeeded",
+    "status_documents": "PASS_BOUNDED: the exact D2782 status regression passed 20/20 with 0 failures in 1.15s; this validates ledger consistency only and does not promote a complete P11/P13 or release gate"
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "26a188244d5f2c6df2e1a18e373f856b8eebae3e1dd85d5c137dc9fa6bb13b73",
+    "docker/sha256-manifest.json": "8370611121fe067f2db8af679c1640a8603da3e29e2aa5f5192781939311a0e0",
+    "status/sha256-manifest.json": "25f77a475924256aa49371a4f54260de72903b8d5ebb4ac0f0feb9c7eab6f2fb"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local Docker/PostgreSQL worker recovery evidence, not indefinite operation, multi-worker HA, hosted provider behavior, complete P11 or release certification.",
+    "The filtered runner did not evaluate strict v0.1 acceptance; it selected only the real PostgreSQL worker crash/reclaim case.",
+    "No production files changed, no historical D83-D2781 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

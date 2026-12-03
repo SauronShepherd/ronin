@@ -1761,7 +1761,20 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `38d849d538b4b5ba7b3537bfce6c6a34262ea0db` (2026-12-03).
+**Observed source baseline:** `ca675dc04c045ac2ae2ca8c2d8a386cb9a66e9fb` (2026-12-03).
+
+D2782 aporta evidencia `PASS_BOUNDED` de recuperación worker/backend PostgreSQL
+sobre `main@ca675dc04c045ac2ae2ca8c2d8a386cb9a66e9fb`, sin cambio de producción:
+preflight `78/78` PASS y runner oficial Docker filtrado `1/1` PASS (`26`
+deselected, `0` fallos) sobre PostgreSQL real. El worker persistió `3` celdas,
+fue terminado con `SIGKILL`, y el replacement reclamó el mismo run tras `30s`,
+reutilizó las `3` celdas y ejecutó las `2` restantes una sola vez. Imagen exacta
+`ronin@sha256:1e64feca2ce7da5f121e4fa68d73c94a0bdc153cc02853972f03ec89edf71e25`;
+cleanup PASS y base previa `postgres:16.4-alpine` explícitamente preservada.
+Esta evidencia local no certifica operación indefinida, HA multi-worker, provider
+hosted ni cierre de P11/P13; release unchanged: `NO-GO`, `P11=in_progress`,
+`P13=blocked`. El receipt es `2026-12-03-D2782.json` y el handoff reproducible
+es `2026-12-03-D2782.md`.
 
 D2781 aporta evidencia `PASS_BOUNDED` de recuperación single-broker sobre
 `main@38d849d538b4b5ba7b3537bfce6c6a34262ea0db`, sin cambio de producción:
