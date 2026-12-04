@@ -29,7 +29,7 @@
     "post_change_regression": "PASS_BOUNDED: preflight passed 87/87 with 0 skips and 0 failures. The live RF3 supervisor case passed 1/1 in 609.75 seconds; the runner completed in 678.23 seconds, with 603/603 API events correlated, 603 OK outcomes, 0 uncorrelated events, 0 unexpected authorization/server/network errors and application ERROR/CRITICAL 0/0.",
     "runtime_backend": "PASS_BOUNDED for the finite local RF3 supervisor lane: PostgreSQL=true, Redpanda/Kafka=true, Ronin API=true, workerImage=null, replication factor 3 and supervisorSoakSeconds=600. This does not certify worker/notebook execution, multi-worker HA, quorum under multiple failures, indefinite operation/SLO, Kubernetes production or hosted providers.",
     "cleanup": "PASS: the live runner removed all three broker containers, PostgreSQL, its volume and the isolated network; browser media cleanup succeeded. Post-run scoped inventories report no D2823 containers, images, volumes or networks, kind reports no clusters and known qualification ports are not listening. The unrelated pre-existing fraud-graph-arena_fga-local-data volume was preserved.",
-    "status_documents": "Interim status/publication/progress regression passed 20/20 in 12.09s with exit code 0 before the D2823 receipt was published; evidence is C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2823-status-tests-6fc-20261204, manifest 775f431634db60a3301bf4419e1887a584e22da6d9cc51c3735ac61a32d543b5, pytest.xml 714938c2c6008a686c816175c629f99090d9783211c22d60b6c53842eacd4f39 and pytest.log 8fa6b94b288171ef9e399b4cbe8f9fc3609081b24a6bd4ba31f910cd30357cd6. It is retained as interim evidence; a clean post-receipt run must be completed and pinned before this receipt is final."
+    "status_documents": "Canonical post-receipt status/publication/progress regression passed 20/20 in 0.88s with exit code 0 on clean HEAD=origin/main=5531941d62ecc4d18e3fbff82fa72bf3ab2dcd9e. Evidence is C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2823-status-tests-553-r2-20261204; sha256 manifest a7d056d31a50a0510008c0a7bc5300fc9bf95f7800f5a6cb8638f80cbcec691e, pytest.xml 9ccc6905b33e16ec0b7b76e9ab7902bcb13c845a03264c188167b3a97bd7da1c and pytest.log e9e921d83656e826c9ee90c6c49db011e8de7e6ea2fd1b48fd44332c3b9e6834. The primary-Python attempt without pytest is retained separately as NOT_PASS_DIAGNOSTIC, and the earlier pre-receipt 20/20 run remains interim only."
   },
   "evidence_hashes": {
     "preflight/candidate-sha.txt": "3cf77a50583102f4c582dae44fabb4d1a7fad642a4fb4e7f7faf98e210479d94",
@@ -59,14 +59,14 @@
     "live/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
     "live/sha256-manifest.json": "30eaf5458838efee7a01961bd54b8ed8b2236ed9db655ee4cb61e5c090b5cf6a",
     "diagnostic/sha256-manifest.json": "eb4c51bcc5d0c1d220543a0078751981628580d24f47148b3de7fb2bd43ee835",
-    "status/candidate-sha.txt": "3cf77a50583102f4c582dae44fabb4d1a7fad642a4fb4e7f7faf98e210479d94",
-    "status/cleanup-inventory.txt": "07bd39518e0ca36917450a462956959d0c7c4f9cb146583344df5c71df471aac",
-    "status/metadata.txt": "238916d000a076c4d01ec130fb330cf6e645ee33ad8c5b63d1291ab64400a222",
+    "status/candidate-sha.txt": "81ff116c302ff4ff6dce7556b89672b3e6d44110c56be143771b42dd20e69b5b",
+    "status/cleanup-inventory.txt": "8580619742c80c3ceaa8512637a9c83a0a51e86c91a83b673eea4329d334359c",
+    "status/metadata.txt": "60c070d7c4837b3912b086d0ee8180027cf2827cf323fac7e347f99aabe4873f",
     "status/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
-    "status/pytest.log": "8fa6b94b288171ef9e399b4cbe8f9fc3609081b24a6bd4ba31f910cd30357cd6",
-    "status/pytest.xml": "714938c2c6008a686c816175c629f99090d9783211c22d60b6c53842eacd4f39",
-    "status/repository-state.txt": "98311073b641bd63c091ff44135053da1484070afd9a994c7ed2a2925a26c464",
-    "status/sha256-manifest.json": "775f431634db60a3301bf4419e1887a584e22da6d9cc51c3735ac61a32d543b5"
+    "status/pytest.log": "e9e921d83656e826c9ee90c6c49db011e8de7e6ea2fd1b48fd44332c3b9e6834",
+    "status/pytest.xml": "9ccc6905b33e16ec0b7b76e9ab7902bcb13c845a03264c188167b3a97bd7da1c",
+    "status/repository-state.txt": "5d9e89f46f9a36be9d65aab62582a6524d6de40918d54dda50d72bdc6c46d4ea",
+    "status/sha256-manifest.json": "a7d056d31a50a0510008c0a7bc5300fc9bf95f7800f5a6cb8638f80cbcec691e"
   },
   "progress_before": {
     "families": "1/13",
