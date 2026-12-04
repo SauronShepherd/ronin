@@ -1,5 +1,12 @@
 # Ronin Public v1 implementation status
 
+## D2828 — accesibilidad de estados interactivos bounded (2026-12-04)
+
+- Candidato exacto: `main@bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; frontera y commit de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`.
+- Brecha `AUD-WEB-002`: el confirm dialog expone nombre/descripción accesibles; Command Palette expone combobox, `aria-expanded`, active descendant y listbox etiquetado; la opción seleccionada conserva contraste suficiente. La regresión afectada pasó `41/41` en Chromium y `node --check` exit `0`.
+- Evidence preflight `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2828-preflight-web-aud-167-r2-20261204`; manifest `8c094d0c216a81dfb1e0da28aed3a59e3c4da44523c4ad44d889aaafd6be1124`; live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2828-live-web-bf1-20261204`; manifest `acf1b4009bb7390de84ba3bb354a8cb241722e98656038339d8c93a01d7052d6`.
+- Es evidencia local estática bounded: no cierra backend real, worker/notebooks, providers hosted, browser matrix completa, operación indefinida/SLO, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+
 ## D2827 — backlog estricto de dos particiones bounded (2026-12-04)
 
 - Candidato exacto: `main@64d7af56164d0abedcd171f6cc0abb792b43924e`; frontera de producción: `484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`; no hubo commit de implementación en D2827.

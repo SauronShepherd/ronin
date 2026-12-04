@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2828 — accesibilidad de estados interactivos bounded (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e` para `AUD-WEB-002`: la prueba Axe de Command Palette y confirm dialog abiertos, foco, nombre/descripción y estados ARIA pasó `41/41`, `0` skips y `0` fallos; `node --check` también pasó.
+- La corrección añade `aria-labelledby`/`aria-describedby` al confirm dialog, semántica combobox/listbox y transición `aria-expanded`/`aria-activedescendant` a Command Palette, además del contraste suficiente de la opción seleccionada. Manifest live `acf1b4009bb7390de84ba3bb354a8cb241722e98656038339d8c93a01d7052d6`.
+- Es evidencia local estática y bounded: no certifica backend, worker/notebooks, providers hosted, browser matrix completa, operación indefinida, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
+
 ## D2827 — backlog estricto de dos particiones bounded (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@64d7af56164d0abedcd171f6cc0abb792b43924e`: preflight `58/58`; live focalizado `1/1` PASS, `0` skips y `0` fallos.
