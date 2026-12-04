@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2801 — Route-wide worker-backed operation bounded (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@31f5016f8e5643d8bca08308d0115f7013e409d2`: preflight `58/58`, build worker exitoso y live `43/44` casos Playwright con `1` skip RF3, `0` fallos, `25` rutas auditadas y `470/470` eventos correlacionados.
+- La lane usó PostgreSQL, Redpanda single-broker, Ronin API y worker digest-bound `ronin@sha256:15e787f47e4c92dbb5ad425a57fa5d92eb5d49628aff951088190a1875c42546`; outcomes `447 OK`, `21 WARN`, `2 ERROR` esperados durante recovery. El skip multi-broker se conserva, no se promociona a `44/44`.
+- Evidence: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2801-live-route-31f-run-20261204`; manifest `82b5e8368c1484621a81f98ab42acf5822d1ff9943ab05bbe84e5f722d624fc7`; preflight `ac96a23ace148d06e3de5bd3e903ef522d3797b6c8553f4eb3356d7994032cd8`; build `e472978030b211c40ad9694799b12bac6bb799090a5c29b0b77e23df393f4fed`.
+- Es evidencia route-wide local bounded, no certifica P11 completo, operación indefinida, HA productiva, hosted providers, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2800 — Workflow store PostgreSQL recovery bounded (2026-12-03)
 
 - `PASS_BOUNDED` sobre `main@9dc2868d8449f268fc31070e74ccb080f5d7359c`: preflight `174/174`; integración real del workflow store PostgreSQL `21/21`, `0` skips/fallos/deselections y cleanup PASS.
@@ -1835,7 +1842,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `9dc2868d8449f268fc31070e74ccb080f5d7359c` (2026-12-04).
+**Observed source baseline:** `31f5016f8e5643d8bca08308d0115f7013e409d2` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
