@@ -1,0 +1,80 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2839",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "6a71b58de33981545f09004a6b50f8d10d4f02aa",
+  "source_boundary_sha": "6a71b58de33981545f09004a6b50f8d10d4f02aa",
+  "implementation_commit_sha": null,
+  "implementation_commits": [],
+  "production_boundary_sha": "e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f",
+  "production_change": "No production source changed in D2839. The qualification exercised the already published D2838 fail-closed Kafka runtime with a real Docker worker image; the D2838 production boundary remains exact and historical evidence is not reattributed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2839-live-quorum-worker-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2839-preflight-quorum-worker-r2-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2839-quorum-worker-build-20261204"
+  ],
+  "supporting_diagnostics": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2839-preflight-quorum-worker-20261204"
+  ],
+  "execution_scope": "New bounded P11 RF3 worker-backed quorum-loss recovery qualification on clean main. The runner used PostgreSQL, three Redpanda brokers at replication factor 3, the Ronin API and a digest-bound Docker worker image. The journey consumed one record, stopped two brokers, required 503 streaming_unavailable from health and run, restarted both brokers, resumed the durable checkpoint and drained the remaining records.",
+  "commands": [
+    "git switch main; git rev-parse --verify 6a71b58de33981545f09004a6b50f8d10d4f02aa^{commit}; git rev-parse --verify e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f^{commit}; git diff --check",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_health.py tests/integration/test_workspace_project_http_api.py tests/test_docker_qualification_contract.py --junitxml=<preflight-evidence>\\pytest.xml",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m ruff check python/studio_streaming/kafka.py tests/test_streaming_kafka.py",
+    "docker build --pull=false --file docker/Dockerfile --tag ronin:qualification-d2839-quorum-worker .",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2839-live-quorum-worker-20261204 -StorageBackend postgres -WorkerImage ronin:qualification-d2839-quorum-worker -MultiBroker -TestGrep 'live streaming multi-broker quorum loss recovers after two broker restart' -RequestTimeoutSeconds 240",
+    "docker image rm --force ronin:qualification-d2839-quorum-worker",
+    "Inspect qualification-summary.json, browser-live.xml, browser-live.log, live-api-traffic.json, live-server.stderr.log, live-worker logs, live-python-freeze.txt, runner-console.log, cleanup inventory and sha256-manifest.json"
+  ],
+  "result": {
+    "chosen_gap": "New bounded operation combining the D2838 RF3 quorum-loss fail-closed recovery with a real Docker worker. D2838 was API-only; D2802 and D2826 covered other RF3 journeys but did not cover two-broker quorum loss with the worker image.",
+    "inspection": "The live Playwright contract, runner worker wiring, multi-broker Compose profile, streaming seeder, Kafka runtime and affected regressions were inspected. The runner verified the worker image by immutable repository digest, started the worker, and enabled the RF3 fixture without modifying production.",
+    "preflight": "PASS_BOUNDED: 131 passed in 56.06s, 0 skips, 0 failures, Ruff passed and git diff --check passed on the exact candidate. The earlier malformed PowerShell junit argument is retained as a tooling diagnostic with no tests run and was not promoted.",
+    "build": "PASS_BOUNDED: Docker worker build completed with exit code 0; image resolved to ronin@sha256:07843589e5e1203ada2c97fdd98e6d4b315716f862f685da48efcf03a8f3694c.",
+    "live": "PASS_BOUNDED: the focused Playwright case passed 1/1 in 45.7 seconds with 0 skips/failures. Initial run processed 1 record; after two brokers stopped, health and run returned HTTP 503 streaming_unavailable; after both restarted, the run returned HTTP 200 and processed the remaining 4 records; final health reported lag 0.",
+    "api_correlation": "7/7 API events correlated with structured HTTP logs: 5 OK and 2 expected ERROR outcomes for the explicit 503 outage responses; 0 uncorrelated events, 0 unexpected authorization/server/network errors and application ERROR/CRITICAL=2/0.",
+    "cleanup": "PASS: the live runner removed PostgreSQL, all three Redpanda containers, its isolated volume and network; browser media cleanup succeeded; docker image removal returned exit code 0. The scoped evidence inventory reports no residual Ronin/qualification resources and kind has no clusters.",
+    "status_effect": "No family or gate was promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. D2718, D2741 and all D83-D2717 evidence remain bound to their exact historical candidates and classifications."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.txt": "517e7ca18f7281fd99c9465c1477a82630dd7376abcc7344d5f570f1a5a7a685",
+    "preflight/candidate-sha.txt": "5517d5698dec866e53ff5023e60ce6750045fc7ade444a3046f5b1ba3241ba16",
+    "preflight/production-boundary-sha.txt": "29abefb65ce6b753f5d6dab49b6f6290315a3c2ba2ed0f63046650bcb608a6ab",
+    "preflight/pytest.xml": "c0c397582290b18f9b49fb3149e270709bda4574d6e189ec8f12dafe3fb097fc",
+    "preflight/pytest.log": "4250c7c31ab6cee86a13bcc65597dfc39a2510481542f8912daa83f98fffb67b",
+    "preflight/ruff.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "build/sha256-manifest.txt": "97485c16c11c8f6e2f78a8be9d52cd49a6cdbdde3495bc4de7368cda9c7330fc",
+    "build/docker-build.log": "c17558ce20f5eec2cfa6a2ef97cbd85d5161ce0ab7f3d5b406dc290acfbe083d",
+    "build/worker-image-digest.txt": "05ef3c50704a0997583576309756fa53ab86481026bb9320a874b779cbb42d25",
+    "live/browser-live.log": "623799fbfd75e71efbb0264c419eddbbe0a51393c17881d246bb207b32c3f050",
+    "live/browser-live.xml": "9a7435030049b7be390c5d474f508358baa866bf64b1e7dd6494c0e3ebe4f90f",
+    "live/live-api-traffic.json": "d4533b8b1e32cbed2ef93cbc9872917d5ff4a0bc2320ad57d4dac14801fb42cf",
+    "live/live-python-freeze.txt": "6d3c65b1c3b258918592d7c4629fd37628c1ed0c7ae0230ee9d5c384975266bc",
+    "live/live-server.stderr.log": "706a721334de7f56d49f2a3e47f6759548390fba8e91935fb801945359c0413a",
+    "live/live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/qualification-summary.json": "7a32a3ebf5a121b109d939d876c7231dbe5a9a420ef42aeaf197e0b992fbc359",
+    "live/runner-console.log": "6ea0b8c54f62cc3e8e535f8a90369033c0d3a94c4ca1a51c6192c2e8b6989093",
+    "live/runner.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "live/sha256-manifest.json": "0548b02ebc0ee3e41187efa1b10cbaf5a6402893eeaf6bb726b76271c3401ab3",
+    "live/worker-image-cleanup.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "live/worker-image-cleanup.log": "9290156dd8f97673fbc1df063ce151abece65e89a7a83d8d84a7dd2245fce970"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is finite local RF3 quorum-loss evidence with a single digest-bound worker image. It does not certify hosted providers, Kubernetes production, multi-worker HA, indefinite operation/SLO, human approvals, P13 or release readiness.",
+    "The two ERROR outcomes and application ERROR=2 are the explicit 503 recovery signals and remain visible in traffic and logs; they are not relabeled as OK. No timeout or D2718 assertion was relaxed.",
+    "The first malformed preflight invocation is retained as a NOT_PASS_DIAGNOSTIC tooling run; it did not execute tests and is not mixed with the corrected 131/131 result.",
+    "No human security, legal, product, governance or release approval was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

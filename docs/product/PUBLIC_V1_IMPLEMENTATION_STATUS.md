@@ -1,5 +1,13 @@
 # Ronin Public v1 implementation status
 
+## D2839 — quorum RF3 con worker Docker real (2026-12-04)
+
+- Candidato exacto: `main@6a71b58de33981545f09004a6b50f8d10d4f02aa`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`; no hubo cambio de producción en D2839.
+- Brecha P11 nueva: repetir el fail-closed de pérdida de quorum RF3 de D2838 con PostgreSQL, tres brokers Redpanda, API Ronin y worker Docker real. La imagen fue verificada como `ronin@sha256:07843589e5e1203ada2c97fdd98e6d4b315716f862f685da48efcf03a8f3694c`.
+- Preflight afectado: `131/131` en `56.06s`, Ruff PASS y `git diff --check` PASS. Live: `1/1` PASS, `0` skips/fallos en `45.7s`; tras un registro inicial, dos brokers detenidos produjeron `503 streaming_unavailable` en health y run, ambos se reiniciaron, se reanudaron `4` registros y el lag terminó en `0`.
+- Tráfico live: `7/7` eventos correlacionados (`5 OK`, `2 ERROR` esperados por la interrupción), sin errores inesperados; `ERROR/CRITICAL=2/0`. Evidencia: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2839-live-quorum-worker-20261204`; manifest live `0548b02ebc0ee3e41187efa1b10cbaf5a6402893eeaf6bb726b76271c3401ab3`.
+- D2839 es `PASS_BOUNDED` y no promueve familia/gate: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. Es evidencia local finita; no certifica hosted providers, Kubernetes productivo, HA multi-worker, P13, operación indefinida/SLO ni aprobaciones humanas.
+
 ## D2838 — pérdida de quorum RF3 fail-closed y recuperación (2026-12-04)
 
 - Candidato exacto: `main@e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; implementación publicada en `4f5da9d1824af6d6d9d77e528f0de630af7fb1e8` y `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
