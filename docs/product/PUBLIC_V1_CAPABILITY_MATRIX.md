@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2822 — eliminación de evidencia sintética en Migration Studio (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`: `AUD-WEB-005` elimina el handler duplicado que fabricaba benchmark y payload de promoción; la ruta medida queda como único submit.
+- La regresión pasa `35/35` unit/API y `5/5` Chromium; Optimize seguro no publica y la promoción medida publica una sola vez sin `cockpit-demo-runtime`.
+- Evidence unit/API `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-web-005-unit-484-20261204` con manifest `ed7119cabbe3e8d37042005d3c8aeecc51565828723ce662fc0ce21815fad2e9`; browser `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-web-005-browser-484-20261204` con manifest `6e50f2cf2f300b9464fc59594e4c6a57252c12a6af61d7c4611de29f786fe4aa`.
+- Es evidencia bounded local de UI/contratos y no certifica backend real, worker/notebooks, hosted providers, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked` y release=`NO-GO`.
+
 ## D2821 — lane Playwright contra backend local real (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@97d793a81eb3fd96e47cb5f6457c63b128221750`: el runner live explícito levantó PostgreSQL, Redpanda y Ronin API locales y pasó `24/24` rutas con contrato API en Chromium.

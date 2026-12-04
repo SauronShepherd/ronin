@@ -1,5 +1,13 @@
 # Ronin Public v1 implementation status
 
+## D2822 — eliminación de evidencia sintética en Migration Studio (2026-12-04)
+
+- Candidato exacto: `main@484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`; frontera de producción: `9e7d5cbb14dbd5631724d835998001eea89b94e6`; commit de implementación: `484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`.
+- `PASS_BOUNDED` para `AUD-WEB-005`: se elimina el listener duplicado que fabricaba un benchmark fijo (`cockpit-demo-runtime`) y publicaba un payload sintético. La ruta medida queda como único camino de promoción y la regresión verifica un único POST con los JSON medidos.
+- Regresión afectada: Python unit/API `35/35`; Chromium Migration Studio `5/5`; `node --check web/js/app.js` PASS. Optimize seguro no hace POST y Evaluate promotion hace exactamente uno.
+- Evidence unit/API `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-web-005-unit-484-20261204`; manifest `ed7119cabbe3e8d37042005d3c8aeecc51565828723ce662fc0ce21815fad2e9`; browser `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-web-005-browser-484-20261204`; manifest `6e50f2cf2f300b9464fc59594e4c6a57252c12a6af61d7c4611de29f786fe4aa`.
+- Es evidencia local bounded de UI/contratos: no certifica backend real, worker/notebooks, hosted providers, browser matrix, revisión manual ni todos los journeys release-critical. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+
 ## D2821 — lane Playwright contra backend local real (2026-12-04)
 
 - Candidato exacto: `main@97d793a81eb3fd96e47cb5f6457c63b128221750`; no hubo cambio de producción en D2821; la frontera de producción sigue en `9e7d5cbb14dbd5631724d835998001eea89b94e6`.

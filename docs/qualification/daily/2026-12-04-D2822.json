@@ -1,0 +1,77 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2822",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6",
+  "source_boundary_sha": "484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6",
+  "implementation_commit_sha": "484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6",
+  "production_boundary_sha": "9e7d5cbb14dbd5631724d835998001eea89b94e6",
+  "production_change": "AUD-WEB-005 implementation on main removes the duplicate dead migration-optimize click handler that fabricated a hardcoded benchmark and promotion payload. The remaining Migration Studio path submits only the measured baseline/candidate JSON entered in the UI and is covered by a one-submit regression. No backend runtime, provider adapter, release policy or hosted workflow changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-005-browser-484-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-005-unit-484-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-005-browser-484-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-005-unit-baseline-0af-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-005-browser-baseline-0af-20261204"
+  ],
+  "execution_scope": "Bounded local qualification for AUD-WEB-005 on exact clean main candidate 484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6. The affected Python unit/API contract tests and the Chromium Migration Studio journeys were run after the implementation commit. The browser lane uses the repository static server and mocks only the session and promotion endpoints needed by the deterministic UI contract; it is not the real-backend release lane.",
+  "commands": [
+    "git switch main; git rev-parse --verify 484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6^{commit}; git rev-parse --verify 9e7d5cbb14dbd5631724d835998001eea89b94e6^{commit}; git diff --check",
+    "Qualification Python: pytest -p no:cacheprovider -q tests/test_studio_static.py tests/test_migration_studio_benchmark.py tests/test_migration_studio_api.py tests/test_migration_validation_cli.py --junit-xml <unit-evidence>\\pytest.xml",
+    "Web tests: npm exec --prefix web-tests -- playwright test tests/platform-studio-journeys.spec.mjs --grep Migration --project=chromium --workers=2 --reporter=list,junit",
+    "Node syntax: node --check web/js/app.js; inspect the affected diff and verify no hardcoded cockpit-demo-runtime or synthetic migration-optimize benchmark remains in web/js/app.js",
+    "Inspect both sha256-manifest.json files, JUnit/log outputs, repository-state.txt and cleanup-inventory.txt",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "AUD-WEB-005 from CODEX_AUDIT_REPORT_2026-12-04: web/js/app.js contained a duplicate migration-optimize handler with hardcoded synthetic benchmark and candidate data, so the UI path was not a trustworthy measured-promotion contract.",
+    "implementation": "The dead generic optimize branch and its second hardcoded benchmark listener were removed. The existing measured Migration Studio form remains the single promotion path, and the browser regression proves safe Optimize does not POST while Evaluate promotion submits exactly one payload derived from measured JSON.",
+    "pre_change_baseline": "The audit report identified the duplicate handler at the historical workspace snapshot. The affected candidate baseline tests passed 35/35 unit/API cases and 4/4 existing Chromium Migration journeys, but those tests did not prove that the synthetic handler was absent or that the measured promotion path was single-submit; that baseline evidence is retained and not reattributed.",
+    "post_change_regression": "PASS_BOUNDED: the exact candidate passed 35/35 Python unit/API cases with 0 failures, 0 errors and 0 skips; Chromium passed 5/5 Migration Studio journeys with 0 failures; node --check passed; the new journey observed zero POSTs during safe Optimize and exactly one measured promotion POST with no cockpit-demo-runtime payload.",
+    "runtime_backend": "PASS_BOUNDED for the local static Chromium/UI and affected Python contract surface only. No backend runtime or provider was changed or certified; D2821 remains the separate bounded local real-backend lane.",
+    "cleanup": "PASS: both evidence bundles report worktree_status_lines=0, no scoped Docker containers, temporary images, volumes or networks, no kind clusters and no known qualification ports listening. The unrelated pre-existing fraud-graph-arena_fga-local-data volume was preserved. Evidence directories remain intentionally retained for reproducibility and hashing.",
+    "status_documents": "The canonical status/publication/progress regression passed 20/20 in 1.35s with exit code 0. Evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2822-status-tests-484-20261204; its manifest is d75ccd79d2fe176b27185c6ba0025f03775056868b666e04d1e9cbddab0ec85a; pytest.xml is 87c4d8a9d46f4f9096207aa56f6c435e1434f757a82f80a546ff5f58e3d5d9ff and pytest.log is 2b6415aa4662c5cd49b901150882015b03850d2e0ecfa5e04bdd92e255db3ea1."
+  },
+  "evidence_hashes": {
+    "unit/candidate-sha.txt": "2a13866ba62c21ac18fd44fe6456ca9de8ae7ecf87568bebf2e7439450659b9e",
+    "unit/cleanup-inventory.txt": "631f377a55bd3538c7988a65e8714a90e87cfaf2c2ee024b9a587047719b5e0c",
+    "unit/metadata.txt": "dbb906d3f446456a82a6da151838d801db1cef0f15336a24e857bd536f758fc0",
+    "unit/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "unit/pytest.log": "74b5a73885b95d106f4d83893021e8bb705b0cbf91b23b0e9eb1c868d77c6b87",
+    "unit/pytest.xml": "197916e74c26d30af11697f9e85b21b7264fccd2d22d6c7df3cd7aded85c17c1",
+    "unit/repository-state.txt": "dd9078325ef9178e41e30ea9e221818a61f25491f069395585daf6b054e0b6a6",
+    "unit/sha256-manifest.json": "ed7119cabbe3e8d37042005d3c8aeecc51565828723ce662fc0ce21815fad2e9",
+    "browser/artifacts/.last-run.json": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+    "browser/candidate-sha.txt": "2a13866ba62c21ac18fd44fe6456ca9de8ae7ecf87568bebf2e7439450659b9e",
+    "browser/cleanup-inventory.txt": "631f377a55bd3538c7988a65e8714a90e87cfaf2c2ee024b9a587047719b5e0c",
+    "browser/html/index.html": "1458ff917cc6a2a86f6aaf024fe99befc3bce0558878b31723202960848da2d5",
+    "browser/junit.xml": "cb04863c07a06a25db24b2f8c6036c0f002a5b628a9c2856fa65a9052dccd73c",
+    "browser/metadata.txt": "dbb906d3f446456a82a6da151838d801db1cef0f15336a24e857bd536f758fc0",
+    "browser/playwright.log": "11c35759301127d785982d024a7e783550eb3191540b4da612268650b2260e8a",
+    "browser/repository-state.txt": "dd9078325ef9178e41e30ea9e221818a61f25491f069395585daf6b054e0b6a6",
+    "browser/sha256-manifest.json": "6e50f2cf2f300b9464fc59594e4c6a57252c12a6af61d7c4611de29f786fe4aa",
+    "status/cleanup-inventory.txt": "25459b1f86b2fc5fab4a64f8257935ee30cae293387246f330765b4f082dd08d",
+    "status/metadata.txt": "60b491120d7be0ec130eb92b23ec059141d7b92389d7bdf0a956265193684a60",
+    "status/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status/pytest.log": "2b6415aa4662c5cd49b901150882015b03850d2e0ecfa5e04bdd92e255db3ea1",
+    "status/pytest.xml": "87c4d8a9d46f4f9096207aa56f6c435e1434f757a82f80a546ff5f58e3d5d9ff",
+    "status/repository-state.txt": "d0664ef34deb8fa9ca169014edd16194a909a65b74ddc3b5b132e7239256e3fa",
+    "status/sha256-manifest.json": "d75ccd79d2fe176b27185c6ba0025f03775056868b666e04d1e9cbddab0ec85a"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is PASS_BOUNDED local UI and contract evidence, not a complete AUD-WEB-005 release-critical backend qualification. The browser lane uses the static server and mocked deterministic endpoints; it does not certify PostgreSQL, Redpanda, worker/notebook execution or hosted providers.",
+    "Manual visual/accessibility review, cross-browser coverage, product approval, security/legal/license decisions, hosted-provider credentials and release approval remain unavailable and are not inferred.",
+    "D2822 does not reattribute D2718-D2821 or any D83-D2820 evidence. P11 remains in_progress, P13 remains blocked and release remains NO-GO; the public ledger remains 1/13 families and 0/10 gates."
+  ]
+}
