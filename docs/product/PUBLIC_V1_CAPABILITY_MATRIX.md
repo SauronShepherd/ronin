@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2842 — recuperación del scheduler sobre PostgreSQL real (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@7645c3a493e66bde566bbc53e005c70dddc87cf0`; no cambia runtime de producción y mantiene la frontera `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
+- La lane real PostgreSQL seleccionada pasó `5/5` en `14.25s`, cubriendo replay tras crash sin duplicado, lease expiry/reacquisition sin duplicate fire, fencing persistente, backfill tras reopen y migración de schema. Los contratos unitarios scheduler/backfill pasaron `31/31` en `16.23s`.
+- Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2842-postgres-scheduler-7645-20261204`; manifest `c7d420bb6af549e5b4a68c652f848f85a3e783df938ba9eb1fdb22f80c40bca5`. El runner dejó cleanup scoped vacío y ningún cluster kind.
+- Es evidencia local filtrada y bounded: no certifica suite PostgreSQL completa, PostgreSQL externo, providers hosted, operación indefinida/SLO, HA, P13 ni release. `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2841 — colección y suite completa reproducibles (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@499f43b0335e4bff42b83cb8a8a12dfb77866e54`; no cambia runtime de producción y mantiene la frontera `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.

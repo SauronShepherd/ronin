@@ -1,0 +1,61 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2842",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "7645c3a493e66bde566bbc53e005c70dddc87cf0",
+  "source_boundary_sha": "7645c3a493e66bde566bbc53e005c70dddc87cf0",
+  "implementation_commit_sha": null,
+  "implementation_commits": [],
+  "production_boundary_sha": "e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f",
+  "production_change": "No Ronin product runtime, provider adapter, hosted workflow or release policy changed in D2842. The lane exercised the already published scheduler/PostgreSQL runtime on a clean current main candidate; only qualification documentation is added.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2842-postgres-scheduler-7645-20261204",
+  "supporting_evidence": [],
+  "supporting_diagnostics": [],
+  "execution_scope": "New bounded P11 runtime/backend qualification on clean main using an isolated PostgreSQL 16.4 service pinned by digest. The filtered real-service selection exercised scheduler lease expiry and reacquisition without duplicate fire, process-crash job replay without duplicate submission, persistent generation fencing, durable backfill through reopen and schema migration. The lane is not the complete Python/PostgreSQL suite and does not claim coverage or hosted-provider qualification.",
+  "commands": [
+    "git switch main; git rev-parse --verify 7645c3a493e66bde566bbc53e005c70dddc87cf0^{commit}; git rev-parse --verify e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f^{commit}; git diff --check",
+    "pwsh -NoProfile -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2842-postgres-scheduler-7645-20261204 -TestPath tests/integration/test_postgres_workflow_store_real.py -TestFilter 'scheduler_daemon or scheduler_leadership or scheduler_backfill'",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\0ec6791817183f7f334df0f6dce40e1a90cec00cca3737c97081cd3b72e04a7b\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_scheduler_daemon.py tests/test_scheduler_leadership.py tests/test_scheduler_backfill_runtime.py tests/test_scheduler_backfill_store.py --junitxml=<evidence>\\unit-scheduler.xml",
+    "Capture candidate, production boundary, repository state and scoped post-run Docker/kind inventory, then calculate SHA-256 manifest"
+  ],
+  "result": {
+    "chosen_gap": "New bounded P11 scheduler recovery and persistence lane on real PostgreSQL. The current critical path still names scheduler restart recovery and PostgreSQL runtime evidence as open; D2841's local full suite retained real PostgreSQL cases as explicit skips.",
+    "inspection": "The audit catalogue, current P11 observation, scheduler daemon/runtime contracts, PostgreSQL runner, real scheduler integration tests and local scheduler regressions were inspected. No production source change was necessary and D2718, D2741, D2838-D2841 and D83-D2717 were not reattributed.",
+    "unit_regression": "PASS: 31 scheduler daemon, leadership and backfill unit tests passed in 16.23s with exit code 0.",
+    "postgres_runtime": "PASS_BOUNDED: 5/5 selected real PostgreSQL integration tests passed in 14.25s with exit code 0; 16 unrelated tests in the module were deselected. The runner used isolated PostgreSQL 16.4 at digest postgres:16.4-alpine@sha256:5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c.",
+    "cases": "The selected cases covered scheduler daemon process-crash replay without duplicate job submission, lease-expiry reacquisition without duplicate schedule fire, generation-fenced persistent leadership, backfill service execution through reopen and schema-five-to-six migration.",
+    "cleanup": "PASS: runner-timings.json reports cleanup_status=succeeded; cleanup-inventory.txt and the scoped post-run inventory contain no Ronin/qualification/D2842 containers, images, volumes or networks, and kind reports no clusters.",
+    "status_effect": "No family or gate was promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. The filtered lane is bounded local evidence, not external provider, indefinite SLO, P13 or release evidence."
+  },
+  "evidence_hashes": {
+    "candidate-sha.txt": "b2febc107e08613fa4960c0628aaad713ece4077e75beb871d771df96ea4b88d",
+    "production-boundary-sha.txt": "2fdc6a1b271fcc608956a88abaa78210c435b52b02447ca958aab07fd0986c32",
+    "repository-state.txt": "48837bf8e81aa8199b2886b24b1776287f22c7e14d229a9b32e21cd16e56800f",
+    "pytest-output.log": "5ec9264f5a45618a11057b7f9fe73bb4285c05240da4be05ca7bf9bc477891fd",
+    "pytest-postgres.log": "132ced3e6e513faf1201cc1c9f19d3e4df85b569f713664b19f56984cd421597",
+    "pytest-postgres.xml": "58bd2b81bed771b56660aa19d0481d742d7d5e526b46c3c2ce8da66bf9fcf62e",
+    "pytest-timings.json": "de27edbd15ffed6e9962860a16b2ea52b64d6722977e9c68ca98049b35582987",
+    "runner-timings.json": "23764054dba319279dc69c0db2774e5f0e37a0dc138bb497623c428e59ea8e49",
+    "unit-scheduler.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "unit-scheduler.log": "023d8af771ba6ef370ba0cad5e30eda7b0b6cdf5c0d0b1c4942ceb85ec9426f4",
+    "unit-scheduler.xml": "77aea2b15d01a44665e9b1e5d45a306c00bc4db2045fa6bf10211705a20cc5b9",
+    "cleanup-inventory.txt": "0179aa66182291f58dcecc3336164b791bc3f1f8f2f9722f8378a3ca669c11fb",
+    "sha256-manifest.json": "c7d420bb6af549e5b4a68c652f848f85a3e783df938ba9eb1fdb22f80c40bca5"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is a finite filtered local PostgreSQL runtime lane with 5 selected integration cases and 31 local unit cases. It is not the complete Python/PostgreSQL suite, does not enable coverage, and does not certify external PostgreSQL, hosted providers, Docker acceptance, HA, indefinite operation/SLO, P13 or release readiness.",
+    "The isolated PostgreSQL container was disposable and pinned by digest; its successful cleanup is not evidence for a production provider or topology.",
+    "No human security, legal, product, governance or release approval was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
