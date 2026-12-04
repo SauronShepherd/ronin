@@ -1,5 +1,13 @@
 # Ronin Public v1 implementation status
 
+## D2826 — recuperación RF3 multi-broker bounded (2026-12-04)
+
+- Candidato exacto: `main@3f919c30e4fc641da83360845d42999f8111558e`; frontera de producción: `484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`; no hubo commit de implementación en D2826.
+- Brecha P11 elegida: ejecutar el caso RF3 multi-broker/failover que D2825 dejó como skip explícito. Preflight `58/58`; live focalizado `1/1` PASS, `0` skips y `0` fallos con PostgreSQL, tres brokers Redpanda RF3, API Ronin y worker Docker real.
+- El journey detuvo `streaming-broker-0`, reanudó cuatro registros desde el checkpoint durable, reinició el broker, esperó `healthy` y comprobó lag final `0`. Tráfico `5/5` correlacionado, todos `OK`; `ERROR=0`, `CRITICAL=0`. Imagen `ronin@sha256:b7cbef9f52c70cfba60f3bd85b6ae60d63a034d87cf152cbb65cb3b57e80229` y servicios aislados eliminados.
+- Evidence preflight `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2826-preflight-rf3-3f9-r2-20261204`; manifest `86edd64ca2a720e4f696f3d5fd92a57926aaa0a541c18981d953e4423869991f`; build `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2826-build-rf3-3f9-20261204`; manifest `4009a425aadec84edf32d00194a226153eb06f7bc7473f6e6ad5784e09766b1e`; live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2826-live-rf3-3f9-r2-20261204`; manifest `386f95f14f5a05382c4e8860bcffc595c72d6e72ef2870a3698583ed90224476`.
+- Es evidencia local bounded de recuperación RF3: no cierra operación indefinida/SLO, quórum multi-fallo, HA multi-worker, hosted providers, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+
 ## D2825 — route-wide worker-backed operation bounded (2026-12-04)
 
 - Candidato exacto: `main@a7b63d011d056a333f5b4de3ed3404f8a38519cb`; frontera de producción: `484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`; no hubo commit de implementación en D2825.

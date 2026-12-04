@@ -1,0 +1,93 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2826",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "3f919c30e4fc641da83360845d42999f8111558e",
+  "source_boundary_sha": "3f919c30e4fc641da83360845d42999f8111558e",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6",
+  "production_change": "No production code changed in D2826. The exact clean main candidate was exercised through a bounded RF3 multi-broker recovery lane with PostgreSQL, three Redpanda brokers, Ronin API and a Docker worker image. No provider, hosted workflow or release policy changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2826-live-rf3-3f9-r2-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2826-preflight-rf3-3f9-r2-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2826-build-rf3-3f9-20261204"
+  ],
+  "execution_scope": "Bounded local P11 recovery qualification for exact clean main candidate 3f919c30e4fc641da83360845d42999f8111558e. The runner started isolated PostgreSQL and three Redpanda brokers at replication factor 3, seeded the live streaming fixture, started the Ronin API and a worker using immutable image ronin@sha256:b7cbef9f52c70cfba60f3bd85b6ae60d63a034d87cf152cbb65cb3b57e80229, then executed only the strict multi-broker failover journey.",
+  "commands": [
+    "git switch main; git rev-parse --verify 3f919c30e4fc641da83360845d42999f8111558e^{commit}; git rev-parse --verify 484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6^{commit}; git diff --check",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=<preflight-evidence>\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2826-worker-3f9 .",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory <live-evidence> -StorageBackend postgres -MultiBroker -TestGrep 'live streaming multi-broker failover' -WorkerImage ronin:qualification-d2826-worker-3f9 -RequestTimeoutSeconds 240",
+    "docker image rm --force ronin:qualification-d2826-worker-3f9",
+    "Inspect qualification-summary.json, browser-live.xml, live-api-traffic.json, structured server/worker logs, worker-image-cleanup.log, cleanup-inventory.txt and sha256-manifest.json",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "New P11 recovery gap: run the RF3 multi-broker failover journey that D2825 explicitly skipped. D2718 remains the historical strict two-partition diagnostic and D2741 remains a separate historical NOT_PASS_DIAGNOSTIC; neither is reattributed.",
+    "implementation": "PASS_BOUNDED qualification-only result: no production implementation changed. The current candidate was built into an immutable worker image and exercised with PostgreSQL, three Redpanda brokers and Ronin API.",
+    "pre_change_baseline": "The live runner, RF3 compose topology, worker lifecycle, durable-checkpoint contract and exact Playwright failover test were inspected before execution. The initial malformed evidence-directory invocation is retained separately and is not promoted.",
+    "post_change_regression": "PASS_BOUNDED: affected preflight passed 58/58 with 0 failures. The focused live Playwright journey passed 1/1 with 0 skips and 0 failures.",
+    "runtime_backend": "PASS_BOUNDED: PostgreSQL=true, Kafka/Redpanda=true, Ronin API=true and workerImage=ronin@sha256:b7cbef9f52c70cfba60f3bd85b6ae60d63a034d87cf152cbb65cb3b57e80229. Real API traffic had 5/5 events correlated with structured HTTP logs; all 5 outcomes were OK and application ERROR/CRITICAL remained 0/0.",
+    "recovery": "The strict journey saved the multi-broker stream, observed the initial health, consumed one record, stopped streaming-broker-0, resumed four records successfully, restarted the broker, waited for healthy readiness and asserted final health lag 0. The assertions remained unchanged.",
+    "cleanup": "PASS: the live runner removed PostgreSQL, all three Redpanda brokers, the isolated volume/network and browser media; the exact worker image was then removed by digest with exit code 0. Final scoped inventories report no Ronin containers, temporary worker image, volumes or networks; kind reports no clusters. The unrelated fraud-graph-arena_fga-local-data volume was preserved."
+  },
+  "evidence_hashes": {
+    "preflight/candidate-sha.txt": "2bef30c95eadf1bfc8b97753c3cc23590ef7cff6c1cc02fb8ca330a968fcf86c",
+    "preflight/cleanup-inventory.txt": "1ec8333eab62965384f3f00f7d501fe4a6512c6af4ad2f98392e6fd801b6e790",
+    "preflight/command.txt": "6ceda25571b09e9b28ea8a4ac15047d9d563e3ceae302b84f13c1f2cafa9612a",
+    "preflight/production-boundary.txt": "49952affcfd928c6f61524f6a904254bb4eb3909735e5aca7ebc83c533c2a285",
+    "preflight/pytest.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/pytest.log": "a74ff719439bc62c1c57085a8c7b7d868bf6012ac39978154ac44f239f42dd73",
+    "preflight/pytest.xml": "e0b4c85187c2b71a02b1dedb4f879f1cd09e94244310a4fe58358ef9cce91587",
+    "preflight/repository-state.txt": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "preflight/sha256-manifest.json": "86edd64ca2a720e4f696f3d5fd92a57926aaa0a541c18981d953e4423869991f",
+    "build/command.txt": "21ea7513b924a07c6899e6aa0a5d7a70a4fcc1f31b2fb9dc5e9505190a1fd22d",
+    "build/docker-build.log": "e422ba4f099f01477c67c323a67faa9c2f9d63fa83cd54ebc90d6b106c151877",
+    "build/exit-code.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "build/image-digest.txt": "9ff9233f75fa8e7f4d6c0bcfd779250857a1c283c4716800ca4ff7c7d161b638",
+    "build/image-inspect.txt": "79195c533142cfb3cabf0b97449303f042329e18d92f4ef41c00245e9dabe206",
+    "build/metadata.txt": "68c941d47edd89401d26bf2ac876332652b1c6512aa29f6df0ccfc646f1b01bd",
+    "build/production-boundary.txt": "49952affcfd928c6f61524f6a904254bb4eb3909735e5aca7ebc83c533c2a285",
+    "build/repository-state.txt": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "build/source-sha.txt": "2bef30c95eadf1bfc8b97753c3cc23590ef7cff6c1cc02fb8ca330a968fcf86c",
+    "build/sha256-manifest.json": "4009a425aadec84edf32d00194a226153eb06f7bc7473f6e6ad5784e09766b1e",
+    "live/browser-live.log": "13c4c9ee77cc92db3b250c96c614d372840f04945ce3cba98feab0d9a542fcdc",
+    "live/browser-live.xml": "09d4d8c88f89bfa411064e0bb7109b145e186a6d9bd802f793b2735217f50237",
+    "live/cleanup-inventory.txt": "a5b231a443f62c0a898c6b0025aa0afa9db8da8ad09da81f04482d089098d83a",
+    "live/live-api-traffic.json": "8047136306c1bb15d0a9d13c5d4648012fde52dd43ebb7a48b687633f5177e40",
+    "live/live-python-freeze.txt": "af13135e1548f64640460a3e7c95b8d5c2d36edc34a53e337b3a8822490ee1ec",
+    "live/live-server.stderr.log": "c93492aeef22da7f06d153399cd72a4afba3b22b7b935b01a0d7bdc1efbb872c",
+    "live/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/production-boundary.txt": "49952affcfd928c6f61524f6a904254bb4eb3909735e5aca7ebc83c533c2a285",
+    "live/qualification-summary.json": "ac2535b163462efced96fd651b44589add37b566e4b7f6016298793d952c9d6f",
+    "live/runner-command.txt": "46ff4372464f1603b18e22a6736bd16c81ccd45d71b5660df731f40867bc1828",
+    "live/runner-console.log": "5cb65f41860a1609777d0d4a34e4af0d873fce4987ead1aa2cc5aba1b19a0e94",
+    "live/runner.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "live/sha256-manifest.json": "386f95f14f5a05382c4e8860bcffc595c72d6e72ef2870a3698583ed90224476",
+    "live/source-boundary.txt": "2bef30c95eadf1bfc8b97753c3cc23590ef7cff6c1cc02fb8ca330a968fcf86c",
+    "live/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
+    "live/worker-image-cleanup-command.txt": "e6489592854703c858ff9185d9c4a83403badde87c2c16a94d25a93505008177",
+    "live/worker-image-cleanup.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "live/worker-image-cleanup.log": "24a10bb97feb1a0c90c000e1d98c70ac32a0b0e51f6ee4bfe0e1b7ca3cbfebcf",
+    "live/worker-image-digest.txt": "9ff9233f75fa8e7f4d6c0bcfd779250857a1c283c4716800ca4ff7c7d161b638"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is finite local RF3 recovery evidence. It does not certify indefinite operation/SLO, multi-worker HA, quórum multi-fallo, hosted providers, Kubernetes production, P13 or release approval.",
+    "D2718's strict two-partition runAttempts assertion remains unchanged and is not replaced by this single-partition RF3 journey. D2741's historical NOT_PASS_DIAGNOSTIC remains separately bound.",
+    "The first preflight invocation is retained at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2826-preflight-rf3-3f9-20261204 as a malformed PowerShell/JUnit diagnostic with manifest 168b7cd6bebdf41da07632b36f1d8c8d6da2f5be1c71c02a7d56d827a893e86; it is not promoted. The first live invocation is retained at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2826-live-rf3-3f9-20261204 as an empty-evidence-directory contract diagnostic and is not promoted.",
+    "No hosted provider, human security/legal/product/governance approval or release authorization was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
