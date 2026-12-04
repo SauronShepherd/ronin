@@ -1,0 +1,88 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2847",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "9a5d514f7ecc0cd7c646cb84035d22b577774179",
+  "source_boundary_sha": "9a5d514f7ecc0cd7c646cb84035d22b577774179",
+  "implementation_commit_sha": "9a5d514f7ecc0cd7c646cb84035d22b577774179",
+  "implementation_commits": [
+    "9a5d514f7ecc0cd7c646cb84035d22b577774179"
+  ],
+  "production_boundary_sha": "e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f",
+  "production_change": "Yes. D2847 fixes the runtime lease boundary exposed by the prior diagnostic: scheduler work now starts the durable heartbeat before synchronous provider execution and keeps it active through fenced scheduler-result persistence. The fix is covered by a slow QueryFlux regression with a 2-second lease and 2.5-second provider operation. No hosted workflow, provider claim or release policy changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2847-trino-9a5d-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2847-preflight-9a5d-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2847-otlp-9a5d-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2847-spark-9a5d-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2847-cleanup-9a5d-20261204"
+  ],
+  "supporting_diagnostics": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2847-trino-e871-20261204"
+  ],
+  "execution_scope": "Clean-main bounded local provider/runtime matrix on exact candidate 9a5d514f: digest-pinned Trino 484, OTLP Collector Contrib and Spark Connect 4.2.0, all loopback-only, with real provider processes, worker recovery coverage for Trino and independent image/container cleanup.",
+  "commands": [
+    "git switch main; git rev-parse --verify 9a5d514f7ecc0cd7c646cb84035d22b577774179^{commit}; git rev-parse --verify e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\0ec6791817183f7f334df0f6dce40e1a90cec00cca3737c97081cd3b72e04a7b\\Scripts\\python.exe -m pytest -q tests/test_worker_runtime.py tests/test_worker_execution.py tests/test_scheduler_execution_bridge.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2847-preflight-9a5d-20261204\\pytest.xml",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\0ec6791817183f7f334df0f6dce40e1a90cec00cca3737c97081cd3b72e04a7b\\Scripts\\python.exe -m ruff check python/studio_worker/execution.py python/studio_worker/runtime.py tests/test_worker_runtime.py",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools\\run_trino_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2847-trino-9a5d-20261204",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools\\run_otlp_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2847-otlp-9a5d-20261204",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools\\run_spark_connect_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2847-spark-9a5d-20261204",
+    "docker image rm --force trinodb/trino@sha256:2704eb53935af5e582d63d6033e9bf99d20c325e9b0e30b1016ef59a4773979f; docker image rm --force otel/opentelemetry-collector-contrib@sha256:45392d534c1edcc809c2d112394029246bc679d2ae5ea7081414a1fc74f2c621; docker image rm --force apache/spark@sha256:84a4eedb1abcf36a90808d5a1310e3e910b78c85d85aaa1599e31af5f862ed59",
+    "inspect sha256-manifest.json files and C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2847-cleanup-9a5d-20261204\\cleanup-inventory.txt"
+  ],
+  "result": {
+    "chosen_gap": "Current-candidate local provider breadth for Trino, OTLP and Spark Connect, which D2843 retained as explicit suite skips; D2796 covered the same provider families on an older candidate and was not reattributed.",
+    "inspection": "The audit catalogue, provider contracts, qualification runners, QueryFlux worker path, lease/fencing runtime and worker regressions were inspected. The first current-candidate Trino run is retained separately as NOT_PASS_DIAGNOSTIC; it exposed that scheduler provider execution began before the worker heartbeat. D2718 and all historical D83-D2846 evidence remain bound to their original candidates.",
+    "implementation": "PASS: scheduler execution now uses a caller-owned lease heartbeat around synchronous scheduler work and fenced scheduler-result persistence; lease-loss notification is bridged to the scheduler cancellation event. A new unit regression holds QueryFlux for 2.5s with a 2s lease and passes only when heartbeat renewal is active.",
+    "preflight": "PASS_BOUNDED: worker/runtime/scheduler regressions passed 48/48 in 8.76s with exit code 0; Ruff passed and git diff --check passed.",
+    "trino": "PASS_BOUNDED: real Trino 484 passed 4/4 selected tests, 0 skips/failures; pytest 10.046s, service startup 16.264s, total runner 28.891s and cleanup_status=succeeded.",
+    "otlp": "PASS_BOUNDED: real OTLP/HTTP Collector Contrib accepted traces, metrics and logs in 1/1 selected test, 0 skips/failures; pytest 1.626s, total runner 3.903s and cleanup_status=succeeded.",
+    "spark": "PASS_BOUNDED: real Spark Connect 4.2.0 passed 1/1 selected smoke, with 2 filtered-out cases retained as not executed; 0 skips/failures, pytest 13.082s, total runner 15.771s and cleanup_status=succeeded.",
+    "cleanup": "PASS: each runner removed its service container; each exact provider image was removed with exit code 0; aggregate cleanup inventory reports no scoped Ronin/qualification containers, images, volumes, networks or kind clusters.",
+    "status_effect": "No family or release gate was promoted. Local provider evidence does not certify hosted providers, credentials, network policy, SLA, indefinite operation, HA, P13 or release. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "5139d4321dffacdaca210225631a5b79bdd25edaf801c5dae6fa180aa204a923",
+    "preflight/pytest.log": "daffe88ff865f31e24bdf4c66b4b95baa04182f991945423b6cbe9f6b8b9fa25",
+    "preflight/pytest.xml": "414b7a812332532f40d8256d404a78308267fdfee9912bf06da454fdb34335bf",
+    "preflight/ruff.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "trino/qualification.json": "db1d0fa0db7e2ef41441dbd3039668f3a7ec088c5c3e1ff6e438945c21a8beb4",
+    "trino/trino-junit.xml": "c4857b7f3c57ecac14dc43a01fad2f94ed3c7972f32f3b3849fe2cf0fd7854bf",
+    "trino/pytest-timings.json": "08cb6666fdc417de96315584e95ca924d1e3cb765db0b039b79e6eeeac7b7854",
+    "trino/image-remove.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "trino/sha256-manifest.json": "a7ca1aef6fc5551ebbcdecf98f362ac25a7575c5579d2fda8ef7bb5cab3780c0",
+    "otlp/qualification.json": "74dbcace13d4d4f626b1922442026aea7a8fcbede49b208f6195f6885020096b",
+    "otlp/otlp-junit.xml": "ec214774d9f16040919d62d2ae7e04f0a2e4c0ee47c944e224052b8894e39e88",
+    "otlp/pytest-timings.json": "baf83cd1e9b3d16633ffafaf37e03639ad6667519c6f8db3b880ae5aa0b979bf",
+    "otlp/image-remove.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "otlp/sha256-manifest.json": "b9b0b1cc0dd73ae2c87647a8d798a9cfb741943e76f885ae9c1912787177ca5a",
+    "spark/qualification.json": "0cfd54a054b89108708a8b94b3d4d90a5666cd59728b1095d6795eb5f64c76eb",
+    "spark/spark-junit.xml": "4dcc4ccb04e9cacd11d307a2a0fd9436dfb25a60062a57f04db8da71d4bfec98",
+    "spark/pytest-timings.json": "1374c880f4390830c373e5c822ba672643dde301efb15a632bbf10c74c10437b",
+    "spark/pyspark-client-install.json": "04ea59f524787a12685dca8fb1c6a8b052f8cb1f17b27c42b9b609bb0f028b97",
+    "spark/image-remove.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "spark/sha256-manifest.json": "e52764967aa2a37144614d4213dfdfe801e4f898ea9e138a7f70af8e05861fec",
+    "cleanup/cleanup-inventory.txt": "7ea32425e208249af846d835630fc80b373ac40889cabc91e91b3cbee8ddb57d",
+    "cleanup/sha256-manifest.json": "7fc98960b9b13f93dc1885e521e1bf79c3986ca2a5928d1bb907eb6ddad95fd1",
+    "diagnostic/trino-e871/sha256-manifest.json": "1b52db5919eecdda41ed180a527dbf38026d6ac4aca0f12d7eaf8c0e10989cff"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "Trino, OTLP and Spark are local loopback services; no hosted provider, credential, network-policy, SLA or cloud claim is made.",
+    "Spark executed one selected smoke and retains two filtered-out cases as not executed; no filtered-out case is promoted to PASS.",
+    "The pre-fix Trino run is retained as NOT_PASS_DIAGNOSTIC and is not mixed with the corrected candidate result.",
+    "No historical D83-D2846 evidence was reattributed and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO; human security, legal, product, governance and release decisions are not inferred."
+  ]
+}
