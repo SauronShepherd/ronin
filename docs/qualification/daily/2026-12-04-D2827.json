@@ -1,0 +1,74 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2827",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "64d7af56164d0abedcd171f6cc0abb792b43924e",
+  "source_boundary_sha": "64d7af56164d0abedcd171f6cc0abb792b43924e",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6",
+  "production_change": "No production code changed in D2827. The exact clean main candidate was exercised through a bounded two-partition backlog lane with PostgreSQL, Redpanda and Ronin API. No provider, hosted workflow or release policy changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2827-live-backlog-64d-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2827-preflight-backlog-64d-20261204"
+  ],
+  "execution_scope": "Bounded local recovery/operation qualification for exact clean main candidate 64d7af56164d0abedcd171f6cc0abb792b43924e. The runner started isolated PostgreSQL and a Redpanda broker, seeded two partitions with 32 records each, started the Ronin API and executed only the strict live two-partition backlog case with its original runAttempts <40 assertion.",
+  "commands": [
+    "git switch main; git rev-parse --verify 64d7af56164d0abedcd171f6cc0abb792b43924e^{commit}; git rev-parse --verify 484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6^{commit}; git diff --check",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=<preflight-evidence>\\pytest.xml",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory <live-evidence> -StorageBackend postgres -TestGrep 'live streaming drains a two-partition backlog in bounded micro-batches' -RequestTimeoutSeconds 240",
+    "Inspect qualification-summary.json, browser-live.xml, live-api-traffic.json, structured server logs, cleanup-inventory.txt and sha256-manifest.json",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "New current-candidate recovery evidence for the strict two-partition backlog criterion. D2718's historical NOT_PASS_DIAGNOSTIC remains unchanged and is not reattributed.",
+    "implementation": "PASS_BOUNDED qualification-only result: no production implementation changed. The current candidate was exercised against isolated PostgreSQL, Redpanda and Ronin API services.",
+    "pre_change_baseline": "The live runner, streaming seed, two-partition test and original runAttempts <40 assertion were inspected before execution. No assertion, timeout or test expectation was relaxed.",
+    "post_change_regression": "PASS_BOUNDED: affected preflight passed 58/58 with 0 failures. The focused live Playwright journey passed 1/1 with 0 skips and 0 failures.",
+    "runtime_backend": "PASS_BOUNDED: PostgreSQL=true, Kafka/Redpanda=true, Ronin API=true and workerImage=null. Real API traffic had 34/34 events correlated with structured HTTP logs; all 34 outcomes were OK and application ERROR/CRITICAL remained 0/0.",
+    "recovery": "The strict journey observed initial lag 64 with partition lag 32/32, consumed all 64 records in 16 run attempts, stayed below the unchanged 40-attempt bound, and ended at lag 0 with 17 health observations and 34 correlated API events.",
+    "cleanup": "PASS: the live runner removed PostgreSQL, Redpanda, the isolated volume/network and browser media. Final scoped inventories report no Ronin containers, qualification images, volumes or networks; kind reports no clusters. The unrelated fraud-graph-arena_fga-local-data volume was preserved."
+  },
+  "evidence_hashes": {
+    "preflight/candidate-sha.txt": "55b5766e5cf99d1815605a91211dd515e86e97b6e82260b23ad0af46dafcc774",
+    "preflight/cleanup-inventory.txt": "1ec8333eab62965384f3f00f7d501fe4a6512c6af4ad2f98392e6fd801b6e790",
+    "preflight/command.txt": "9560046c76a857a1291b3d2a60d32836de5a8d71c9b98681697869555358a72d",
+    "preflight/production-boundary.txt": "49952affcfd928c6f61524f6a904254bb4eb3909735e5aca7ebc83c533c2a285",
+    "preflight/pytest.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "preflight/pytest.log": "56bb95940d1ed59286b0d0bef17702a5c74d9bf6b8dff41781b83b2a34d4fafa",
+    "preflight/pytest.xml": "78b465ae882450c5cbb8d8d8d0fdcbe2e6ab50357fa7939d4d2830642d67a302",
+    "preflight/repository-state.txt": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "preflight/sha256-manifest.json": "043545501344f5f1e78e40f4400ce1dd057ffb901639b427ce572df8b8695448",
+    "live/browser-live.log": "82b7613522e01318a93b9f9a0b26027c096898c45ef6cab155bee35565d63b7a",
+    "live/browser-live.xml": "8a5910864f043fc51fc0af855c472e32691750b94bf7e7391fa8607d4e3c3bc1",
+    "live/cleanup-inventory.txt": "5a3d0b62f929aadaf3a668ebc04599abe6d1d84ef481582c304e6a1a8d053eb6",
+    "live/live-api-traffic.json": "df9751357880205188805a418fcae0ccd0f4f86e6bb98fc66f5e092b47c1caf7",
+    "live/live-python-freeze.txt": "618498d9980867e0e274ff43589a8cf9a758bb358e9f1a334715587e8b7bc135",
+    "live/live-server.stderr.log": "e7952d9189a01860bd528258cfaf90dc74202bf6ef02163fbcdf6401d1d4d991",
+    "live/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/production-boundary.txt": "49952affcfd928c6f61524f6a904254bb4eb3909735e5aca7ebc83c533c2a285",
+    "live/qualification-summary.json": "596b8dbe5ed613a92c75d498738c193a8d938dd78b7fc70296d6968ed97689b6",
+    "live/runner-command.txt": "8c2f464a778da5b870f4afe52d7c7d3ddd2d0ec9706b2cc3c7f8aef67fdf85c6",
+    "live/runner-console.log": "4f6cfacc5adf823324d5162358bbdb50dccb1508ec282bf8ed53206925b62006",
+    "live/runner.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "live/sha256-manifest.json": "1e0917786e52398e69f0ad068534f8de540f5066e38a9e0b006efcd42477c0be",
+    "live/source-boundary.txt": "55b5766e5cf99d1815605a91211dd515e86e97b6e82260b23ad0af46dafcc774",
+    "live/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is finite local two-partition recovery evidence. It does not certify indefinite operation/SLO, multi-worker HA, RF3 multi-broker failover, hosted providers, Kubernetes production, P13 or release approval.",
+    "D2718's historical NOT_PASS_DIAGNOSTIC remains bound to its exact historical candidate and is not reattributed. D2827 is a separate current-candidate result with the original strict <40 assertion intact.",
+    "The lane did not exercise a Docker worker or Notebook Studio; D2825 and D2826 remain separately bound to their worker-backed and RF3 recovery scopes.",
+    "No hosted provider, human security/legal/product/governance approval or release authorization was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

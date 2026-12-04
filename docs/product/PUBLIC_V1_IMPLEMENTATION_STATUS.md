@@ -1,5 +1,13 @@
 # Ronin Public v1 implementation status
 
+## D2827 — backlog estricto de dos particiones bounded (2026-12-04)
+
+- Candidato exacto: `main@64d7af56164d0abedcd171f6cc0abb792b43924e`; frontera de producción: `484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`; no hubo commit de implementación en D2827.
+- Brecha P11 elegida: repetir sobre el candidato actual el backlog estricto de dos particiones de D2718. Preflight `58/58`; live focalizado `1/1` PASS, `0` skips y `0` fallos con PostgreSQL, Redpanda y API Ronin reales.
+- La aserción original permaneció intacta: health inicial `64` con `32/32`, `16` ejecuciones `/run`, `64/64` registros consumidos, `runAttempts <40` y lag final `0`; tráfico `34/34` correlacionado, todos `OK`; `ERROR=0`, `CRITICAL=0`. El resultado no reatribuye D2718.
+- Evidence preflight `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2827-preflight-backlog-64d-20261204`; manifest `043545501344f5f1e78e40f4400ce1dd057ffb901639b427ce572df8b8695448`; live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2827-live-backlog-64d-20261204`; manifest `1e0917786e52398e69f0ad068534f8de540f5066e38a9e0b006efcd42477c0be`.
+- Es evidencia local bounded de recuperación de backlog: no cierra operación indefinida/SLO, worker/notebooks, HA, hosted providers, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+
 ## D2826 — recuperación RF3 multi-broker bounded (2026-12-04)
 
 - Candidato exacto: `main@3f919c30e4fc641da83360845d42999f8111558e`; frontera de producción: `484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`; no hubo commit de implementación en D2826.
