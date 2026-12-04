@@ -1,0 +1,60 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2809",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "9f33a8d45d1005abb0fb9c22121aebdb5864d0d5",
+  "source_boundary_sha": "9f33a8d45d1005abb0fb9c22121aebdb5864d0d5",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2809. The exact clean main candidate was built and exercised through full local Docker acceptance; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2809-docker-full-9f33-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2809-preflight-9f33-docker-20261204"
+  ],
+  "execution_scope": "Current-candidate bounded full Docker operational acceptance with PostgreSQL-backed worker/runtime, Floci S3-compatible emulator, Azurite Azure Blob-compatible emulator, appliance backup/restore, worker reclaim/cancellation and strict v0.1 journey. The image was built from the exact clean checkout and removed after the run.",
+  "commands": [
+    "git switch main; git rev-parse --verify 9f33a8d45d1005abb0fb9c22121aebdb5864d0d5^{commit}; git diff --check",
+    "See C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2809-preflight-9f33-docker-20261204\\command.txt for the exact qualification-Python preflight command.",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2809-docker-full-9f33-20261204 -ImageTag ronin:qualification-d2809-docker-full-9f33",
+    "docker ps -a; docker image ls --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 operation bounded: repeat full Docker acceptance, including the strict v0.1 journey, on the clean post-D2808 main candidate. D2804 and D2805 remain bound to their historical candidates; D2808's filtered provider lane intentionally did not evaluate strict v0.1.",
+    "preflight": "PASS_BOUNDED: 44 passed in 1.40s, 0 skips, 0 failures, exit code 0; manifest e93d92e45761673c393be755e84555ba1ece76bc862629cf7ae395a84f63a3ab.",
+    "docker_integration": "PASS_BOUNDED: 27/27 real Docker integration tests passed with 0 skips and 0 failures in 204.53s; worker image ronin@sha256:1b37e0efd47565f49048d3c70a6ab094ea27054ac0cb21ec00649a2c6e87fd8b.",
+    "strict_v01": "PASS_BOUNDED: 15/15 live strict v0.1 checks passed with 0 skipped, 0 xfailed, 0 failed, 0 errors, 0 missing and 0 unexpected; strict_success=true.",
+    "fixtures": "Real Docker worker/runtime, PostgreSQL-backed journeys and appliance backup/restore, Floci S3-compatible emulator and Azurite Azure Blob-compatible emulator.",
+    "cleanup": "PASS: docker-cleanup.json reports status=passed, image_cleanup=succeeded and failures=[]; final inventory has no Ronin/qualification containers, images, scoped volumes, scoped networks or kind clusters. The pre-existing fraud-graph-arena_fga-local-data volume and base/default networks were preserved.",
+    "status_documents": "Final status/publication/progress regression passed 20/20 in 3.11s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2809-status-tests-9f33-docker-20261204 and its manifest is 5b177db171fec029cb14194562aafbf319422f8eb2237bc927e79d4b84b41d3b. P11, P13 and release remain intentionally unchanged."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "e93d92e45761673c393be755e84555ba1ece76bc862629cf7ae395a84f63a3ab",
+    "live/sha256-manifest.json": "c7ebf5684432acd1be71e400dd31cbec57675a68ad8ffa58a84343e0e456932e",
+    "live/docker-cleanup.json": "4da2c9bddf54a0fbc82c80d940305c073543e8a7b39704af7b5cc7f6e3187c7b",
+    "live/qualification-summary.json": "82120b34f9d888627836f23ec0f19c169176ab4de4294453942c72f9a147fd46",
+    "live/v01-acceptance-strict.json": "5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c",
+    "live/v01-acceptance.xml": "9c5cd3d9493b725ca33baa797feee22c4759830b374525bb54b1ea9cd4beb224",
+    "live/docker-qualification.log": "9eac1391bf068e026dbc9ca4d4059718de3a334dc3a370a4391cd497fb2ff85c",
+    "live/docker-pytest-output.log": "5adb0b9cf68329b47232fc3f1b0aa6eca9aa6cd6c2dcbe1661062290e2a11f65",
+    "live/cleanup-inventory.txt": "4b20a51fede12198a0391825cc5d0dcf2889713d896023c53928a55ec93172f6",
+    "status/sha256-manifest.json": "5b177db171fec029cb14194562aafbf319422f8eb2237bc927e79d4b84b41d3b"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "PASS_BOUNDED covers finite local Docker acceptance and emulated Floci/Azurite provider cells; it is not AWS/Azure/GCP hosted certification, indefinite operation, HA or complete P11 evidence.",
+    "The strict v0.1 gate passed inside the local runner but does not close the ten public-v1 gates or infer human legal, security, product or governance approvals.",
+    "No production files changed in D2809, no historical D83-D2808 evidence was reattributed, and the D2718 strict two-partition runAttempts <40 assertion was not changed or relaxed.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2809 — Full Docker strict v0.1 current candidate (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@9f33a8d45d1005abb0fb9c22121aebdb5864d0d5`: preflight `44/44`; Docker real `27/27`, `0` skips/fallos; strict v0.1 `15/15`, sin skipped, xfailed, fallos, errores, missing ni unexpected; cleanup PASS.
+- Participaron PostgreSQL, worker Docker, backup/restore, reclaim/cancelación, Floci S3-compatible y Azurite Azure Blob-compatible. Imagen: `ronin@sha256:1b37e0efd47565f49048d3c70a6ab094ea27054ac0cb21ec00649a2c6e87fd8b`.
+- Evidence live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2809-docker-full-9f33-20261204`; manifest `c7ebf5684432acd1be71e400dd31cbec57675a68ad8ffa58a84343e0e456932e`; preflight `e93d92e45761673c393be755e84555ba1ece76bc862629cf7ae395a84f63a3ab`; cleanup inventory `4b20a51fede12198a0391825cc5d0dcf2889713d896023c53928a55ec93172f6`.
+- Es aceptación local bounded y no certifica hosted providers, P11 completo, operación indefinida, HA, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2808 — Local provider/object-store current candidate (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@458b5b1481236fe209ccb1f683d052a40322bce2`: preflight `97/97`; Docker provider lane `2/2` casos reales, `25` deselected, `0` skips/fallos; cleanup PASS.
@@ -1888,7 +1895,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `458b5b1481236fe209ccb1f683d052a40322bce2` (2026-12-04).
+**Observed source baseline:** `9f33a8d45d1005abb0fb9c22121aebdb5864d0d5` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
