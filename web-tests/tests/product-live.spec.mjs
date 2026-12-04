@@ -1491,10 +1491,10 @@ test('live streaming multi-broker quorum loss recovers after two broker restart'
     }
     const unavailableHealth = await request('GET', healthPath);
     expect(unavailableHealth.status(), await unavailableHealth.text()).toBe(503);
-    expect(await unavailableHealth.json()).toMatchObject({ detail: 'streaming_unavailable' });
+    expect((await unavailableHealth.json()).error.code).toBe('streaming_unavailable');
     const unavailableRun = await request('POST', runPath, { limit: 4, timeout_seconds: 5 });
     expect(unavailableRun.status(), await unavailableRun.text()).toBe(503);
-    expect(await unavailableRun.json()).toMatchObject({ detail: 'streaming_unavailable' });
+    expect((await unavailableRun.json()).error.code).toBe('streaming_unavailable');
 
     for (const broker of stoppedBrokers) {
       execFileSync('docker', ['start', broker], { encoding: 'utf8', timeout: 20_000 });
