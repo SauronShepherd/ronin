@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2834 — Supervised drain to idle P11 bounded (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@66a338992940cb10a784d50ccf1f02291589fcf7`: preflight `58/58`; live `1/1` PASS, `0` skips y `0` fallos con PostgreSQL, Redpanda y API Ronin reales, sin worker.
+- `events/supervised` comenzó con lag `64`, el drain bounded terminó por `idle` con `64` registros y lag `0`; `5/5` eventos API correlacionados (`4 OK`, `1 WARN` esperado), `ERROR/CRITICAL=0/0`; live manifest `3b6723cc5ab150a18c9190112bec6d28e632e779714f2722ec33f48871931a24`.
+- Es evidencia local single-broker finita y no certifica route-wide, operación indefinida, RF3/HA, providers hosted, Kubernetes productivo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
+
 ## D2833 — Web JS coverage, visual snapshots and browser matrix bounded (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@6f0c32652e46f9d2259fe5057fc81dcf5182df9a` para `AUD-WEB-003`: Chromium desktop `188/188`, Chromium Pixel 5 mobile/touch `187/187`, snapshots `4/4`, V8 coverage `1/1` y Node `3/3`, todo sin fallos, errores ni skips.

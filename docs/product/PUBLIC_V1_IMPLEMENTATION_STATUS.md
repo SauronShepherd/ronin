@@ -1,5 +1,14 @@
 # Ronin Public v1 implementation status
 
+## D2834 — supervised drain hasta idle P11 bounded (2026-12-04)
+
+- Candidato exacto: `main@66a338992940cb10a784d50ccf1f02291589fcf7`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; commit de implementación: `66a338992940cb10a784d50ccf1f02291589fcf7` solo ajusta el contrato de cualificación al nuevo almacenamiento de medios en primer fallo; no cambia runtime de producto.
+- Brecha P11 elegida: `live streaming supervised drain stops at idle with durable checkpoint progress`. Preflight `58/58`; live `1/1` PASS, `0` skips y `0` fallos, con PostgreSQL, Redpanda y API Ronin reales; no se usó worker porque la lane cualifica drain/checkpoint.
+- El stream de dos particiones comenzó con lag `64`; el drain limitado (`limit=4`, `max_batches=20`, `max_records=80`, `idle_polls=3`) terminó `succeeded` por `idle`, procesó `64/64` registros y dejó lag `0`. Tráfico `5/5` correlacionado: `4 OK`, `1 WARN` esperado por `max_batches=0`; `ERROR=0`, `CRITICAL=0`.
+- Preflight diagnóstico anterior sobre `main@123f5008bd5ba7f50a7d1f289ebc58bf1cbdccf6` pasó `57/58` porque el test de contrato aún exigía `RONIN_KEEP_BROWSER_MEDIA`; queda retenido como `NOT_PASS_DIAGNOSTIC`, no se relajó ninguna aserción runtime.
+- Preflight manifest `e462fb7442f731bb427098a4c056b59178a64f1a74caf7e480140bd5b9c813da`; live manifest `3b6723cc5ab150a18c9190112bec6d28e632e779714f2722ec33f48871931a24`.
+- Es evidencia local bounded single-broker y sin worker: no cierra route-wide, operación indefinida/SLO, RF3/HA, providers hosted, Kubernetes productivo, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+
 ## D2833 — cobertura JS, snapshots y matriz web bounded (2026-12-04)
 
 - Candidato exacto: `main@6f0c32652e46f9d2259fe5057fc81dcf5182df9a`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; commit de implementación del harness: `6f0c32652e46f9d2259fe5057fc81dcf5182df9a`.

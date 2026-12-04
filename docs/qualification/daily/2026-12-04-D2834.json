@@ -1,0 +1,82 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2834",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "66a338992940cb10a784d50ccf1f02291589fcf7",
+  "source_boundary_sha": "123f5008bd5ba7f50a7d1f289ebc58bf1cbdccf6",
+  "implementation_commit_sha": "66a338992940cb10a784d50ccf1f02291589fcf7",
+  "production_boundary_sha": "bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e",
+  "production_change": "Qualification-only change: the existing browser contract test was aligned with D2833's explicit retain-on-first-failure media policy. No Ronin backend, frontend product runtime, provider adapter, hosted workflow or release policy changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2834-live-supervised-66a-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2834-preflight-supervised-66a-20261204"
+  ],
+  "supporting_diagnostics": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2834-preflight-supervised-123-20261204"
+  ],
+  "execution_scope": "New bounded P11 supervised-drain-to-idle qualification for exact clean main candidate 66a338992940cb10a784d50ccf1f02291589fcf7. The runner used isolated PostgreSQL, single-broker Redpanda and Ronin API; the focused journey did not use a worker because it qualifies the stream drain/checkpoint operation.",
+  "commands": [
+    "git switch main; git rev-parse --verify 66a338992940cb10a784d50ccf1f02291589fcf7^{commit}; git rev-parse --verify bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e^{commit}; git diff --check",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=<preflight-evidence>\\pytest.xml",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory <live-evidence> -StorageBackend postgres -TestGrep 'live streaming supervised drain' -RequestTimeoutSeconds 240",
+    "Inspect qualification-summary.json, browser-live.xml, browser-live.log, live-api-traffic.json, structured server logs, live-python-freeze.txt, cleanup-inventory.txt and sha256-manifest.json",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "New current-candidate P11 supervised drain-to-idle operation. D2831, D2832 and all earlier receipts remain candidate-bound and are not reattributed.",
+    "implementation": "PASS_BOUNDED qualification result: no product runtime implementation changed. The browser contract test was corrected to require trace retain-on-failure, screenshot only-on-failure and video retain-on-failure after D2833 retired the unused RONIN_KEEP_BROWSER_MEDIA config flag.",
+    "pre_change_baseline": "The live runner, supervised-drain journey, streaming/runtime/Docker contracts and exact candidate boundary were inspected before execution. The first preflight on 123f5008 passed 57/58 because the existing contract test still expected RONIN_KEEP_BROWSER_MEDIA; that diagnostic is retained and not promoted. The corrected candidate preflight passed 58/58; no runtime assertion, timeout or bound was relaxed.",
+    "post_change_regression": "PASS_BOUNDED: corrected preflight passed 58/58 with 0 failures; the focused live journey passed 1/1 with 0 skips and 0 failures in 15.3s; real API traffic had 5/5 correlated events and application ERROR/CRITICAL remained 0/0.",
+    "supervised_drain": "The two-partition events/supervised stream began with total lag 64. A bounded request using limit=4, max_batches=20, max_records=80 and idle_polls=3 returned status=succeeded, stop_reason=idle, records=64 and rows=64; final health was healthy with lag 0. The negative control max_batches=0 returned HTTP 400 as WARN, preserving fail-closed validation.",
+    "runtime_backend": "PASS_BOUNDED: PostgreSQL=true, Kafka/Redpanda=true, Ronin API=true and workerImage=null by design. Real API traffic had 5/5 events correlated with structured HTTP logs: 4 OK and 1 expected WARN; application ERROR=0 and CRITICAL=0.",
+    "cleanup": "PASS: the live runner removed PostgreSQL, Redpanda, isolated volume/network and browser media. Final scoped inventories report no Ronin containers, qualification images, volumes or networks; kind reports no clusters.",
+    "status_documents": "The canonical post-receipt status/publication/progress/capability regression is pending attachment after the initial D2834 documentation commit. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  },
+  "evidence_hashes": {
+    "diagnostic/sha256-manifest.json": "624426b80d86e3751bb13cfd2839ded83da13d23a336671e867008c3e7376131",
+    "diagnostic/pytest.xml": "adb68dd220048fd923fd79dd50e1d9e55a2bcfce4500620b5ce59b6713b6f931",
+    "diagnostic/pytest.log": "ffa84d1877fbd7fa97f31e1d70344b489f25bccd3c193a0e3d0a563d18c1e34a",
+    "diagnostic/pytest.exitcode": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "preflight/sha256-manifest.json": "e462fb7442f731bb427098a4c056b59178a64f1a74caf7e480140bd5b9c813da",
+    "preflight/pytest.xml": "4bc808cd58ab29b68e044cb6dadf1e818440ac0690958a52bde313e34903dee4",
+    "preflight/pytest.log": "9f74216f5bd538c62baa214b8a3b00bd61b5106ff683017f553607361a49cda4",
+    "preflight/cleanup-inventory.txt": "78e3737ef173e4ee5385bb14ceaecafade900b40557714aa0d85bda6793e931a",
+    "preflight/repository-state.txt": "ab190ac87649a4dcb93b687cf055d24bc22642916cbed9c7a7b6015332f526fd",
+    "live/sha256-manifest.json": "3b6723cc5ab150a18c9190112bec6d28e632e779714f2722ec33f48871931a24",
+    "live/qualification-summary.json": "b8ed3ccd5db000e6bdd80be54040aabfb1dd70e8de71f6f647991ea07eaba39a",
+    "live/browser-live-artifacts/.last-run.json": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+    "live/browser-live-html/index.html": "f56b064ee44fc1a9817788a4eb0920356b49b4218074df033b6e5d6b4a421b1c",
+    "live/browser-live.xml": "98b9b4a073b11237c05b0ef13b56749a36a3f35bb6272444859c34407292b72e",
+    "live/browser-live.log": "75619b9ee5298dd065da9e562c9f1aee63591cd4cfe8003a8d8f4382ed8d38f6",
+    "live/live-api-traffic.json": "3728be60f6ae99a453df3e33c0f27e0f8195e99883cdea49d295662161f47110",
+    "live/live-server.stderr.log": "a088fdae2d916917a98802fc5ab0059db5cd248e06c57a88048bd0b93d571c38",
+    "live/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/live-python-freeze.txt": "a2eecab9b71315e515001aab3935ce1d8b3fbe15d9a7147d9c31cc36302bcd9e",
+    "live/candidate-sha.txt": "978fe446ee69a374d7a53a30e652a2162f17d554432e70eb6ca1f21ebc4ca39e",
+    "live/production-boundary-sha.txt": "5d2b3ec7fd66c19ecaa06134e44e86249cd3ab54eb60c54c4ed9464667a4c522",
+    "live/runner-command.txt": "072b3f869a0d58c14b5be77f2e7d7043816ccd2062efb9d577873901fbf53c1b",
+    "live/runner-console.log": "1267a2daa9a264b2bf8466d52fa0ffd2df6ba3ffa1cbed8df98be535ecc671e7",
+    "live/runner.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "live/repository-state.txt": "ab190ac87649a4dcb93b687cf055d24bc22642916cbed9c7a7b6015332f526fd",
+    "live/cleanup-inventory.txt": "688a2aa21bc7f72d9eebc7faafa919b40046b170d8d02d5b94cbbc8c27d43cf3",
+    "live/observations.txt": "abc64c27c77e4458407238a9d906b3faca56173c3fecd635d6fbb826cc750de9",
+    "live/web-test-dependency-cache.json": "47cf4a75f7d6a62201056db96e19b3a49f96d2f076709af98a8e259c5a9b032a"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is finite local single-broker supervised-drain evidence without a worker. It does not certify indefinite operation/SLO, RF3/multi-broker HA, multi-worker HA, hosted providers, Kubernetes production, P13 or release approval.",
+    "The expected WARN is the deliberate invalid max_batches=0 negative control; it is not an application error. No assertion or timeout was relaxed.",
+    "The first 57/58 preflight on candidate 123f5008 is retained as NOT_PASS_DIAGNOSTIC because the D2833 media-policy contract test was stale; D2718 and all D83-D2833 receipts remain candidate-bound and are not reattributed.",
+    "No human security/legal/product/governance approval or release authorization was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
