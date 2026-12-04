@@ -6,6 +6,7 @@
 - Brecha P11 nueva: continuidad del supervisor RF3 durante `900s`, distinta de D2758 (`60s`), D2823 (`600s`) y D2741 (`1800s`, `NOT_PASS_DIAGNOSTIC` histórico). Preflight actual `89/89` en `19.73s`; live `1/1` en `944.36s`, runner `1006.81s`.
 - PostgreSQL, tres brokers Redpanda RF3 y API Ronin fueron reales y aislados; no se usó worker. Se correlacionaron `901/901` eventos API, todos `OK`, con `ERROR/CRITICAL=0/0`; cleanup retiró servicios, volumen y red.
 - Evidencia: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2846-supervisor-900-live-75bf-r2-20261204`; manifest `ef7ae600afe1f7a1fcba5c94b5f6be8a5dba9cdefeb9fc3945d67931da029524`; preflight manifest `a64197204817a7722179c98252aa954982dd9fbef2f987041d0419aa2246c0bf`; cleanup scoped vacío y ningún cluster kind.
+- Regresión canónica de status/publicación/progress/capability: `20/20` en `1.36s`, exit code `0`, sobre `HEAD=9366d197ea02ec9e7652b9046783c57d82971395`; evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2846-status-tests-936-d2846-20261204`; manifest `2f991df71938b073ad0785250a8006f957eb2330e1a6c057516900c5372087b7`; cleanup scoped vacío.
 - D2846 es `PASS_BOUNDED`: no promueve familia/gate. Mantiene `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. La primera invocación con filtro corto queda separada como diagnóstico de runner.
 
 ## D2845 — aceptación Docker/worker/provider local corregida (2026-12-04)

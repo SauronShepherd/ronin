@@ -59,7 +59,24 @@
     "preflight/repository-state.txt": "8ff02be1e4a51249c6cdefdd6fe119130d7b2d96bd55b1e6f8f8fbe4dff012ec",
     "preflight/sha256-manifest.json": "a64197204817a7722179c98252aa954982dd9fbef2f987041d0419aa2246c0bf",
     "diagnostic/runner-error.log": "c81472f654a4bcfcd39a540fdb0c8ec8339106a3a5ff8eb4e97581d02b8ef45e",
-    "diagnostic/sha256-manifest.json": "62a33ee4ed9882fac417bdd1379bd05f1871502c9cacaeb6746d6074b999d77f"
+    "diagnostic/sha256-manifest.json": "62a33ee4ed9882fac417bdd1379bd05f1871502c9cacaeb6746d6074b999d77f",
+    "status/candidate-sha.txt": "0584ffc73330d23478e583ce79544962c174eb2e4ee68718982c129a5e089367",
+    "status/cleanup-inventory.txt": "aef5d04f0478d2c6588a88850683e803f0139f9610754ccf9d5ed7a96c71e7ee",
+    "status/production-boundary-sha.txt": "2fdc6a1b271fcc608956a88abaa78210c435b52b02447ca958aab07fd0986c32",
+    "status/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status/pytest.log": "55834ab0bd5f2c573671ec056c2a28ecea1031f3ec090f8eeb05ca0b0d7884ab",
+    "status/pytest.xml": "b588291c1ee9c37ed58edeb103fea449ed5daa5420ee3cec320f9172443222dd",
+    "status/repository-state.txt": "6940c01c95772fd4287181f31c5b84d7bfbdced92f08836832448add16df98e6",
+    "status/sha256-manifest.json": "2f991df71938b073ad0785250a8006f957eb2330e1a6c057516900c5372087b7"
+  },
+  "status_regression": {
+    "result": "PASS",
+    "tests": "20 passed in 1.36s",
+    "exit_code": 0,
+    "candidate_sha": "9366d197ea02ec9e7652b9046783c57d82971395",
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2846-status-tests-936-d2846-20261204",
+    "cleanup": "PASS: scoped containers, images, volumes, networks and kind clusters are empty",
+    "manifest_sha256": "2f991df71938b073ad0785250a8006f957eb2330e1a6c057516900c5372087b7"
   },
   "progress_before": {
     "families": "1/13",
