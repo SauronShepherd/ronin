@@ -5,6 +5,7 @@
 - `PASS_BOUNDED` sobre `main@7645c3a493e66bde566bbc53e005c70dddc87cf0`; no cambia runtime de producción y mantiene la frontera `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
 - La lane real PostgreSQL seleccionada pasó `5/5` en `14.25s`, cubriendo replay tras crash sin duplicado, lease expiry/reacquisition sin duplicate fire, fencing persistente, backfill tras reopen y migración de schema. Los contratos unitarios scheduler/backfill pasaron `31/31` en `16.23s`.
 - Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2842-postgres-scheduler-7645-20261204`; manifest `c7d420bb6af549e5b4a68c652f848f85a3e783df938ba9eb1fdb22f80c40bca5`. El runner dejó cleanup scoped vacío y ningún cluster kind.
+- Regresión canónica de status/publicación/progress/capability: `20/20` en `2.27s`, exit code `0`, sobre `HEAD=9deaca17ac02e189f580f9ea6d6f9440170e5120`; manifest `209b071235e3ce2ad5e96e34d7ff8a8ce2e0c1929ffc302fe6bb5193c50b1b53`. Cleanup scoped vacío.
 - Es evidencia local filtrada y bounded: no certifica suite PostgreSQL completa, PostgreSQL externo, providers hosted, operación indefinida/SLO, HA, P13 ni release. `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
 
 ## D2841 — colección y suite completa reproducibles (2026-12-04)
