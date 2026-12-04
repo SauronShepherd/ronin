@@ -5,7 +5,7 @@
 - `PASS_BOUNDED` sobre `main@9a5d514f7ecc0cd7c646cb84035d22b577774179`; el fix runtime mantiene la frontera de producción `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
 - Preflight worker/runtime/scheduler `48/48`; Trino 484 `4/4`, OTLP `1/1` y Spark Connect 4.2.0 `1/1` seleccionados. Spark retiene `2` casos filtrados como no ejecutados; no se promocionan.
 - Evidencias y manifests: Trino `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2847-trino-9a5d-20261204` / `a7ca1aef6fc5551ebbcdecf98f362ac25a7575c5579d2fda8ef7bb5cab3780c0`; OTLP / `b9b0b1cc0dd73ae2c87647a8d798a9cfb741943e76f885ae9c1912787177ca5a`; Spark / `e52764967aa2a37144614d4213dfdfe801e4f898ea9e138a7f70af8e05861fec`; cleanup agregado `7ea32425e208249af846d835630fc80b373ac40889cabc91e91b3cbee8ddb57d`.
-- Regresión canónica de status/publicación/progress/capability: `19/19` en `1.10s`, exit code `0`, sobre `HEAD=bb6434d4f7fff73927ff482bfb4ad45e7f821447`; manifest `f4e4762162c2ccb951ef1a56600ebb44ea1387763f7c11e240cd0c7aeab45d49`.
+- Regresión canónica de status/publicación/progress/capability: `19/19` en `1.32s`, exit code `0`, sobre `HEAD=a52ee09473de7ac31303f8e698a00e06e034953e`; manifest `75e25749fec32992ad18b532c52720ad7a0d8c8b3f8403213783cb32dc5c87b4`.
 - Es evidencia local bounded: no certifica hosted providers, credenciales, red, SLA, operación indefinida, HA, P13 ni release. La corrida Trino previa fallida queda como diagnóstico separado. `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
 
 ## D2846 — supervisor soak RF3 bounded de 900 segundos (2026-12-04)
@@ -2160,7 +2160,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `bb6434d4f7fff73927ff482bfb4ad45e7f821447` (2026-12-04).
+**Observed source baseline:** `a52ee09473de7ac31303f8e698a00e06e034953e` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
