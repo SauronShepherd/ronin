@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2838 — RF3 quorum-loss fail-closed recovery (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`: preflight `131/131`, Ruff y `git diff --check` PASS.
+- El live RF3 detuvo dos de tres brokers, exigió `503 streaming_unavailable` en health y run, reinició ambos, reanudó el checkpoint durable y drenó los `4` registros restantes hasta lag `0`; `7/7` API events correlacionados (`5 OK`, `2 ERROR` esperados). Manifest `4070af41daa30efb169bd6f1807f5c09c05f979ce29827396f19ae91c925ddd4`.
+- La primera reproducción `200 idle` durante quorum-loss queda documentada como `NOT_PASS_DIAGNOSTIC`; no se relajó la aserción. Esta evidencia es local, finita y no certifica hosted providers, Kubernetes productivo, P13 ni release. `P11=in_progress`, `P13=blocked`, release=`NO-GO`.
+
 ## D2837 — external provider/object-store availability diagnostic (2026-12-04)
 
 - `NOT_PASS_DIAGNOSTIC` sobre `main@a86f9d7f7cc779ba17619be7ed36e9b9e1412335`: los contratos S3 JSON/Azure Blob/registry ejecutaron `62` tests con `0` fallos; las dos integraciones de provider real se saltaron porque no existían endpoint S3 externo ni endpoint/clave Azure autorizados.

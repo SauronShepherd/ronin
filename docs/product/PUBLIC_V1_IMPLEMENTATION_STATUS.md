@@ -1,5 +1,14 @@
 # Ronin Public v1 implementation status
 
+## D2838 — pérdida de quorum RF3 fail-closed y recuperación (2026-12-04)
+
+- Candidato exacto: `main@e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; implementación publicada en `4f5da9d1824af6d6d9d77e528f0de630af7fb1e8` y `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
+- Brecha P11 nueva: pérdida de quorum RF3 deteniendo dos de tres brokers y recuperación desde checkpoint durable. El preflight afectado pasó `131/131`, Ruff y `git diff --check` pasaron. La corrección elimina la cache cross-cycle de metadata Kafka, valida líderes y exige watermarks frescos `cached=False` antes de que `/run` pueda responder idle.
+- El primer live diagnostic en `ba955b0a18ad693704eaecb62c0aeeffe5cd15a8` y el repro en `4f5da9d1824af6d6d9d77e528f0de630af7fb1e8` conservaron `health=503` pero `run=200 idle`; ambos son `NOT_PASS_DIAGNOSTIC` y no se promovieron. La prueba final exacta pasó `1/1`: tras parar dos brokers, health y run devolvieron `503 streaming_unavailable`; tras reiniciarlos se drenaron `4` registros restantes y el lag final fue `0`.
+- Tráfico live: `7/7` eventos correlacionados (`5 OK`, `2 ERROR` esperados por la interrupción), sin errores inesperados. Evidencia: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2838-live-quorum-e2d-20261204`; manifest `4070af41daa30efb169bd6f1807f5c09c05f979ce29827396f19ae91c925ddd4`; receipt `docs/qualification/daily/2026-12-04-D2838.json`; handoff `docs/qualification/handoffs/2026-12-04-D2838.md`.
+- Cleanup PASS: PostgreSQL, tres brokers, volumen/red aislados y media de browser eliminados; inventario scoped sin recursos Ronin/qualification y sin clusters kind. D2718 permanece sin cambios y D83–D2717 conservan candidatos/clasificaciones exactos.
+- D2838 no promueve familia/gate: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. Esta evidencia local finita no certifica hosted providers, Kubernetes productivo, operación indefinida/SLO ni aprobaciones humanas.
+
 ## D2837 — diagnóstico de disponibilidad de provider/object store externo (2026-12-04)
 
 - Candidato exacto: `main@a86f9d7f7cc779ba17619be7ed36e9b9e1412335`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`. No hubo cambio de producción ni llamada hosted.
