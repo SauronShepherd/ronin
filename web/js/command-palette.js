@@ -45,7 +45,7 @@ function ensure() {
   dialog = document.createElement('dialog');
   dialog.className = 'dialog command-palette';
   dialog.ariaLabel = t('command.search');
-  dialog.innerHTML = `<form><label class="sr-only" for="ronin-command-search">${t('command.search')}</label><input id="ronin-command-search" class="field" placeholder="${t('command.search')}" aria-controls="ronin-command-list"><div id="ronin-command-list" role="listbox" aria-labelledby="ronin-command-search"></div><div class="muted">${t('command.help')}</div></form>`;
+  dialog.innerHTML = `<form><label id="ronin-command-search-label" class="sr-only" for="ronin-command-search">${t('command.search')}</label><input id="ronin-command-search" class="field" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="${t('command.search')}" aria-controls="ronin-command-list"><div id="ronin-command-list" role="listbox" aria-labelledby="ronin-command-search-label"></div><div class="muted">${t('command.help')}</div></form>`;
   document.body.append(dialog);
   input = dialog.querySelector('input');
   list = dialog.querySelector('#ronin-command-list');
@@ -65,6 +65,8 @@ function ensure() {
     if (event.target === dialog) dialog.close();
   });
   dialog.addEventListener('close', () => {
+    input?.setAttribute('aria-expanded', 'false');
+    input?.removeAttribute('aria-activedescendant');
     restoreFocus();
   });
 }
@@ -84,7 +86,10 @@ function filtered() {
 function render() {
   const visible = filtered();
   selected = Math.min(selected, Math.max(visible.length - 1, 0));
-  list.setAttribute('aria-activedescendant', visible[selected] ? `ronin-command-${visible[selected].route}` : '');
+  const activeId = visible[selected] ? `ronin-command-${visible[selected].route}` : '';
+  if (activeId) input.setAttribute('aria-activedescendant', activeId);
+  else input.removeAttribute('aria-activedescendant');
+  list.removeAttribute('aria-activedescendant');
   let previousGroup = '';
   list.innerHTML = visible.map((command, index) => {
     const heading = command.group !== previousGroup ? `<p class="command-group" role="presentation">${command.group}</p>` : '';
@@ -105,6 +110,7 @@ export function openCommandPalette() {
   input.value = '';
   selected = 0;
   render();
+  input.setAttribute('aria-expanded', 'true');
   dialog.showModal();
   input.focus();
 }
