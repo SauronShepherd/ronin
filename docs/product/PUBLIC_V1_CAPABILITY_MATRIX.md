@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2810 — Helm/kind PostgreSQL recovery current candidate (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@7596a1928d0f40e42b54b4564795e7d112a0646a`: preflight `46/46`; Docker prerequisite `27/27`; strict v0.1 `15/15`; Helm/kind single-replica recovery PASS y cleanup PASS.
+- Helm v4.3.1 pasó lint, token confinado a Secret, install/readiness, health/Studio/jobs API, upgrade revision 2, rollback revision 1, recuperación de PostgreSQL y persistencia tras restart del deployment. Job: `job-1f7d4491b3b2484dbd0079dfd2fd9116`. Imagen: `ronin@sha256:6f7a5f7afab08c0f6025f8eb8b9cb1cde6f11bf53c818d6ef74cd743f790d97b`.
+- Evidence Helm `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2810-helm-postgres-759-20261204`; manifest `dae2ba957e86cf74453513b885d875344260c0d6f497c1b1e89d4d5c48f403ed`; cleanup inventory `054e27e6d8bce086a3c62476b1c2a29e2ffe5f9381c0f915887fe57374021ba1`.
+- Es recuperación local bounded y no certifica Kubernetes productivo, HA, hosted providers, P11 completo, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2809 — Full Docker strict v0.1 current candidate (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@9f33a8d45d1005abb0fb9c22121aebdb5864d0d5`: preflight `44/44`; Docker real `27/27`, `0` skips/fallos; strict v0.1 `15/15`, sin skipped, xfailed, fallos, errores, missing ni unexpected; cleanup PASS.
@@ -1895,7 +1902,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `9f33a8d45d1005abb0fb9c22121aebdb5864d0d5` (2026-12-04).
+**Observed source baseline:** `7596a1928d0f40e42b54b4564795e7d112a0646a` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

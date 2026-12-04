@@ -1,5 +1,15 @@
 # Ronin Public v1 implementation status
 
+## D2810 — Helm/kind PostgreSQL recovery current candidate (2026-12-04)
+
+- Candidato exacto: `main@7596a1928d0f40e42b54b4564795e7d112a0646a`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
+- Brecha P11 elegida: repetir operación Helm v4.3.1/kind de una réplica con PostgreSQL, upgrade/rollback y recuperación tras ambos reinicios; D2805 queda ligado a su SHA histórico.
+- Resultado: `PASS_BOUNDED`. Preflight `46/46`; Docker prerequisite `27/27` y strict v0.1 `15/15`; Helm lint/Secret boundary/install/readiness/health/Studio/API/upgrade/rollback/recovery PASS.
+- El job `job-1f7d4491b3b2484dbd0079dfd2fd9116` sobrevivió al reinicio de PostgreSQL y del deployment. Imagen `ronin@sha256:6f7a5f7afab08c0f6025f8eb8b9cb1cde6f11bf53c818d6ef74cd743f790d97b`.
+- Evidence: preflight `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2810-preflight-759-helm-20261204`; Docker `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2810-docker-helm-759-20261204`; Helm `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2810-helm-postgres-759-20261204`.
+- SHA-256: preflight `f6b813afe5238442e40911596b38430af476697e3b19be67f07efe41dd5331a4`; Docker `ded3c77fb607adf35d7ee98daa3c777b55f2f980e8dcd6539b9efff28e1f0e2b`; Helm `dae2ba957e86cf74453513b885d875344260c0d6f497c1b1e89d4d5c48f403ed`; cleanup `054e27e6d8bce086a3c62476b1c2a29e2ffe5f9381c0f915887fe57374021ba1`.
+- Es recuperación local bounded de una réplica y no certifica Kubernetes productivo, HA, hosted providers, P11 completo, P13 ni release; `P11=in_progress`, `P13=blocked`, release `NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2809 — Full Docker strict v0.1 current candidate (2026-12-04)
 
 - Candidato exacto: `main@9f33a8d45d1005abb0fb9c22121aebdb5864d0d5`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
@@ -3233,7 +3243,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `9f33a8d45d1005abb0fb9c22121aebdb5864d0d5` (2026-12-04).
+**Observed source head:** `7596a1928d0f40e42b54b4564795e7d112a0646a` (2026-12-04).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
