@@ -391,6 +391,57 @@ def test_project_scoped_sql_engines_isolate_relation_collisions(tmp_path: Path) 
             engine.execute("project-c", "SELECT value FROM events")
 
 
+def test_project_scoped_sql_engine_rejects_case_insensitive_parquet_collisions(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "sql-parquet"
+    project = "project-case-collision"
+    project_directory = root / quote(project, safe="")
+    project_directory.mkdir(parents=True)
+    source = project_directory / "events.parquet"
+    write_parquet_rows(source, ({"value": 1},))
+
+    class SyntheticParquetPath:
+        def __init__(self, stem: str) -> None:
+            self.stem = stem
+
+        def __lt__(self, other: object) -> bool:
+            if not isinstance(other, SyntheticParquetPath):
+                return NotImplemented
+            return self.stem < other.stem
+
+        def is_symlink(self) -> bool:
+            return False
+
+        def resolve(self, *, strict: bool = False) -> Path:
+            return source.resolve(strict=strict)
+
+        def is_file(self) -> bool:
+            return True
+
+        def __str__(self) -> str:
+            return str(source)
+
+    original_glob = Path.glob
+    collision_paths = (
+        SyntheticParquetPath("EVENTS"),
+        SyntheticParquetPath("events"),
+    )
+
+    def glob(self: Path, pattern: str) -> object:
+        if self == project_directory.resolve() and pattern == "*.parquet":
+            return collision_paths
+        return original_glob(self, pattern)
+
+    monkeypatch.setattr(Path, "glob", glob)
+    with (
+        ProjectScopedDuckDbSqlEngine(parquet_root=root) as engine,
+        pytest.raises(ValueError, match="case-insensitive"),
+    ):
+        engine.execute(project, "SELECT value FROM events")
+
+
 def test_project_scoped_sql_engine_refreshes_only_its_workspace_project_parquet(
     tmp_path: Path,
 ) -> None:

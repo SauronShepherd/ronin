@@ -280,9 +280,17 @@ class DuckDbSqlEngine:
         self._require_open()
         if not _IDENTIFIER.fullmatch(name):
             raise ValueError("SQL relation name must be a simple identifier")
-        if name not in self.list_relations():
+        actual_name = next(
+            (
+                relation
+                for relation in self.list_relations()
+                if relation.casefold() == name.casefold()
+            ),
+            None,
+        )
+        if actual_name is None:
             raise SqlRelationUnavailableError("requested SQL relation is unavailable")
-        quoted = '"' + name.replace('"', '""') + '"'
+        quoted = '"' + actual_name.replace('"', '""') + '"'
         try:
             self._connection.execute(f"DROP VIEW {quoted}")
         except Exception as exc:
@@ -530,7 +538,7 @@ class ProjectScopedDuckDbSqlEngine:
         if directory.exists() and not directory.is_dir():
             raise ValueError("project Parquet path must be a directory")
         paths = sorted(directory.glob("*.parquet")) if directory.is_dir() else []
-        current: dict[str, Path] = {}
+        current: dict[str, tuple[str, Path]] = {}
         for path in paths:
             if path.is_symlink():
                 raise ValueError("project Parquet files must not be symbolic links")
@@ -540,16 +548,23 @@ class ProjectScopedDuckDbSqlEngine:
             relation = path.stem
             if not _IDENTIFIER.fullmatch(relation):
                 raise ValueError("project Parquet filenames must be SQL-safe relation names")
-            if relation in current:
-                raise ValueError(f"duplicate project Parquet relation: {relation}")
-            current[relation] = resolved
+            relation_key = relation.casefold()
+            if relation_key in current:
+                previous_relation = current[relation_key][0]
+                raise ValueError(
+                    "duplicate project Parquet relation (case-insensitive): "
+                    f"{previous_relation} and {relation}"
+                )
+            current[relation_key] = (relation, resolved)
 
         previous = self._parquet_relations.get(project, set())
-        for stale_relation in sorted(previous - current.keys()):
-            engine.drop_relation(stale_relation)
-        for relation, path in current.items():
+        current_keys = set(current)
+        for stale_relation in sorted(previous):
+            if stale_relation.casefold() not in current_keys:
+                engine.drop_relation(stale_relation)
+        for relation, path in current.values():
             engine.register_parquet(relation, str(path))
-        self._parquet_relations[project] = set(current)
+        self._parquet_relations[project] = {relation for relation, _path in current.values()}
 
     @contextmanager
     def _project_engine(self, project: str) -> Iterator[DuckDbSqlEngine]:
