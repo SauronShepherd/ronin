@@ -1,5 +1,15 @@
 # Ronin Public v1 implementation status
 
+## D2812 — timeout bounded de cabeceras del control plane y supervisor soak (2026-12-04)
+
+- Candidato exacto: `main@1f0e8f80449dd59cb466a0dd202ba83057664925`; frontera de producción anterior: `3266f060b9742ce9e0478f75dde3353994d387bc`; commit de implementación: `1f0e8f80449dd59cb466a0dd202ba83057664925`.
+- Brecha `AUD-SEC-002` corregida: `WorkspaceProjectHTTPServer` aplica el `request_timeout_seconds` configurado al socket antes de leer la petición; la regresión de cabeceras parciales confirma cierre dentro del deadline y no relaja ninguna aserción histórica.
+- Brecha P11 elegida: operación bounded nueva de continuidad del supervisor single-broker durante `900s`, con PostgreSQL, Redpanda y Ronin API reales; D2811 y toda evidencia D83–D2811 permanecen ligadas a sus SHA exactos.
+- Resultado: `PASS_BOUNDED`. Línea base previa `66` tests; dirigida `5`, suite afectada `76/76` y preflight `100/100`; live `1/1` caso, `899/899` eventos correlacionados, todos `OK`, `ERROR/CRITICAL=0/0`, cleanup PASS.
+- Evidence: baseline `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-sec-002-baseline-3266-20261204`; dirigida `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-sec-002-focused-3266-20261204`; afectada `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-sec-002-affected-3266-20261204`; preflight `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2812-preflight-1f0-supervisor-v2-20261204`; live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2812-live-supervisor-900-1f0-20261204`.
+- SHA-256: baseline `b60c368c3b390bc29a9d1346974fdbc15b5f96c4bb09e3969010bb8cdc780d22`; dirigida `41cd6f092dbb49429e702125994170a17d53d9f957d5b47db07f90dbba35807d`; afectada `3f95105c3e7ae611a45adb0295c3a843a782e7321d8a1c1ebda33d9d9677c9f7`; preflight `a1bed530936c88a35fb358dbb220015c0977e0d647d539f364fc28f8fc7d16f6`; live `a0ebbe00eedef8aa73f0d2ed58721991c471834a67a8677ab183101ba0338e76`; summary `fccb15f53b3a1b18921066035c647914b8fe1ba94bdca9cf7925b1111cdcc74b`; traffic `6d11c8d95f80fc54c4111c60bf7a8ab59254edc76d15a76631d31d41bfc38c90`; cleanup `11b526917ca4d78adc1ea0452afeb6cb10b7d1fd06ccedd1fc629679e954a1aa`.
+- Es una corrección de seguridad y evidencia local bounded finita; no certifica operación indefinida, HA productiva, hosted providers, P11 completo, P13 o release. `P11=in_progress`, `P13=blocked`, release `NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2811 — autenticación de Studio y supervisor soak bounded (2026-12-04)
 
 - Candidato exacto: `main@5f495df3549ec008695ecc3422992ac0b1a32e75`; frontera de producción anterior: `3f6f1140179921b54dd05ab0b8e5621190112336`; commit de implementación: `5f495df3549ec008695ecc3422992ac0b1a32e75`.
@@ -3253,7 +3263,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `5f495df3549ec008695ecc3422992ac0b1a32e75` (2026-12-04).
+**Observed source head:** `1f0e8f80449dd59cb466a0dd202ba83057664925` (2026-12-04).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

@@ -1,0 +1,68 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2812",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "1f0e8f80449dd59cb466a0dd202ba83057664925",
+  "source_boundary_sha": "3266f060b9742ce9e0478f75dde3353994d387bc",
+  "implementation_commit_sha": "1f0e8f80449dd59cb466a0dd202ba83057664925",
+  "production_boundary_sha": "3266f060b9742ce9e0478f75dde3353994d387bc",
+  "production_change": "Production fix on the exact candidate binds WorkspaceProjectHTTPServer socket reads to request_timeout_seconds, closing the AUD-SEC-002 slow-header gap. The partial-header regression proves the configured read deadline is enforced; the strict D2718 assertion and all historical evidence remain unchanged.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2812-live-supervisor-900-1f0-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-sec-002-baseline-3266-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-sec-002-focused-3266-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-sec-002-affected-3266-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2812-preflight-1f0-supervisor-v2-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2812-status-tests-1f0-header-v2-20261204"
+  ],
+  "execution_scope": "Current-candidate bounded single-broker supervisor-soak operation for 900 seconds with real PostgreSQL, Redpanda and Ronin API, plus the slow-control-plane-header regression. The live runner executed one Playwright case, emitted 899 real API events and performed isolated cleanup.",
+  "commands": [
+    "git switch main; git rev-parse --verify 1f0e8f80449dd59cb466a0dd202ba83057664925^{commit}; git rev-parse --verify 3266f060b9742ce9e0478f75dde3353994d387bc^{commit}; git diff --check",
+    "See C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-sec-002-baseline-3266-20261204 for the pre-change 66-test baseline.",
+    "See C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2812-preflight-1f0-supervisor-v2-20261204 for the exact qualification-Python preflight command.",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2812-live-supervisor-900-1f0-20261204 -TestGrep 'supervisor soak' -SupervisorSoakSeconds 900 -RequestTimeoutSeconds 300 -StorageBackend postgres",
+    "Inspect cleanup-inventory.txt and verify docker ps -a, scoped docker images/volumes/networks and kind get clusters before promoting the evidence.",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest tests/test_generate_public_v1_status.py tests/test_public_capability_matrix.py tests/test_public_v1_status.py tests/test_capability_status.py tests/test_publication_contract.py tests/test_ronin_daily_progress.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2812-status-tests-1f0-header-v2-20261204\\pytest.xml",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 bounded operation: a new 900-second single-broker supervisor continuity lane on the current production candidate after AUD-SEC-002; D2811 and D2718-D2811 remain bound to their exact historical candidates and are not reattributed.",
+    "implementation": "PASS_BOUNDED: commit 1f0e8f binds each WorkspaceProjectHTTPServer connection to the configured request timeout before header parsing and adds a partial-header regression that requires the connection to close within one second.",
+    "pre_change_baseline": "PASS: 66 affected HTTP/header-timeout tests passed in 41.26s with exit code 0; no production files were changed before this baseline.",
+    "post_change_regression": "PASS: focused slow-header/auth checks 5 passed in 3.24s; the complete affected control-plane/header-timeout suite passed 76/76 in 41.38s; compile/runtime preflight and git diff --check passed.",
+    "preflight": "PASS_BOUNDED: 100 tests passed in 44.30s, 0 failures, exit code 0; manifest a1bed530936c88a35fb358dbb220015c0977e0d647d539f364fc28f8fc7d16f6.",
+    "live_runtime": "PASS_BOUNDED: 1/1 Playwright case passed in 15.3 minutes with supervisorSoakSeconds=900, PostgreSQL=true, Kafka=true, Ronin API=true, workerImage=null; runner elapsed 966.31s.",
+    "api_correlation": "899/899 real API events correlated with structured HTTP logs, all 899 OK; 0 uncorrelated, 0 unexpected authorization gaps, 0 unexpected server/network errors and application ERROR/CRITICAL=0/0.",
+    "cleanup": "PASS: runner removed its PostgreSQL/Redpanda containers, volume and network. Final inventory reports 0 containers, 0 Ronin/qualification images, 0 scoped volumes, 0 scoped networks, kind exit 0 with no clusters; only the pre-existing fraud-graph-arena_fga-local-data volume and base networks remain.",
+    "status_documents": "Final status/publication/progress regression passed 20/20 in 2.53s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2812-status-tests-1f0-header-v2-20261204 and its manifest is fd0ec1ecd4a66316b06a41d1ade7fe4f475937586329549d50e7eeb6f418b3be. P11, P13 and release remain intentionally unchanged."
+  },
+  "evidence_hashes": {
+    "baseline/sha256-manifest.json": "b60c368c3b390bc29a9d1346974fdbc15b5f96c4bb09e3969010bb8cdc780d22",
+    "focused/sha256-manifest.json": "41cd6f092dbb49429e702125994170a17d53d9f957d5b47db07f90dbba35807d",
+    "affected/sha256-manifest.json": "3f95105c3e7ae611a45adb0295c3a843a782e7321d8a1c1ebda33d9d9677c9f7",
+    "preflight/sha256-manifest.json": "a1bed530936c88a35fb358dbb220015c0977e0d647d539f364fc28f8fc7d16f6",
+    "live/sha256-manifest.json": "a0ebbe00eedef8aa73f0d2ed58721991c471834a67a8677ab183101ba0338e76",
+    "live/qualification-summary.json": "fccb15f53b3a1b18921066035c647914b8fe1ba94bdca9cf7925b1111cdcc74b",
+    "live/live-api-traffic.json": "6d11c8d95f80fc54c4111c60bf7a8ab59254edc76d15a76631d31d41bfc38c90",
+    "live/browser-live.xml": "f37618c4233e6fa051b0e056b57c617212afe275e2c4e304796ac37aff0b59ad",
+    "live/cleanup-inventory.txt": "11b526917ca4d78adc1ea0452afeb6cb10b7d1fd06ccedd1fc629679e954a1aa",
+    "status/sha256-manifest.json": "fd0ec1ecd4a66316b06a41d1ade7fe4f475937586329549d50e7eeb6f418b3be"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "The live runner uses a finite local single-broker profile. It is not indefinite operation, production HA, Kubernetes production certification, hosted-provider certification, complete P11 evidence or release approval.",
+    "The live summary reports routeCoverage.audited=false because the invocation intentionally filters to the supervisor-soak case; the evidence claims only the selected case and its real API traffic.",
+    "The AUD-SEC-002 fix addresses bounded header reads only. Remaining audit, licensing, human security/legal/product/governance and hosted-provider findings remain separately open.",
+    "No historical D83-D2811 evidence was reattributed, the D2718 runAttempts <40 assertion was not changed or relaxed, P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

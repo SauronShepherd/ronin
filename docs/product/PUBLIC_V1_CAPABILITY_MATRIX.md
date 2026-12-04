@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2812 — timeout bounded de cabeceras del control plane y supervisor soak (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@1f0e8f80449dd59cb466a0dd202ba83057664925`: `AUD-SEC-002` fija un timeout de lectura del socket del control plane y la regresión de cabeceras parciales pasa; la suite afectada quedó en `76/76`.
+- La lane P11 nueva ejecutó supervisor soak single-broker de `900s` con PostgreSQL, Redpanda y Ronin API reales: `1/1` caso, `899/899` eventos correlacionados, todos `OK`, `ERROR/CRITICAL=0/0` y cleanup PASS.
+- Evidence live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2812-live-supervisor-900-1f0-20261204`; manifest `a0ebbe00eedef8aa73f0d2ed58721991c471834a67a8677ab183101ba0338e76`; preflight `a1bed530936c88a35fb358dbb220015c0977e0d647d539f364fc28f8fc7d16f6`; cleanup `11b526917ca4d78adc1ea0452afeb6cb10b7d1fd06ccedd1fc629679e954a1aa`.
+- Es evidencia local bounded y no certifica operación indefinida, HA productiva, hosted providers, P11 completo, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2811 — autenticación de Studio y supervisor soak bounded (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@5f495df3549ec008695ecc3422992ac0b1a32e75`: el control plane autentica antes de servir assets `/studio/*`; la regresión negativa/positiva pasó y la suite afectada quedó en `81/81`.
@@ -1909,7 +1916,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `5f495df3549ec008695ecc3422992ac0b1a32e75` (2026-12-04).
+**Observed source baseline:** `1f0e8f80449dd59cb466a0dd202ba83057664925` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
