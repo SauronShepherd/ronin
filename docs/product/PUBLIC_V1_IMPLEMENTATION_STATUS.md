@@ -1,5 +1,14 @@
 # Ronin Public v1 implementation status
 
+## D2803 — Full Python/PostgreSQL suite current candidate (2026-12-04)
+
+- Candidato exacto: `main@d36caf8552d707efec8b03ff44834fa3065e2008`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
+- Brecha P11 elegida: repetir la suite completa no-performance de Python/PostgreSQL sobre el candidato actual; D2794 permanece ligado a `a04fe455c5755ecb41071ec329f8e82ebc0fa651` y no se reatribuye.
+- Resultado: `PASS_BOUNDED`. Preflight `201/201`; suite `4774/4805` PASS, `31` skips explícitos, `0` fallos, `0` errores y `13` warnings; PostgreSQL 16.4 aislado, `test_exit_code=0`, `cleanup_status=succeeded`.
+- Evidence: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2803-preflight-d36-full-20261204`; `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2803-python-postgres-full-d36-20261204`.
+- SHA-256: preflight `7631c7a0ff212f2e308678648abd2bed56a1e81f9e5b7275d77b01f78fa2711c`; suite `5e01d189fd43c9c9416c7fc159362dba18e0a67923e9c683ead90bfa0ae53ee0`; cleanup inventory `e516981d38b9c0a53aa2e58327accaee7976db78651c2104170a64172f51e578`.
+- Los skips de provider externo, Docker opt-in, RF3 multi-broker y capacidades específicas de Windows/POSIX permanecen explícitos. Es evidencia runtime/backend local bounded y no cierra P11 completo ni certifica operación indefinida, HA productiva, hosted providers, P13 o release; `P11=in_progress`, `P13=blocked`, release `NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2802 — RF3 streaming three-broker bounded (2026-12-04)
 
 - Candidato exacto: `main@bb073176eb3d03b55c61cfbfc9ea0e9524cd974a`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
@@ -3166,7 +3175,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `bb073176eb3d03b55c61cfbfc9ea0e9524cd974a` (2026-12-04).
+**Observed source head:** `d36caf8552d707efec8b03ff44834fa3065e2008` (2026-12-04).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
