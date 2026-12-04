@@ -4,7 +4,7 @@
 
 - `PASS_BOUNDED` sobre `main@6a71b58de33981545f09004a6b50f8d10d4f02aa`, sin cambio de producción; la frontera runtime permanece `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
 - La imagen worker real fue verificada como `ronin@sha256:07843589e5e1203ada2c97fdd98e6d4b315716f862f685da48efcf03a8f3694c`. El caso RF3 detuvo dos de tres brokers, exigió `503 streaming_unavailable` en health y run, reinició ambos, reanudó cuatro registros y terminó con lag `0`; `7/7` eventos API correlacionados (`5 OK`, `2 ERROR` esperados). Manifest live `0548b02ebc0ee3e41187efa1b10cbaf5a6402893eeaf6bb726b76271c3401ab3`.
-- Preflight `131/131`, Ruff y `git diff --check` PASS. Esta evidencia worker-backed bounded es complementaria a D2838 y no reatribuye D2802, D2826 ni D83–D2717. No certifica operación indefinida, HA multi-worker, hosted providers, P13 ni release. `P11=in_progress`, `P13=blocked`, release=`NO-GO`.
+- Preflight `131/131`, Ruff y `git diff --check` PASS. Regresión canónica de status/publicación/progress/capability `20/20` en `1.02s`, manifest `db409f8f660613edfdd983e146d4f5272034efe9aa08da9dcb782136ca44a7ac`. Esta evidencia worker-backed bounded es complementaria a D2838 y no reatribuye D2802, D2826 ni D83–D2717. No certifica operación indefinida, HA multi-worker, hosted providers, P13 ni release. `P11=in_progress`, `P13=blocked`, release=`NO-GO`.
 
 ## D2838 — RF3 quorum-loss fail-closed recovery (2026-12-04)
 
