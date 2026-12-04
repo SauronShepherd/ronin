@@ -1,0 +1,62 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2817",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "9b4086b8fecd0ee9952ee7c57ab24cab6fedd8c4",
+  "source_boundary_sha": "2940201d8442d8bdb2448b7e0113ef14f41d2225",
+  "implementation_commit_sha": "9b4086b8fecd0ee9952ee7c57ab24cab6fedd8c4",
+  "production_boundary_sha": "2940201d8442d8bdb2448b7e0113ef14f41d2225",
+  "production_change": "AUD-TEST-001 qualification hardening: tests is now an explicit repository-local package and a smoke contract asserts that its local __init__.py wins over an external package named tests. The change is test infrastructure only; no runtime production behavior or historical qualification evidence was altered.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-test-001-focused-9b4-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-test-001-baseline-294-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-test-001-baseline-system-294-20261204"
+  ],
+  "execution_scope": "Bounded test-collection reproducibility qualification. The qualification environment before the change collected three target tests because it had no external regular tests package; a clean archived source run with system Python 3.13 reproduced two ModuleNotFoundError collection failures. The exact candidate resolves tests.__file__ to the repository, collects four tests and passes all four.",
+  "commands": [
+    "git switch main; git rev-parse --verify 9b4086b8fecd0ee9952ee7c57ab24cab6fedd8c4^{commit}; git rev-parse --verify 2940201d8442d8bdb2448b7e0113ef14f41d2225^{commit}; git diff --check",
+    "Pre-change qualification-environment collection at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-test-001-baseline-294-20261204: 3 collected, exit 0.",
+    "Pre-change archived system-Python reproduction at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-test-001-baseline-system-294-20261204: tests/test_ml_candidate_hardening.py and tests/test_ml_end_to_end_registry.py failed during collection with ModuleNotFoundError: tests.test_ml_foundation, exit 2.",
+    "The exact candidate resolved tests.__file__ to tests/__init__.py, system Python collected four tests and the qualification Python passed tests/test_test_package_contract.py tests/test_ml_candidate_hardening.py tests/test_ml_end_to_end_registry.py: 4 passed in 2.33s.",
+    "Inspect cleanup-inventory.txt and sha256-manifest.json; verify docker ps -a, scoped docker images/volumes/networks and kind get clusters.",
+    "The final status/publication/progress suite is recorded in C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2817-status-tests-9b4-testpkg-final-20261204 after the public ledgers are updated.",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "AUD-TEST-001 external tests-package collision during collection, selected as a new reproducibility gap for qualification. D2718-D2816 and all earlier evidence remain bound to their exact historical candidates.",
+    "implementation": "PASS_BOUNDED: tests/__init__.py establishes the repository-local package and tests/test_test_package_contract.py fails if tests.__file__ is not that local file. The two ML modules can now import tests.test_ml_foundation deterministically.",
+    "pre_change_baseline": "NOT_PASS_DIAGNOSTIC under the archived system-Python boundary: two target modules failed collection with ModuleNotFoundError and no tests ran. The official qualification environment separately collected three cases, demonstrating the environment-dependent collision.",
+    "post_change_regression": "PASS: system Python collected four tests and the qualification Python passed 4/4 in 2.33s with exit code 0.",
+    "runtime_backend": "PASS_BOUNDED: this is a test-collection and ML contract qualification only; it does not change runtime production behavior or certify hosted providers.",
+    "cleanup": "PASS: no Docker or kind resources were created. The candidate cleanup inventory is empty for scoped containers, images, volumes and networks and kind reports no clusters.",
+    "status_documents": "Final status/publication/progress regression passed 20/20 in 1.06s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2817-status-tests-9b4-testpkg-final-20261204 and its manifest is 7c2536880db3f6441e554b82402ad9afe6140f780aca3f194c72a16b081b9731. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  },
+  "evidence_hashes": {
+    "pre_change_qualification_env/sha256-manifest.json": "a401e6649014af0ce36b6aecc8ea791464d9b18a78f97fd72ef6c426bb0e7f77",
+    "pre_change_qualification_env/collect.xml": "a1c207f5905a2b0cce6d9dbe8600b8ad03de8c61415e4a6a97e3732ec6b8bd20",
+    "pre_change_system_diagnostic/sha256-manifest.json": "aec4e955867c114fd48dd50ca569d08b782ba9f9a90dcb4f176d0faac15b4e4f",
+    "pre_change_system_diagnostic/collect.log": "f5a183274cc69b4d28f6a65048729d51fea864ac4dc40585a263c1c97b54b56b",
+    "candidate/sha256-manifest.json": "214f15106507e0305008b32ae9356e91bdda126d9331dacc54e6336a5cfac5ab",
+    "candidate/pytest.xml": "3c12bce559f148088e6a081f10d0ae255bb93d1cf75fac213c9fdadbe1f9fefc",
+    "candidate/cleanup-inventory.txt": "e7b652f6ef057f8d55e24f13c4eb73a3b49ea1617bd7052ce13fe9db35f3df45",
+    "status/sha256-manifest.json": "7c2536880db3f6441e554b82402ad9afe6140f780aca3f194c72a16b081b9731",
+    "status/pytest.xml": "7846fc3e3a6d228d7df9a648e34eaef0bb55b45e9f8edb0f4c979b9430e74b6b",
+    "status/cleanup-inventory.txt": "e7b652f6ef057f8d55e24f13c4eb73a3b49ea1617bd7052ce13fe9db35f3df45"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local test-collection evidence. It is not hosted-provider certification, complete P11 evidence, P13 approval or release approval.",
+    "The pre-change system-Python failure is retained as NOT_PASS_DIAGNOSTIC; the qualification environment's three-case collection is not reinterpreted as a failure.",
+    "No historical D83-D2816 evidence was reattributed, no D2718 assertion was changed or relaxed, P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2817 — paquete local de tests y colección reproducible (2026-12-04)
+
+- PASS_BOUNDED sobre main@9b4086b8fecd0ee9952ee7c57ab24cab6fedd8c4: AUD-TEST-001 declara tests como paquete local y protege la resolución con un smoke contract.
+- System Python colecciona 4 casos y la suite de cualificación pasa 4/4; baseline archivado reproducía dos errores de colección por paquete externo tests. Cleanup PASS sin recursos Docker/kind; manifest 214f15106507e0305008b32ae9356e91bdda126d9331dacc54e6336a5cfac5ab.
+- Es evidencia bounded de reproducibilidad de tests y no certifica P11 completo, hosted providers, P13 ni release. P11=in_progress, P13=blocked y release=NO-GO.
+
 ## D2816 — verificación bounded de cleanup Docker (2026-12-04)
 
 - PASS_BOUNDED sobre main@58d1935f3bc635ae0ef5871f4dad56e2375bd8e2: AUD-OPS-002 reintenta cleanup, comprueba el retorno y verifica con docker inspect que los contenedores cancelados/expirados desaparecen.
@@ -1945,7 +1951,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `58d1935f3bc635ae0ef5871f4dad56e2375bd8e2` (2026-12-04).
+**Observed source baseline:** `9b4086b8fecd0ee9952ee7c57ab24cab6fedd8c4` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

@@ -1,5 +1,12 @@
 # Ronin Public v1 implementation status
 
+## D2817 — paquete local de tests y colección reproducible (2026-12-04)
+
+- Candidato exacto: main@9b4086b8fecd0ee9952ee7c57ab24cab6fedd8c4; frontera de producción anterior: 2940201d8442d8bdb2448b7e0113ef14f41d2225; commit de implementación: 9b4086b8fecd0ee9952ee7c57ab24cab6fedd8c4.
+- Brecha AUD-TEST-001 corregida: tests/__init__.py fija el paquete local y un smoke contract impide resolver un paquete externo tests. El baseline system Python fallaba al coleccionar con ModuleNotFoundError; el candidato coleccionó 4 casos y pasó 4/4.
+- Evidence: C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-test-001-focused-9b4-20261204; manifest 214f15106507e0305008b32ae9356e91bdda126d9331dacc54e6336a5cfac5ab; cleanup e7b652f6ef057f8d55e24f13c4eb73a3b49ea1617bd7052ce13fe9db35f3df45.
+- Es evidencia local bounded de colección/reproducibilidad y no certifica hosted providers, P11 completo, P13 ni release. P11=in_progress, P13=blocked y release=NO-GO; 1/13 familias y 0/10 gates.
+
 ## D2816 — verificación bounded de cleanup Docker (2026-12-04)
 
 - Candidato exacto: main@58d1935f3bc635ae0ef5871f4dad56e2375bd8e2; frontera de producción anterior: 38161092097f75be814f90e6707cc798f350f993; commit de implementación: 58d1935f3bc635ae0ef5871f4dad56e2375bd8e2.
@@ -3299,7 +3306,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `58d1935f3bc635ae0ef5871f4dad56e2375bd8e2` (2026-12-04).
+**Observed source head:** `9b4086b8fecd0ee9952ee7c57ab24cab6fedd8c4` (2026-12-04).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
