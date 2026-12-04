@@ -1,5 +1,15 @@
 # Ronin Public v1 implementation status
 
+## D2811 — autenticación de Studio y supervisor soak bounded (2026-12-04)
+
+- Candidato exacto: `main@5f495df3549ec008695ecc3422992ac0b1a32e75`; frontera de producción anterior: `3f6f1140179921b54dd05ab0b8e5621190112336`; commit de implementación: `5f495df3549ec008695ecc3422992ac0b1a32e75`.
+- Brecha P0 corregida: `WorkspaceProjectHTTPServer` autentica antes de servir `/studio/*`; la regresión demuestra `401` sin token sin filtrar el secreto y `200` con `Bearer good`. La aserción estricta de D2718 no cambia.
+- Brecha P11 elegida: operación bounded nueva de continuidad del supervisor single-broker durante `600s`, con PostgreSQL, Redpanda y Ronin API reales; D2763/D2784/D2802 no se reatribuyen.
+- Resultado: `PASS_BOUNDED`. Línea base previa `80` tests; post-cambio `81/81` afectados y preflight `99/99`; live `1/1` caso, `601/601` eventos correlacionados, todos `OK`, `ERROR/CRITICAL=0/0`, cleanup PASS.
+- Evidence: preflight `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2811-preflight-5f4-supervisor-v2-20261204`; live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2811-live-supervisor-600-5f4-20261204`; regresión afectada `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-sec-001-affected-3f6f-20261204`.
+- SHA-256: preflight `a9cf0089bc367228c22a29ccd59340b9dbcf5c73cf62ec5c62642fc0448b140f`; live `1a8ef2c0119e60014c737cc07db9b71531659f86bdab9d7d514d2b861b798132`; summary `b6101c0e2f11d4bc9abed4fcbf43acb57490007b05de60e0de05cbfb119532dce`; cleanup `645e6355609e196dce052aa0b1f5a6c8ae7782359e4fa26832bd2f146a76fc40`.
+- Es corrección de seguridad y evidencia local bounded finita; no certifica operación indefinida, HA productiva, hosted providers, P11 completo, P13 o release. `P11=in_progress`, `P13=blocked`, release `NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2810 — Helm/kind PostgreSQL recovery current candidate (2026-12-04)
 
 - Candidato exacto: `main@7596a1928d0f40e42b54b4564795e7d112a0646a`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
@@ -3243,7 +3253,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `7596a1928d0f40e42b54b4564795e7d112a0646a` (2026-12-04).
+**Observed source head:** `5f495df3549ec008695ecc3422992ac0b1a32e75` (2026-12-04).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

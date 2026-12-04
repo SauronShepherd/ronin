@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2811 — autenticación de Studio y supervisor soak bounded (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@5f495df3549ec008695ecc3422992ac0b1a32e75`: el control plane autentica antes de servir assets `/studio/*`; la regresión negativa/positiva pasó y la suite afectada quedó en `81/81`.
+- La lane P11 nueva ejecutó supervisor soak single-broker de `600s` con PostgreSQL, Redpanda y Ronin API reales: `1/1` caso, `601/601` eventos correlacionados, todos `OK`, `ERROR/CRITICAL=0/0` y cleanup PASS.
+- Evidence live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2811-live-supervisor-600-5f4-20261204`; manifest `1a8ef2c0119e60014c737cc07db9b71531659f86bdab9d7d514d2b861b798132`; preflight `a9cf0089bc367228c22a29ccd59340b9dbcf5c73cf62ec5c62642fc0448b140f`; cleanup `645e6355609e196dce052aa0b1f5a6c8ae7782359e4fa26832bd2f146a76fc40`.
+- Es evidencia local bounded y no certifica operación indefinida, HA productiva, hosted providers, P11 completo, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2810 — Helm/kind PostgreSQL recovery current candidate (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@7596a1928d0f40e42b54b4564795e7d112a0646a`: preflight `46/46`; Docker prerequisite `27/27`; strict v0.1 `15/15`; Helm/kind single-replica recovery PASS y cleanup PASS.
@@ -1902,7 +1909,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `7596a1928d0f40e42b54b4564795e7d112a0646a` (2026-12-04).
+**Observed source baseline:** `5f495df3549ec008695ecc3422992ac0b1a32e75` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

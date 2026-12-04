@@ -1,0 +1,65 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2811",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "5f495df3549ec008695ecc3422992ac0b1a32e75",
+  "source_boundary_sha": "3f6f1140179921b54dd05ab0b8e5621190112336",
+  "implementation_commit_sha": "5f495df3549ec008695ecc3422992ac0b1a32e75",
+  "production_boundary_sha": "3f6f1140179921b54dd05ab0b8e5621190112336",
+  "production_change": "Production fix on the exact candidate authenticates WorkspaceProjectHTTPServer GET requests before serving /studio/* assets, closing the unauthenticated static-file path identified by AUD-SEC-001. The strict D2718 assertion and all historical evidence remain unchanged.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2811-live-supervisor-600-5f4-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2811-preflight-5f4-supervisor-v2-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-sec-001-baseline-3f6f-v2-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-sec-001-focused-3f6f-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-sec-001-affected-3f6f-20261204"
+  ],
+  "diagnostic_evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2811-preflight-5f4-supervisor-20261204 (initial malformed filtered invocation: 1 passed, 159 deselected; retained and not promoted)",
+  "execution_scope": "Current-candidate bounded single-broker supervisor-soak operation for 600 seconds with real PostgreSQL, Redpanda and Ronin API, plus the authenticated Studio static-asset regression. The live runner executed one Playwright case, emitted 601 real API events and performed isolated cleanup.",
+  "commands": [
+    "git switch main; git rev-parse --verify 5f495df3549ec008695ecc3422992ac0b1a32e75^{commit}; git rev-parse --verify 3f6f1140179921b54dd05ab0b8e5621190112336^{commit}; git diff --check",
+    "See C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-sec-001-baseline-3f6f-v2-20261204 for the pre-change 80-test baseline.",
+    "See C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2811-preflight-5f4-supervisor-v2-20261204 for the exact qualification-Python preflight command.",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2811-live-supervisor-600-5f4-20261204 -TestGrep 'supervisor soak' -SupervisorSoakSeconds 600 -RequestTimeoutSeconds 300 -StorageBackend postgres",
+    "Inspect cleanup-inventory.txt and verify docker ps -a, scoped docker images/volumes/networks and kind get clusters before promoting the evidence.",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 bounded operation: a new 600-second single-broker supervisor continuity lane on the current production candidate; D2763/D2784/D2802 remain bound to their exact historical candidates and are not reattributed.",
+    "implementation": "PASS_BOUNDED: commit 5f495df moves WorkspaceProjectHTTPServer authentication ahead of /studio asset serving and adds a regression proving an unauthenticated secret read returns 401 without the secret while a valid token still receives 200 and the exact bytes.",
+    "pre_change_baseline": "PASS: 80 affected HTTP/static tests passed in 46.52s with 2 existing asyncio resource warnings; no production files were changed before this baseline.",
+    "post_change_regression": "PASS: targeted security checks 2 passed; the complete affected control-plane/access-log/static suite passed 81/81 in 43.34s; compileall and git diff --check passed.",
+    "preflight": "PASS_BOUNDED: 99 tests passed in 59.61s, 0 failures, exit code 0; manifest a9cf0089bc367228c22a29ccd59340b9dbcf5c73cf62ec5c62642fc0448b140f.",
+    "live_runtime": "PASS_BOUNDED: 1/1 Playwright case passed in 10.2 minutes with supervisorSoakSeconds=600, PostgreSQL=true, Kafka=true, Ronin API=true, workerImage=null; runner elapsed 660.73s.",
+    "api_correlation": "601/601 real API events correlated with structured HTTP logs, all 601 OK; 0 uncorrelated, 0 unexpected authorization gaps, 0 unexpected server/network errors and application ERROR/CRITICAL=0/0.",
+    "cleanup": "PASS: runner removed its PostgreSQL/Redpanda containers, volume and network. Final inventory reports 0 containers, 0 Ronin/qualification images, 0 scoped volumes, 0 scoped networks, kind exit 0 with no clusters; only the pre-existing fraud-graph-arena_fga-local-data volume and base networks remain.",
+    "status_documents": "Final status/publication/progress regression passed 20/20 in 2.98s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2811-status-tests-5f-supervisor-v2-20261204 and its manifest is 3e8f6368b8f7df372a558b3330a18f99be1547393046c3c5deef385ac6366f49. P11, P13 and release remain intentionally unchanged."
+  },
+  "evidence_hashes": {
+    "pre_change_baseline/sha256-manifest.json": "48c0afbc8d03ffad8324d713b43fd8123c04d1171f5b37cf016c272968c0efbf",
+    "focused_regression/sha256-manifest.json": "e2e76b3955dce8a65eb47adc8aeb4a940e49d843de60587ffa6aea133c11891c",
+    "affected_regression/sha256-manifest.json": "1b2e9a1697a6aa36eb0f166cec7689ba04de99561df90ed9583e15ab42140551",
+    "preflight/sha256-manifest.json": "a9cf0089bc367228c22a29ccd59340b9dbcf5c73cf62ec5c62642fc0448b140f",
+    "live/sha256-manifest.json": "1a8ef2c0119e60014c737cc07db9b71531659f86bdab9d7d514d2b861b798132",
+    "live/qualification-summary.json": "b6101c0e2f11d4bc9abed4fcbf43acb57490007b05de60ede05cbfb119532dce",
+    "live/live-api-traffic.json": "ef8aae80767d34daf923bd05ce2bdb5f179cec5f2bec772ef42523e12e41e0f6",
+    "live/browser-live.xml": "c48cff052b1a4beb81d19f1f7f40e80d68183254cd4ec9e34eea7289d6de203e"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "The live runner's /studio URL is served by RoninHTTPServer; the new negative static-asset regression directly exercises WorkspaceProjectHTTPServer with studio_root and is recorded separately. It does not claim an unauthenticated live Studio path is covered by the soak.",
+    "This is finite local single-broker evidence, not indefinite operation, production HA, hosted-provider certification, Kubernetes production certification, complete P11, P13 approval or release GO.",
+    "The fix addresses AUD-SEC-001 only. The audit's remaining security, licensing, performance, documentation and governance findings remain separately open and are not silently promoted.",
+    "No historical D83-D2810 evidence was reattributed, the D2718 runAttempts <40 assertion was not changed or relaxed, P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
