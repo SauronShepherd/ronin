@@ -1,0 +1,79 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2846",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "75bf60d82f287a7f2f592362dd92bb2f84c184a9",
+  "source_boundary_sha": "75bf60d82f287a7f2f592362dd92bb2f84c184a9",
+  "implementation_commit_sha": null,
+  "implementation_commits": [],
+  "production_boundary_sha": "e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f",
+  "production_change": "None. D2846 exercises the existing streaming supervisor and RF3 runner only; no Ronin runtime, provider adapter, hosted workflow or release policy changed. The D2838 production boundary remains exact.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2846-supervisor-900-live-75bf-r2-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2846-supervisor-900-preflight-75bf-20261204"
+  ],
+  "supporting_diagnostics": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2846-supervisor-900-live-75bf-20261204"
+  ],
+  "execution_scope": "New bounded local RF3 runtime/backend qualification on exact clean main candidate 75bf60d82f287a7f2f592362dd92bb2f84c184a9. The runner started PostgreSQL, three Redpanda brokers at replication factor 3 and the Ronin API, produced a two-partition supervisor stream for 900 seconds, drained it to lag zero and audited real HTTP traffic against structured logs. No worker image was configured because this is a streaming supervisor lane.",
+  "commands": [
+    "git switch main; git rev-parse --verify 75bf60d82f287a7f2f592362dd92bb2f84c184a9^{commit}; git rev-parse --verify e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f^{commit}; git diff --check",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\0ec6791817183f7f334df0f6dce40e1a90cec00cca3737c97081cd3b72e04a7b\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_connector_checkpoint.py tests/test_streaming_contracts.py tests/test_streaming_health.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_windows.py tests/test_stream_table.py tests/test_stream_scheduler_bridge.py tests/test_docker_qualification_contract.py --junitxml=<preflight-evidence>\\pytest.xml",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2846-supervisor-900-live-75bf-r2-20261204 -StorageBackend postgres -TestGrep 'live streaming supervisor soak' -MultiBroker -SupervisorSoakSeconds 900 -RequestTimeoutSeconds 240",
+    "Inspect qualification-summary.json, browser-live.xml, browser-live.log, live-api-traffic.json, structured server logs, cleanup-inventory.txt and sha256-manifest.json"
+  ],
+  "result": {
+    "chosen_gap": "New P11 bounded operation gap: current-candidate RF3 supervisor continuity for 900 seconds, distinct from D2758's historical 60-second lane, D2823's historical 600-second lane and D2741's separate 1,800-second NOT_PASS_DIAGNOSTIC.",
+    "inspection": "The audit catalogue, the current supervisor/RF3 contract, runner filters, PostgreSQL backend setup, structured API audit and cleanup paths were inspected. No production source changed and D2718, D2741, D2758, D2823-D2845 and D83-D2717 were not reattributed.",
+    "preflight": "PASS_BOUNDED: the current streaming/runtime selection passed 89/89 in 19.73s with exit code 0, 0 skips and 0 failures. The selection is two cases larger than D2823's historical 87-case selection and is recorded as such.",
+    "live": "PASS_BOUNDED: the focused Playwright case passed 1/1 in 944.36s; the runner completed in 1006.81s with 0 skips and 0 case failures. PostgreSQL, three Redpanda brokers and Ronin API were real isolated services, replication factor was 3 and supervisorSoakSeconds was 900.",
+    "api_correlation": "901/901 API events correlated with structured HTTP logs; all 901 outcomes were OK, 0 were uncorrelated, 0 unexpected authorization/server/network errors were observed and application logs were INFO=903, WARN=0, ERROR=0, CRITICAL=0.",
+    "cleanup": "PASS: the live runner removed PostgreSQL, all three Redpanda containers, its isolated volume and network; browser media cleanup succeeded. The post-run cleanup inventory reports no scoped containers, qualification images, volumes, networks or kind clusters.",
+    "status_effect": "No family or gate was promoted. This is finite local RF3 supervisor evidence, not worker/notebook, multi-worker HA, quorum-under-multiple-failures, indefinite-SLO, hosted-provider, P13 or release evidence. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates."
+  },
+  "evidence_hashes": {
+    "candidate-sha.txt": "424bca078d6e888d5e79fd60c4a8be91ab736ebb96fff3d40a130d1fd174256d",
+    "production-boundary-sha.txt": "2fdc6a1b271fcc608956a88abaa78210c435b52b02447ca958aab07fd0986c32",
+    "runner.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "repository-state.txt": "b249fa22aeeb987440963888aac9aa909a8466465c17921d22a42e958298decb",
+    "runner-console.log": "78085753bf1675c460bd7414c3339f032de4183e72b45fb1a8d0334e9a39b874",
+    "qualification-summary.json": "30a5da02512e56ddfd5cd2733a8eef3037aa74c9d40a4d3c83e80d4b3b6d9f67",
+    "browser-live.xml": "09b37564cdc99700e7d796017a1b856c56a73e9b9a9aa76da1cdddcf0d38289e",
+    "browser-live.log": "6b495672acf34ffe26c446b358019a0c67bf6ef1b153355e499da7893c28cbf3",
+    "live-api-traffic.json": "ea335d54a537fca1805fffeaf2a9187ae7313dde4119ef2c0b3bb4aba15d4763",
+    "live-server.stderr.log": "e53497dfda6abf302ddeadbe000e6b290c6705a38cd118e4c64e3c87beec9d3a",
+    "live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-python-freeze.txt": "05653f756c0af35ad5d3cce637e2b41c9a33bbb4c642a4fa6c8bc7c22a02307c",
+    "cleanup-inventory.txt": "463861328d16e49d9306c93900803efc1b3cb3037c7d63ec0964969703050955",
+    "sha256-manifest.json": "ef7ae600afe1f7a1fcba5c94b5f6be8a5dba9cdefeb9fc3945d67931da029524",
+    "browser-live-artifacts/.last-run.json": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+    "browser-live-html/index.html": "0bafe51d9d9026cef08ac823385f5dad7023b339d89b6bd8c304211b5c169188",
+    "web-test-dependency-cache.json": "214269eb2e15048f2bb7f7985c88f4fb410cba60fbde5a9529adaea20b627b2a",
+    "preflight/candidate-sha.txt": "424bca078d6e888d5e79fd60c4a8be91ab736ebb96fff3d40a130d1fd174256d",
+    "preflight/cleanup-inventory.txt": "98f7038e3239dffecf40fe5e06495816ac11954a15bcb553475c7580bff284b2",
+    "preflight/production-boundary-sha.txt": "2fdc6a1b271fcc608956a88abaa78210c435b52b02447ca958aab07fd0986c32",
+    "preflight/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/pytest.log": "68da566e3d3a6e382cae225c315fc2d61693bb3275edff324fcbd5ff2d2be5dd",
+    "preflight/pytest.xml": "14220db430a576fd9f43a11a8d72da7d97ebacd6e4324a1316b54c037700a29a",
+    "preflight/repository-state.txt": "8ff02be1e4a51249c6cdefdd6fe119130d7b2d96bd55b1e6f8f8fbe4dff012ec",
+    "preflight/sha256-manifest.json": "a64197204817a7722179c98252aa954982dd9fbef2f987041d0419aa2246c0bf",
+    "diagnostic/runner-error.log": "c81472f654a4bcfcd39a540fdb0c8ec8339106a3a5ff8eb4e97581d02b8ef45e",
+    "diagnostic/sha256-manifest.json": "62a33ee4ed9882fac417bdd1379bd05f1871502c9cacaeb6746d6074b999d77f"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is finite local RF3 supervisor evidence for one no-worker operation. It does not certify worker/notebook execution, multi-worker HA, quorum under multiple failures, indefinite operation/SLO, Kubernetes production, hosted providers, P13 or release readiness.",
+    "The first D2846 live invocation is retained as NOT_PASS_DIAGNOSTIC because the runner correctly rejected -MultiBroker with the short non-streaming TestGrep; the corrected full-title invocation is the only promoted live result.",
+    "D2846 does not reattribute D2741, D2758, D2823 or any D83-D2845 receipt. No human security, legal, product, governance or release approval was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

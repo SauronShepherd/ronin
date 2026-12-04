@@ -1,5 +1,13 @@
 # Ronin Public v1 implementation status
 
+## D2846 — supervisor soak RF3 bounded de 900 segundos (2026-12-04)
+
+- Candidato exacto: `main@75bf60d82f287a7f2f592362dd92bb2f84c184a9`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`. No cambia producción.
+- Brecha P11 nueva: continuidad del supervisor RF3 durante `900s`, distinta de D2758 (`60s`), D2823 (`600s`) y D2741 (`1800s`, `NOT_PASS_DIAGNOSTIC` histórico). Preflight actual `89/89` en `19.73s`; live `1/1` en `944.36s`, runner `1006.81s`.
+- PostgreSQL, tres brokers Redpanda RF3 y API Ronin fueron reales y aislados; no se usó worker. Se correlacionaron `901/901` eventos API, todos `OK`, con `ERROR/CRITICAL=0/0`; cleanup retiró servicios, volumen y red.
+- Evidencia: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2846-supervisor-900-live-75bf-r2-20261204`; manifest `ef7ae600afe1f7a1fcba5c94b5f6be8a5dba9cdefeb9fc3945d67931da029524`; preflight manifest `a64197204817a7722179c98252aa954982dd9fbef2f987041d0419aa2246c0bf`; cleanup scoped vacío y ningún cluster kind.
+- D2846 es `PASS_BOUNDED`: no promueve familia/gate. Mantiene `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. La primera invocación con filtro corto queda separada como diagnóstico de runner.
+
 ## D2845 — aceptación Docker/worker/provider local corregida (2026-12-04)
 
 - Candidato exacto: `main@1ce9e2b54ff3150ac3e3d58c4344a9c26f28c34c`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`. El único commit es test-only: `tests/e2e/test_v01_journey.py` genera un `POSTGRES_PASSWORD` efímero no vacío para Compose; no cambia el runtime de Ronin.
@@ -3540,7 +3548,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `56e271d4bc2901c4fb741ebcf0f8d04eee241606` (2026-12-04).
+**Observed source head:** `75bf60d82f287a7f2f592362dd92bb2f84c184a9` (2026-12-04).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

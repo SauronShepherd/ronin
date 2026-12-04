@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2846 — supervisor soak RF3 bounded de 900 segundos (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@75bf60d82f287a7f2f592362dd92bb2f84c184a9`; no cambia runtime y mantiene la frontera `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
+- Preflight `89/89`; live RF3 `1/1` durante `900s` con PostgreSQL, tres brokers y API Ronin; `901/901` eventos API correlacionados y OK, sin errores inesperados; worker no configurado.
+- Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2846-supervisor-900-live-75bf-r2-20261204`; manifest `ef7ae600afe1f7a1fcba5c94b5f6be8a5dba9cdefeb9fc3945d67931da029524`; preflight manifest `a64197204817a7722179c98252aa954982dd9fbef2f987041d0419aa2246c0bf`; cleanup scoped vacío y ningún cluster kind.
+- Es evidencia local finita RF3 sin worker; no certifica operación indefinida, HA multi-worker, providers hosted, P13 ni release. `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2845 — aceptación Docker/worker/provider local corregida (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@1ce9e2b54ff3150ac3e3d58c4344a9c26f28c34c`; no cambia runtime y mantiene la frontera `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
@@ -2144,7 +2151,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `56e271d4bc2901c4fb741ebcf0f8d04eee241606` (2026-12-04).
+**Observed source baseline:** `75bf60d82f287a7f2f592362dd92bb2f84c184a9` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
