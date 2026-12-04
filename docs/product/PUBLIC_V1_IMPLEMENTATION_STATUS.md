@@ -1,5 +1,15 @@
 # Ronin Public v1 implementation status
 
+## D2806 — Route-wide worker-backed operation current candidate (2026-12-04)
+
+- Candidato exacto: `main@8ea413fdac2a1e53e075bef248cdc6a613647cd2`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
+- Brecha P11 elegida: repetir sobre el candidato actual la operación route-wide con PostgreSQL, Redpanda single-broker, Ronin API y worker Docker real, después de D2805; D2801 permanece ligado a su SHA histórico y el lane RF3 se conserva como diagnóstico separado.
+- Resultado: `PASS_BOUNDED`. Preflight `58/58`; live `43/44` casos Playwright, `1` skip RF3 explícito de tres brokers, `0` fallos, `25` rutas auditadas (`24` API-backed y `1` UI-only), `466/466` eventos API correlacionados. Outcomes: `443 OK`, `21 WARN`, `2 ERROR` esperados durante recovery; aplicación `ERROR=2`, `CRITICAL=0`.
+- PostgreSQL, Redpanda single-broker, Ronin API y worker fueron reales; digest worker `ronin@sha256:bb9cc0665f71b2e015709fa74d62deeb7145b3f7fae772d57654fa2f06d348b8`. La aserción estricta `runAttempts <40` de D2718 no se modificó ni se reatribuyó.
+- Evidence: preflight `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2806-preflight-8ea-route-20261204`; build `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2806-build-8ea-route-20261204`; live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2806-live-route-8ea-run-20261204`.
+- SHA-256 de manifests: preflight `030a9a07302cf6d3ed1ae9204d33f1a563806f79c3faaf8856f9e7cc3097546e`; build `3383421b6f93f550de8d1fe250dc7c1dbaf904f6296aca92e391756cf7692cac`; live `29087a497fa4d039e41aebd9a11e7177ed2996f7d49dbb420d275ba35c334ec8`; cleanup inventory `7878a3f7a8bc3ff2a6e193481288024d56afb7205eaa213731002063e64aadd`.
+- Es evidencia route-wide local bounded y no cierra P11 completo ni certifica operación indefinida, HA productiva, hosted providers, P13 o release; `P11=in_progress`, `P13=blocked`, release `NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2805 — Helm/kind PostgreSQL recovery current candidate (2026-12-04)
 
 - Candidato exacto: `main@cd0f67caaea5cf6d3123591d56126895a7221e00`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
@@ -3193,7 +3203,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `cd0f67caaea5cf6d3123591d56126895a7221e00` (2026-12-04).
+**Observed source head:** `8ea413fdac2a1e53e075bef248cdc6a613647cd2` (2026-12-04).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

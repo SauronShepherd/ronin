@@ -1,0 +1,58 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2806",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "8ea413fdac2a1e53e075bef248cdc6a613647cd2",
+  "source_boundary_sha": "8ea413fdac2a1e53e075bef248cdc6a613647cd2",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2806. The exact clean main candidate was exercised through a current-candidate route-wide live operation with real local PostgreSQL, single-broker Redpanda, Ronin API and a digest-bound Docker worker; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2806-live-route-8ea-run-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2806-preflight-8ea-route-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2806-build-8ea-route-20261204"
+  ],
+  "execution_scope": "Current-candidate bounded local route-wide operation: qualification-Python preflight, Docker worker build, isolated PostgreSQL and single-broker Redpanda, seeded live Studio/API fixtures, all 25 active routes, streaming recovery/backpressure/Parquet/event-workflow/byte-boundary journeys, and correlated API traffic audit. RF3 three-broker coverage remains the explicit diagnostic selection and is not inferred here.",
+  "commands": [
+    "git switch main; git rev-parse --verify 8ea413fdac2a1e53e075bef248cdc6a613647cd2^{commit}; git diff --check",
+    "See C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2806-preflight-8ea-route-20261204\\command.txt for the exact qualification-Python preflight command.",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2806-route-8ea .",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2806-live-route-8ea-run-20261204 -StorageBackend postgres -WorkerImage ronin:qualification-d2806-route-8ea -RequestTimeoutSeconds 240",
+    "docker image rm ronin:qualification-d2806-route-8ea; docker ps -a; docker image ls; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 operation bounded: repeat the route-wide worker-backed operation on the current clean main candidate after D2805, preserving the explicit RF3 three-broker boundary.",
+    "preflight": "PASS_BOUNDED: 58 passed in 31.07s, 0 failures, exit code 0; manifest 030a9a07302cf6d3ed1ae9204d33f1a563806f79c3faaf8856f9e7cc3097546e.",
+    "build": "PASS_BOUNDED: Docker worker build exit code 0; exact worker digest ronin@sha256:bb9cc0665f71b2e015709fa74d62deeb7145b3f7fae772d57654fa2f06d348b8; manifest 3383421b6f93f550de8d1fe250dc7c1dbaf904f6296aca92e391756cf7692cac.",
+    "live": "PASS_BOUNDED: 43/44 Playwright cases passed, 1 explicit RF3 three-broker skip, 0 failures; 25 active routes audited (24 API-backed and 1 UI-only); 466/466 API events correlated; outcomes 443 OK, 21 WARN and 2 expected recovery ERROR; application ERROR=2 and CRITICAL=0.",
+    "cleanup": "PASS: the live runner removed isolated PostgreSQL, Redpanda, volume and network; the exact temporary worker image was removed with exit code 0. Final inventory has no containers, Ronin/qualification images, scoped volumes, scoped networks or kind clusters; unrelated resources were not removed.",
+    "status_documents": "Final status/publication/progress regression passed 20/20 in 2.38s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2806-status-tests-8ea-route-v3-20261204 and its manifest is 9e1fb4f7167fd901d32b6ef8882cbbba37d333bbd5b5c365ea0a1f1ca5580d75. P11, P13 and release remain intentionally unchanged."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "030a9a07302cf6d3ed1ae9204d33f1a563806f79c3faaf8856f9e7cc3097546e",
+    "build/sha256-manifest.json": "3383421b6f93f550de8d1fe250dc7c1dbaf904f6296aca92e391756cf7692cac",
+    "live/sha256-manifest.json": "29087a497fa4d039e41aebd9a11e7177ed2996f7d49dbb420d275ba35c334ec8",
+    "live/qualification-summary.json": "70104e23c5ae1d5346205addaa352c947ac79cae3323120a0da7bf542a5a706a",
+    "live/live-api-traffic.json": "ae3d53332f199cd9f2853bc2f2c94cb35806aeae03e1bae043b9489ade13f2d8",
+    "live/browser-live.xml": "061ebbb02afe82ca3ccd946ee413ebe6c5462f38967e37814fb79e95c69078d9",
+    "live/cleanup-inventory.txt": "7878a3f7a8bc3ff2a6e193481288024d56afb7205eaa213731002063e64aadd"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local route-wide evidence with a single Redpanda broker and a finite 240-second request timeout, not indefinite operation, multi-broker HA, hosted provider behavior, Kubernetes production certification or complete P11.",
+    "The RF3 three-broker case is the one explicit skip and is not promoted by D2806; D2801, D2802, D2741, D2718 and all earlier receipts remain bound to their exact candidates without reattribution.",
+    "No production runtime files changed; the strict D2718 runAttempts <40 assertion was not changed or relaxed, and local emulators do not certify hosted providers.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO. Human/legal/license/security/version/support/manual visual/governance decisions remain unavailable and are not inferred."
+  ]
+}

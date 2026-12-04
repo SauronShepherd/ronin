@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2806 — Route-wide worker-backed operation current candidate (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@8ea413fdac2a1e53e075bef248cdc6a613647cd2`: preflight `58/58`; live `43/44` casos, `1` skip RF3 explícito de tres brokers, `0` fallos, `25` rutas auditadas y `466/466` eventos API correlacionados.
+- PostgreSQL, Redpanda single-broker, Ronin API y worker Docker fueron reales; worker `ronin@sha256:bb9cc0665f71b2e015709fa74d62deeb7145b3f7fae772d57654fa2f06d348b8`; outcomes `443 OK`, `21 WARN`, `2 ERROR` esperados durante recovery; `ERROR/CRITICAL=2/0`; cleanup PASS.
+- Evidence live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2806-live-route-8ea-run-20261204`; manifest `29087a497fa4d039e41aebd9a11e7177ed2996f7d49dbb420d275ba35c334ec8`; preflight `030a9a07302cf6d3ed1ae9204d33f1a563806f79c3faaf8856f9e7cc3097546e`; build `3383421b6f93f550de8d1fe250dc7c1dbaf904f6296aca92e391756cf7692cac`; cleanup inventory `7878a3f7a8bc3ff2a6e193481288024d56afb7205eaa213731002063e64aadd`.
+- Es evidencia route-wide local bounded con RF3 omitido explícitamente y no certifica P11 completo, operación indefinida, HA productiva, hosted providers, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2805 — Helm/kind PostgreSQL recovery current candidate (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@cd0f67caaea5cf6d3123591d56126895a7221e00`: preflight `46/46`; Docker `27/27`, strict v0.1 `15/15`; Helm v4.3.1/kind single-replica con PostgreSQL, upgrade/rollback, health/API y recuperación tras reinicios pasaron; cleanup PASS.
@@ -1867,7 +1874,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `cd0f67caaea5cf6d3123591d56126895a7221e00` (2026-12-04).
+**Observed source baseline:** `8ea413fdac2a1e53e075bef248cdc6a613647cd2` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
