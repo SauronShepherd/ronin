@@ -53,7 +53,22 @@
     "cleanup-inventory.txt": "fa4b8fe6b9891b70f65752728352e06fe56fd66f5f5ad451cb1822749e3553cf",
     "sha256-manifest.json": "baadf0973ab39864170f99287ec432fdf7c835c200228d668e135914820c0a53",
     "focused/pytest.log": "20752de0c891df237f892e8ac066f6a0d6fc84b56a78aec9c655a123656fed2a",
-    "focused/pytest.xml": "f6796c68447d4c8b76572c8f87f6090451683dd5930e3f930b0630b4c1a70452"
+    "focused/pytest.xml": "f6796c68447d4c8b76572c8f87f6090451683dd5930e3f930b0630b4c1a70452",
+    "status/candidate-sha.txt": "31def9f26fb30fa0c7e0c4f1c76a387343590ce53ccefbc5f2b83070b2fd84bd",
+    "status/cleanup-inventory.txt": "06a8026171fb71f1c45da2ee6bda9ed36f24bb9d90605a8a8a450e9f8d718a30",
+    "status/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status/pytest.log": "1b03bd45339bf8ccc0cda7dc5016f3ce40a586ccc88825955e0684f046d868a1",
+    "status/pytest.xml": "8d10bf4480dc86696ab9da00a1830088e67ed4e7d26d4483beac66a471eb8bf8",
+    "status/sha256-manifest.json": "0fbd62f1f1d2819b6d10dc7dbd8ba7203261161a5f106c52ba54e6da18d781f6"
+  },
+  "status_regression": {
+    "result": "PASS",
+    "tests": "20 passed in 3.55s",
+    "exit_code": 0,
+    "candidate_sha": "593986ed627c0ad54d26416f0d78f4ca593dfd7f",
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2841-status-tests-593-20261204",
+    "cleanup": "PASS: scoped containers, images, volumes, networks and kind clusters are empty",
+    "manifest_sha256": "0fbd62f1f1d2819b6d10dc7dbd8ba7203261161a5f106c52ba54e6da18d781f6"
   },
   "progress_before": {
     "families": "1/13",
