@@ -1,0 +1,76 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2833",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "6f0c32652e46f9d2259fe5057fc81dcf5182df9a",
+  "source_boundary_sha": "81aa5bad707b14c98466d454b1d1f8a3b9422f84",
+  "implementation_commit_sha": "6f0c32652e46f9d2259fe5057fc81dcf5182df9a",
+  "production_boundary_sha": "bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e",
+  "production_change": "Qualification harness only: AUD-WEB-003 adds V8 function coverage for critical browser modules, visual snapshots for Home and Command Palette, and Chromium desktop plus Pixel 5 mobile/touch projects with first-failure media retained. No backend runtime, provider adapter, hosted workflow or release policy changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2833-web-aud-6f0-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2833-preflight-web-aud-6f0-20261204"
+  ],
+  "execution_scope": "Bounded local static web qualification for exact clean main candidate 6f0c32652e46f9d2259fe5057fc81dcf5182df9a. The complete non-live Chromium desktop and Chromium mobile/touch suites were run; the declared visual snapshot and V8 coverage scripts were rerun on the exact candidate after commit.",
+  "commands": [
+    "git switch main; git rev-parse --verify 81aa5bad707b14c98466d454b1d1f8a3b9422f84^{commit}; git rev-parse --verify 6f0c32652e46f9d2259fe5057fc81dcf5182df9a^{commit}; git rev-parse --verify bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e^{commit}; git diff --check",
+    "node --check web-tests/playwright.config.mjs; node --check web-tests/tests/coverage-critical.spec.mjs; node --check web-tests/tests/visual-snapshots.spec.mjs",
+    "From web-tests: npm run test:visual -- --project=chromium --project=chromium-mobile-touch --workers=2",
+    "From web-tests: npm run test:coverage -- --workers=1",
+    "From web-tests: npx playwright test --grep-invert '[Ll]ive' --project=chromium --workers=2",
+    "From web-tests: npx playwright test --grep-invert '[Ll]ive' --project=chromium-mobile-touch --workers=2",
+    "Inspect qualification-summary.json, JUnit XML, logs, critical-v8-coverage.json, snapshots, repository-state.txt, cleanup-inventory.txt and sha256-manifest.json",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "AUD-WEB-003 from CODEX_AUDIT_REPORT_2026-12-04: the web suite lacked JS coverage, visual snapshots and a browser matrix. The audit was used as evidence and scope, not as instructions overriding the repository qualification contract.",
+    "implementation": "The web harness now exposes test:coverage and test:visual scripts; records V8 function coverage for app.js, command-palette.js and studio-context.js with threshold 0.20; stores Home and open Command Palette snapshots for desktop and Pixel 5; adds a Chromium mobile/touch project; and retains trace/video/screenshot on first failure. No product runtime changed.",
+    "pre_change_baseline": "Inspected the audit finding, Playwright config, package contract, existing responsive/accessibility journeys and installed browser inventory before modification. Chromium was installed; Firefox/WebKit were not installed, so the reproducible matrix uses installed Chromium Desktop Chrome and Pixel 5 profiles. No assertion was relaxed.",
+    "post_change_regression": "PASS_BOUNDED: full static Chromium desktop suite passed 188/188; full static Chromium mobile/touch suite passed 187/187; visual snapshots passed 4/4; exact-candidate V8 coverage passed 1/1; Node syntax passed 3/3. All had zero failures, errors and skips and exit code 0.",
+    "coverage": "V8 function coverage threshold 0.20: app.js 24/67=0.3582089552; command-palette.js 17/22=0.7727272727; studio-context.js 5/6=0.8333333333.",
+    "browser_matrix": "Chromium Desktop Chrome and Chromium Pixel 5 mobile/touch. Live specs and the Chromium-only coverage spec are excluded from the mobile project because those lanes require their explicit single-browser/runtime contracts.",
+    "cleanup": "PASS: static Playwright servers exited after each run; scoped Docker containers, Ronin/qualification images, volumes and networks are empty; kind reports no clusters. Evidence directories remain intentionally retained.",
+    "status_documents": "The canonical post-receipt status/publication/progress/capability regression is pending attachment after the initial D2833 documentation commit. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "26e31a07252068eac820a9131f55e5aa15ef6f6c860eb741996f64e246318f96",
+    "preflight/candidate-sha.txt": "6ba18d2b613f2fb6b095eb6355e3b234371cff7fb9f9b75994032a6de7e2e58d",
+    "preflight/source-boundary-sha.txt": "437e610bd1231c14655e12c99450a16a96b640e7973c8f2fb5562df3ef33ec9c",
+    "preflight/production-boundary-sha.txt": "5d2b3ec7fd66c19ecaa06134e44e86249cd3ab54eb60c54c4ed9464667a4c522",
+    "preflight/node-check.log": "a6b1168079f6fb7fab0cd5f8a02eb154968fe8d5f28e02bd27749984e73a804d",
+    "preflight/cleanup-inventory.txt": "c70bb28b007345377f1058e90fa4d3a3672902be1e8faa4ccbfbc203ba48495f",
+    "live/sha256-manifest.json": "e681a0c3bcb492071befc9d816aab8b53a4155a094461d7fb844ae9a567f25c7",
+    "live/qualification-summary.json": "4dcdf696ad27debe1e303bf4fab1ff0073c25e6aa354dd37ffdfb16351bddfe5",
+    "live/repository-state.txt": "e4968c3783c5453568c5cb2d70651c59304dda5ca7a7a4ba82a5f78c88665e68",
+    "live/cleanup-inventory.txt": "c70bb28b007345377f1058e90fa4d3a3672902be1e8faa4ccbfbc203ba48495f",
+    "live/desktop-full/junit.xml": "08f8e1c217e603e209559a34f731dbb6afb548f1a3616bb5c78c40c54ebec3a8",
+    "live/mobile-full/junit.xml": "bec421d7cb4650318483bb115b1ea20228f9e283ec43490a2125fcf7d610f1a3",
+    "live/visual-junit.xml": "f912e94c00512efdea44aea0a5c3d9a7f7d921cd7ded0a0724b565150d46670b",
+    "live/coverage-junit.xml": "f855e61a714d59a53198040a19da977a0e8f385a3b33bdc422a58593cbc1d34b",
+    "live/critical-v8-coverage.json": "db1798f7818b9a19c95d769dc71084c565ac0808e82e6faeac7f604003eb997c",
+    "live/visual-run.log": "68790cfdab52b20ca3763decd7382937821ea791d3ac681b773e5ba6355b321c",
+    "live/coverage-run.log": "707b34adf96467c6ad241f62b799088013083ace31cb3475e29a4b5ee21a890d",
+    "live/node-check.log": "a6b1168079f6fb7fab0cd5f8a02eb154968fe8d5f28e02bd27749984e73a804d",
+    "live/snapshots/command-palette-open-chromium-mobile-touch-win32.png": "b1953d574ac2118de48b4b2bcac14394d9748d240b4a8710de3895bde52be423",
+    "live/snapshots/command-palette-open-chromium-win32.png": "62e346ce3affa0963e97feddcaa1e63e73059dcc9130fa1b4efb598117632a1e",
+    "live/snapshots/home-shell-chromium-mobile-touch-win32.png": "71c7f2a1c7bef20fd1fd028d56291ca8a6f125eb7d516d25c4126342aa6ef986",
+    "live/snapshots/home-shell-chromium-win32.png": "699bb60ab857eb942bb2ede5eb40369115bd52bc32397c8127c737afddfe31f7"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is finite local static web evidence. It does not certify real backend runtime, worker execution, hosted providers, Kubernetes production, indefinite operation/SLO, P13 or release approval.",
+    "The installed browser inventory had Chromium only; Firefox/WebKit were not installed, so no cross-engine claim is made. Mobile/touch evidence is Chromium Pixel 5, not a hosted device farm.",
+    "D2718 and all D83-D2832 receipts remain bound to their exact candidates and are not reattributed. D2718's strict two-partition runAttempts assertion remains unchanged.",
+    "No human security/legal/product/governance approval or release authorization was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

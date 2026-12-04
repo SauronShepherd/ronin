@@ -1,5 +1,13 @@
 # Ronin Public v1 implementation status
 
+## D2833 — cobertura JS, snapshots y matriz web bounded (2026-12-04)
+
+- Candidato exacto: `main@6f0c32652e46f9d2259fe5057fc81dcf5182df9a`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; commit de implementación del harness: `6f0c32652e46f9d2259fe5057fc81dcf5182df9a`.
+- Brecha `AUD-WEB-003`: se añadieron `test:coverage` con cobertura V8 de funciones críticas, `test:visual` con snapshots de Home y Command Palette, y proyectos Chromium Desktop y Chromium Pixel 5 mobile/touch. La configuración conserva trace/video en fallo y screenshot en fallo para evidencia reproducible.
+- Regresión: suite estática Chromium desktop `188/188`, mobile/touch `187/187`, snapshots `4/4`, cobertura `1/1` y sintaxis Node `3/3`; todos con `0` fallos, errores y skips. Umbral V8 `0.20`: `app.js=24/67=0.3582`, `command-palette.js=17/22=0.7727`, `studio-context.js=5/6=0.8333`.
+- Preflight manifest `26e31a07252068eac820a9131f55e5aa15ef6f6c860eb741996f64e246318f96`; live manifest `e681a0c3bcb492071befc9d816aab8b53a4155a094461d7fb844ae9a567f25c7`; no se instalaron Firefox/WebKit ni se afirma cobertura cross-engine.
+- Es evidencia local bounded de harness/UI: no cierra backend real, worker, provider hosted, Kubernetes productivo, operación indefinida/SLO, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+
 ## D2832 — Sustained backpressure/reset replay P11 bounded (2026-12-04)
 
 - Candidato exacto: `main@f7ab28704d46e0cac62879106ea3c133a4704793`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; no hubo commit de implementación en D2832.

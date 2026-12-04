@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2833 — Web JS coverage, visual snapshots and browser matrix bounded (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@6f0c32652e46f9d2259fe5057fc81dcf5182df9a` para `AUD-WEB-003`: Chromium desktop `188/188`, Chromium Pixel 5 mobile/touch `187/187`, snapshots `4/4`, V8 coverage `1/1` y Node `3/3`, todo sin fallos, errores ni skips.
+- Umbral V8 `0.20`: `app.js=24/67=0.3582`, `command-palette.js=17/22=0.7727`, `studio-context.js=5/6=0.8333`; live manifest `e681a0c3bcb492071befc9d816aab8b53a4155a094461d7fb844ae9a567f25c7`.
+- Es evidencia local de Chromium y mobile/touch emulado; no certifica Firefox/WebKit, backend real, providers hosted, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
+
 ## D2832 — Sustained backpressure/reset replay P11 bounded (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@f7ab28704d46e0cac62879106ea3c133a4704793`: preflight `58/58`; live focalizado `1/1` PASS, `0` skips y `0` fallos con PostgreSQL, Redpanda y API Ronin reales.
