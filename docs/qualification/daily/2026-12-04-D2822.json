@@ -13,7 +13,8 @@
     "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-005-unit-484-20261204",
     "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-005-browser-484-20261204",
     "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-005-unit-baseline-0af-20261204",
-    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-005-browser-baseline-0af-20261204"
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-005-browser-baseline-0af-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2822-status-tests-79a-20261204"
   ],
   "execution_scope": "Bounded local qualification for AUD-WEB-005 on exact clean main candidate 484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6. The affected Python unit/API contract tests and the Chromium Migration Studio journeys were run after the implementation commit. The browser lane uses the repository static server and mocks only the session and promotion endpoints needed by the deterministic UI contract; it is not the real-backend release lane.",
   "commands": [
@@ -31,7 +32,7 @@
     "post_change_regression": "PASS_BOUNDED: the exact candidate passed 35/35 Python unit/API cases with 0 failures, 0 errors and 0 skips; Chromium passed 5/5 Migration Studio journeys with 0 failures; node --check passed; the new journey observed zero POSTs during safe Optimize and exactly one measured promotion POST with no cockpit-demo-runtime payload.",
     "runtime_backend": "PASS_BOUNDED for the local static Chromium/UI and affected Python contract surface only. No backend runtime or provider was changed or certified; D2821 remains the separate bounded local real-backend lane.",
     "cleanup": "PASS: both evidence bundles report worktree_status_lines=0, no scoped Docker containers, temporary images, volumes or networks, no kind clusters and no known qualification ports listening. The unrelated pre-existing fraud-graph-arena_fga-local-data volume was preserved. Evidence directories remain intentionally retained for reproducibility and hashing.",
-    "status_documents": "The canonical status/publication/progress regression passed 20/20 in 1.35s with exit code 0. Evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2822-status-tests-484-20261204; its manifest is d75ccd79d2fe176b27185c6ba0025f03775056868b666e04d1e9cbddab0ec85a; pytest.xml is 87c4d8a9d46f4f9096207aa56f6c435e1434f757a82f80a546ff5f58e3d5d9ff and pytest.log is 2b6415aa4662c5cd49b901150882015b03850d2e0ecfa5e04bdd92e255db3ea1."
+    "status_documents": "The final canonical status/publication/progress regression passed 20/20 in 1.49s with exit code 0 on the clean published documentation commit 79a4cdc3868b7bc41ff2669a13ca9004aede5388. Evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2822-status-tests-79a-20261204; its corrected manifest is 7bf724a56fe07817d8c2b8b4c6f964ca240ff3b6803df02906c66f1d3dedf718; pytest.xml is 78da56cbf948b6dc3d2a3fe5f1302c9753ef3b3bbeaab4847d533066e1e51d2f and pytest.log is fb010a5458ec8e5af4b6e88abfe0d3837fabd90cef147e17378611a1c9dcb4a7. The earlier 20/20 run is retained at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2822-status-tests-484-20261204."
   },
   "evidence_hashes": {
     "unit/candidate-sha.txt": "2a13866ba62c21ac18fd44fe6456ca9de8ae7ecf87568bebf2e7439450659b9e",
@@ -52,12 +53,12 @@
     "browser/repository-state.txt": "dd9078325ef9178e41e30ea9e221818a61f25491f069395585daf6b054e0b6a6",
     "browser/sha256-manifest.json": "6e50f2cf2f300b9464fc59594e4c6a57252c12a6af61d7c4611de29f786fe4aa",
     "status/cleanup-inventory.txt": "25459b1f86b2fc5fab4a64f8257935ee30cae293387246f330765b4f082dd08d",
-    "status/metadata.txt": "60b491120d7be0ec130eb92b23ec059141d7b92389d7bdf0a956265193684a60",
+    "status/metadata.txt": "65caa316068c8753520ec0adde400e7fda87a069846ab3eec09445cd12e7e80e",
     "status/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
-    "status/pytest.log": "2b6415aa4662c5cd49b901150882015b03850d2e0ecfa5e04bdd92e255db3ea1",
-    "status/pytest.xml": "87c4d8a9d46f4f9096207aa56f6c435e1434f757a82f80a546ff5f58e3d5d9ff",
-    "status/repository-state.txt": "d0664ef34deb8fa9ca169014edd16194a909a65b74ddc3b5b132e7239256e3fa",
-    "status/sha256-manifest.json": "d75ccd79d2fe176b27185c6ba0025f03775056868b666e04d1e9cbddab0ec85a"
+    "status/pytest.log": "fb010a5458ec8e5af4b6e88abfe0d3837fabd90cef147e17378611a1c9dcb4a7",
+    "status/pytest.xml": "78da56cbf948b6dc3d2a3fe5f1302c9753ef3b3bbeaab4847d533066e1e51d2f",
+    "status/repository-state.txt": "99554489e3375bc9c7d72ef0e78b80b7fc5beed163463b9b11552562d239d939",
+    "status/sha256-manifest.json": "7bf724a56fe07817d8c2b8b4c6f964ca240ff3b6803df02906c66f1d3dedf718"
   },
   "progress_before": {
     "families": "1/13",
