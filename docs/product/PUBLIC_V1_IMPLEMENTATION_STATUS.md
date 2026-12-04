@@ -1,5 +1,12 @@
 # Ronin Public v1 implementation status
 
+## D2832 — Sustained backpressure/reset replay P11 bounded (2026-12-04)
+
+- Candidato exacto: `main@f7ab28704d46e0cac62879106ea3c133a4704793`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; no hubo commit de implementación en D2832.
+- Brecha P11 elegida: backpressure sostenida y replay seguro tras reset con `16,384` registros en PostgreSQL, Redpanda y API Ronin reales. Preflight `58/58`; live `1/1` PASS, `0` skips y `0` fallos; `13/13` eventos API correlacionados, todos `OK`, `ERROR=0`, `CRITICAL=0`.
+- El journey capó en `73`, reanudó `16,311` hasta lag `0`, comprobó replay idle vacío y verificó dos resets con `7` registros y commits `sqlite-batch:`. Preflight manifest `c9b560ba9f3b7538d3eea49a9227d5270629de9739432dc9656d10fef0de6970`; live manifest `5e3afff1780fa6a2b1df0cb49e1c2bd89a2856ca5e8ff6cc9ec91df0d2c0f4cc`.
+- Es evidencia local bounded single-broker y sin worker: no cierra route-wide, operación indefinida/SLO, RF3/multi-broker, multi-worker HA, providers hosted, Kubernetes productivo, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+
 ## D2831 — Empty-partition health P11 bounded (2026-12-04)
 
 - Candidato exacto: `main@b716348e1488a48ae77b218ff2538ceac480ef0d`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; no hubo commit de implementación en D2831.

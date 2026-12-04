@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2832 — Sustained backpressure/reset replay P11 bounded (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@f7ab28704d46e0cac62879106ea3c133a4704793`: preflight `58/58`; live focalizado `1/1` PASS, `0` skips y `0` fallos con PostgreSQL, Redpanda y API Ronin reales.
+- El caso acotó `16,384` registros en `73`, reanudó `16,311` hasta lag `0`, verificó replay idle vacío y completó dos resets de `7` con commits `sqlite-batch:`; `13/13` eventos API correlacionados, todos `OK`, `ERROR/CRITICAL=0/0`; live manifest `5e3afff1780fa6a2b1df0cb49e1c2bd89a2856ca5e8ff6cc9ec91df0d2c0f4cc`.
+- Es evidencia local bounded single-broker y sin worker; no certifica route-wide, operación indefinida, RF3/HA, providers hosted, Kubernetes productivo, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
+
 ## D2831 — Empty-partition health P11 bounded (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@b716348e1488a48ae77b218ff2538ceac480ef0d`: preflight `58/58`; live focalizado `1/1` PASS, `0` skips y `0` fallos con PostgreSQL, Redpanda y API Ronin reales.
