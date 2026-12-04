@@ -28,7 +28,7 @@
     "provider_object_store": "S3 JSON against Floci passed write/read, retry after lost PUT response, stable idempotency metadata, digest/readback, discovery and pagination. Azure Blob JSONL against Azurite passed discovery, read, snapshot checkpoint and empty replay.",
     "hosted_provider_availability": "NOT_AVAILABLE_AND_NOT_CLAIMED: RONIN_TEST_S3_ENDPOINT, AWS credentials, RONIN_AZURITE_ENDPOINT and RONIN_AZURITE_ACCOUNT_KEY were absent before the run. Floci/Azurite are local emulators and do not certify AWS/Azure/GCP hosted providers or P13.",
     "cleanup": "PASS: docker-cleanup.json reports image_cleanup=succeeded and status=passed with no failures. Post-run scoped inventories report no Ronin qualification containers, temporary Ronin image, scoped volumes or networks; kind reports no clusters and known qualification ports are not listening. The unrelated fraud-graph-arena_fga-local-data volume and shared provider base images were preserved.",
-    "status_documents": "Pending the final post-receipt status/publication/progress regression; its exact JUnit, log and manifest hashes will be added before the D2824 documentation is published."
+    "status_documents": "Canonical post-receipt status/publication/progress regression passed 20/20 in 1.13s with exit code 0 on clean HEAD=origin/main=d7b59d3a7bd74ae28420428076b26d01a5e34dde. Evidence is C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2824-status-tests-d7b-20261204; sha256 manifest d08accac91bd2006f63b71e203af75f259db9499f1ff69049a9fdb08a50ae61e, pytest.xml aa99847bed7dc27b26d434f98afaf5ab68bc267f15f5422fb7c4258d4300254e and pytest.log ed9325a2b9bb847d2f9fec3d73bd7cd102d2fa5a9ebfce29a674418e3c09bf2d."
   },
   "evidence_hashes": {
     "preflight/candidate-sha.txt": "470ae8e3aaa92698a56e0add507b52bc89f749ad8d246738ad1e5f2a69503dd2",
@@ -54,7 +54,15 @@
     "live/runner-command.txt": "26055b96d4e38f7d1d257ab8f91fd9d6c1b57327a1b24c49b5bb80ea2f9df275",
     "live/runner.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
     "live/sha256-manifest.json": "9500998ec56ca95d5efc15cd58d49aeee75873d37c50a2b9bf9b94228c3167c2",
-    "live/v01-acceptance.xml": "3719c93b47bec367a20ead79100c1b77657b15863b2999f6f7ef20ad398ed13a"
+    "live/v01-acceptance.xml": "3719c93b47bec367a20ead79100c1b77657b15863b2999f6f7ef20ad398ed13a",
+    "status/candidate-sha.txt": "44639ed63b97c921d9d7a0fc86aa81162eb9975ebd941118b85cc6c5a3225e02",
+    "status/cleanup-inventory.txt": "7c572b0420463bbc0396ba931c1a5a828c1cc092cd7ee52e4cfadb0ecbf7c9e5",
+    "status/metadata.txt": "8a5edb493e8e7d310bb0f09df4ccf674fa3044e18003654e204aa85d3c72e636",
+    "status/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status/pytest.log": "ed9325a2b9bb847d2f9fec3d73bd7cd102d2fa5a9ebfce29a674418e3c09bf2d",
+    "status/pytest.xml": "aa99847bed7dc27b26d434f98afaf5ab68bc267f15f5422fb7c4258d4300254e",
+    "status/repository-state.txt": "6413f1e2ce91aff5263e3b2ac4f32dc39dfb9eccd7394bb4a921dc00772c938a",
+    "status/sha256-manifest.json": "d08accac91bd2006f63b71e203af75f259db9499f1ff69049a9fdb08a50ae61e"
   },
   "progress_before": {
     "families": "1/13",

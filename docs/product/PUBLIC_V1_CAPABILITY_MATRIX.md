@@ -5,6 +5,7 @@
 - `PASS_BOUNDED` sobre `main@4dda02e5da869b8dc9ffbf6910baa1f9d4cc206c`: preflight `97/97`; Docker provider lane `2/2` seleccionados, `25` deselected, con S3 JSON/Floci y Azure Blob JSONL/Azurite.
 - La imagen exacta `ronin@sha256:799e232577e0828bf1e6f8e45f9654e2bcd89e3bff091d88ecbcadeca428da36` fue eliminada y cleanup pasó. Manifests `8725c88231db8578335e12e0a33bdc3d176b429d4ea4ad649172bdfe1fafc803` y `9500998ec56ca95d5efc15cd58d49aeee75873d37c50a2b9bf9b94228c3167c2`.
 - No hubo hosted endpoint/credenciales: Floci/Azurite son emuladores locales; no hay claim AWS/Azure/GCP. P11=`in_progress`, P13=`blocked` y release=`NO-GO`.
+- Regresión documental canónica post-receipt: `20/20` en `1.13s` sobre `HEAD=origin/main=d7b59d3a7bd74ae28420428076b26d01a5e34dde`, manifest `d08accac91bd2006f63b71e203af75f259db9499f1ff69049a9fdb08a50ae61e`.
 
 ## D2823 — RF3 supervisor soak bounded de 600 segundos (2026-12-04)
 
