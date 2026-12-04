@@ -1030,6 +1030,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
 
     def setup(self) -> None:
         super().setup()
+        self.connection.settimeout(self._server().request_timeout_seconds)
         self._request_id = f"req-{uuid4().hex}"
         self._response_bytes: int | None = None
         self._request_body_consumed = False

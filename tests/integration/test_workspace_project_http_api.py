@@ -6,6 +6,8 @@ import hashlib
 import http.client
 import json
 import logging
+import socket
+import time
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
@@ -580,6 +582,7 @@ def _server(
     quality_reader=None,
     semantic_reader=None,
     audit_reader=None,
+    request_timeout_seconds: float = 5.0,
 ) -> Iterator[tuple[str, int]]:
     server = WorkspaceProjectHTTPServer(
         ("127.0.0.1", 0),
@@ -606,7 +609,7 @@ def _server(
         notebook_reader=notebook_reader,
         quality_reader=quality_reader,
         semantic_reader=semantic_reader,
-        request_timeout_seconds=5.0,
+        request_timeout_seconds=request_timeout_seconds,
         audit_reader=audit_reader,
     )
     thread = Thread(target=server.serve_forever, daemon=True)
@@ -2866,6 +2869,33 @@ def test_studio_assets_require_control_plane_authentication(tmp_path: Path) -> N
     assert secret not in denied_body
     assert allowed.status == 200
     assert allowed_body == secret
+
+
+def test_slow_control_plane_headers_hit_the_configured_read_deadline() -> None:
+    with _server(_Store(), _Authorizer(), request_timeout_seconds=0.1) as address:
+        client = socket.create_connection(address, timeout=2.0)
+        client.settimeout(2.0)
+        started = time.monotonic()
+        closed = False
+        try:
+            client.sendall(
+                (
+                    f"GET /v1/workspaces HTTP/1.1\r\n"
+                    f"Host: {address[0]}:{address[1]}\r\n"
+                    "X-Slow: partial"
+                ).encode("ascii")
+            )
+            try:
+                closed = client.recv(4096) == b""
+            except (ConnectionAbortedError, ConnectionResetError):
+                closed = True
+            except socket.timeout:
+                pass
+        finally:
+            client.close()
+
+    assert closed
+    assert time.monotonic() - started < 1.0
 
 
 def test_workspace_list_filters_before_pagination() -> None:
