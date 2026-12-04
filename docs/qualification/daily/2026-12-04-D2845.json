@@ -1,0 +1,77 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2845",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "1ce9e2b54ff3150ac3e3d58c4344a9c26f28c34c",
+  "source_boundary_sha": "1ce9e2b54ff3150ac3e3d58c4344a9c26f28c34c",
+  "implementation_commit_sha": "1ce9e2b54ff3150ac3e3d58c4344a9c26f28c34c",
+  "implementation_commits": [
+    "1ce9e2b54ff3150ac3e3d58c4344a9c26f28c34c"
+  ],
+  "production_boundary_sha": "e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f",
+  "production_change": "Test-only acceptance fix: tests/e2e/test_v01_journey.py supplies an ephemeral non-empty POSTGRES_PASSWORD to the Compose environment. No Ronin product runtime, provider adapter, hosted workflow or release policy changed; the D2838 production boundary remains exact.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2845-docker-full-1ce9-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2845-preflight-final-1ce9-20261204"
+  ],
+  "supporting_diagnostics": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2844-docker-full-8a50-20261204"
+  ],
+  "execution_scope": "New bounded local Docker worker/provider acceptance on clean main candidate 1ce9e2b54ff3150ac3e3d58c4344a9c26f28c34c. The lane reran D2844's exact acceptance runner after supplying only the test's ephemeral Compose secret, with isolated PostgreSQL, Floci/S3, Azurite/Azure and a digest-bound Ronin worker image. Local emulators are not hosted-provider evidence.",
+  "commands": [
+    "git switch main; git rev-parse --verify 1ce9e2b54ff3150ac3e3d58c4344a9c26f28c34c^{commit}; git rev-parse --verify e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f^{commit}; git diff --check",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\0ec6791817183f7f334df0f6dce40e1a90cec00cca3737c97081cd3b72e04a7b\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_compose_qualification.py tests/test_docker_qualification_contract.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2845-preflight-final-1ce9-20261204\\pytest.xml",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\0ec6791817183f7f334df0f6dce40e1a90cec00cca3737c97081cd3b72e04a7b\\Scripts\\python.exe -m ruff check tests/e2e/test_v01_journey.py",
+    "pwsh -NoProfile -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2845-docker-full-1ce9-20261204 -ImageTag ronin:qualification-d2845-full",
+    "Inspect v01-acceptance.xml, v01-acceptance-strict.json, docker-pytest-output.log, docker-qualification.log, qualification-summary.json, docker-cleanup.json, cleanup-inventory.txt and sha256-manifest.json"
+  ],
+  "result": {
+    "chosen_gap": "Close the current local Docker/worker/provider acceptance gap left explicit by D2843, without treating D2844's missing Compose secret as a runtime pass or relaxing any assertion.",
+    "inspection": "The audit catalogue, D2843 skip policy, Compose contract, worker/provider fixtures, D2844 failure and official Docker runner were inspected. The one-line test-only fix injects a fresh non-empty secret per Compose test; the production runtime boundary and external-provider claims remain unchanged.",
+    "preflight": "PASS: the exact candidate focused preflight passed 32/32 in 19.61s with exit code 0; Ruff reported All checks passed. The preflight evidence retains candidate, pytest, JUnit, Ruff and manifest hashes.",
+    "docker_acceptance": "PASS_BOUNDED: 27 passed, 0 skipped and 0 failed in 220.64s. The worker image resolved to ronin@sha256:56c02a6bd1a14480e583c9ddce285a3bc60072d112fbd04c5f3e1c818b3febc8.",
+    "strict_v01": "PASS_BOUNDED: strict v0.1 acceptance passed 15/15 with 0 skips, 0 xfails, 0 failures, 0 errors, 0 missing and 0 unexpected cases.",
+    "provider_scope": "PostgreSQL, the Docker worker, Floci/S3 and Azurite/Azure fixtures passed in the isolated local lane. Floci and Azurite are local emulators; no AWS, Azure or GCP hosted endpoint or credential was used or claimed.",
+    "cleanup": "PASS: the exact worker image and isolated PostgreSQL, Floci and Azurite resources were removed. docker-cleanup.json reports image_cleanup=succeeded and status=passed; the scoped inventory is empty and kind reports no clusters.",
+    "status_effect": "No family or gate was promoted. This is bounded local acceptance evidence, not hosted-provider, indefinite-SLO, P13 or release evidence. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates."
+  },
+  "evidence_hashes": {
+    "candidate-sha.txt": "b501dffd724e1459612218df0e496e27dec009d510624b1918505a27544581e2",
+    "cleanup-inventory.txt": "2e1fa561c9686dad52418b42285918d99364892c867ff0021b2fc34225bea0bc",
+    "docker-cleanup.json": "05f16b4515e4cffaa5789b8a2ded6cba971371d06febb6984bb5ae773577b71c",
+    "docker-pytest-output.log": "96ddcff9ded77fef47c64d5dcc0d9de864b0d85041c223956ea456adf7d53270",
+    "docker-qualification.log": "395da3e4299f01680ef9c921539b95c981f4724640caf14ca865df08b77371a0",
+    "floci-s3-qualification.log": "71a29f6137931efc43e14b302d547d9b61e082ee35df26d90acdaf30ee8eca7",
+    "postgres-qualification.log": "5c4eb64dce6cad9c812121571f88275fe2a0d9e134d524b2dbba6a7ab18d596c",
+    "production-boundary-sha.txt": "2fdc6a1b271fcc608956a88abaa78210c435b52b02447ca958aab07fd0986c32",
+    "qualification-summary.json": "50b460283e68b5958e89583de606f83707f830076d8ab19de348e264f37163cd",
+    "repository-state.txt": "1e47a11cd2f905a8daafdac77897d5e6ef1922dfb5f7b66c0ae014f762f2ea88",
+    "v01-acceptance-strict.json": "5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c",
+    "v01-acceptance.xml": "e1f72d17c261e93b852824a7c22a3a2d452ade9a25b80ccdf4ff50e504c6b4c4",
+    "sha256-manifest.json": "384188f970c3bab7a49f9d7701702e63a86a7d083dc7f311f8aaba0d9199b745",
+    "preflight/candidate-sha.txt": "b501dffd724e1459612218df0e496e27dec009d510624b1918505a27544581e2",
+    "preflight/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/pytest.log": "ea785339ad80fd30de4513dca169f0f57b424de03a3d21e8a2264cee05a59b41",
+    "preflight/pytest.xml": "cb5f02e819d4f10a662f3ac85bbba4253c0194e65a6d4636a02137cea3a4b819",
+    "preflight/ruff.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "preflight/sha256-manifest.json": "89ad7d44a9a2c952b43783284e14579be9d055fe4c2d6ff22387f4cdde2776a4"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is finite local Docker worker/provider evidence, not hosted AWS/Azure/GCP qualification; Floci and Azurite remain local emulators.",
+    "The test-only Compose secret fix does not change the Ronin product runtime or prove external secrets management, production deployment, indefinite operation/SLO, P13 or release readiness.",
+    "D2844 remains a separate NOT_PASS_DIAGNOSTIC on candidate 8a50ce6df23812883c2f691b693748ab94f7f94d; D2845 does not reclassify it.",
+    "No human security, legal, product, governance or release approval was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO.",
+    "D2718, D2741 and all D83-D2717 evidence remain bound to their exact historical candidates and classifications."
+  ]
+}

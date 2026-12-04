@@ -1,5 +1,19 @@
 # Ronin Public v1 implementation status
 
+## D2845 — aceptación Docker/worker/provider local corregida (2026-12-04)
+
+- Candidato exacto: `main@1ce9e2b54ff3150ac3e3d58c4344a9c26f28c34c`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`. El único commit es test-only: `tests/e2e/test_v01_journey.py` genera un `POSTGRES_PASSWORD` efímero no vacío para Compose; no cambia el runtime de Ronin.
+- Brecha P11: repetición corregida de la aceptación Docker que D2843 dejaba como skips explícitos. Preflight limpio `32/32` en `19.61s` y Ruff PASS. Acceptance Docker `27/27` PASS en `220.64s`, sin skips ni fallos; strict v0.1 `15/15` PASS, sin xfails, errores, missing ni unexpected.
+- Worker exacto: `ronin@sha256:56c02a6bd1a14480e583c9ddce285a3bc60072d112fbd04c5f3e1c818b3febc8`. PostgreSQL, Floci/S3 y Azurite/Azure fueron locales y aislados; no hay claim hosted.
+- Evidencia: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2845-docker-full-1ce9-20261204`; manifest `384188f970c3bab7a49f9d7701702e63a86a7d083dc7f311f8aaba0d9199b745`; preflight manifest `89ad7d44a9a2c952b43783284e14579be9d055fe4c2d6ff22387f4cdde2776a4`; cleanup scoped vacío y ningún cluster kind.
+- D2845 es `PASS_BOUNDED`: no promueve familia/gate. Mantiene `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. No certifica providers hosted, operación indefinida/SLO, P13 ni aprobaciones humanas.
+
+## D2844 — diagnóstico de aceptación Docker/worker (2026-12-04)
+
+- `NOT_PASS_DIAGNOSTIC` sobre `main@8a50ce6df23812883c2f691b693748ab94f7f94d`, frontera `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`: la lane ejecutó `27` casos, `26` pasaron y falló sólo `test_step_01_compose_reaches_healthy_within_60s` porque faltaba `POSTGRES_PASSWORD` para interpolar Compose.
+- La imagen `ronin@sha256:b25ea17e1767838d9d59b0073c627dc453629c94ac0dc693755bde1a6c480906`, PostgreSQL, Floci y Azurite se limpiaron correctamente. Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2844-docker-full-8a50-20261204`; manifest `73ba646ba035113a450a8c89704bc04cf7c97ca99e0a0782848ece8c9e988042`.
+- D2844 conserva el diagnóstico y no relaja la aserción. D2845 es la repetición posterior separada con el secreto efímero del test; no se reatribuye D2844. Estado global: `1/13`, `0/10`, `P11=in_progress`, `P13=blocked`, release=`NO-GO`.
+
 ## D2843 — suite Python/PostgreSQL completa del candidato actual (2026-12-04)
 
 - Candidato exacto: `main@22ca79a6d8a5fa8ba2d37e7c9f3a35ab6c4f68c8`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`. No cambia runtime de producción.

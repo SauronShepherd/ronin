@@ -1,5 +1,18 @@
 # Ronin Public v1 capability matrix
 
+## D2845 — aceptación Docker/worker/provider local corregida (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@1ce9e2b54ff3150ac3e3d58c4344a9c26f28c34c`; no cambia runtime y mantiene la frontera `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
+- Preflight `32/32` en `19.61s` y Ruff PASS; Docker acceptance `27/27` en `220.64s`; strict v0.1 `15/15` sin skips, xfails, fallos, errores, missing ni unexpected. Worker `ronin@sha256:56c02a6bd1a14480e583c9ddce285a3bc60072d112fbd04c5f3e1c818b3febc8`.
+- Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2845-docker-full-1ce9-20261204`; manifest `384188f970c3bab7a49f9d7701702e63a86a7d083dc7f311f8aaba0d9199b745`; preflight manifest `89ad7d44a9a2c952b43783284e14579be9d055fe4c2d6ff22387f4cdde2776a4`; cleanup scoped vacío y ningún cluster kind.
+- PostgreSQL, Floci/S3 y Azurite/Azure son fixtures locales; no se certifican providers hosted. No promueve familia/gate: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
+
+## D2844 — diagnóstico de aceptación Docker/worker (2026-12-04)
+
+- `NOT_PASS_DIAGNOSTIC` sobre `main@8a50ce6df23812883c2f691b693748ab94f7f94d`; `26/27` pasaron y el único fallo fue Compose sin `POSTGRES_PASSWORD` en `test_step_01_compose_reaches_healthy_within_60s`.
+- Imagen `ronin@sha256:b25ea17e1767838d9d59b0073c627dc453629c94ac0dc693755bde1a6c480906`; evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2844-docker-full-8a50-20261204`; manifest `73ba646ba035113a450a8c89704bc04cf7c97ca99e0a0782848ece8c9e988042`; cleanup scoped vacío.
+- El diagnóstico queda separado de D2845 y no se convierte en pass. Estado global sigue `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2843 — suite Python/PostgreSQL completa del candidato actual (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@22ca79a6d8a5fa8ba2d37e7c9f3a35ab6c4f68c8`; no cambia runtime y mantiene la frontera `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.

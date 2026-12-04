@@ -1,0 +1,59 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2844",
+  "date": "2026-12-04",
+  "status": "NOT_PASS_DIAGNOSTIC",
+  "candidate_sha": "8a50ce6df23812883c2f691b693748ab94f7f94d",
+  "source_boundary_sha": "8a50ce6df23812883c2f691b693748ab94f7f94d",
+  "implementation_commit_sha": null,
+  "implementation_commits": [],
+  "production_boundary_sha": "e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f",
+  "production_change": "None. D2844 ran the existing Docker acceptance runner only; no Ronin runtime, provider adapter, hosted workflow or release policy changed. The D2838 production boundary remains exact.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2844-docker-full-8a50-20261204",
+  "supporting_evidence": [],
+  "supporting_diagnostics": [],
+  "execution_scope": "Full bounded local Docker acceptance on clean main candidate 8a50ce6df23812883c2f691b693748ab94f7f94d. The runner built a digest-bound Ronin worker image, started isolated PostgreSQL, Floci and Azurite services, executed the worker, backup, S3-compatible and Azure-compatible acceptance cases, and retained exact JUnit, logs, qualification summary and cleanup output. Floci/Azurite are local emulators and are not hosted-provider evidence.",
+  "commands": [
+    "git switch main; git rev-parse --verify 8a50ce6df23812883c2f691b693748ab94f7f94d^{commit}; git rev-parse --verify e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f^{commit}; git diff --check",
+    "pwsh -NoProfile -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2844-docker-full-8a50-20261204 -ImageTag ronin:qualification-d2844-full",
+    "Inspect v01-acceptance.xml, docker-pytest-output.log, docker-qualification.log, qualification-summary.json, docker-cleanup.json, cleanup-inventory.txt and sha256-manifest.json"
+  ],
+  "result": {
+    "chosen_gap": "P11 bounded Docker worker acceptance and local provider/object-store breadth, following D2843's explicit Docker/worker and provider skips.",
+    "inspection": "The audit catalogue, D2843 skip policy, Docker acceptance contract, Compose environment contract, worker/provider fixtures and cleanup runner were inspected. No production source changed and D2718, D2741, D2838-D2843 and D83-D2717 were not reattributed.",
+    "docker_acceptance": "NOT_PASS_DIAGNOSTIC: 26 tests passed and 1 failed out of 27 in 217.17s. The only failure was tests/e2e/test_v01_journey.py::test_step_01_compose_reaches_healthy_within_60s because Compose required a non-empty POSTGRES_PASSWORD and the test environment did not provide it. The assertion was not relaxed.",
+    "coverage_that_passed": "The remaining Docker worker, strict journey steps, PostgreSQL backup, Docker isolation, Floci/S3 and Azurite/Azure cases passed; the worker image was ronin@sha256:b25ea17e1767838d9d59b0073c627dc453629c94ac0dc693755bde1a6c480906.",
+    "cleanup": "PASS: the runner removed the exact Ronin image and isolated PostgreSQL, Floci and Azurite resources; docker-cleanup.json reports status=passed and cleanup-inventory.txt has empty scoped containers, images, volumes, networks and kind clusters.",
+    "status_effect": "No family or gate was promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. D2844 is not Docker qualification evidence and is not merged with D2845's corrected rerun."
+  },
+  "evidence_hashes": {
+    "candidate-sha.txt": "17b4514b3eddeb9817edc3468ddea9508362af4a98091bb469e44a6d845dc3aa",
+    "cleanup-inventory.txt": "cc2ff2ded19c074eb9bea5ecf1b6511e4ccd03a769e8375df93ef5614564800c",
+    "docker-cleanup.json": "4de70e2586e6de031ebf71488373ef553900d74b50c804077b3646a6dcaaea21",
+    "docker-pytest-output.log": "f6fcfb1d616b7e59a5b892db5633efae59a24a5e31f4064e0c862c47d3bf4cd4",
+    "docker-qualification.log": "a94e895f0a8cd57c05cdd609ee9754c27bc6c8e3e65171728fc31af7e3ead14b",
+    "floci-s3-qualification.log": "9d18557d2897f83076925e7430b832642ca0a1e08b0c350295390efed41ef656",
+    "postgres-qualification.log": "8d350f8a774556cd025531f7facf61f518b629022a2fd8df415600e18df28eca",
+    "production-boundary-sha.txt": "2fdc6a1b271fcc608956a88abaa78210c435b52b02447ca958aab07fd0986c32",
+    "qualification-summary.json": "c807f734f5d135c82c0e77182a33c48f4c21984f712b1202e1d7223434556e36",
+    "repository-state.txt": "b04bbc27f88c01f504ea904d8cf9ed3bb4568eb9fd8662e64e894563d402519d",
+    "v01-acceptance.xml": "d941eaedb5002b1b9d1af4c2c253b1937422d64d7b38ba2da62ecbda632b079f",
+    "sha256-manifest.json": "73ba646ba035113a450a8c89704bc04cf7c97ca99e0a0782848ece8c9e988042"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is a failed local Docker acceptance diagnostic, not hosted AWS/Azure/GCP qualification; Floci and Azurite are local emulators.",
+    "D2845 is a separate corrected rerun on a later candidate and does not reclassify or reattribute D2844.",
+    "No human security, legal, product, governance or release approval was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO.",
+    "D2718, D2741 and all D83-D2717 evidence remain bound to their exact historical candidates and classifications."
+  ]
+}
