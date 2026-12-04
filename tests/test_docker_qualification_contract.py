@@ -239,6 +239,7 @@ def test_live_browser_suite_requires_real_services_and_emits_api_evidence() -> N
     assert "x-ronin-request-id" in helper
     assert "const calls = installLiveApiProxy(page);" in live_suite
     assert "call.status === (multiBroker ? 200 : 503)" in live_suite
+    assert "live streaming multi-broker quorum loss recovers after two broker restart" in live_suite
 
 
 def test_live_postgres_seed_is_repeatable_and_keeps_existing_database_data() -> None:
@@ -309,6 +310,7 @@ def test_live_product_runner_isolated_and_reports_all_active_routes() -> None:
     ) > script.index("$publishedRoutes.ToArray()")
     assert '($TestGrep -eq "streaming" -or -not $TestGrep) -and' in script
     assert '"live streaming multi-broker failover resumes from the durable checkpoint"' in script
+    assert '"live streaming multi-broker quorum loss recovers after two broker restart"' in script
     assert "unexpectedSkippedCases" in script
     assert "[System.Collections.Generic.HashSet[string]]::new" in script
     assert "$caseNameSet.Contains($expectedRouteCase)" in script
@@ -382,6 +384,7 @@ def test_live_product_runner_isolated_and_reports_all_active_routes() -> None:
     assert "if ($performancePluginDiagnostic) {" in script
     assert "the selected tests do not target Performance Studio" in script
     assert "expectedBrokerRestartOutages" in script
+    assert "expectedQuorumLossOutages" in script
     assert "expectedBrokerRestartRunOutages" in script
     assert "expectedBrokerRestartHealthOutages" in script
     assert "$expectedBrokerRestartOutages.Count -lt 2" in script

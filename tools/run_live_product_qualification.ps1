@@ -674,11 +674,40 @@ try {
     ) {
         throw "Broker restart diagnostic must capture at least two expected HTTP 503 outages with health and run coverage; captured $($expectedBrokerRestartOutages.Count) (health=$($expectedBrokerRestartHealthOutages.Count), run=$($expectedBrokerRestartRunOutages.Count))."
     }
+    $quorumLossCaseName = "live streaming multi-broker quorum loss recovers after two broker restart"
+    $quorumLossCaseSelected = $TestGrep -eq $quorumLossCaseName
+    $quorumLossCaseExecuted = $caseNames -contains $quorumLossCaseName
+    $allowExpectedQuorumLossOutages = ($quorumLossCaseSelected -or $quorumLossCaseExecuted) -and $MultiBroker.IsPresent
+    $expectedQuorumLossOutages = @($serverErrors | Where-Object {
+        $allowExpectedQuorumLossOutages -and
+        [int]$_.status -eq 503 -and
+        [string]$_.path -match '^/v1/workspaces/[^/]+/streams/events%2Fmulti-broker-quorum/(health|run)$'
+    })
+    $expectedQuorumLossRunOutages = @($expectedQuorumLossOutages | Where-Object {
+        [string]$_.path -match '/run$'
+    })
+    $expectedQuorumLossHealthOutages = @($expectedQuorumLossOutages | Where-Object {
+        [string]$_.path -match '/health$'
+    })
+    if (
+        $allowExpectedQuorumLossOutages -and
+        (
+            $expectedQuorumLossOutages.Count -lt 2 -or
+            $expectedQuorumLossRunOutages.Count -lt 1 -or
+            $expectedQuorumLossHealthOutages.Count -lt 1
+        )
+    ) {
+        throw "Multi-broker quorum-loss diagnostic must capture one expected HTTP 503 health outage and one expected HTTP 503 run outage; captured $($expectedQuorumLossOutages.Count) (health=$($expectedQuorumLossHealthOutages.Count), run=$($expectedQuorumLossRunOutages.Count))."
+    }
     $unexpectedServerErrors = @($serverErrors | Where-Object {
         -not (
             $allowExpectedBrokerRestartOutages -and
             [int]$_.status -eq 503 -and
             [string]$_.path -match '^/v1/workspaces/[^/]+/streams/events%2Ffault-recovery/(health|run)$'
+        ) -and -not (
+            $allowExpectedQuorumLossOutages -and
+            [int]$_.status -eq 503 -and
+            [string]$_.path -match '^/v1/workspaces/[^/]+/streams/events%2Fmulti-broker-quorum/(health|run)$'
         )
     })
     if ($unexpectedMissingAuth.Count -gt 0 -or $unexpectedServerErrors.Count -gt 0) {
