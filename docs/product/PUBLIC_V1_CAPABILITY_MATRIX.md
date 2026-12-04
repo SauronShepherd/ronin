@@ -1,5 +1,13 @@
 # Ronin Public v1 capability matrix
 
+## D2823 — RF3 supervisor soak bounded de 600 segundos (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@6fca4e1120b5bbeef592c52ebc0eecdb8e0dbe6`: tres brokers Redpanda RF3, PostgreSQL y Ronin API ejecutaron el supervisor soak de `600s` en dos particiones; Playwright pasó `1/1` y preflight `87/87`.
+- Se correlacionaron `603/603` eventos API, todos `OK`, con `ERROR/CRITICAL=0/0`; cleanup retiró los recursos aislados y kind quedó sin clústeres.
+- Evidence live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-runtime-rf3-600-live-6fc-20261204`; manifest `30eaf5458838efee7a01961bd54b8ed8b2236ed9db655ee4cb61e5c090b5cf6a`; preflight `0696f1fa824f68d7fc5ed097fba297d468311afd24178c9b3322c33008e7561e`.
+- La regresión documental intermedia pasó `20/20` en `12.09s` (manifest `775f431634db60a3301bf4419e1887a584e22da6d9cc51c3735ac61a32d543b5`), pero fue anterior al receipt; la referencia canónica queda pendiente de la corrida limpia post-receipt.
+- Es evidencia bounded local finita y no certifica worker/notebooks, HA multi-worker, hosted providers, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked` y release=`NO-GO`.
+
 ## D2822 — eliminación de evidencia sintética en Migration Studio (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`: `AUD-WEB-005` elimina el handler duplicado que fabricaba benchmark y payload de promoción; la ruta medida queda como único submit.

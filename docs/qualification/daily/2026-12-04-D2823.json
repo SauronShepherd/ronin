@@ -1,0 +1,86 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2823",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "6fca4e1120b5bbeef592c52ebc0eecdb8e0dbe6d",
+  "source_boundary_sha": "6fca4e1120b5bbeef592c52ebc0eecdb8e0dbe6d",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6",
+  "production_change": "No production code changed in D2823. The exact clean main candidate was exercised through a new bounded RF3 supervisor-soak lane using real local PostgreSQL, three Redpanda brokers at replication factor 3 and the Ronin API. No provider, hosted workflow or release policy changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-runtime-rf3-600-live-6fc-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-runtime-rf3-600-preflight-6fc-r2-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-runtime-rf3-600-preflight-6fc-20261204"
+  ],
+  "diagnostic_evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-runtime-rf3-600-preflight-6fc-20261204",
+  "execution_scope": "Bounded local RF3 runtime/backend qualification for a single supervisor-soak Playwright case on exact clean main candidate 6fca4e1120b5bbeef592c52ebc0eecdb8e0dbe6d. The runner started three isolated Redpanda brokers, PostgreSQL and the Ronin API, configured replication factor 3, produced records on two partitions for 600 seconds, drained lag to zero and audited all real API traffic against structured HTTP logs. No worker image was configured for this streaming-only case.",
+  "commands": [
+    "git switch main; git rev-parse --verify 6fca4e1120b5bbeef592c52ebc0eecdb8e0dbe6d^{commit}; git rev-parse --verify 484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6^{commit}; git diff --check",
+    "Qualification Python: pytest -p no:cacheprovider -q tests/test_connector_checkpoint.py tests/test_streaming_contracts.py tests/test_streaming_health.py tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_streaming_windows.py tests/test_stream_table.py tests/test_stream_scheduler_bridge.py tests/test_docker_qualification_contract.py --junit-xml <preflight-evidence>\\pytest.xml",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory <live-evidence> -StorageBackend postgres -TestGrep 'live streaming supervisor soak' -MultiBroker -SupervisorSoakSeconds 600 -RequestTimeoutSeconds 240",
+    "Inspect qualification-summary.json, browser-live.xml, browser-live.log, live-api-traffic.json, structured server logs, cleanup-inventory.txt and sha256-manifest.json",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "New P11 bounded operation gap: current-candidate RF3 supervisor continuity beyond the historical 60-second pass. D2758 remains bound to its exact 60-second candidate and D2741 remains a separate 1,800-second NOT_PASS_DIAGNOSTIC; neither is reattributed.",
+    "implementation": "PASS_BOUNDED qualification-only result: no production implementation changed. The current candidate was exercised with three healthy Redpanda brokers, replication factor 3, PostgreSQL and Ronin API, while the producer and bounded supervisor cycles ran for 600 seconds across two partitions.",
+    "pre_change_baseline": "D2741 on c6c013a3c6b9dfee23cfbdc01517f743d661183d remains historical NOT_PASS_DIAGNOSTIC after one PostgreSQL ConnectionTimeout during the 1,800-second RF3 soak. D2758 on 8d988adc49969326ee510402ba810f66e5af1cd9 passed a 60-second RF3 lane. These results are retained at their original candidates and are not reattributed to D2823.",
+    "post_change_regression": "PASS_BOUNDED: preflight passed 87/87 with 0 skips and 0 failures. The live RF3 supervisor case passed 1/1 in 609.75 seconds; the runner completed in 678.23 seconds, with 603/603 API events correlated, 603 OK outcomes, 0 uncorrelated events, 0 unexpected authorization/server/network errors and application ERROR/CRITICAL 0/0.",
+    "runtime_backend": "PASS_BOUNDED for the finite local RF3 supervisor lane: PostgreSQL=true, Redpanda/Kafka=true, Ronin API=true, workerImage=null, replication factor 3 and supervisorSoakSeconds=600. This does not certify worker/notebook execution, multi-worker HA, quorum under multiple failures, indefinite operation/SLO, Kubernetes production or hosted providers.",
+    "cleanup": "PASS: the live runner removed all three broker containers, PostgreSQL, its volume and the isolated network; browser media cleanup succeeded. Post-run scoped inventories report no D2823 containers, images, volumes or networks, kind reports no clusters and known qualification ports are not listening. The unrelated pre-existing fraud-graph-arena_fga-local-data volume was preserved.",
+    "status_documents": "Interim status/publication/progress regression passed 20/20 in 12.09s with exit code 0 before the D2823 receipt was published; evidence is C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2823-status-tests-6fc-20261204, manifest 775f431634db60a3301bf4419e1887a584e22da6d9cc51c3735ac61a32d543b5, pytest.xml 714938c2c6008a686c816175c629f99090d9783211c22d60b6c53842eacd4f39 and pytest.log 8fa6b94b288171ef9e399b4cbe8f9fc3609081b24a6bd4ba31f910cd30357cd6. It is retained as interim evidence; a clean post-receipt run must be completed and pinned before this receipt is final."
+  },
+  "evidence_hashes": {
+    "preflight/candidate-sha.txt": "3cf77a50583102f4c582dae44fabb4d1a7fad642a4fb4e7f7faf98e210479d94",
+    "preflight/cleanup-inventory.txt": "07bd39518e0ca36917450a462956959d0c7c4f9cb146583344df5c71df471aac",
+    "preflight/metadata.txt": "5a19fb1ae5590bb23c1cfde1c257abc3f3cbacff597f57843174a52b4b76530a",
+    "preflight/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/pytest.log": "55dfda8c1ddcf0380196641cdd056c0f8c7ce108d5c1d814ed1855501b093882",
+    "preflight/pytest.xml": "1d3bf1d48b5cd25a7459628b957a690f9210818f5c73cbefac8d0cb4cf7e8083",
+    "preflight/repository-state.txt": "daa4ab4d68cc5ade66609c6f694d322008a646ca45072a7345e26a7d112ed3ae",
+    "preflight/source-sha.txt": "3cf77a50583102f4c582dae44fabb4d1a7fad642a4fb4e7f7faf98e210479d94",
+    "preflight/sha256-manifest.json": "0696f1fa824f68d7fc5ed097fba297d468311afd24178c9b3322c33008e7561e",
+    "live/browser-live-artifacts/.last-run.json": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+    "live/browser-live-html/index.html": "3afd777aae4505f7e55b1e1f689d25f4114b645a63a981182c00d76ed8748f1f",
+    "live/browser-live.log": "a6d3dddc4b8c22c70c90ee935505b5e2a7f20dbda3b4614fce12e90cc9a4b75d",
+    "live/browser-live.xml": "eedb567ce7d54552fb2d2ba4a2f0195f4425f41e58fb708dbb8230f3bcb70ac5",
+    "live/candidate-sha.txt": "3cf77a50583102f4c582dae44fabb4d1a7fad642a4fb4e7f7faf98e210479d94",
+    "live/cleanup-inventory.txt": "07bd39518e0ca36917450a462956959d0c7c4f9cb146583344df5c71df471aac",
+    "live/live-api-traffic.json": "8e44cd65ec06d4e66611ca5dd03026a764937ccbbb53b2ce3bf856da5b65517",
+    "live/live-python-freeze.txt": "227ee946520930e46593d1c5b5c99c4c714e288e29971dc00ebb32246fdb38ea",
+    "live/live-runner.log": "36e81a89e49647d4e6f23c8c816dfe8779be5ae404e75918ee06c53b2ff7ec52",
+    "live/live-server.stderr.log": "0366ef790db2884a4cee3591a5b7e59355a6c9074e4da36b8baeda305e8d2aae",
+    "live/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/metadata.txt": "64af90682082d005de38ea2ca6746bedd31b9dfb9668473fbfdeed7ecb61be0a",
+    "live/qualification-summary.json": "a94b817402cfa9a3a0465f1b21d84d61baea55b74a860f8bd0c65a06874e065d",
+    "live/repository-state.txt": "daa4ab4d68cc5ade66609c6f694d322008a646ca45072a7345e26a7d112ed3ae",
+    "live/runner.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "live/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
+    "live/sha256-manifest.json": "30eaf5458838efee7a01961bd54b8ed8b2236ed9db655ee4cb61e5c090b5cf6a",
+    "diagnostic/sha256-manifest.json": "eb4c51bcc5d0c1d220543a0078751981628580d24f47148b3de7fb2bd43ee835",
+    "status/candidate-sha.txt": "3cf77a50583102f4c582dae44fabb4d1a7fad642a4fb4e7f7faf98e210479d94",
+    "status/cleanup-inventory.txt": "07bd39518e0ca36917450a462956959d0c7c4f9cb146583344df5c71df471aac",
+    "status/metadata.txt": "238916d000a076c4d01ec130fb330cf6e645ee33ad8c5b63d1291ab64400a222",
+    "status/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status/pytest.log": "8fa6b94b288171ef9e399b4cbe8f9fc3609081b24a6bd4ba31f910cd30357cd6",
+    "status/pytest.xml": "714938c2c6008a686c816175c629f99090d9783211c22d60b6c53842eacd4f39",
+    "status/repository-state.txt": "98311073b641bd63c091ff44135053da1484070afd9a994c7ed2a2925a26c464",
+    "status/sha256-manifest.json": "775f431634db60a3301bf4419e1887a584e22da6d9cc51c3735ac61a32d543b5"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is finite local RF3 evidence for one supervisor-soak case. It does not certify worker/notebook execution, multi-worker HA, quorum under multiple failures, indefinite operation/SLO, Kubernetes production, hosted providers or external object stores.",
+    "The first preflight invocation explicitly loading pytest_asyncio twice failed before collection and is retained as NOT_PASS_DIAGNOSTIC; the corrected invocation without the duplicate plugin passed 87/87 and is the only promoted preflight.",
+    "D2823 does not reattribute D2741, D2758 or any D83-D2822 evidence. P11 remains in_progress, P13 remains blocked and release remains NO-GO; the public ledger remains 1/13 families and 0/10 gates."
+  ]
+}

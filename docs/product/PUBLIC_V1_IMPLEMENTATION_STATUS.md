@@ -1,5 +1,15 @@
 # Ronin Public v1 implementation status
 
+## D2823 — RF3 supervisor soak bounded de 600 segundos (2026-12-04)
+
+- Candidato exacto: `main@6fca4e1120b5bbeef592c52ebc0eecdb8e0dbe6d`; frontera de producción: `484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`; no hubo commit de implementación en D2823.
+- `PASS_BOUNDED`: operación RF3 nueva con tres brokers Redpanda, replication factor 3, PostgreSQL y API Ronin durante `600s` sobre dos particiones. Playwright pasó `1/1`; preflight `87/87`.
+- Tráfico real: `603/603` eventos correlacionados, `603 OK`, `0` no correlacionados, `0` errores inesperados de autorización/servidor/red y `ERROR/CRITICAL=0/0`. `workerImage=null` por ser lane streaming supervisor.
+- Evidence live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-runtime-rf3-600-live-6fc-20261204`; manifest `30eaf5458838efee7a01961bd54b8ed8b2236ed9db655ee4cb61e5c090b5cf6a`; summary `a94b817402cfa9a3a0465f1b21d84d61baea55b74a860f8bd0c65a06874e065d`; cleanup `07bd39518e0ca36917450a462956959d0c7c4f9cb146583344df5c71df471aac`.
+- Preflight corregido `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-runtime-rf3-600-preflight-6fc-r2-20261204`; manifest `0696f1fa824f68d7fc5ed097fba297d468311afd24178c9b3322c33008e7561e`. La primera invocación con doble plugin queda como `NOT_PASS_DIAGNOSTIC` en `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-runtime-rf3-600-preflight-6fc-20261204`, manifest `eb4c51bcc5d0c1d220543a0078751981628580d24f47148b3de7fb2bd43ee835`.
+- Regresión documental intermedia: `20/20` en `12.09s`, manifest `775f431634db60a3301bf4419e1887a584e22da6d9cc51c3735ac61a32d543b5`, JUnit `714938c2c6008a686c816175c629f99090d9783211c22d60b6c53842eacd4f39` y log `8fa6b94b288171ef9e399b4cbe8f9fc3609081b24a6bd4ba31f910cd30357cd6`; fue previa a publicar el receipt y queda sustituida como referencia canónica por la corrida limpia post-receipt.
+- Es evidencia local RF3 finita: no certifica worker/notebooks, HA multi-worker, quórum multi-fallo, operación indefinida/SLO, hosted providers, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+
 ## D2822 — eliminación de evidencia sintética en Migration Studio (2026-12-04)
 
 - Candidato exacto: `main@484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`; frontera de producción: `9e7d5cbb14dbd5631724d835998001eea89b94e6`; commit de implementación: `484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`.
