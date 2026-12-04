@@ -1,5 +1,14 @@
 # Ronin Public v1 implementation status
 
+## D2814 — colisiones Parquet case-insensitive y runtime SQL bounded (2026-12-04)
+
+- Candidato exacto: main@256ca5d013f767f7796ca6973ebe0fc36560c6a3; frontera de producción anterior: 04ce5d7373f5e740824a9779256500611a244a29; commit de implementación: 256ca5d013f767f7796ca6973ebe0fc36560c6a3.
+- Brecha AUD-DATA-001 corregida: ProjectScopedDuckDbSqlEngine indexa nombres por casefold(), falla antes de registrar events.parquet y EVENTS.parquet juntos y retira relaciones stale con el nombre real de DuckDB.
+- La línea base pasó 107/107; el candidato pasó 108/108 en la suite SQL/Parquet, configuración e integración HTTP. La regresión nueva es independiente de filesystem y funciona en Windows/Linux.
+- Evidence: baseline C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-data-001-baseline-04ce-20261204; candidato C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-data-001-focused-256-20261204.
+- SHA-256: baseline 0bc0bb6e42e51e6026a80d3a79803aa54442ed7955848f9691d5dabd4ea11e36; candidato 8ed4d20a79f70073f647eae87b3342845a46319e3fcb1a041c1a4fe2a7431366; cleanup f9883f1947aefe6f94e9345ed2d67a2bfdbd592c1c2a48a81fc4c0edda974e73.
+- Es evidencia local bounded de runtime/backend; no certifica hosted providers, P11 completo, P13 ni release. P11=in_progress, P13=blocked y release=NO-GO; 1/13 familias y 0/10 gates.
+
 ## D2813 — hardening SSRF de destinos HTTP y supervisor soak bounded (2026-12-04)
 
 - Candidato exacto: main@a7281930d57dda7cf5f3b7f86b3667ac7002b9a9; frontera de producción anterior: 455ad8acacb0fe812ccef2dab539884c4647227d; commit de implementación: a7281930d57dda7cf5f3b7f86b3667ac7002b9a9.
@@ -3273,7 +3282,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `a7281930d57dda7cf5f3b7f86b3667ac7002b9a9` (2026-12-04).
+**Observed source head:** `256ca5d013f767f7796ca6973ebe0fc36560c6a3` (2026-12-04).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

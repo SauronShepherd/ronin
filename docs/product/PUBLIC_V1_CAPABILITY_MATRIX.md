@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2814 — colisiones Parquet case-insensitive y runtime SQL bounded (2026-12-04)
+
+- PASS_BOUNDED sobre main@256ca5d013f767f7796ca6973ebe0fc36560c6a3: AUD-DATA-001 detecta por casefold() las relaciones Parquet que DuckDB trataría como el mismo identificador y falla antes de reemplazar una view.
+- La suite SQL/Parquet, configuración y HTTP pasó 108/108; la regresión sintética de dos entradas case-distinct es portable entre Windows y Linux. Cleanup PASS sin recursos Docker/kind.
+- Evidence C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-data-001-focused-256-20261204; manifest 8ed4d20a79f70073f647eae87b3342845a46319e3fcb1a041c1a4fe2a7431366.
+- Es evidencia local bounded y no certifica P11 completo, hosted providers, P13 ni release. P11=in_progress, P13=blocked y release=NO-GO.
+
 ## D2813 — hardening SSRF de destinos HTTP y supervisor soak bounded (2026-12-04)
 
 - PASS_BOUNDED sobre main@a7281930d57dda7cf5f3b7f86b3667ac7002b9a9: AUD-SEC-003 valida DNS, bloquea destinos no globales por defecto, fija conexiones a direcciones validadas, rechaza redirects y evita proxies en OpenLineage y Cloud Studio.
@@ -1924,7 +1931,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `a7281930d57dda7cf5f3b7f86b3667ac7002b9a9` (2026-12-04).
+**Observed source baseline:** `256ca5d013f767f7796ca6973ebe0fc36560c6a3` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
