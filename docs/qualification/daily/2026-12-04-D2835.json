@@ -30,7 +30,7 @@
     "api_correlation": "10/10 API events correlated; 8 OK and 2 expected HTTP 503 streaming_unavailable ERROR outcomes while the single broker was stopped; 0 uncorrelated and 0 unexpected authorization/server/network errors; application ERROR/CRITICAL=2/0.",
     "recovery": "The journey started one record, published four recovery records, stopped the broker, observed the expected 503 health/run outage, restarted the broker, recovered health with total_lag=4, drained four one-record runs from the durable checkpoint and ended at lag=0.",
     "cleanup": "PASS: the live runner removed PostgreSQL, Redpanda, isolated volume/network and browser media. The final scoped inventory reports no Ronin containers, qualification images, volumes or networks; kind reports no clusters.",
-    "status_documents": "PASS: canonical status/publication/progress/capability-matrix regression passed 20/20 in 2.60s with exit code 0 on clean HEAD=origin/main=7602954d4bea87d781842c31413ada80d93a6213; the first malformed PowerShell invocation is retained separately and was not promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+    "status_documents": "PASS: canonical status/publication/progress/capability-matrix regression passed 20/20 in 2.14s with exit code 0 on clean HEAD=origin/main=160106df8173fd5329c665b6da5961f1f716002f; the first malformed PowerShell invocation is retained separately and was not promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
   },
   "evidence_hashes": {
     "preflight/sha256-manifest.json": "d5b2b17c8342807726dd79563a78e879ab686bc7b8dcae5110b8a74b4498f667",
@@ -59,13 +59,13 @@
     "live/cleanup-inventory.txt": "688a2aa21bc7f72d9eebc7faafa919b40046b170d8d02d5b94cbbc8c27d43cf3",
     "live/observations.txt": "9b23c1bcb3ae8d8b855b87a6bbea5e2cc38a1dbe9ec8be050208511285850ff8",
     "live/web-test-dependency-cache.json": "214269eb2e15048f2bb7f7985c88f4fb410cba60fbde5a9529adaea20b627b2a",
-    "status/sha256-manifest.json": "5aded789c9f69ef0a0a1be04fd860b80aa4f9fc6de3843896a5182372cb21c26",
-    "status/candidate-sha.txt": "a9f8091b182cb098875f0b9a42591f1e9cde834916b3ef72cc951ad242a2920a",
-    "status/command.txt": "2ff4b07483d25bf5933bdd40a5406e2febd220573e0a635a7bf5866186c97c82",
-    "status/pytest.xml": "f0c73ac853a0d456b959a41440a09fc696fa068a3884774e475a84b529b3b79e",
-    "status/pytest.log": "d2ea4a341f732b1f99a6d546d80573276e9b3025e95ed1ffc3f4ec89134ed672",
+    "status/sha256-manifest.json": "c89a37b7031196f216d0dfb4bafdea7872fde7a2a0a2e6f5f76da4ca739577b3",
+    "status/candidate-sha.txt": "9bfcc27709b7862ce6ef488688a71af29b4a6d16cfa1062032b8856242484d1c",
+    "status/command.txt": "98de0c88ff63d0c41fce96f6c1674f9e3b3a49058ea3ee94f8f9fb4b21959c7f",
+    "status/pytest.xml": "cb5e8f0a7cf2cd0f6d9351535f8cb6347d35ab396c5c838835ba11d0ae7b432e",
+    "status/pytest.log": "4e1d95350d1a5e6be7e8e8b535a0a113c1981ce8f9a1792592fe9047ebf29528",
     "status/pytest.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
-    "status/repository-state.txt": "9fd69b3288a5707920c02371afbf558bd9603ec1792ca5550e6a99ea15547f5c",
+    "status/repository-state.txt": "3645d1d8db6dca419712bf2448feadee59c36d5d610ddb8e8dbd6c9829d63608",
     "status/cleanup-inventory.txt": "688a2aa21bc7f72d9eebc7faafa919b40046b170d8d02d5b94cbbc8c27d43cf3"
   },
   "progress_before": {
