@@ -1,0 +1,74 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2841",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "499f43b0335e4bff42b83cb8a8a12dfb77866e54",
+  "source_boundary_sha": "499f43b0335e4bff42b83cb8a8a12dfb77866e54",
+  "implementation_commit_sha": "499f43b0335e4bff42b83cb8a8a12dfb77866e54",
+  "implementation_commits": [
+    "499f43b0335e4bff42b83cb8a8a12dfb77866e54"
+  ],
+  "production_boundary_sha": "e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f",
+  "production_change": "No Ronin product runtime, provider adapter, hosted workflow or release policy changed in D2841. The candidate only hardens three repository qualification contracts exposed by the full-suite run: authenticated Studio asset access in the integration test, order-independent pytest marker validation and a test-only lease duration that matches the 30-second runtime default while retaining a 100ms heartbeat stress interval.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2841-suite-499f-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2841-audtest003-focused-r3-20261204"
+  ],
+  "supporting_diagnostics": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2841-suite-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2841-audtest003-focused-20261204"
+  ],
+  "execution_scope": "Bounded local qualification closure for AUD-TEST-003 on exact clean main candidate 499f43b0335e4bff42b83cb8a8a12dfb77866e54. The repository-local tests package was collected with an external site-packages tests package present, GIT_* variables were removed from each pytest process, and the complete non-performance Python suite was run twice with distinct pytest-randomly seeds. Opt-in Docker, hosted provider, real PostgreSQL and multi-broker cases remained explicit skips with their reasons preserved.",
+  "commands": [
+    "git switch main; git rev-parse --verify 499f43b0335e4bff42b83cb8a8a12dfb77866e54^{commit}; git diff --check",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/integration/test_worker_runtime_contention.py tests/integration/test_data_engineering_http.py tests/test_project_configuration.py --junitxml=<focused-evidence>\\pytest.xml",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider tests --ignore=tests/perf --collect-only -q --randomly-seed 2841",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider tests --ignore=tests/perf -q --randomly-seed 2841 --junitxml=<run-1>\\pytest.xml",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider tests --ignore=tests/perf -q --randomly-seed 8412 --junitxml=<run-2>\\pytest.xml",
+    "Capture scoped Docker containers/images/volumes/networks and kind clusters, then calculate SHA-256 manifest"
+  ],
+  "result": {
+    "chosen_gap": "AUD-TEST-003 full-suite closure: D2836 established collection/startup observability, but the audit closure criterion still required a clean collection and two complete reproducible suite runs after the AUD-TEST-001/AUD-TEST-002 hardening.",
+    "inspection": "The audit, pytest configuration, repository-local tests package, Git helper policy, affected worker contention test, Studio authentication regression and project marker contract were inspected. The first candidate-bound suite run reproduced three failures; the second reproduced two. Their exact logs remain diagnostics and were not promoted.",
+    "implementation": "PASS_BOUNDED: three qualification-contract corrections were published. The data-engineering HTTP test now authenticates the protected Studio asset, project marker validation checks the declared e2e marker independent of list order, and the contention test retains a 100ms heartbeat stress interval with the runtime's 30-second lease so pre-heartbeat Docker cleanup cannot expire the synthetic lease.",
+    "focused_regression": "PASS: 8 affected tests passed in 22.68s with exit code 0; Ruff and git diff --check passed.",
+    "collection": "PASS_BOUNDED: 4728 tests collected in 80.51s with exit code 0 and 8 explicit collection skips. The local import resolved to the repository tests package while the external site-packages package remained present in the environment.",
+    "suite_run_1": "PASS_BOUNDED: 4646 passed, 90 skipped, 4 warnings in 952.06s (0:15:52), exit code 0, pytest-randomly seed 2841.",
+    "suite_run_2": "PASS_BOUNDED: 4646 passed, 90 skipped in 594.23s (0:09:54), exit code 0, pytest-randomly seed 8412.",
+    "skip_policy": "The 90 skips are retained verbatim in both logs and are explicit opt-ins or unavailable capabilities: hosted/provider credentials, real PostgreSQL DSNs, Docker acceptance, multi-broker environment variables and Windows symlink/POSIX privilege limits. They are not counted as passes.",
+    "cleanup": "PASS: the post-suite scoped inventory contains no Ronin/qualification/D2841 containers, images, volumes or networks and no kind clusters. No external runtime resources were created by the non-performance suite.",
+    "status_effect": "No family or gate was promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. D2718, D2741 and all D83-D2840 evidence remain bound to their exact historical candidates and classifications."
+  },
+  "evidence_hashes": {
+    "candidate-sha.txt": "8fd310fd45ea63d0adb56e18b3b1eb3e6bacc9c4ce7b4e58941b5bba7193b856",
+    "collection.log": "6c0c2fa0be7535fdf2c6fefccaf9592d4e6d54d61364ce64fea5ab8989a13d75",
+    "collection.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "run-1/pytest.log": "c89bc4841eede108dca657640b31084a3d4f6af4ba3ff1ef79f38cc5326d98d3",
+    "run-1/pytest.xml": "0df88aa0683e2067f217acc8cb421b8ed70c96fbfd2c3b72df0dde07f3e09086",
+    "run-1/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "run-2/pytest.log": "83a9fade6ebfaa35725e99463c6c540090af0c481ff90ea671ccb0d593309251",
+    "run-2/pytest.xml": "b6e4d46cf9a8374caf5f0e855b765dcf598302c1097f23c53287e999f0bf4f39",
+    "run-2/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "cleanup-inventory.txt": "fa4b8fe6b9891b70f65752728352e06fe56fd66f5f5ad451cb1822749e3553cf",
+    "sha256-manifest.json": "baadf0973ab39864170f99287ec432fdf7c835c200228d668e135914820c0a53",
+    "focused/pytest.log": "20752de0c891df237f892e8ac066f6a0d6fc84b56a78aec9c655a123656fed2a",
+    "focused/pytest.xml": "f6796c68447d4c8b76572c8f87f6090451683dd5930e3f930b0630b4c1a70452"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local non-performance suite and collection evidence. It does not certify hosted providers, real external PostgreSQL, Docker acceptance, multi-broker HA, indefinite operation/SLO, P13 or release approval.",
+    "The previous candidate-bound full-suite failures and the malformed first invocation are retained as diagnostics; no failure was relabeled as a pass and no skip was promoted to a pass.",
+    "The four warnings in run 1 are preserved in pytest.log and JUnit; both exit codes are zero and the second run reported no warnings in its final summary.",
+    "No human security, legal, product, governance or release approval was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

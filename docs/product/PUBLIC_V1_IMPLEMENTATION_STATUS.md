@@ -1,5 +1,13 @@
 # Ronin Public v1 implementation status
 
+## D2841 — colección y suite completa reproducibles (2026-12-04)
+
+- Candidato exacto: `main@499f43b0335e4bff42b83cb8a8a12dfb77866e54`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`. D2841 sólo cambia contratos de test.
+- Brecha de cualificación: cierre local de `AUD-TEST-003` tras inspeccionar y corregir el asset Studio autenticado en el test Data Engineering, la aserción de marker `e2e` dependiente del orden y la lease sintética de contención.
+- Afectados: `8/8` PASS. Colección: `4728` en `80.51s`, exit code `0`, con `8` skips explícitos. Suite seed `2841`: `4646 passed, 90 skipped, 4 warnings` en `952.06s`; seed `8412`: `4646 passed, 90 skipped` en `594.23s`; ambos exit code `0`.
+- Evidencia: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2841-suite-499f-20261204`; manifest SHA-256 `baadf0973ab39864170f99287ec432fdf7c835c200228d668e135914820c0a53`; cleanup scoped vacío.
+- D2841 es `PASS_BOUNDED`: no promueve familia/gate. Mantiene `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates; los skips externos/opt-in no se convierten en passes.
+
 ## D2840 — backlog de dos particiones bajo quorum RF3 (2026-12-04)
 
 - Candidato exacto: `main@839ae340572804c74d87bd6b70a02a6182fd0858`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`; D2840 sólo cambia el harness de cualificación.

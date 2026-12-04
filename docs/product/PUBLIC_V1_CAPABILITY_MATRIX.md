@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2841 — colección y suite completa reproducibles (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@499f43b0335e4bff42b83cb8a8a12dfb77866e54`; no cambia runtime de producción y mantiene la frontera `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
+- Los `8` tests afectados pasan; la colección alcanza `4728` sin errores y las dos suites completas alcanzan `4646/4646` con `90` skips explícitos en cada semilla. Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2841-suite-499f-20261204`; manifest `baadf0973ab39864170f99287ec432fdf7c835c200228d668e135914820c0a53`.
+- La evidencia cierra sólo `AUD-TEST-003` local. No certifica providers hosted, PostgreSQL externo, Docker acceptance, HA, P13 ni release. `P11=in_progress`, `P13=blocked`, release=`NO-GO`.
+
 ## D2840 — RF3 quorum-loss con backlog de dos particiones (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@839ae340572804c74d87bd6b70a02a6182fd0858`; no cambia producción y mantiene la frontera runtime `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
