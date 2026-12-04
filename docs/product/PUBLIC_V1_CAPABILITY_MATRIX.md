@@ -1,5 +1,13 @@
 # Ronin Public v1 capability matrix
 
+## D2816 — verificación bounded de cleanup Docker (2026-12-04)
+
+- PASS_BOUNDED sobre main@58d1935f3bc635ae0ef5871f4dad56e2375bd8e2: AUD-OPS-002 reintenta cleanup, comprueba el retorno y verifica con docker inspect que los contenedores cancelados/expirados desaparecen.
+- La regresión afectada pasó 79 tests con 1 skip POSIX explícito; live Docker pasó 5/5 seleccionados, incluyendo worker PostgreSQL real y aislamiento/cancelación/timeout. Los dos cleanup observados quedaron verified y el runner global reportó cleanup PASS.
+- Evidence live C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-ops-002-live-58d-20261204-r2; manifest c024593c64e21e1cc1e4ef963a7a15cf5148ab5f99d400009cc380bd968d822e.
+- Es evidencia local bounded y no certifica P11 completo, hosted providers, P13 ni release. P11=in_progress, P13=blocked y release=NO-GO.
+
+## D2815 — Compose PostgreSQL digest y secreto fail-closed (2026-12-04)
 ## D2815 — Compose PostgreSQL digest y secreto fail-closed (2026-12-04)
 
 - PASS_BOUNDED sobre main@963548aa0ead5c355aed8bbf86fc8af0c068c7b4: AUD-OPS-001 fija el digest verificado de PostgreSQL, elimina el password fallback y falla cerrado si POSTGRES_PASSWORD falta o está vacío.
@@ -1937,7 +1945,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `963548aa0ead5c355aed8bbf86fc8af0c068c7b4` (2026-12-04).
+**Observed source baseline:** `58d1935f3bc635ae0ef5871f4dad56e2375bd8e2` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

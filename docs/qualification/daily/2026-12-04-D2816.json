@@ -1,0 +1,67 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2816",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "58d1935f3bc635ae0ef5871f4dad56e2375bd8e2",
+  "source_boundary_sha": "38161092097f75be814f90e6707cc798f350f993",
+  "implementation_commit_sha": "58d1935f3bc635ae0ef5871f4dad56e2375bd8e2",
+  "production_boundary_sha": "38161092097f75be814f90e6707cc798f350f993",
+  "production_change": "AUD-OPS-002 hardening: AsyncioCommandRunner now retries cleanup within a bounded budget, records cleanup return codes, verifies Docker container absence with docker inspect, emits the observation in local log evidence and makes an unverified cleanup fail closed at the container executor boundary.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-ops-002-live-58d-20261204-r2",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-ops-002-baseline-381-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-ops-002-focused-58d-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-ops-002-live-58d-20261204"
+  ],
+  "execution_scope": "Bounded local container-runner cleanup qualification. The archived pre-change affected unit/runtime regression passed 39/39. The exact candidate passed the expanded affected suite with 79 passed and one explicit POSIX skip. Real Docker qualification selected five tests: two worker-backed PostgreSQL cases and three executor isolation/resource/cleanup cases; all five passed, with 22 unrelated cases deselected and zero skips or failures.",
+  "commands": [
+    "git switch main; git rev-parse --verify 58d1935f3bc635ae0ef5871f4dad56e2375bd8e2^{commit}; git rev-parse --verify 38161092097f75be814f90e6707cc798f350f993^{commit}; git diff --check",
+    "The pre-change boundary at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-ops-002-baseline-381-20261204 ran tests/test_container_kernel_executor.py tests/test_runners.py tests/test_worker_runtime.py: 39 passed in 13.35s, exit 0.",
+    "The candidate suite at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-ops-002-focused-58d-20261204 ran the affected runner, worker, resource-observation and Docker-contract tests: 79 passed, 1 explicit POSIX skip, exit 0.",
+    "& .\\tools\\run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-ops-002-live-58d-20261204-r2 -TestFilter real_docker",
+    "Inspect each local log.json cleanup object, docker-cleanup.json, cleanup-inventory.txt and sha256-manifest.json; verify docker ps -a, scoped docker images/volumes/networks and kind get clusters.",
+    "The malformed path filter invocation is retained at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-ops-002-live-58d-20261204 as NOT_PASS_DIAGNOSTIC: zero selected and pytest exit 5, followed by PASS cleanup.",
+    "The final status/publication/progress suite is recorded in C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2816-status-tests-58d-ops-final-20261204 after the public ledgers are updated.",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "AUD-OPS-002 cleanup verification for cancellable and timed-out Docker containers, selected as a new bounded operations gap for P11. D2718-D2815 and all earlier evidence remain bound to their exact historical candidates.",
+    "implementation": "PASS_BOUNDED: cleanup now has at most three attempts, records command and inspection return codes, treats Docker inspect no-such-object as verified absence, persists the observation in log evidence and returns kernel.container.cleanup_failed when cleanup remains unverified.",
+    "pre_change_baseline": "PASS: the archived source boundary 38161092 passed 39 affected tests in 13.35s with exit code 0; the old implementation's cleanup contract is retained by the receipt boundary and was not reattributed.",
+    "post_change_regression": "PASS: the exact candidate passed 79 tests with one explicit POSIX skip in 18.98s; the new tests cover bounded retry, resource-still-present failure, timeout status and fail-closed evidence propagation.",
+    "runtime_backend": "PASS_BOUNDED: real Docker ran five selected cases, including worker-backed PostgreSQL execution and cancellation/timeout cleanup. The two cleanup cases reported status=verified, attempts=1, cleanup returncode 0, inspect returncode 1, verified_absent=true. The exact worker image was ronin@sha256:d5de70fe9309de2cd4f72167f05f2e730d9256ca249a5039908444c2c0834679.",
+    "cleanup": "PASS: docker-cleanup.json reports status=passed and owned image cleanup=succeeded; cleanup-inventory.txt reports no scoped containers, images, volumes or networks and kind reports no clusters.",
+    "status_documents": "Final status/publication/progress regression passed 20/20 in 3.01s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2816-status-tests-58d-ops-final-20261204 and its manifest is f385590d740b87fcce32bd38a3268b31d0e9d8a47427f9fb8b1abd7e05187569. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  },
+  "evidence_hashes": {
+    "pre_change_regression/sha256-manifest.json": "5d1cdf3e1612ae62b81035ff47b746cb5fcf9bfcd769e65e6ad28bc34dbea5cd",
+    "pre_change_regression/pytest.xml": "1f97105d4206733d0543802dc4bf1363ffa6ba8770a286f4b1f5daf8cdacb0d5",
+    "candidate/sha256-manifest.json": "8d9d27cd39ff1108e1383068e510ca4b2a8f06b78b5075e6793e3ee65771ec81",
+    "candidate/pytest.xml": "cd1f340df6537838eaeb8f9f8a86ac60aa97ce4da13fe62e5fa8d314c774cf09",
+    "live/sha256-manifest.json": "c024593c64e21e1cc1e4ef963a7a15cf5148ab5f99d400009cc380bd968d822e",
+    "live/v01-acceptance.xml": "7cb3812eec9446d209c31e5bd7d97a1caf7f780809cb1685932f255ff93f7f65",
+    "live/qualification-summary.json": "cdedae95e70861c77d1c148c4162ad3f3185332a12c7c01e7b0bdb07ff74597e",
+    "live/docker-cleanup.json": "6134cb6adb7748b6da3474f462bd334cdaaca80213ade01dc4dcd003bf933e66",
+    "live/cleanup-inventory.txt": "ec07cb8650dce2565e75f98de93fb3bbc6c8f375f1091528d586fbcab142e5ec",
+    "malformed_filter_diagnostic/sha256-manifest.json": "d5ca8b4973861f9e01849842884a8972ca28d5de7f21a37a47dd59527a4ca8f5",
+    "status/sha256-manifest.json": "f385590d740b87fcce32bd38a3268b31d0e9d8a47427f9fb8b1abd7e05187569",
+    "status/pytest.xml": "f81959ebf1deb100aea0364f8f9f5eec71a7fe731a3334bc8e7c99f615a4a750",
+    "status/cleanup-inventory.txt": "6d70d290787738db60c6554b52c7e0ce9f80e9278d5a1e5b26060357c188f40b"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is finite local Docker cleanup and runtime evidence. It is not hosted-provider certification, indefinite operation, HA production, complete P11 evidence, P13 approval or release approval.",
+    "The valid live command was a filtered diagnostic lane and omitted strict v0.1 acceptance; the malformed filter invocation is retained as NOT_PASS_DIAGNOSTIC and is not counted.",
+    "No historical D83-D2815 evidence was reattributed, no D2718 assertion was changed or relaxed, P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
