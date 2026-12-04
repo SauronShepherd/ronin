@@ -1,0 +1,56 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2808",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "458b5b1481236fe209ccb1f683d052a40322bce2",
+  "source_boundary_sha": "458b5b1481236fe209ccb1f683d052a40322bce2",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2808. The exact clean main candidate was exercised through local Floci and Azurite provider emulators with a digest-bound Docker qualification image; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2808-live-provider-458-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2808-preflight-458-provider-20261204"
+  ],
+  "execution_scope": "Current-candidate bounded local provider/object-store lane: S3 JSON connector against loopback Floci and Azure Blob JSONL connector against loopback Azurite, with digest-bound Ronin Docker image, real selected integration cases and explicit image/service/volume/network cleanup. No hosted credentials or hosted-provider claim was used.",
+  "commands": [
+    "git switch main; git rev-parse --verify 458b5b1481236fe209ccb1f683d052a40322bce2^{commit}; git diff --check",
+    "See C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2808-preflight-458-provider-20261204\\command.txt for the exact qualification-Python preflight command.",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2808-live-provider-458-20261204 -ImageTag ronin:qualification-d2808-provider-458 -TestFilter \"s3_json_connector_real or azure_blob_connector_real\"",
+    "docker ps -a; docker image ls --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 provider/object-store bounded lane on the current candidate, covering local S3-compatible and Azure Blob-compatible adapters without inferring hosted-provider qualification.",
+    "preflight": "PASS_BOUNDED: 97 passed in 2.65s, 0 skips/failures, exit code 0; manifest 45e103627af79fe5018c9ec8c175751a7cc7390253b0b00ba76527f05182a0a1.",
+    "live": "PASS_BOUNDED: filtered Docker diagnostic selected 2/2 real integration cases, 25 deselected, 0 skips/failures in 6.59s. S3 retry/idempotency/digest/discovery/pagination and Azure Blob discovery/read/snapshot/empty-replay passed; worker digest ronin@sha256:eeb192153ad40e22b57709b803c41eee5897ccee8a19122234f5754795beac8b.",
+    "cleanup": "PASS: Floci, Azurite, their compose volumes/networks and the exact temporary worker image were removed by the Docker runner. Final inventory has no containers, Ronin/qualification images, scoped volumes, scoped networks or kind clusters; unrelated resources were not removed.",
+    "status_documents": "Final status/publication/progress regression passed 20/20 in 8.31s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2808-status-tests-458-provider-20261204 and its manifest is d0fa2f46f562a441810d4c2460522362035a4c3768ebf18ed597110569530adf. P11, P13 and release remain intentionally unchanged."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "45e103627af79fe5018c9ec8c175751a7cc7390253b0b00ba76527f05182a0a1",
+    "live/sha256-manifest.json": "9e6c7a4103e88efa42002fb4c28b21ebab90f064a86645b7f031ed866d0effb4",
+    "live/docker-cleanup.json": "00ea8004809c4e3a9e17b66bb7d5221875d59e5c0f9f302b35211a8c98707e55",
+    "live/docker-qualification.log": "078a3cebdc5968bdacab2127aecd46cb4b8132110c7aae5510c4911dcf288881",
+    "live/docker-pytest-output.log": "6ceba293a4b40001a57b12c808960fbcfe429538f42e4176776c03236994a7f2",
+    "live/v01-acceptance.xml": "5c52385354300ec2408ebd8d5820b949b87b683b85c8fef13ac88c0b7756590b",
+    "live/cleanup-inventory.txt": "93fdeaa7be37324cd6cf414436ee9cda985b72a1390e4463bac828d547e2066c",
+    "status/sha256-manifest.json": "d0fa2f46f562a441810d4c2460522362035a4c3768ebf18ed597110569530adf"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "Floci and Azurite are local emulators; D2808 is not evidence for AWS, Azure, GCP or another hosted provider and does not infer unavailable credentials or approvals.",
+    "This is bounded provider/object-store evidence, not complete P11, indefinite operation, production HA, P13 or release certification; D2795 and all earlier receipts remain bound to their exact candidates.",
+    "The Docker runner used a filtered diagnostic, so strict v0.1 acceptance was intentionally not evaluated in this lane; the selected provider cases are the only promoted live result.",
+    "No production runtime files changed; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

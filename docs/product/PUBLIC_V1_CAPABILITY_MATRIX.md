@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2808 — Local provider/object-store current candidate (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@458b5b1481236fe209ccb1f683d052a40322bce2`: preflight `97/97`; Docker provider lane `2/2` casos reales, `25` deselected, `0` skips/fallos; cleanup PASS.
+- S3 JSON contra Floci pasó pérdida de respuesta tras PUT, retry/idempotencia, digest/readback, discovery y paginación; Azure Blob JSONL contra Azurite pasó discovery, lectura, snapshot y replay vacío. Worker: `ronin@sha256:eeb192153ad40e22b57709b803c41eee5897ccee8a19122234f5754795beac8b`.
+- Evidence live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2808-live-provider-458-20261204`; manifest `9e6c7a4103e88efa42002fb4c28b21ebab90f064a86645b7f031ed866d0effb4`; preflight `45e103627af79fe5018c9ec8c175751a7cc7390253b0b00ba76527f05182a0a1`; cleanup inventory `93fdeaa7be37324cd6cf414436ee9cda985b72a1390e4463bac828d547e2066c`.
+- Es evidencia local emulada bounded y no certifica hosted providers, P11 completo, operación indefinida, HA productiva, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2807 — Scaled streaming backpressure current candidate (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@84c9e11e4bbde9b0a0e4355fbf2fb9731833e1a1`: preflight `58/58`; backpressure live `1/1`, `0` skips/fallos y `13/13` eventos API correlacionados, todos `OK`; cleanup PASS.
@@ -1881,7 +1888,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `84c9e11e4bbde9b0a0e4355fbf2fb9731833e1a1` (2026-12-04).
+**Observed source baseline:** `458b5b1481236fe209ccb1f683d052a40322bce2` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
