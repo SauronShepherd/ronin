@@ -1,5 +1,12 @@
 # Ronin Public v1 implementation status
 
+## D2843 — suite Python/PostgreSQL completa del candidato actual (2026-12-04)
+
+- Candidato exacto: `main@22ca79a6d8a5fa8ba2d37e7c9f3a35ab6c4f68c8`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`. No cambia runtime de producción.
+- Suite completa no-performance con PostgreSQL 16.4 aislado y coverage: `4801 passed, 31 skipped, 0 failed` de `4832` casos en `913.40s`, exit code `0`, `13` warnings preservados.
+- Evidencia: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2843-postgres-full-22ca-20261204`; manifest SHA-256 `a791c3b9710ac6f75641f7d44aa50d914434a2c83efc5c497caacc29b4a68400`; cleanup scoped vacío.
+- Los `31` skips siguen siendo Docker/worker, multi-broker, provider/servicio externo y límites Windows/POSIX; no se convierten en passes. D2843 es `PASS_BOUNDED`, mantiene `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2842 — recuperación del scheduler sobre PostgreSQL real (2026-12-04)
 
 - Candidato exacto: `main@7645c3a493e66bde566bbc53e005c70dddc87cf0`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`. No cambia runtime de producción.

@@ -1,0 +1,58 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2843",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "22ca79a6d8a5fa8ba2d37e7c9f3a35ab6c4f68c8",
+  "source_boundary_sha": "22ca79a6d8a5fa8ba2d37e7c9f3a35ab6c4f68c8",
+  "implementation_commit_sha": null,
+  "implementation_commits": [],
+  "production_boundary_sha": "e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f",
+  "production_change": "No Ronin product runtime, provider adapter, hosted workflow or release policy changed in D2843. The lane broadened current-candidate qualification only; the production runtime boundary remains the D2838 implementation boundary.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2843-postgres-full-22ca-20261204",
+  "supporting_evidence": [],
+  "supporting_diagnostics": [],
+  "execution_scope": "Full non-performance Python/PostgreSQL qualification on clean main candidate 22ca79a6d8a5fa8ba2d37e7c9f3a35ab6c4f68c8. The official runner used an isolated PostgreSQL 16.4 service pinned by digest, enabled coverage, removed Git configuration pollution for pytest, and retained exact JUnit, timing, warning and skip output. Docker acceptance, multi-broker, hosted providers and external service credentials remained explicit opt-ins.",
+  "commands": [
+    "git switch main; git rev-parse --verify 22ca79a6d8a5fa8ba2d37e7c9f3a35ab6c4f68c8^{commit}; git rev-parse --verify e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f^{commit}; git diff --check",
+    "pwsh -NoProfile -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2843-postgres-full-22ca-20261204",
+    "Inspect pytest-postgres.xml, pytest-postgres.log, pytest-output.log, pytest-timings.json, runner-timings.json, .coverage, cleanup-inventory.txt and sha256-manifest.json"
+  ],
+  "result": {
+    "chosen_gap": "Broaden D2842's filtered scheduler/PostgreSQL lane to the complete current non-performance Python/PostgreSQL suite, because D2841's local suite retained real-service and acceptance cases as explicit skips and P11 still required current backend/runtime breadth.",
+    "inspection": "The audit catalogue, current P11 observation, D2842 evidence, full PostgreSQL runner contract, cleanup policy, Git-environment isolation and the current production boundary were inspected. No production source changed and D2718, D2741, D2838-D2842 and D83-D2717 were not reattributed.",
+    "full_suite": "PASS_BOUNDED: 4801 passed, 31 skipped and 0 failed out of 4832 reported cases in 913.40s (15:13), exit code 0, with 13 warnings preserved in the log/JUnit. The runner reports 4829 collected items plus 3 collection skips and full non-performance selection.",
+    "runtime_backend": "PASS_BOUNDED: the isolated PostgreSQL 16.4 service ran the complete non-performance selection with coverage enabled; runner timings report PostgreSQL startup 3.288s, pytest wall 922.036s, total wall 935.662s and cleanup_status=succeeded.",
+    "skip_policy": "The 31 skips remain explicit and are not counted as passes: Docker/worker and multi-broker opt-ins, S3/Azure/Trino/OTLP/Spark/SDP endpoints or credentials, Windows symlink/POSIX privilege limits and appliance backup acceptance. Their literal reasons remain in pytest-postgres.log and JUnit.",
+    "cleanup": "PASS: the isolated PostgreSQL container and volumes were removed by the official runner; cleanup-inventory.txt and the scoped post-run inventory contain no Ronin/qualification/D2843 containers, images, volumes or networks, and kind reports no clusters.",
+    "status_effect": "No family or gate was promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. This is broad bounded local runtime/backend evidence, not hosted-provider, indefinite-SLO, P13 or release evidence."
+  },
+  "evidence_hashes": {
+    ".coverage": "1c7dd6e2bc1e9558ec79a5c882fed5c1855cced3e6ec148239c50d324ae750d9",
+    "candidate-sha.txt": "ca87317af56fa78eb822c72826316edaa19b994d34f12acaf47eddf1767597eb",
+    "cleanup-inventory.txt": "9b466ed37252cf97d7296f86966f6f9b2ec756cf3d102747a86a1d7628212f2e",
+    "production-boundary-sha.txt": "2fdc6a1b271fcc608956a88abaa78210c435b52b02447ca958aab07fd0986c32",
+    "pytest-output.log": "ce991498acc65ba1a02c1712f56fdaefdb77b9ae2b2e0cd4501676ebb3b8b8c0",
+    "pytest-postgres.log": "f5d20c12fcf8de10f3daea0f92bdc245513cdc8d93870b3b6fda143c26ea60e8",
+    "pytest-postgres.xml": "0aabd965c58bbc1943e97295c1e0e2255504d708b16e0025c388fd0023e7ffe7",
+    "pytest-timings.json": "1ed036554c4fcb34546570f3b3bf454173f0ac83be8fd9fbdace7d5d19bbc04f",
+    "repository-state.txt": "54f7c207ad5d921945e40b33fed056f546e12c7a386e6b3f8f1c97a8e50c051e",
+    "runner-timings.json": "aebf69fb43c977d23e94d0f29569ae5cd24cf38fb6d1b46008449af9a12822a6",
+    "sha256-manifest.json": "a791c3b9710ac6f75641f7d44aa50d914434a2c83efc5c497caacc29b4a68400"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is the complete current non-performance Python/PostgreSQL suite, not the complete release qualification: 31 explicit skips remain for Docker/worker, multi-broker, external providers/services and Windows/POSIX boundaries.",
+    "The isolated PostgreSQL service is local disposable evidence and does not certify external PostgreSQL, hosted providers, production topology, indefinite operation/SLO, P13 or release readiness.",
+    "No human security, legal, product, governance or release approval was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
