@@ -4,6 +4,8 @@ import path from 'node:path';
 
 const externalBaseURL = process.env.RONIN_STUDIO_E2E_URL;
 const inheritedStaticServerURL = process.env.RONIN_STATIC_SERVER_URL;
+const liveSpecPattern = /(?:product-live|live-runs|ingestion-live)\.spec\.mjs$/;
+const coverageSpecPattern = /coverage-critical\.spec\.mjs$/;
 const inheritedStaticServerPort = inheritedStaticServerURL
   ? Number(new URL(inheritedStaticServerURL).port)
   : undefined;
@@ -33,7 +35,6 @@ if (!externalBaseURL && !inheritedStaticServerURL) {
   process.env.RONIN_STATIC_SERVER_URL = localBaseURL;
 }
 const slowMo = Number(process.env.RONIN_UI_SLOW_MO_MS || 0);
-const keepBrowserMedia = process.env.RONIN_KEEP_BROWSER_MEDIA === '1';
 const outputDir = path.resolve(process.env.PLAYWRIGHT_OUTPUT_DIR || 'test-results');
 const htmlOutputDir = path.resolve(process.env.PLAYWRIGHT_HTML_OUTPUT_DIR || `${outputDir}-html`);
 const isWithin = (parent, candidate) => {
@@ -77,12 +78,20 @@ export default defineConfig({
   use: {
     baseURL,
     headless: !process.env.PWDEBUG,
-    trace: keepBrowserMedia ? 'on-first-retry' : 'off',
-    screenshot: keepBrowserMedia ? 'only-on-failure' : 'off',
-    video: keepBrowserMedia ? 'retain-on-failure' : 'off',
+    // Keep first-failure evidence without retaining successful-run media.
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
     launchOptions: { slowMo },
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'chromium-mobile-touch',
+      testIgnore: [liveSpecPattern, coverageSpecPattern],
+      use: { ...devices['Pixel 5'] },
+    },
+  ],
   webServer: process.env.RONIN_STUDIO_E2E_URL
     ? undefined
     : {

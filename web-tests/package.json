@@ -5,6 +5,8 @@
   "scripts": {
     "test": "playwright test --grep-invert \"[Ll]ive\"",
     "test:live": "node tests/live-preflight.mjs && playwright test tests/live-runs.spec.mjs tests/ingestion-live.spec.mjs tests/product-live.spec.mjs --workers=1",
+    "test:coverage": "playwright test tests/coverage-critical.spec.mjs --project=chromium",
+    "test:visual": "playwright test tests/visual-snapshots.spec.mjs",
     "test:headed": "playwright test --headed --workers=1 --grep-invert \"[Ll]ive\"",
     "test:debug": "playwright test --debug --grep-invert \"[Ll]ive\""
   },
