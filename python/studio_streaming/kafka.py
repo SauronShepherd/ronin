@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import time
-from collections import OrderedDict
 from collections.abc import Mapping
 from importlib import import_module
 from typing import Any
@@ -14,8 +13,6 @@ from .contracts import StreamBatch, StreamCheckpoint, StreamPosition, StreamReco
 MAX_KAFKA_RECORD_BYTES = 1_048_576
 MAX_KAFKA_BATCH_BYTES = 8_388_608
 _KAFKA_PROTOCOL_OVERHEAD_BYTES = 512
-_KAFKA_METADATA_PROBE_TTL_SECONDS = 5.0
-_KAFKA_METADATA_PROBE_CACHE_LIMIT = 256
 # Allow the broker a bounded scheduling window to surface records from another
 # assigned partition after a partial fetch.  Fifty milliseconds was below the
 # observed clean live scheduling jitter and made a two-partition backlog drain
@@ -33,7 +30,6 @@ _KAFKA_PARTIAL_BATCH_GRACE_SECONDS = 1.0
 # that empty result; this keeps recovery observable while preventing a retry
 # loop from extending one HTTP cycle without a hard cap.
 _KAFKA_EMPTY_BATCH_GRACE_SECONDS = 1.0
-_kafka_metadata_probe_cache: OrderedDict[tuple[str, str, tuple[int, ...]], float] = OrderedDict()
 
 
 def _probe_kafka_metadata(
@@ -44,28 +40,39 @@ def _probe_kafka_metadata(
     partitions: tuple[int, ...],
     timeout_seconds: float,
 ) -> None:
-    """Probe broker availability, reusing only recent successful metadata probes.
+    """Probe the requested topic and partitions for broker availability.
 
-    A fresh source is created for each bounded HTTP cycle. Repeating a metadata
-    round-trip for every cycle can dominate throughput, so successful probes are
-    reused briefly. Failures are never cached, and every cycle still calls
-    ``consume`` so a broker failure remains observable immediately.
+    A fresh source is created for each bounded HTTP cycle. Probe every new
+    consumer session so a successful prior cycle cannot mask a later broker
+    outage. Metadata for the requested partitions must include a live leader;
+    otherwise a bounded consume could incorrectly report an idle run.
     """
 
     list_topics = getattr(consumer, "list_topics", None)
     if not callable(list_topics):
         return
-    key = (bootstrap_servers, topic, partitions)
-    now = time.monotonic()
-    cached_at = _kafka_metadata_probe_cache.get(key)
-    if cached_at is not None and now - cached_at < _KAFKA_METADATA_PROBE_TTL_SECONDS:
-        _kafka_metadata_probe_cache.move_to_end(key)
+    metadata = list_topics(topic=topic, timeout=max(float(timeout_seconds), 0.1))
+    if metadata is None:
         return
-    list_topics(timeout=max(float(timeout_seconds), 0.1))
-    _kafka_metadata_probe_cache[key] = time.monotonic()
-    _kafka_metadata_probe_cache.move_to_end(key)
-    while len(_kafka_metadata_probe_cache) > _KAFKA_METADATA_PROBE_CACHE_LIMIT:
-        _kafka_metadata_probe_cache.popitem(last=False)
+    topics = getattr(metadata, "topics", None)
+    if topics is None:
+        return
+    topic_metadata = topics.get(topic)
+    if topic_metadata is None:
+        raise RuntimeError("Kafka topic metadata unavailable")
+    partition_metadata = getattr(topic_metadata, "partitions", None)
+    if not isinstance(partition_metadata, Mapping):
+        raise RuntimeError("Kafka partition metadata unavailable")
+    for partition in partitions:
+        details = partition_metadata.get(partition)
+        if details is None:
+            raise RuntimeError("Kafka partition metadata unavailable")
+        error = getattr(details, "error", None)
+        if callable(error):
+            error = error()
+        leader = getattr(details, "leader", None)
+        if error is not None or not isinstance(leader, int) or isinstance(leader, bool) or leader < 0:
+            raise RuntimeError("Kafka partition metadata unavailable")
 
 
 class KafkaDependencyError(RuntimeError):

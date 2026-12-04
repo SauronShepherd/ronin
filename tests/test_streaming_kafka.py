@@ -124,7 +124,8 @@ def test_kafka_source_surfaces_broker_metadata_failure_before_idle_result(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     class _UnavailableConsumer(_Consumer):
-        def list_topics(self, *, timeout: float):
+        def list_topics(self, *, topic: str, timeout: float):
+            assert topic == "events"
             assert timeout == 0.1
             raise RuntimeError("broker unavailable")
 
@@ -155,7 +156,7 @@ def test_kafka_source_surfaces_broker_metadata_failure_before_idle_result(
     assert consumer.closed
 
 
-def test_kafka_source_reuses_recent_successful_metadata_probe(
+def test_kafka_source_reprobes_metadata_for_each_consumer_session(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     consumers: list[_Consumer] = []
@@ -165,7 +166,8 @@ def test_kafka_source_reuses_recent_successful_metadata_probe(
             super().__init__([_Message(b'{"event":"ok"}', 0)])
             self.metadata_calls = 0
 
-        def list_topics(self, *, timeout: float):
+        def list_topics(self, *, topic: str, timeout: float):
+            assert topic == "events"
             del timeout
             self.metadata_calls += 1
 
@@ -199,7 +201,49 @@ def test_kafka_source_reuses_recent_successful_metadata_probe(
         first.close()
         second.close()
 
-    assert [consumer.metadata_calls for consumer in consumers] == [1, 0]
+    assert [consumer.metadata_calls for consumer in consumers] == [1, 1]
+
+
+def test_kafka_source_surfaces_missing_partition_leader_before_idle_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class _UnavailablePartitionConsumer(_Consumer):
+        def list_topics(self, *, topic: str, timeout: float):
+            assert topic == "events"
+            assert timeout == 0.1
+            return SimpleNamespace(
+                topics={
+                    "events": SimpleNamespace(
+                        partitions={0: SimpleNamespace(error=None, leader=-1)}
+                    )
+                }
+            )
+
+    consumer = _UnavailablePartitionConsumer([])
+
+    def consumer_type(settings):
+        return _capture_config(consumer, settings)
+
+    fake_kafka = SimpleNamespace(
+        Consumer=consumer_type,
+        TopicPartition=_TopicPartition,
+        KafkaError=SimpleNamespace(_PARTITION_EOF=-191),
+        OFFSET_BEGINNING=-2,
+    )
+    monkeypatch.setattr(kafka_adapter, "import_module", lambda _name: fake_kafka)
+    source = KafkaJsonSource(
+        bootstrap_servers="localhost:9092",
+        topic="events",
+        partitions=(0,),
+    )
+
+    try:
+        with pytest.raises(RuntimeError, match="partition metadata unavailable"):
+            source.poll(StreamCheckpoint(), limit=1, timeout_seconds=0.0)
+    finally:
+        source.close()
+
+    assert consumer.closed
 
 
 def test_kafka_source_retries_a_transient_empty_poll_for_a_later_partition(
