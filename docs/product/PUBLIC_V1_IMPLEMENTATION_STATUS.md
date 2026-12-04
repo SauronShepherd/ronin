@@ -6,6 +6,7 @@
 - Brecha P11 nueva: repetir en el candidato actual la matriz que D2843 dejó como skips explícitos. El preflight de worker/runtime/scheduler pasó `48/48` en `8.76s` y Ruff/`git diff --check` pasaron.
 - Providers locales digest-pinned y loopback-only: Trino 484 `4/4`, OTLP Collector `1/1` y Spark Connect 4.2.0 `1/1`; Spark conserva `2` casos filtrados como no ejecutados. Los tres runners tuvieron `0` skips/fallos en los casos seleccionados y cleanup `succeeded`.
 - Evidencia: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2847-trino-9a5d-20261204` (manifest `a7ca1aef6fc5551ebbcdecf98f362ac25a7575c5579d2fda8ef7bb5cab3780c0`), OTLP (manifest `b9b0b1cc0dd73ae2c87647a8d798a9cfb741943e76f885ae9c1912787177ca5a`) y Spark (manifest `e52764967aa2a37144614d4213dfdfe801e4f898ea9e138a7f70af8e05861fec`); cleanup agregado SHA `7ea32425e208249af846d835630fc80b373ac40889cabc91e91b3cbee8ddb57d`.
+- Regresión canónica de status/publicación/progress/capability: `19/19` en `1.10s`, exit code `0`, sobre `HEAD=bb6434d4f7fff73927ff482bfb4ad45e7f821447`; evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2847-status-tests-bb643-20261204`; manifest `f4e4762162c2ccb951ef1a56600ebb44ea1387763f7c11e240cd0c7aeab45d49`.
 - La primera corrida Trino sobre `e871b356d59da2a38e3fd2d11d013dc249799b65` queda separada como `NOT_PASS_DIAGNOSTIC` por lease expirado; la corrección y su regresión lenta no relajan fencing. D2847 es `PASS_BOUNDED`, no promueve familia/gate: mantiene `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. No certifica hosted providers, credenciales, SLA, operación indefinida, P13 ni aprobaciones humanas.
 
 ## D2846 — supervisor soak RF3 bounded de 900 segundos (2026-12-04)
@@ -3557,7 +3558,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `9a5d514f7ecc0cd7c646cb84035d22b577774179` (2026-12-04).
+**Observed source head:** `bb6434d4f7fff73927ff482bfb4ad45e7f821447` (2026-12-04).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

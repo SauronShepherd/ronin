@@ -66,7 +66,21 @@
     "spark/sha256-manifest.json": "e52764967aa2a37144614d4213dfdfe801e4f898ea9e138a7f70af8e05861fec",
     "cleanup/cleanup-inventory.txt": "7ea32425e208249af846d835630fc80b373ac40889cabc91e91b3cbee8ddb57d",
     "cleanup/sha256-manifest.json": "7fc98960b9b13f93dc1885e521e1bf79c3986ca2a5928d1bb907eb6ddad95fd1",
-    "diagnostic/trino-e871/sha256-manifest.json": "1b52db5919eecdda41ed180a527dbf38026d6ac4aca0f12d7eaf8c0e10989cff"
+    "diagnostic/trino-e871/sha256-manifest.json": "1b52db5919eecdda41ed180a527dbf38026d6ac4aca0f12d7eaf8c0e10989cff",
+    "status/candidate-sha.txt": "b60bb24f729718ddb901b0dadd892f6b1a1ca9db0e172d303022e8af1548f446",
+    "status/cleanup-inventory.txt": "7ea32425e208249af846d835630fc80b373ac40889cabc91e91b3cbee8ddb57d",
+    "status/pytest.log": "1dcb1efa143af6e1991d523133c1688370437a562da691e3ef3aa26ce987e03c",
+    "status/pytest.xml": "083abc536a6fc9bf8fe4ff5c23c5cdca05a70f7f8f9455b4360f7f783100e422",
+    "status/sha256-manifest.json": "f4e4762162c2ccb951ef1a56600ebb44ea1387763f7c11e240cd0c7aeab45d49"
+  },
+  "status_regression": {
+    "result": "PASS",
+    "tests": "19 passed in 1.10s",
+    "exit_code": 0,
+    "candidate_sha": "bb6434d4f7fff73927ff482bfb4ad45e7f821447",
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2847-status-tests-bb643-20261204",
+    "cleanup": "PASS: scoped containers, images, volumes, networks and kind clusters are empty",
+    "manifest_sha256": "f4e4762162c2ccb951ef1a56600ebb44ea1387763f7c11e240cd0c7aeab45d49"
   },
   "progress_before": {
     "families": "1/13",
