@@ -1,0 +1,73 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2836",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "834c1009ef75e70188b9fb6da68cc28d38e16e8b",
+  "source_boundary_sha": "834c1009ef75e70188b9fb6da68cc28d38e16e8b",
+  "implementation_commit_sha": "834c1009ef75e70188b9fb6da68cc28d38e16e8b",
+  "production_boundary_sha": "bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e",
+  "production_change": "Qualification-harness and documentation change only: pytest timing evidence now records per-module collection duration, selected counts and resolved test layers; pytest layer markers are registered. No Ronin product runtime, provider adapter, hosted workflow or release policy changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2836-preflight-collection-834c-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2836-preflight-collection-834c-r2-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2836-preflight-contract-834c-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2836-preflight-collection-baseline-bf04-20261204"
+  ],
+  "supporting_diagnostics": [],
+  "execution_scope": "AUD-TEST-003 bounded measurement/policy slice on clean main. The exact candidate was preflighted with the affected timing/slowest-selection/Docker contract tests, then collected twice with the same non-performance command and timing plugin. The run is collection evidence, not a functional full-suite or release gate.",
+  "commands": [
+    "git switch main; git rev-parse --verify 834c1009ef75e70188b9fb6da68cc28d38e16e8b^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_pytest_timing_report.py tests/test_pytest_slowest_selection.py tests/test_docker_qualification_contract.py --junitxml=<contract-evidence>\\pytest.xml",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest --collect-only -q -p tools.pytest_timing_report --ignore=tests/perf",
+    "Inspect pytest-timings.json collection.summary/modules, collect.log, pytest.exitcode, comparison.json, sha256-manifest.json and cleanup-inventory.txt",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "AUD-TEST-003 bounded collection/startup observability and visible test-layer policy. This is a new audit slice; it does not claim the entire audit finding is resolved.",
+    "implementation": "PASS_BOUNDED: tools/pytest_timing_report.py now emits collection.summary and per-module collection records in timing schema v4; explicit pytest layers live/e2e/integration/performance/contract/unit are registered, with deterministic path/name fallback and an explicit policy in docs/DEVELOPMENT_QUALIFICATION.md.",
+    "contract_preflight": "PASS_BOUNDED: 41 affected timing/selection/Docker contract tests passed with 0 skips and 0 failures in 4.40s; Ruff format/check and compileall passed.",
+    "collection_reproducibility": "PASS_BOUNDED: both runs on candidate 834c1009 collected 4,818 test items plus 8 explicit collection skips, across 489 modules with layers contract=49, e2e=2, integration=37 and unit=401. Run 1 startup/collection was 13.43s and run 2 was 10.93s on the same host; counts and layer policy matched exactly.",
+    "baseline": "The pre-change candidate bf04a26b collected the same 4,818 items plus 8 collection skips and measured 69.59s in a cold run. This is retained for context only; host cache effects mean D2836 makes no performance-improvement claim.",
+    "cleanup": "PASS: all three collection bundles and the contract bundle report no Ronin/qualification Docker containers, images, volumes or networks and no kind clusters.",
+    "status_documents": "Pending the post-receipt status/publication/capability regression; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  },
+  "evidence_hashes": {
+    "contract/sha256-manifest.json": "8886ee26f65df2a18321479a5cf57ca20d5a20848408920a9df667d6ef5638af",
+    "contract/candidate-sha.txt": "6fe674c96d3d3b6411f14d1b990fc3439940a396ac2c2d2cf2722390d9ff73ba",
+    "contract/command.txt": "8ef6b8d0a2be052007e969f66760a9ff7d634b6a061d1672f56a9d985786671c",
+    "contract/pytest.xml": "2d40196b6588d917c6cce211f4114d31fc58ca7068be51a2ab323449b7f5bcaf",
+    "contract/pytest.log": "7baf4ae6546ec076d002f96b2c9f18570f986997d8adb5024dc270f0eacf14b5",
+    "contract/pytest.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "contract/repository-state.txt": "13f864bd1d32594e9e2a887fb61814d7d77fc852bbb7f94702bc8fb1768a806c",
+    "contract/cleanup-inventory.txt": "688a2aa21bc7f72d9eebc7faafa919b40046b170d8d02d5b94cbbc8c27d43cf3",
+    "baseline/sha256-manifest.json": "1c07bfaaba08804091b522a9e58b73a5fa46fa21dcc793c2e1dfbcbc18814493",
+    "baseline/pytest-timings.json": "f4f5b9be27a4671365e6232de7b0f1ccc100e0bc8fce96dfe4701f7769b9cff2",
+    "baseline/collect.log": "b88202c4fe88152d476d613f72160ba022a221255ca57b9e12a7f51ea577a7c7",
+    "baseline/observations.txt": "8fc1ac00b2351e92a6a5b822b55abfece9c990d645d137849ccc64452fbfd851",
+    "run1/sha256-manifest.json": "35ceaaeb21b535945ec6fb9a6e4fe842a83188269837baef45587f7088ccbc47",
+    "run1/pytest-timings.json": "a2e6ccf93288206f6cb8a562028095a9e2f06ca46b0a4514bdde46f44a3c0682",
+    "run1/collect.log": "20ef6d3ac51d4648a96100a3bc84d907b641bf9fd7f3d3bd633f9c4379811abf",
+    "run1/comparison.json": "64544877de290b0c46f3af5967ea8621eff3613a2b560c646aeee0b6518160ab",
+    "run2/sha256-manifest.json": "d679a9271bc23c9a6fcc912a0db62c63827bb425a1070804911e4f2f45eb6019",
+    "run2/pytest-timings.json": "e83140773b5a3e5eaac5b6afe5468d48f1330421a49ee786d797908294912d2f",
+    "run2/collect.log": "c4d42f070f96e8d45d553ea670d74572bea459616a6ad901042e3ca5dadea3d5",
+    "run2/observations.txt": "7fbdced877a4a236b7671833d4091602970d7fb3ce7583befc760bc0de3ff41f"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This qualifies collection/startup observability and layer policy only. It is not a full functional suite, PostgreSQL, Docker, live API, provider, P11, P13 or release qualification.",
+    "The two exact-candidate collection runs matched counts/layers but differed in host wall time; the cold pre-change baseline is not used as a performance claim.",
+    "The repository still lacks a pytest-timeout dependency and D2836 does not claim per-test timeout enforcement, import-cost reduction or closure of the audit's two-complete-functional-suite criterion.",
+    "No human security/legal/product/governance approval or release authorization was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2836 — AUD-TEST-003 collection timing and layer policy (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@834c1009ef75e70188b9fb6da68cc28d38e16e8b`: preflight contractual `41/41`, `0` skips y `0` fallos; el timing schema `v4` ahora emite colección por módulo y capas reproducibles.
+- Dos corridas exactas recogieron `4,818` items y `8` skips explícitos en `489` módulos, con `contract=49`, `e2e=2`, `integration=37`, `unit=401`; colección `13.43s` y `10.93s`. Manifests `35ceaaeb21b535945ec6fb9a6e4fe842a83188269837baef45587f7088ccbc47` y `d679a9271bc23c9a6fcc912a0db62c63827bb425a1070804911e4f2f45eb6019`.
+- Es una mejora bounded de observabilidad/política de tests, no una suite funcional completa: no cierra imports, `pytest-timeout`, dos suites completas, P11, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
+
 ## D2835 — Broker restart current-candidate verification (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@9ce345d33f1386fe3fdc19115d5b04e0e719e157`: preflight `58/58`; live `1/1` PASS, `0` skips y `0` fallos con PostgreSQL, Redpanda single-broker y API Ronin reales, sin worker.

@@ -1,5 +1,12 @@
 # Ronin Public v1 implementation status
 
+## D2836 — AUD-TEST-003 timing de colección y política de capas (2026-12-04)
+
+- Candidato exacto: `main@834c1009ef75e70188b9fb6da68cc28d38e16e8b`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; commit de implementación del harness: `834c1009ef75e70188b9fb6da68cc28d38e16e8b`. No cambia runtime de producto.
+- El preflight afectado pasó `41/41` en `4.40s`. El plugin de timing publica duración de colección por módulo, items seleccionados, skips y capas; `pyproject.toml` registra `live`, `e2e`, `integration`, `performance`, `contract` y `unit`, con fallback visible por ruta/nombre.
+- Dos corridas exactas recogieron `4,818` tests y `8` skips explícitos en `489` módulos; capas `contract=49`, `e2e=2`, `integration=37`, `unit=401`; tiempos `13.43s` y `10.93s`. No se reclama mejora frente a la línea base fría `69.59s`.
+- D2836 cierra sólo el slice bounded de medición/política de AUD-TEST-003: no añade `pytest-timeout`, no reduce waits, no resuelve imports ni certifica dos suites funcionales completas. Estado permanece `1/13`, `0/10`, P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
+
 ## D2835 — broker restart current-candidate verification (2026-12-04)
 
 - Candidato exacto: `main@9ce345d33f1386fe3fdc19115d5b04e0e719e157`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; no hubo commit de implementación ni cambio de runtime.
