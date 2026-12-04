@@ -24,6 +24,7 @@
     "contract_preflight": "62 tests passed and 0 failed across S3 JSON, Azure Blob JSON and connector-registry contracts; the two real-provider tests were explicit skips because their required endpoints/credentials were absent.",
     "external_provider_lane": "NOT_PASS_DIAGNOSTIC: no authorized hosted S3 endpoint or AWS credential set was available, and no Azure Blob endpoint/token was available. No external cloud call or write was attempted.",
     "cleanup": "PASS: no Ronin/qualification Docker containers, images, volumes or networks and no kind clusters were present after the probe.",
+    "status_documents": "PASS: canonical status/publication/progress/capability-matrix regression passed 20/20 in 1.55s with exit code 0 on clean HEAD=origin/main=a610dfc9. P11 remains in_progress, P13 remains blocked and release remains NO-GO.",
     "status_effect": "No family or gate changed. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates."
   },
   "evidence_hashes": {
@@ -35,7 +36,14 @@
     "r2/pytest.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
     "r2/cleanup-inventory.txt": "688a2aa21bc7f72d9eebc7faafa919b40046b170d8d02d5b94cbbc8c27d43cf3",
     "r2/observations.txt": "74e002b7ccd14ef8ee9b89db38da0a8d177da4f15cd03ba0ac32743bdbd2c175",
-    "initial-tooling-diagnostic/sha256-manifest.json": "4dc7dd09261eb553e5cc32c4bff81bd78d2440bec01ab1c2830a771b533e941f"
+    "initial-tooling-diagnostic/sha256-manifest.json": "4dc7dd09261eb553e5cc32c4bff81bd78d2440bec01ab1c2830a771b533e941f",
+    "status/sha256-manifest.json": "51f316e05bbb1b1388bbc02e44d0e4e7f82eda7c9054ba28f273db78c1bf4451",
+    "status/candidate-sha.txt": "7fa3fe260fd9a7c509aea0eb2d64352ffd5ff57bfde1795cfc7b8de232f2a368",
+    "status/command.txt": "3cdecd11a0227dce149cf696a84ad7a17562e59fd922b6079c50d0dd34b48f01",
+    "status/pytest.xml": "457df727e48b255214debfbfdc0a5524a3425430a8be6a19c3eeee61145a951e",
+    "status/pytest.log": "542a140f9b3a4e998bb0c0449c0950c4d9c5cc892726afcbe5d7f6b3e5cfa178",
+    "status/pytest.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "status/cleanup-inventory.txt": "688a2aa21bc7f72d9eebc7faafa919b40046b170d8d02d5b94cbbc8c27d43cf3"
   },
   "progress_before": {
     "families": "1/13",
