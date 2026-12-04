@@ -1,5 +1,12 @@
 # Ronin Public v1 implementation status
 
+## D2835 — broker restart current-candidate verification (2026-12-04)
+
+- Candidato exacto: `main@9ce345d33f1386fe3fdc19115d5b04e0e719e157`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; no hubo commit de implementación ni cambio de runtime.
+- Cualificación `PASS_BOUNDED` de la recuperación single-broker: preflight `58/58`; live `1/1` PASS, `0` skips y `0` fallos; PostgreSQL, Redpanda y API Ronin reales, sin worker. Durante la parada hubo `2` HTTP `503 streaming_unavailable` esperados; tras reinicio se reanudaron `4` registros desde el checkpoint durable hasta lag `0`; `10/10` eventos API correlacionados (`8 OK`, `2 ERROR` esperados), `ERROR/CRITICAL=2/0`.
+- D2762 ya cubría el mismo caso sobre `main@0d41f2d9a9995a752b71d14aad0225b86ecf9bbc`; D2835 queda documentado como evidencia current-candidate separada, no como brecha P11 nueva, no reatribuye D2762 y no cambia `1/13`, `0/10`, P11=`in_progress`, P13=`blocked` ni release=`NO-GO`.
+- Preflight manifest `d5b2b17c8342807726dd79563a78e879ab686bc7b8dcae5110b8a74b4498f667`; live manifest `8459b02fb9f0cd2d2764b1037f396e0af599737b4f8f74095595b1b70965073b`.
+
 ## D2834 — supervised drain hasta idle P11 bounded (2026-12-04)
 
 - Candidato exacto: `main@66a338992940cb10a784d50ccf1f02291589fcf7`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; commit de implementación: `66a338992940cb10a784d50ccf1f02291589fcf7` solo ajusta el contrato de cualificación al nuevo almacenamiento de medios en primer fallo; no cambia runtime de producto.

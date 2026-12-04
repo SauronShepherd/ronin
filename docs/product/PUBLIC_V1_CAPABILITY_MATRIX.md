@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2835 — Broker restart current-candidate verification (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@9ce345d33f1386fe3fdc19115d5b04e0e719e157`: preflight `58/58`; live `1/1` PASS, `0` skips y `0` fallos con PostgreSQL, Redpanda single-broker y API Ronin reales, sin worker.
+- El broker detenido produjo `2` respuestas `503 streaming_unavailable` esperadas; tras arrancarlo el checkpoint durable reanudó `4` registros hasta lag `0`. Hubo `10/10` eventos API correlacionados (`8 OK`, `2 ERROR` esperados), `ERROR/CRITICAL=2/0`; live manifest `8459b02fb9f0cd2d2764b1037f396e0af599737b4f8f74095595b1b70965073b`.
+- D2762 ya cualificó esta misma operación sobre un candidato histórico. D2835 es evidencia current-candidate separada, no una brecha P11 nueva ni una reatribución; no promueve familia/gate. Es evidencia local finita y no certifica RF3/HA, multi-worker, operación indefinida, providers hosted, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
+
 ## D2834 — Supervised drain to idle P11 bounded (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@66a338992940cb10a784d50ccf1f02291589fcf7`: preflight `58/58`; live `1/1` PASS, `0` skips y `0` fallos con PostgreSQL, Redpanda y API Ronin reales, sin worker.

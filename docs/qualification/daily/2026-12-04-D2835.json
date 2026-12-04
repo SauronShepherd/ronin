@@ -1,0 +1,77 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2835",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "9ce345d33f1386fe3fdc19115d5b04e0e719e157",
+  "source_boundary_sha": "9ce345d33f1386fe3fdc19115d5b04e0e719e157",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e",
+  "production_change": "No Ronin product runtime, provider adapter, hosted workflow or release-policy change. D2835 is qualification-only evidence on the exact current candidate.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2835-live-broker-restart-9ce-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2835-preflight-broker-restart-9ce-20261204"
+  ],
+  "supporting_diagnostics": [],
+  "execution_scope": "Current-candidate bounded focused single-broker streaming broker-restart recovery with PostgreSQL, Redpanda and Ronin API. The worker lane was intentionally not enabled. D2762 already qualified the same operation on a historical candidate; D2835 is not a new P11 gap claim and does not reattribute that receipt.",
+  "commands": [
+    "git switch main; git rev-parse --verify 9ce345d33f1386fe3fdc19115d5b04e0e719e157^{commit}; git rev-parse --verify bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=<preflight-evidence>\\pytest.xml",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory <live-evidence> -StorageBackend postgres -TestGrep 'live streaming broker restart' -RequestTimeoutSeconds 240",
+    "Inspect qualification-summary.json, browser-live.xml, browser-live.log, live-api-traffic.json, structured server logs, live-python-freeze.txt, runner-console.log, cleanup-inventory.txt and sha256-manifest.json",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "Current-candidate broker-restart recovery verification. D2762 already covers the same focused single-broker operation on candidate 0d41f2d9a9995a752b71d14aad0225b86ecf9bbc; this result is retained as a distinct current-candidate qualification and is not promoted as a new family or gate.",
+    "preflight": "PASS_BOUNDED: 58 streaming/runtime/Docker contract tests passed with 0 skips and 0 failures in 26.32s.",
+    "live": "PASS_BOUNDED: 1/1 focused Playwright broker-restart case passed in 27.4s; 0 skips/failures; total runner 98.96s.",
+    "api_correlation": "10/10 API events correlated; 8 OK and 2 expected HTTP 503 streaming_unavailable ERROR outcomes while the single broker was stopped; 0 uncorrelated and 0 unexpected authorization/server/network errors; application ERROR/CRITICAL=2/0.",
+    "recovery": "The journey started one record, published four recovery records, stopped the broker, observed the expected 503 health/run outage, restarted the broker, recovered health with total_lag=4, drained four one-record runs from the durable checkpoint and ended at lag=0.",
+    "cleanup": "PASS: the live runner removed PostgreSQL, Redpanda, isolated volume/network and browser media. The final scoped inventory reports no Ronin containers, qualification images, volumes or networks; kind reports no clusters.",
+    "status_documents": "Pending the post-receipt status/publication/capability regression; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "d5b2b17c8342807726dd79563a78e879ab686bc7b8dcae5110b8a74b4498f667",
+    "preflight/candidate-sha.txt": "f18dc6e42066001d94d996405b7e90167ac7ee0095c83d879e78334a05c45a93",
+    "preflight/production-boundary-sha.txt": "5d2b3ec7fd66c19ecaa06134e44e86249cd3ab54eb60c54c4ed9464667a4c522",
+    "preflight/repository-state.txt": "02daded93cb1bfa8e163a86109767419441435f19ac3caab5df4ed533b2f0826",
+    "preflight/command.txt": "2c8dfe0b0f82f636b8fad275302c2a25d3ba9ee0a7b84195e7f8c1025603e247",
+    "preflight/pytest.xml": "61ed50bf3989d48f07b45d456b7c9724dd5fafb7eeaa18a5dfa74f023c802811",
+    "preflight/pytest.log": "23a4705be694e54a17d1f6995edc2411e71fe2ccc02eef4e82ac699d0d04cabc",
+    "preflight/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/cleanup-inventory.txt": "78e3737ef173e4ee5385bb14ceaecafade900b40557714aa0d85bda6793e931a",
+    "live/sha256-manifest.json": "8459b02fb9f0cd2d2764b1037f396e0af599737b4f8f74095595b1b70965073b",
+    "live/qualification-summary.json": "10f95d9718038a0fcac8f55df2f6d194793a422fefbb14a0795112b69af34843",
+    "live/browser-live.xml": "d46f89346ae8de6b64807cece39be6a3a637608e189c8200550b42a7f34f79e9",
+    "live/browser-live.log": "a4a3214b7f8d8fe971ab03c0fec87bdd1466b07642898085d600597a3d2fcf80",
+    "live/live-api-traffic.json": "f3a1a13e5c8fcc226829b1601823cf577b96fb8fd53eb5f2710ded32d1e94e35",
+    "live/live-server.stderr.log": "ceddd0f69e878f2d4bc61f9b10ef5ce57fecb5deda3f487630e680fa3fb9c4ba",
+    "live/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/live-python-freeze.txt": "096f6e7c1087711491840ed398c46c422c617f095a23651d13c84274a20b7330",
+    "live/candidate-sha.txt": "763892ab0c050b3d43dc840bb545e4d8f231d3a4b004b36e522183a16ed8cb0c",
+    "live/production-boundary-sha.txt": "6b2935925d87a58e728b79725d0e24101096b0306721958b2e2d03f4edccc0e0",
+    "live/repository-state.txt": "8dd728067c29389708eceb213eb51cbb53d580bd94923f318e1742628a4e5e3b",
+    "live/runner-command.txt": "a58f84bf20ba065b7e6209e781b3e8c850038e0fe2ebe816a1ee784334d50179",
+    "live/runner-console.log": "196cf64d60200313acc63c9be4f0580118cdb5a0e1df3ee7771cb8a8dc321b80",
+    "live/runner.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "live/cleanup-inventory.txt": "688a2aa21bc7f72d9eebc7faafa919b40046b170d8d02d5b94cbbc8c27d43cf3",
+    "live/observations.txt": "9b23c1bcb3ae8d8b855b87a6bbea5e2cc38a1dbe9ec8be050208511285850ff8",
+    "live/web-test-dependency-cache.json": "214269eb2e15048f2bb7f7985c88f4fb410cba60fbde5a9529adaea20b627b2a"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is finite local single-broker broker-restart evidence without a worker. It does not prove RF3/HA, multi-failure quorum, multi-worker behavior, indefinite operation/SLO, hosted provider behavior, external provider certification or complete P11.",
+    "The two ERROR outcomes and application ERROR=2 are the explicit 503 recovery signals and remain visible in traffic and logs; they are not relabeled as OK. No assertion or timeout was relaxed.",
+    "D2762 already qualified this same focused operation on an earlier candidate. D2835 is current-candidate evidence only, does not reattribute D2762 or any D83-D2717 evidence, and is not claimed as a new P11 family/gate.",
+    "No human security/legal/product/governance approval or release authorization was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
