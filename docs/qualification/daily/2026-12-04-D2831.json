@@ -28,7 +28,7 @@
     "empty_partition_health": "The live case created events/empty-partition across two partitions, verified health did not report false lag for the empty partition, and completed the bounded health/run assertions without a false positive record or lag.",
     "runtime_backend": "PASS_BOUNDED: PostgreSQL=true, Kafka/Redpanda=true, Ronin API=true and workerImage=null by design for this health-only case. Real API traffic had 4/4 events correlated with structured HTTP logs; all 4 outcomes were OK and application ERROR/CRITICAL remained 0/0.",
     "cleanup": "PASS: the live runner removed PostgreSQL, Redpanda, isolated volume/network and browser media. Final scoped inventories report no Ronin containers, qualification images, volumes or networks; kind reports no clusters. The unrelated fraud-graph-arena_fga-local-data volume was preserved.",
-    "status_documents": "The canonical post-receipt status/publication/progress/capability-matrix regression is pending attachment after the initial receipt commit. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+    "status_documents": "D2831 canonical post-receipt status/publication/progress/capability-matrix regression passed 20/20 in 2.41s with exit code 0 on clean HEAD=origin/main=40ca856b91082b16cbd4f9fa88d89bc94154c2ad. Evidence is C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2831-status-tests-40c-20261204; manifest 405533f01e3ff2aac67d478c09567c4190b7b38eb23c3a4cafaf9c00edc65fe1, pytest.xml 4037d1266d6f067973c3efadc8cd15061ca8f1b7553cef68a1381f46c3aac600 and pytest.log e6a016b892f5165d87b7bbab590c972a57f92fab0eb6607e216ceabd955691b6. Cleanup reports no scoped Docker resources and no kind clusters; the unrelated fraud-graph-arena_fga-local-data volume was preserved. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
   },
   "evidence_hashes": {
     "preflight/sha256-manifest.json": "7ac850051c19ecba8a7220effac121ca5929c78f4cdb97d2cb5d6f459401b944",
@@ -54,7 +54,14 @@
     "live/runner.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
     "live/repository-state.txt": "75b66887a5bf1dc7550244acc369f9960e98a921a1dcf8cc294082e365702803",
     "live/cleanup-inventory.txt": "074c4d47396f40aa7808bb79610063ff2d7c8f8d4918d964ee4efb2dc61c26b5",
-    "live/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1"
+    "live/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1",
+    "status/candidate-sha.txt": "cef936553eaf689aa0906f1df93045f02ff4207c8862e8e3b081d90a497e7cec",
+    "status/cleanup-inventory.txt": "074c4d47396f40aa7808bb79610063ff2d7c8f8d4918d964ee4efb2dc61c26b5",
+    "status/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status/pytest.log": "e6a016b892f5165d87b7bbab590c972a57f92fab0eb6607e216ceabd955691b6",
+    "status/pytest.xml": "4037d1266d6f067973c3efadc8cd15061ca8f1b7553cef68a1381f46c3aac600",
+    "status/repository-state.txt": "75b66887a5bf1dc7550244acc369f9960e98a921a1dcf8cc294082e365702803",
+    "status/sha256-manifest.json": "405533f01e3ff2aac67d478c09567c4190b7b38eb23c3a4cafaf9c00edc65fe1"
   },
   "progress_before": {
     "families": "1/13",
