@@ -5,6 +5,7 @@
 - `PASS_BOUNDED` sobre `main@1ce9e2b54ff3150ac3e3d58c4344a9c26f28c34c`; no cambia runtime y mantiene la frontera `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
 - Preflight `32/32` en `19.61s` y Ruff PASS; Docker acceptance `27/27` en `220.64s`; strict v0.1 `15/15` sin skips, xfails, fallos, errores, missing ni unexpected. Worker `ronin@sha256:56c02a6bd1a14480e583c9ddce285a3bc60072d112fbd04c5f3e1c818b3febc8`.
 - Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2845-docker-full-1ce9-20261204`; manifest `384188f970c3bab7a49f9d7701702e63a86a7d083dc7f311f8aaba0d9199b745`; preflight manifest `89ad7d44a9a2c952b43783284e14579be9d055fe4c2d6ff22387f4cdde2776a4`; cleanup scoped vacío y ningún cluster kind.
+- Regresión canónica de status/publicación/progress/capability: `20/20` en `4.31s`, exit code `0`, sobre `HEAD=cead05a38477679aa83d3a7d6ac6f2f03231216c`; manifest `d74873ba6c7b7d16950db4d5e9217410476f5ac9321ccd2f071aa81d38d38226`; cleanup scoped vacío. El intento previo `17/20` por baseline stale queda retenido como diagnóstico.
 - PostgreSQL, Floci/S3 y Azurite/Azure son fixtures locales; no se certifican providers hosted. No promueve familia/gate: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
 
 ## D2844 — diagnóstico de aceptación Docker/worker (2026-12-04)

@@ -16,7 +16,8 @@
     "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2845-preflight-final-1ce9-20261204"
   ],
   "supporting_diagnostics": [
-    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2844-docker-full-8a50-20261204"
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2844-docker-full-8a50-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2845-status-tests-7bf-d2845-20261204"
   ],
   "execution_scope": "New bounded local Docker worker/provider acceptance on clean main candidate 1ce9e2b54ff3150ac3e3d58c4344a9c26f28c34c. The lane reran D2844's exact acceptance runner after supplying only the test's ephemeral Compose secret, with isolated PostgreSQL, Floci/S3, Azurite/Azure and a digest-bound Ronin worker image. Local emulators are not hosted-provider evidence.",
   "commands": [
@@ -55,7 +56,33 @@
     "preflight/pytest.log": "ea785339ad80fd30de4513dca169f0f57b424de03a3d21e8a2264cee05a59b41",
     "preflight/pytest.xml": "cb5f02e819d4f10a662f3ac85bbba4253c0194e65a6d4636a02137cea3a4b819",
     "preflight/ruff.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
-    "preflight/sha256-manifest.json": "89ad7d44a9a2c952b43783284e14579be9d055fe4c2d6ff22387f4cdde2776a4"
+    "preflight/sha256-manifest.json": "89ad7d44a9a2c952b43783284e14579be9d055fe4c2d6ff22387f4cdde2776a4",
+    "status/candidate-sha.txt": "4320a50119085b3fb97c09e322bf5fde7b6c18508d186540f55b884f82be82a5",
+    "status/cleanup-inventory.txt": "8b1ff877c9c8da02ee9b12830ab297ce6b3ac86d61b53d1b2b8c6663128a389e",
+    "status/production-boundary-sha.txt": "2fdc6a1b271fcc608956a88abaa78210c435b52b02447ca958aab07fd0986c32",
+    "status/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status/pytest.log": "44c76765295e28bb2c9ed9938db580d7c94b924fd76c4a1098ec9283e1613642",
+    "status/pytest.xml": "04d96658822ebd8baf71fcc56e0a908b49792f31902723cdafb7f45651466fe7",
+    "status/repository-state.txt": "6f4716c82e1cbf1664e21750bc11367b5efb8dc79ddf87f5d709f1f22f90975d",
+    "status/sha256-manifest.json": "d74873ba6c7b7d16950db4d5e9217410476f5ac9321ccd2f071aa81d38d38226"
+  },
+  "status_regression_diagnostic": {
+    "result": "NOT_PASS_DIAGNOSTIC",
+    "tests": "17 passed, 3 failed in 1.89s",
+    "exit_code": 1,
+    "candidate_sha": "7bf34dbcf938b44596c32bb902a05e65ec1a5d60",
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2845-status-tests-7bf-d2845-20261204",
+    "reason": "The machine ledger was advanced to the D2845 source candidate before the public matrix baseline was updated; the three failures were the expected fail-closed observed-SHA divergence. This run was retained and not promoted.",
+    "manifest_sha256": "0f1298f360e3a7e27a7ee203ebf3ca977e985199522f88cf2e7480463f99f58b"
+  },
+  "status_regression": {
+    "result": "PASS",
+    "tests": "20 passed in 4.31s",
+    "exit_code": 0,
+    "candidate_sha": "cead05a38477679aa83d3a7d6ac6f2f03231216c",
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2845-status-tests-cea-d2845-20261204",
+    "cleanup": "PASS: scoped containers, images, volumes, networks and kind clusters are empty",
+    "manifest_sha256": "d74873ba6c7b7d16950db4d5e9217410476f5ac9321ccd2f071aa81d38d38226"
   },
   "progress_before": {
     "families": "1/13",
@@ -71,6 +98,7 @@
     "This is finite local Docker worker/provider evidence, not hosted AWS/Azure/GCP qualification; Floci and Azurite remain local emulators.",
     "The test-only Compose secret fix does not change the Ronin product runtime or prove external secrets management, production deployment, indefinite operation/SLO, P13 or release readiness.",
     "D2844 remains a separate NOT_PASS_DIAGNOSTIC on candidate 8a50ce6df23812883c2f691b693748ab94f7f94d; D2845 does not reclassify it.",
+    "The first status regression attempt on 7bf34dbcf938b44596c32bb902a05e65ec1a5d60 is retained as a NOT_PASS_DIAGNOSTIC for the stale matrix baseline; the corrected 20/20 regression on cead05a38477679aa83d3a7d6ac6f2f03231216c is the promoted status result.",
     "No human security, legal, product, governance or release approval was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO.",
     "D2718, D2741 and all D83-D2717 evidence remain bound to their exact historical candidates and classifications."
   ]
