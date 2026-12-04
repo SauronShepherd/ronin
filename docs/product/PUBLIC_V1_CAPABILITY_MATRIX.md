@@ -5,6 +5,7 @@
 - `PASS_BOUNDED` sobre `main@22ca79a6d8a5fa8ba2d37e7c9f3a35ab6c4f68c8`; no cambia runtime y mantiene la frontera `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
 - La suite no-performance con PostgreSQL aislado y coverage pasó `4801/4832`, con `31` skips explícitos, `0` fallos, exit code `0` y `13` warnings preservados en `913.40s`.
 - Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2843-postgres-full-22ca-20261204`; manifest `a791c3b9710ac6f75641f7d44aa50d914434a2c83efc5c497caacc29b4a68400`; cleanup scoped vacío y ningún cluster kind.
+- Regresión canónica de status/publicación/progress/capability: `20/20` en `4.62s`, exit code `0`, sobre `HEAD=88d9b15e86278c5ab1e666d593eb2cc6237f6fc8`; manifest `22ed3b8041aac524f4ddfad9f4ae236b9b969f81b584d7149e958ea407bc52fa`. Cleanup scoped vacío.
 - Es evidencia local bounded: no certifica Docker acceptance, multi-broker HA, providers hosted, PostgreSQL externo, operación indefinida/SLO, P13 ni release. `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
 
 ## D2842 — recuperación del scheduler sobre PostgreSQL real (2026-12-04)
