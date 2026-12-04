@@ -33,7 +33,7 @@
     "candidate_boundary": "PASS_BOUNDED: two independent 7062-file archives from 009a9fa62ab206e21dd0f7f0d8ecd46ffa5766f7 produced archive SHA-256 dea39dd8d0fe7578892bdc1fa91462dfb841bd666df3215904e32eaedf8b4984 and manifest SHA-256 aaa5c45b585159a9105a9edd3d3ee6d07fe3a4792c6b8f7012a85ea5d3d48608; both verified and both outputs were removed.",
     "runtime_backend": "PASS_BOUNDED for the local VCS/candidate qualification only; no Docker, kind, provider or hosted runtime was required or certified.",
     "cleanup": "PASS: final cleanup inventory reports NONE for scoped Docker containers, images, volumes and networks; kind exits 0 with No kind clusters found. Candidate archive outputs were removed after hashing.",
-    "status_documents": "Final status/publication/progress regression passed 20/20 in 1.04s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2818-status-tests-009-git-r2-20261204 and its manifest is c6ddf3adee7f3258d9ccac533de2a302f3df2b14c5908508c289c707173be48e. The four required checks also exited 0. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+    "status_documents": "Final status/publication/progress regression passed 20/20 in 2.61s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2818-status-tests-009-git-r3-20261204 and its manifest is eaf5251c5510a1461416c3ff260abadeef087060e0c4cfc57afd1d8de45e500d. The four required checks also exited 0. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
   },
   "evidence_hashes": {
     "candidate/sha256-manifest.json": "11c0fca14eb83bf99a6468566ac8f7c3ac2b5a4952db1c54cac5fae1a7ee5378",
@@ -48,8 +48,8 @@
     "supporting_seed_2818/sha256-manifest.json": "f8fe6919c5522eb2f2f920afb2435698d0eadf6fd5c5a4a4657765153ab78be4",
     "supporting_seed_98765/sha256-manifest.json": "c92d9951d3222e31c266a189780e6866534df0a453b0c73d896c54360111a492",
     "supporting_vcs/sha256-manifest.json": "a32a4bec170159437ff8e4287e321b59827207c7110481cfcaf757525d0d8a58",
-    "status/sha256-manifest.json": "c6ddf3adee7f3258d9ccac533de2a302f3df2b14c5908508c289c707173be48e",
-    "status/pytest.xml": "2667f5e7f6c29f292359a9d3aad24c9cdb02dd56b67447a4b7a0da177bf62e70",
+    "status/sha256-manifest.json": "eaf5251c5510a1461416c3ff260abadeef087060e0c4cfc57afd1d8de45e500d",
+    "status/pytest.xml": "aded8168364e1888761c94a06e2ebe6e8a9ce32b8c5042ce0d73921f05f9bfd6",
     "status/cleanup-inventory.txt": "57ae1006bf118f3d6996e9da5d70ce077823efb57bd3a3afa343e5ce8a1bf03d"
   },
   "progress_before": {

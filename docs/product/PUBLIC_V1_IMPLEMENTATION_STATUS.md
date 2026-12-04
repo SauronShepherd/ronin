@@ -6,7 +6,7 @@
 - PASS_BOUNDED para AUD-TEST-002: se centraliza el entorno Git limpio en los helpers VCS/worker y la frontera de candidato elimina GIT_* heredado antes de cada subprocess Git. La línea base exacta bajo contaminación reprodujo 14 fallos, 56 pasados y 3 skips; se conserva como NOT_PASS_DIAGNOSTIC.
 - Dos archives del candidato fueron idénticos (7062 archivos); archive dea39dd8d0fe7578892bdc1fa91462dfb841bd666df3215904e32eaedf8b4984 y manifest aaa5c45b585159a9105a9edd3d3ee6d07fe3a4792c6b8f7012a85ea5d3d48608. La regresión final pasó 72 tests con 3 skips explícitos bajo la misma contaminación.
 - Evidence: C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-test-002-focused-009-20261204; manifest 11c0fca14eb83bf99a6468566ac8f7c3ac2b5a4952db1c54cac5fae1a7ee5378; cleanup 57ae1006bf118f3d6996e9da5d70ce077823efb57bd3a3afa343e5ce8a1bf03d.
-- Regresión final de estado/publicación/progreso: 20/20 en 1.04s; manifest c6ddf3adee7f3258d9ccac533de2a302f3df2b14c5908508c289c707173be48e. Los cuatro checks requeridos pasan.
+- Regresión final de estado/publicación/progreso: 20/20 en 2.61s; manifest eaf5251c5510a1461416c3ff260abadeef087060e0c4cfc57afd1d8de45e500d. Los cuatro checks requeridos pasan.
 - Es evidencia local bounded de Git/VCS; no certifica hosted providers, P11 completo, P13 ni release. P11=in_progress, P13=blocked y release=NO-GO; 1/13 familias y 0/10 gates.
 
 ## D2817 — paquete local de tests y colección reproducible (2026-12-04)
