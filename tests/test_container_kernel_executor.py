@@ -192,6 +192,36 @@ def test_container_executor_normalizes_runtime_outcomes(
     assert {reference.kind for reference in result.evidence} == {"log", "resource"}
 
 
+def test_container_executor_fails_closed_when_cleanup_is_not_verified() -> None:
+    outcome = CommandOutcome(
+        137,
+        "",
+        True,
+        False,
+        1,
+        cleanup_status="failed",
+        cleanup_attempts=3,
+        cleanup_returncodes=(1, 1, 1),
+        cleanup_inspection_returncodes=(0, 0, 0),
+        cleanup_verified_absent=False,
+        cleanup_verification="resource_still_present",
+    )
+    executor, _, evidence = _executor(outcome)
+
+    result = asyncio.run(executor.execute(_cell(), CancellationToken()))
+
+    assert result.state == "failed"
+    assert result.failure_code == "kernel.container.cleanup_failed"
+    assert evidence.payloads[0][1]["cleanup"] == {
+        "status": "failed",
+        "attempts": 3,
+        "returncodes": [1, 1, 1],
+        "inspection_returncodes": [0, 0, 0],
+        "verified_absent": False,
+        "verification": "resource_still_present",
+    }
+
+
 def test_container_executor_fails_closed_before_launch() -> None:
     executor, runner, _ = _executor(CommandOutcome(0, "", False, False, 1))
     token = CancellationToken()
@@ -276,6 +306,9 @@ def test_asyncio_command_runner_times_out_and_kills_slow_cleanup() -> None:
     assert outcome.timed_out is True
     assert outcome.cancelled is False
     assert outcome.returncode != 0
+    assert outcome.cleanup_status == "timed_out"
+    assert outcome.cleanup_attempts == 3
+    assert len(outcome.cleanup_returncodes) == 3
 
 
 def test_asyncio_command_runner_cleans_up_timeout_once(
@@ -385,6 +418,8 @@ def test_asyncio_command_runner_validates_configuration_and_commands() -> None:
         AsyncioCommandRunner(poll_seconds=0)
     with pytest.raises(ValueError, match="timeouts"):
         AsyncioCommandRunner(cleanup_timeout_seconds=0)
+    with pytest.raises(ValueError, match="timeouts"):
+        AsyncioCommandRunner(cleanup_retries=-1)
     with pytest.raises(ValueError, match="output"):
         AsyncioCommandRunner(max_output_bytes=0)
     runner = AsyncioCommandRunner()

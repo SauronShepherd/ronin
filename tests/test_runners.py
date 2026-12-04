@@ -74,6 +74,92 @@ def test_broken_stdin_reaps_process(monkeypatch: pytest.MonkeyPatch) -> None:
     assert process.reaped is True
 
 
+def test_cleanup_retries_and_verifies_docker_resource_absence(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class _CleanupProcess:
+        def __init__(self, returncode: int) -> None:
+            self.returncode = returncode
+
+        async def wait(self) -> int:
+            return self.returncode
+
+        def kill(self) -> None:
+            return None
+
+    processes = [_CleanupProcess(0), _CleanupProcess(0)]
+    verifications = iter(
+        (
+            (False, 0, "resource_still_present"),
+            (True, 1, "resource_absent"),
+        )
+    )
+
+    async def fake_create_subprocess_exec(*_args: str, **_kwargs: object) -> _CleanupProcess:
+        return processes.pop(0)
+
+    async def fake_verify(
+        _self: AsyncioCommandRunner, _args: tuple[str, ...], _target: str
+    ) -> tuple[bool, int, str]:
+        return next(verifications)
+
+    monkeypatch.setattr(
+        "studio_runners.container.asyncio.create_subprocess_exec", fake_create_subprocess_exec
+    )
+    monkeypatch.setattr(AsyncioCommandRunner, "_verify_docker_absent", fake_verify)
+
+    observation = asyncio.run(
+        AsyncioCommandRunner(poll_seconds=0.001, cleanup_retries=2)._cleanup(
+            ("docker", "rm", "-f", "ronin-test")
+        )
+    )
+
+    assert observation.status == "verified"
+    assert observation.attempts == 2
+    assert observation.returncodes == (0, 0)
+    assert observation.inspection_returncodes == (0, 1)
+    assert observation.verified_absent is True
+    assert observation.verification == "resource_absent"
+
+
+def test_cleanup_fails_after_bounded_retries_when_resource_remains(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class _CleanupProcess:
+        returncode = 1
+
+        async def wait(self) -> int:
+            return 1
+
+        def kill(self) -> None:
+            return None
+
+    async def fake_create_subprocess_exec(*_args: str, **_kwargs: object) -> _CleanupProcess:
+        return _CleanupProcess()
+
+    async def fake_verify(
+        _self: AsyncioCommandRunner, _args: tuple[str, ...], _target: str
+    ) -> tuple[bool, int, str]:
+        return False, 0, "resource_still_present"
+
+    monkeypatch.setattr(
+        "studio_runners.container.asyncio.create_subprocess_exec", fake_create_subprocess_exec
+    )
+    monkeypatch.setattr(AsyncioCommandRunner, "_verify_docker_absent", fake_verify)
+
+    observation = asyncio.run(
+        AsyncioCommandRunner(poll_seconds=0.001, cleanup_retries=2)._cleanup(
+            ("docker", "rm", "-f", "ronin-test")
+        )
+    )
+
+    assert observation.status == "failed"
+    assert observation.attempts == 3
+    assert observation.returncodes == (1, 1, 1)
+    assert observation.inspection_returncodes == (0, 0, 0)
+    assert observation.verified_absent is False
+
+
 def test_truncation_keeps_prefix() -> None:
     outcome = asyncio.run(
         AsyncioCommandRunner(max_output_bytes=100).run(

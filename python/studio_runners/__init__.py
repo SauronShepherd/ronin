@@ -10,6 +10,7 @@ from .broker import (
 from .container import (
     AsyncioCommandRunner,
     CancellableCommandRunner,
+    CleanupObservation,
     CommandOutcome,
     ContainerExecutionLimits,
     ContainerExecutorConfig,
@@ -35,6 +36,7 @@ __all__ = (
     "BrokerProtocolError",
     "BrokerRequestError",
     "CancellableCommandRunner",
+    "CleanupObservation",
     "CommandOutcome",
     "ContainerExecutionLimits",
     "ContainerExecutorConfig",

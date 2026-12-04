@@ -148,6 +148,16 @@ class ContainerExecutorConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class CleanupObservation:
+    status: str
+    attempts: int
+    returncodes: tuple[int, ...]
+    inspection_returncodes: tuple[int, ...]
+    verified_absent: bool | None
+    verification: str
+
+
+@dataclass(frozen=True, slots=True)
 class CommandOutcome:
     returncode: int
     output: str
@@ -157,6 +167,12 @@ class CommandOutcome:
     control_output: str = ""
     started_unix_ns: int | None = None
     finished_unix_ns: int | None = None
+    cleanup_status: str | None = None
+    cleanup_attempts: int = 0
+    cleanup_returncodes: tuple[int, ...] = ()
+    cleanup_inspection_returncodes: tuple[int, ...] = ()
+    cleanup_verified_absent: bool | None = None
+    cleanup_verification: str | None = None
 
 
 class CancellableCommandRunner(Protocol):
@@ -190,6 +206,7 @@ class AsyncioCommandRunner:
 
     poll_seconds: float = 0.02
     cleanup_timeout_seconds: float = 5.0
+    cleanup_retries: int = 2
     max_output_bytes: int = 8 * 1024 * 1024
     max_control_bytes: int = _RESOURCE_CONTROL_MAX_BYTES
     discard_stderr: bool = False
@@ -197,7 +214,7 @@ class AsyncioCommandRunner:
     strict_output_utf8: bool = False
 
     def __post_init__(self) -> None:
-        if self.poll_seconds <= 0 or self.cleanup_timeout_seconds <= 0:
+        if self.poll_seconds <= 0 or self.cleanup_timeout_seconds <= 0 or self.cleanup_retries < 0:
             raise ValueError("command runner timeouts must be positive")
         if self.max_output_bytes < 1 or self.max_control_bytes < 1:
             raise ValueError("command runner output limits must be positive")
@@ -281,6 +298,7 @@ class AsyncioCommandRunner:
             control_task = asyncio.create_task(self._collect_stream(stderr, self.max_control_bytes))
         wait_task = asyncio.create_task(process.wait())
         completed_normally = False
+        cleanup_observation: CleanupObservation | None = None
         try:
             if input_text:
                 stdin.write(input_text.encode())
@@ -312,7 +330,7 @@ class AsyncioCommandRunner:
                     break
                 await asyncio.sleep(self.poll_seconds)
             if needs_cleanup:
-                await self._cleanup(cancellation_args)
+                cleanup_observation = await self._cleanup(cancellation_args)
                 if process.returncode is None:
                     process.kill()
             returncode = await asyncio.shield(wait_task)
@@ -337,6 +355,26 @@ class AsyncioCommandRunner:
                 control_output,
                 started_unix_ns,
                 finished_unix_ns,
+                cleanup_status=(
+                    cleanup_observation.status if cleanup_observation is not None else None
+                ),
+                cleanup_attempts=(
+                    cleanup_observation.attempts if cleanup_observation is not None else 0
+                ),
+                cleanup_returncodes=(
+                    cleanup_observation.returncodes if cleanup_observation is not None else ()
+                ),
+                cleanup_inspection_returncodes=(
+                    cleanup_observation.inspection_returncodes
+                    if cleanup_observation is not None
+                    else ()
+                ),
+                cleanup_verified_absent=(
+                    cleanup_observation.verified_absent if cleanup_observation is not None else None
+                ),
+                cleanup_verification=(
+                    cleanup_observation.verification if cleanup_observation is not None else None
+                ),
             )
         finally:
             if not completed_normally:
@@ -447,18 +485,129 @@ class AsyncioCommandRunner:
                 truncated = True
         return bytes(captured), truncated
 
-    async def _cleanup(self, args: tuple[str, ...]) -> None:
-        cleanup = await asyncio.create_subprocess_exec(
-            *args,
+    @staticmethod
+    def _docker_cleanup_target(args: tuple[str, ...]) -> str | None:
+        if len(args) < 4 or args[1] != "rm" or args[2] not in {"-f", "--force"}:
+            return None
+        executable = Path(args[0]).name.casefold()
+        if executable not in {"docker", "docker.exe"}:
+            return None
+        target = args[3]
+        if target and all(part not in target for part in ("\x00", "\r", "\n")):
+            return target
+        return None
+
+    async def _verify_docker_absent(
+        self, args: tuple[str, ...], target: str
+    ) -> tuple[bool, int | None, str]:
+        inspect = await asyncio.create_subprocess_exec(
+            args[0],
+            "inspect",
+            "--type",
+            "container",
+            target,
             stdin=asyncio.subprocess.DEVNULL,
-            stdout=asyncio.subprocess.DEVNULL,
-            stderr=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.STDOUT,
         )
         try:
-            await asyncio.wait_for(cleanup.wait(), timeout=self.cleanup_timeout_seconds)
+            inspection_returncode = await asyncio.wait_for(
+                inspect.wait(), timeout=self.cleanup_timeout_seconds
+            )
+            stdout = cast(asyncio.StreamReader | None, inspect.stdout)
+            output = (
+                b""
+                if stdout is None
+                else await asyncio.wait_for(stdout.read(), timeout=self.cleanup_timeout_seconds)
+            )
         except TimeoutError:
-            cleanup.kill()
-            await cleanup.wait()
+            inspect.kill()
+            await inspect.wait()
+            return False, inspect.returncode, "inspection_timeout"
+        message = output.decode("utf-8", errors="replace").casefold()
+        if inspection_returncode == 0:
+            return False, inspection_returncode, "resource_still_present"
+        if any(
+            marker in message for marker in ("no such object", "no such container", "not found")
+        ):
+            return True, inspection_returncode, "resource_absent"
+        return False, inspection_returncode, "inspection_failed"
+
+    async def _cleanup(self, args: tuple[str, ...]) -> CleanupObservation:
+        target = self._docker_cleanup_target(args)
+        returncodes: list[int] = []
+        inspection_returncodes: list[int] = []
+        verification = "command_not_run"
+        timed_out = False
+        max_attempts = self.cleanup_retries + 1
+        for attempt in range(1, max_attempts + 1):
+            try:
+                cleanup = await asyncio.create_subprocess_exec(
+                    *args,
+                    stdin=asyncio.subprocess.DEVNULL,
+                    stdout=asyncio.subprocess.DEVNULL,
+                    stderr=asyncio.subprocess.DEVNULL,
+                )
+            except OSError:
+                returncodes.append(-1)
+                verification = "cleanup_spawn_failed"
+                if attempt < max_attempts:
+                    await asyncio.sleep(self.poll_seconds)
+                    continue
+                return CleanupObservation(
+                    "failed",
+                    attempt,
+                    tuple(returncodes),
+                    tuple(inspection_returncodes),
+                    False if target is not None else None,
+                    verification,
+                )
+            attempt_timed_out = False
+            try:
+                returncode = await asyncio.wait_for(
+                    cleanup.wait(), timeout=self.cleanup_timeout_seconds
+                )
+            except TimeoutError:
+                attempt_timed_out = True
+                timed_out = True
+                cleanup.kill()
+                await cleanup.wait()
+                returncode = cleanup.returncode if cleanup.returncode is not None else -1
+            returncodes.append(returncode)
+            if target is not None:
+                verified, inspection_returncode, verification = await self._verify_docker_absent(
+                    args, target
+                )
+                if inspection_returncode is not None:
+                    inspection_returncodes.append(inspection_returncode)
+                if verified:
+                    return CleanupObservation(
+                        "verified",
+                        attempt,
+                        tuple(returncodes),
+                        tuple(inspection_returncodes),
+                        True,
+                        verification,
+                    )
+            elif not attempt_timed_out and returncode == 0:
+                return CleanupObservation(
+                    "completed",
+                    attempt,
+                    tuple(returncodes),
+                    tuple(inspection_returncodes),
+                    None,
+                    "command_succeeded_no_resource_verifier",
+                )
+            if attempt < max_attempts:
+                await asyncio.sleep(self.poll_seconds)
+        return CleanupObservation(
+            "timed_out" if timed_out else "failed",
+            max_attempts,
+            tuple(returncodes),
+            tuple(inspection_returncodes),
+            False if target is not None else None,
+            verification,
+        )
 
 
 class ExecutionEvidenceStore(Protocol):
@@ -714,6 +863,14 @@ class DockerContainerKernelExecutor:
                 "container_name": name,
                 "output": redact_sensitive_text(outcome.output),
                 "returncode": outcome.returncode,
+                "cleanup": {
+                    "status": outcome.cleanup_status,
+                    "attempts": outcome.cleanup_attempts,
+                    "returncodes": list(outcome.cleanup_returncodes),
+                    "inspection_returncodes": list(outcome.cleanup_inspection_returncodes),
+                    "verified_absent": outcome.cleanup_verified_absent,
+                    "verification": outcome.cleanup_verification,
+                },
             },
         )
         resource_ref = self.evidence_store.persist_json(
@@ -750,6 +907,13 @@ class DockerContainerKernelExecutor:
             },
         )
         evidence = (log_ref, resource_ref)
+        if outcome.cleanup_status in {"failed", "timed_out"}:
+            return CellExecutionResult(
+                cell.cell_id,
+                "failed",
+                "kernel.container.cleanup_failed",
+                evidence,
+            )
         if outcome.cancelled:
             return CellExecutionResult(cell.cell_id, "cancelled", evidence=evidence)
         if outcome.timed_out:
