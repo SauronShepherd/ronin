@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2840 — RF3 quorum-loss con backlog de dos particiones (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@839ae340572804c74d87bd6b70a02a6182fd0858`; no cambia producción y mantiene la frontera runtime `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
+- El worker real fue verificado como `ronin@sha256:a79b3885ccea5413f0ec57745e7916c17b50ddcbc248646050be025fee1fd160`. El backlog comenzó en `64` (`32/32`), dos brokers fueron detenidos, health/run exigieron `503 streaming_unavailable`, ambos se reiniciaron y el caso drenó `64/64` con `runAttempts <40`; `36/36` API events correlacionados (`34 OK`, `2 ERROR` esperados). Manifest live `f0a917896dcd8f1443440fa92316d13e64caac1f57b3d10a0b1a9801c330adbb`.
+- Preflight `131/131`, Ruff, Node syntax y `git diff --check` PASS. Es evidencia bounded complementaria a D2827/D2838/D2839 y no reatribuye D2718, D2802, D2826 ni D83–D2717. No certifica operación indefinida, HA multi-worker, hosted providers, P13 ni release. `P11=in_progress`, `P13=blocked`, release=`NO-GO`.
+
 ## D2839 — RF3 quorum-loss con worker Docker real (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@6a71b58de33981545f09004a6b50f8d10d4f02aa`, sin cambio de producción; la frontera runtime permanece `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
