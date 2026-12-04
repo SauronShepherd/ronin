@@ -578,6 +578,65 @@ test('Migration Studio follows the active shell context in its control forms', a
   await expect(page.locator('#migration-cockpit-project')).toHaveValue('project-shell');
 });
 
+test('Migration Studio submits only measured promotion evidence once', async ({ page }) => {
+  const promotionRequests = [];
+  await page.route('**/v1/workspaces/default/projects/examples%2Fdemo/migration/sessions', async route => {
+    await route.fulfill({ json: { items: [{
+      id: 'migration-promote',
+      state: 'ready',
+      inventory_digest: 'inventory-digest',
+      scope_digest: 'scope-digest',
+      blueprint_digest: 'blueprint-digest',
+    }] } });
+  });
+  await page.route('**/v1/workspaces/default/projects/examples%2Fdemo/migration/sessions/migration-promote/promote', async route => {
+    promotionRequests.push(await route.request().postDataJSON());
+    await route.fulfill({ json: {
+      decision: { promoted: true, reason: 'measured evidence accepted' },
+      evidence: { schema: 'ronin.migration.optimization-evidence/v1' },
+    } });
+  });
+
+  await page.goto('./#migration', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Inspect', exact: true }).click();
+  await page.getByRole('button', { name: 'Optimize safely', exact: true }).click();
+  await expect(page.locator('#migration-promotion-input')).toBeVisible();
+  expect(promotionRequests).toHaveLength(0);
+
+  const baseline = {
+    name: 'measured-baseline',
+    warmup_runs: 1,
+    measured_runs: 3,
+    durations_ms: [12, 10, 11],
+    median_ms: 11,
+    fingerprint: 'baseline-fingerprint',
+  };
+  const candidate = {
+    name: 'measured-candidate',
+    warmup_runs: 1,
+    measured_runs: 3,
+    durations_ms: [9, 8, 10],
+    median_ms: 9,
+    fingerprint: 'candidate-fingerprint',
+  };
+  await page.locator('#migration-baseline-json').fill(JSON.stringify(baseline));
+  await page.locator('#migration-candidate-json').fill(JSON.stringify(candidate));
+  await page.locator('#migration-semantic-pass').check();
+  await page.locator('#migration-quality-pass').check();
+  await page.getByRole('button', { name: 'Evaluate promotion', exact: true }).click();
+
+  await expect.poll(() => promotionRequests.length).toBe(1);
+  expect(promotionRequests[0]).toMatchObject({
+    candidate_id: 'measured-candidate',
+    baseline,
+    candidate,
+    semantic_passed: true,
+    quality_passed: true,
+  });
+  expect(JSON.stringify(promotionRequests[0])).not.toContain('cockpit-demo-runtime');
+  await expect(page.locator('#migration-cockpit-console')).toContainText('approved');
+});
+
 test('SQL Studio sends one workspace-scoped request per submit', async ({ page }) => {
   let queryCount = 0;
   await page.route('**/v1/workspaces/default/projects/examples%2Fdemo/sql/query', async route => {
