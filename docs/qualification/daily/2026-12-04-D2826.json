@@ -30,7 +30,8 @@
     "post_change_regression": "PASS_BOUNDED: affected preflight passed 58/58 with 0 failures. The focused live Playwright journey passed 1/1 with 0 skips and 0 failures.",
     "runtime_backend": "PASS_BOUNDED: PostgreSQL=true, Kafka/Redpanda=true, Ronin API=true and workerImage=ronin@sha256:b7cbef9f52c70cfba60f3bd85b6ae60d63a034d87cf152cbb65cb3b57e80229. Real API traffic had 5/5 events correlated with structured HTTP logs; all 5 outcomes were OK and application ERROR/CRITICAL remained 0/0.",
     "recovery": "The strict journey saved the multi-broker stream, observed the initial health, consumed one record, stopped streaming-broker-0, resumed four records successfully, restarted the broker, waited for healthy readiness and asserted final health lag 0. The assertions remained unchanged.",
-    "cleanup": "PASS: the live runner removed PostgreSQL, all three Redpanda brokers, the isolated volume/network and browser media; the exact worker image was then removed by digest with exit code 0. Final scoped inventories report no Ronin containers, temporary worker image, volumes or networks; kind reports no clusters. The unrelated fraud-graph-arena_fga-local-data volume was preserved."
+    "cleanup": "PASS: the live runner removed PostgreSQL, all three Redpanda brokers, the isolated volume/network and browser media; the exact worker image was then removed by digest with exit code 0. Final scoped inventories report no Ronin containers, temporary worker image, volumes or networks; kind reports no clusters. The unrelated fraud-graph-arena_fga-local-data volume was preserved.",
+    "status_documents": "Canonical post-receipt status/publication/progress/capability-matrix regression passed 20/20 in 3.18s with exit code 0 on clean HEAD=origin/main=f45957aa144491cb78f96deb66e3d2cdf98fec20. Evidence is C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2826-status-tests-f459-20261204; manifest fa885edc5dc22d4661ad7eba713e7966f2334158941996ae669170316ac12c47, pytest.xml dac7320290ac3bab2e7be6bce7f3b95337bbd983d60e083d267e192c189f6004 and pytest.log 958501a0fd4475ecb80610a518e083153b0daf4c46ee8644c2494df8cb763449."
   },
   "evidence_hashes": {
     "preflight/candidate-sha.txt": "2bef30c95eadf1bfc8b97753c3cc23590ef7cff6c1cc02fb8ca330a968fcf86c",
@@ -72,7 +73,16 @@
     "live/worker-image-cleanup-command.txt": "e6489592854703c858ff9185d9c4a83403badde87c2c16a94d25a93505008177",
     "live/worker-image-cleanup.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
     "live/worker-image-cleanup.log": "24a10bb97feb1a0c90c000e1d98c70ac32a0b0e51f6ee4bfe0e1b7ca3cbfebcf",
-    "live/worker-image-digest.txt": "9ff9233f75fa8e7f4d6c0bcfd779250857a1c283c4716800ca4ff7c7d161b638"
+    "live/worker-image-digest.txt": "9ff9233f75fa8e7f4d6c0bcfd779250857a1c283c4716800ca4ff7c7d161b638",
+    "status/candidate-sha.txt": "fb41dd0f87252f27a7b1bf3a4b17c1f2d7c00d89904912502793a6ffaef754df",
+    "status/cleanup-inventory.txt": "1ec8333eab62965384f3f00f7d501fe4a6512c6af4ad2f98392e6fd801b6e790",
+    "status/command.txt": "622f096844706cf574f76d323dcf84c015edbd0613eb17eb809b17ad422aa46e",
+    "status/metadata.txt": "4370c573e560f1d3d4c3e7017ccab3a650ee6ab7eb6a70a3311dc55c483bef45",
+    "status/pytest.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "status/pytest.log": "958501a0fd4475ecb80610a518e083153b0daf4c46ee8644c2494df8cb763449",
+    "status/pytest.xml": "dac7320290ac3bab2e7be6bce7f3b95337bbd983d60e083d267e192c189f6004",
+    "status/repository-state.txt": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "status/sha256-manifest.json": "fa885edc5dc22d4661ad7eba713e7966f2334158941996ae669170316ac12c47"
   },
   "progress_before": {
     "families": "1/13",

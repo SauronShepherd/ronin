@@ -5,6 +5,7 @@
 - `PASS_BOUNDED` sobre `main@3f919c30e4fc641da83360845d42999f8111558e`: preflight `58/58`; live RF3 focalizado `1/1` PASS, `0` skips y `0` fallos.
 - PostgreSQL, tres brokers Redpanda RF3, API Ronin y worker Docker fueron reales. El journey detuvo `streaming-broker-0`, reanudó el checkpoint durable, esperó `healthy` y terminó con lag `0`; `5/5` eventos API correlacionados, todos `OK`. Imagen `ronin@sha256:b7cbef9f52c70cfba60f3bd85b6ae60d63a034d87cf152cbb65cb3b57e80229`; cleanup PASS. Manifest live `386f95f14f5a05382c4e8860bcffc595c72d6e72ef2870a3698583ed90224476`.
 - Es evidencia local bounded de una recuperación RF3; no certifica operación indefinida, quórum multi-fallo, HA multi-worker, hosted provider, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
+- Regresión documental/publicación/capability final: `20/20` en `3.18s` sobre `HEAD=origin/main=f45957aa144491cb78f96deb66e3d2cdf98fec20`, manifest `fa885edc5dc22d4661ad7eba713e7966f2334158941996ae669170316ac12c47`.
 
 ## D2825 — route-wide worker-backed operation bounded (2026-12-04)
 
