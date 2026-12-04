@@ -4,6 +4,7 @@
 
 - `PASS_BOUNDED` sobre `main@bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e` para `AUD-WEB-002`: la prueba Axe de Command Palette y confirm dialog abiertos, foco, nombre/descripción y estados ARIA pasó `41/41`, `0` skips y `0` fallos; `node --check` también pasó.
 - La corrección añade `aria-labelledby`/`aria-describedby` al confirm dialog, semántica combobox/listbox y transición `aria-expanded`/`aria-activedescendant` a Command Palette, además del contraste suficiente de la opción seleccionada. Manifest live `acf1b4009bb7390de84ba3bb354a8cb241722e98656038339d8c93a01d7052d6`.
+- Regresión documental/publicación/capability: `20/20` en `6.08s` sobre `HEAD=origin/main=72eac8faef2998fc5b65f5d26dde1110073bef42`, manifest `2c234124f5d7ecf0270aa49829479b0561174d252099fb0a6e1db4192b749839`.
 - Es evidencia local estática y bounded: no certifica backend, worker/notebooks, providers hosted, browser matrix completa, operación indefinida, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
 
 ## D2827 — backlog estricto de dos particiones bounded (2026-12-04)

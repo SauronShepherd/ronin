@@ -31,7 +31,7 @@
     "accessibility": "The live journey verified the Command Palette combobox role, aria-expanded transitions, active descendant and Escape cleanup; the confirm dialog accessible name, description, focus and Escape behavior; and Axe scans in both open states.",
     "runtime_backend": "Static browser qualification only. No PostgreSQL, Redpanda, Ronin API, worker image, external provider or hosted endpoint was claimed in D2828.",
     "cleanup": "PASS: scoped Docker inventories are empty, kind reports no clusters, and the unrelated fraud-graph-arena_fga-local-data volume was preserved. Browser evidence remains in the external evidence directory.",
-    "status_documents": "The receipt and public status documents preserve P11=in_progress, P13=blocked, release=NO-GO, progress 1/13 families and 0/10 gates. The canonical post-receipt status regression is attached in a subsequent commit without reattributing historical evidence."
+    "status_documents": "D2828 canonical post-receipt status/publication/progress/capability-matrix regression passed 20/20 in 6.08s with exit code 0 on clean HEAD=origin/main=72eac8faef2998fc5b65f5d26dde1110073bef42. Evidence is C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2828-status-tests-72e-20261204; manifest 2c234124f5d7ecf0270aa49829479b0561174d252099fb0a6e1db4192b749839, pytest.xml fd4cb38a2e4723a0cb470463f68fc02cb14c3197069d084672af3bfebd3501ee and pytest.log c993c5a37af8eeacaa48bb27dd4a48961be64b3522cb13e41171c4edd848838f. Cleanup reports no scoped Docker resources and no kind clusters; the unrelated fraud-graph-arena_fga-local-data volume was preserved. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
   },
   "evidence_hashes": {
     "preflight/sha256-manifest.json": "8c094d0c216a81dfb1e0da28aed3a59e3c4da44523c4ad44d889aaafd6be1124",
@@ -53,7 +53,15 @@
     "live/runner.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
     "live/node-check.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
     "live/cleanup-inventory.txt": "c555b2ca893dcc3854846e98aca868dde5daa41273348f67a720ea8e2cb511eb",
-    "live/metadata.txt": "efed4480e35746c235d84236ef8e851a4bf4ea1bbde4091935fec874e4ca8040"
+    "live/metadata.txt": "efed4480e35746c235d84236ef8e851a4bf4ea1bbde4091935fec874e4ca8040",
+    "status/candidate-sha.txt": "2aeca561d2592f0f4d8f0f007263adc1af315e1861dad9d60b1f239fcf46608f",
+    "status/cleanup-inventory.txt": "591f135fc67828a1d566e265bd1fd870ef2d075eb7bbfb73de4cddd6bfdabb3c",
+    "status/command.txt": "2e3253a727773dfa80bcd2ea86c19491cb2cb8cf7af09aed97e64fb16a6be91d",
+    "status/pytest.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "status/pytest.log": "c993c5a37af8eeacaa48bb27dd4a48961be64b3522cb13e41171c4edd848838f",
+    "status/pytest.xml": "fd4cb38a2e4723a0cb470463f68fc02cb14c3197069d084672af3bfebd3501ee",
+    "status/repository-state.txt": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "status/sha256-manifest.json": "2c234124f5d7ecf0270aa49829479b0561174d252099fb0a6e1db4192b749839"
   },
   "progress_before": {
     "families": "1/13",
