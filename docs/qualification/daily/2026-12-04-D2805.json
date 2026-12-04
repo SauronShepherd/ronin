@@ -1,0 +1,63 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2805",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "cd0f67caaea5cf6d3123591d56126895a7221e00",
+  "source_boundary_sha": "cd0f67caaea5cf6d3123591d56126895a7221e00",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2805. The exact clean main candidate was exercised through same-candidate Docker acceptance and a single-replica Helm/kind PostgreSQL recovery lane; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2805-helm-postgres-cd0-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2805-preflight-cd0-helm-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2805-docker-helm-cd0-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2805-postgres-cd0-20261204"
+  ],
+  "execution_scope": "Current-candidate bounded local Helm v4.3.1/kind one-replica operation with real PostgreSQL 16.4: chart contract preflight, same-candidate Docker prerequisite, install/readiness, health and authorized API, upgrade/rollback, queued-job durability after PostgreSQL restart and same-job persistence after deployment restart.",
+  "commands": [
+    "git switch main; git rev-parse --verify cd0f67caaea5cf6d3123591d56126895a7221e00^{commit}; git diff --check",
+    "See <preflight>/command.txt for the exact qualification-Python preflight command.",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -ImageTag ronin:qualification-d2805-helm-cd0 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2805-docker-helm-cd0-20261204 -KeepImage",
+    "docker run --detach --name ronin-d2805-postgres --publish 127.0.0.1:63832:5432 --env POSTGRES_USER=ronin --env POSTGRES_PASSWORD=ronin --env POSTGRES_DB=ronin postgres:16.4-alpine",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_helm_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2805-helm-postgres-cd0-20261204 -ImageRef ronin:qualification-d2805-helm-cd0 -DockerEvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2805-docker-helm-cd0-20261204 -StorageBackend postgres -PostgresDsn postgresql://ronin:ronin@host.docker.internal:63832/ronin -PostgresContainerName ronin-d2805-postgres",
+    "docker rm --force --volumes ronin-d2805-postgres; docker image rm --force ronin:qualification-d2805-helm-cd0; docker network inspect kind; docker network rm kind; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 operation bounded: current-candidate single-replica Helm/kind deployment with PostgreSQL, upgrade/rollback and restart recovery after D2804 full Docker acceptance.",
+    "preflight": "PASS_BOUNDED: 46 passed in 0.80s, 0 skips, 0 failures, exit code 0; manifest 957fa54905654ccaa2602ac8ab4742bc5749f9ae47974c0b38b106f9a2d2893c.",
+    "docker_prerequisite": "PASS_BOUNDED: 27/27 real Docker integration tests passed and strict v0.1 passed 15/15 with zero skips, xfailed, failures, errors, missing or unexpected steps; worker image digest ronin@sha256:eef1ca1ed00e8d9b01d955777954e79dc0a538ccc76b4a77b6762a1dd5260027.",
+    "helm_runtime": "PASS_BOUNDED: Helm v4.3.1 lint, Secret boundary, isolated kind, image load, install/readiness, upgrade revision 2, rollback revision 1, health HTTP 200, Studio HTTP 200, authorized jobs API HTTP 200, queued-job creation, PostgreSQL restart recovery and deployment restart persistence all passed.",
+    "recovery_cases": "Queued job job-11afe23fb8ce4d12b44696f020a30aa2 remained durable after PostgreSQL restart and the same job ID survived the deployment restart.",
+    "cleanup": "PASS: Helm runner removed the isolated kind cluster; PostgreSQL container and exact qualification image were removed with exit code 0. A post-run inspect proved the residual kind network had 0 attached containers; the exact network was removed with exit code 0. Final inventory has 0 containers, Ronin/qualification images, scoped volumes, scoped networks and kind clusters; unrelated base images and fraud-graph-arena_fga-local-data were preserved.",
+    "status_documents": "PASS: final status/publication/progress regression passed 20/20 in 3.17s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2805-status-tests-cd0-helm-20261204 and its manifest is 8b51aae6ee41f347cda20df2b66c82516df3697abc24f5f16a8ea818a0e9e9e4. P11, P13 and release remain intentionally unchanged."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "957fa54905654ccaa2602ac8ab4742bc5749f9ae47974c0b38b106f9a2d2893c",
+    "docker/sha256-manifest.json": "0334ac1a9acb585e11a04eb494b8c76c1ab58d8fc8098a809f3b33d50072bd50",
+    "postgres-setup/sha256-manifest.json": "c70fa2493e7fdf1799a8ceb7339a8c400bf67e9692657150fc117a8c2fdc425e",
+    "helm/sha256-manifest.json": "d0274a4095a26e14847fb6ca18da1b13e96424eeb124e091e37aa89d812981d1",
+    "helm/cleanup-inventory.txt": "b80d4bf1fe017c8f820919beb7e3b0ec9d91b9c697e19d8512f0887120a49be5",
+    "helm/helm-qualification.json": "316a0c2d627498de80aa17d09216b429055aaaed140c482514ce382657597617",
+    "docker/qualification-summary.json": "11877279ff4a0cb8d5c5c1855a5296cbe8bbc964176806de97a5db16615a5539",
+    "docker/v01-acceptance-strict.json": "5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c",
+    "status-regression/sha256-manifest.json": "8b51aae6ee41f347cda20df2b66c82516df3697abc24f5f16a8ea818a0e9e9e4"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local Helm/kind/PostgreSQL recovery evidence, not indefinite operation, multi-worker HA, hosted provider behavior, Kubernetes production certification or complete P11.",
+    "No production runtime files changed; D2804 and D2803 remain bound to their exact prior candidates and are not reattributed by D2805.",
+    "No historical D83-D2804 evidence was reattributed, the D2718 strict runAttempts <40 assertion was not changed or relaxed, and local emulators do not certify hosted providers.",
+    "P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
