@@ -7,6 +7,7 @@
 - La aserción original permaneció intacta: health inicial `64` con `32/32`, `16` ejecuciones `/run`, `64/64` registros consumidos, `runAttempts <40` y lag final `0`; tráfico `34/34` correlacionado, todos `OK`; `ERROR=0`, `CRITICAL=0`. El resultado no reatribuye D2718.
 - Evidence preflight `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2827-preflight-backlog-64d-20261204`; manifest `043545501344f5f1e78e40f4400ce1dd057ffb901639b427ce572df8b8695448`; live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2827-live-backlog-64d-20261204`; manifest `1e0917786e52398e69f0ad068534f8de540f5066e38a9e0b006efcd42477c0be`.
 - Es evidencia local bounded de recuperación de backlog: no cierra operación indefinida/SLO, worker/notebooks, HA, hosted providers, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+- Regresión documental/publicación/progress/capability final: `20/20` en `1.03s`, exit code `0`, sobre `HEAD=origin/main=a8d4b13d0aa7fd736e3f53731176b83da7c75a92`; evidence `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2827-status-tests-a8d-20261204`; manifest `57f0b5ec02cf263f5d10c37310d6aea9adebaa1450b2b3187a897ad024ecae52`, JUnit `353679a22bc9e77fa8d28d9e105ebef958a51ceb0f85d00271c899258e77d54d` y log `a4001407a8421f3ca51a10ae822dfc76ec68cc0ce5a8d66fdb70d94b7ac1ca1f`.
 
 ## D2826 — recuperación RF3 multi-broker bounded (2026-12-04)
 

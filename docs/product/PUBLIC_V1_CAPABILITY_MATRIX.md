@@ -5,6 +5,7 @@
 - `PASS_BOUNDED` sobre `main@64d7af56164d0abedcd171f6cc0abb792b43924e`: preflight `58/58`; live focalizado `1/1` PASS, `0` skips y `0` fallos.
 - El caso conservó la aserción `runAttempts <40`: health inicial `64` (`32/32`), `16` ejecuciones `/run`, `64/64` registros consumidos y lag final `0`; `34/34` eventos API correlacionados, todos `OK`. PostgreSQL, Redpanda y API Ronin fueron reales; cleanup PASS. Manifest live `1e0917786e52398e69f0ad068534f8de540f5066e38a9e0b006efcd42477c0be`.
 - Es evidencia nueva del candidato actual y no reatribuye D2718. No certifica operación indefinida, worker/notebooks, HA, hosted provider, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
+- Regresión documental/publicación/capability final: `20/20` en `1.03s` sobre `HEAD=origin/main=a8d4b13d0aa7fd736e3f53731176b83da7c75a92`, manifest `57f0b5ec02cf263f5d10c37310d6aea9adebaa1450b2b3187a897ad024ecae52`.
 
 ## D2826 — recuperación RF3 multi-broker bounded (2026-12-04)
 
