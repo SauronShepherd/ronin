@@ -32,7 +32,10 @@ def test_compose_provides_private_persistent_postgres_for_appliance_profile() ->
     postgres = _service_block(compose, "postgres", "server")
     server = _service_block(compose, "server", "runner-broker")
 
-    assert "image: postgres:16.4-alpine" in postgres
+    assert (
+        "image: postgres:16.4-alpine@sha256:"
+        "5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c"
+    ) in postgres
     assert "ronin-postgres:/var/lib/postgresql/data" in postgres
     assert "127.0.0.1:${RONIN_POSTGRES_PORT:-5432}:5432" in postgres
     assert "pg_isready" in postgres

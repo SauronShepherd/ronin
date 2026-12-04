@@ -236,7 +236,7 @@ try {
             --env "POSTGRES_USER=ronin" `
             --env "POSTGRES_PASSWORD=$postgresPassword" `
             --env "POSTGRES_DB=ronin_test" `
-            postgres:16.4-alpine
+            postgres:16.4-alpine@sha256:5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c
         if ($LASTEXITCODE -ne 0) {
             throw "Could not start the isolated PostgreSQL 16.4 Docker-worker qualification service."
         }

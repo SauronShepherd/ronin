@@ -60,7 +60,10 @@ def test_local_docker_qualification_script_uses_immutable_image_and_real_suites(
     assert "if ($needsAzurite) {" in script
     assert "RONIN_DOCKER_QUALIFICATION_IMAGE" in script
     assert "function Get-FreeLoopbackPort" in script
-    assert "postgres:16.4-alpine" in script
+    assert (
+        "postgres:16.4-alpine@sha256:"
+        "5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c"
+    ) in script
     assert "$env:RONIN_POSTGRES_TEST_DSN = $postgresDsn" in script
     assert "docker rm --force --volumes $postgresContainerName" in script
     assert '$ErrorActionPreference = "Continue"' in script
@@ -524,7 +527,10 @@ def test_release_runners_distinguish_dirty_diagnostics_from_candidate_evidence()
 def test_postgres_runner_isolates_container_and_externalizes_evidence() -> None:
     script = (ROOT / "tools" / "run_postgres_test_suite.ps1").read_text(encoding="utf-8")
     timing_plugin = (ROOT / "tools" / "pytest_timing_report.py").read_text(encoding="utf-8")
-    assert "postgres:16.4-alpine" in script
+    assert (
+        "postgres:16.4-alpine@sha256:"
+        "5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c"
+    ) in script
     assert "127.0.0.1:${port}:5432" in script
     assert "PostgreSQL test evidence must be outside the checkout" in script
     assert '"pytest-output.log"' in script

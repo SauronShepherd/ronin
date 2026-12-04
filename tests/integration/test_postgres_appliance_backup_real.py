@@ -35,7 +35,8 @@ def test_appliance_backup_restores_postgres_and_local_data_volume(tmp_path: Path
     compose_file.write_text(
         "services:\n"
         "  postgres:\n"
-        "    image: postgres:16.4-alpine\n"
+        "    image: postgres:16.4-alpine@sha256:"
+        "5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c\n"
         "    environment:\n"
         "      POSTGRES_DB: ronin\n"
         "      POSTGRES_USER: ronin\n"
