@@ -2,7 +2,10 @@ import { test, expect } from '@playwright/test';
 import routes from '../../web/routes.json' with { type: 'json' };
 
 const diagnosticsByPage = new WeakMap();
-const staticOrigin = new URL(process.env.RONIN_STUDIO_E2E_URL || 'http://127.0.0.1:8099/web/').origin;
+const usesLocalStaticServer = !process.env.RONIN_STUDIO_E2E_URL;
+const staticOrigin = new URL(
+  process.env.RONIN_STUDIO_E2E_URL || process.env.RONIN_STATIC_SERVER_URL || 'http://127.0.0.1:0/web/',
+).origin;
 
 test.describe('Studio route traversal', () => {
   test.beforeEach(async ({ page }) => {
@@ -25,7 +28,7 @@ test.describe('Studio route traversal', () => {
         const request = response.request();
         const url = new URL(response.url());
         const expectedStaticApiMiss =
-          staticOrigin === 'http://127.0.0.1:8099' &&
+          usesLocalStaticServer &&
           url.origin === staticOrigin &&
           url.pathname.startsWith('/v1/') &&
           response.status() === 404 &&
