@@ -200,9 +200,10 @@ def test_playwright_outputs_are_candidate_scoped_and_ci_is_not_required() -> Non
     assert "PLAYWRIGHT_OUTPUT_DIR" in config
     assert "PLAYWRIGHT_HTML_OUTPUT_DIR" in config
     assert "PLAYWRIGHT_JUNIT_OUTPUT_FILE" in config
-    assert "RONIN_KEEP_BROWSER_MEDIA" in config
-    assert "screenshot: keepBrowserMedia ? 'only-on-failure' : 'off'" in config
-    assert "video: keepBrowserMedia ? 'retain-on-failure' : 'off'" in config
+    assert "trace: 'retain-on-failure'" in config
+    assert "screenshot: 'only-on-failure'" in config
+    assert "video: 'retain-on-failure'" in config
+    assert "RONIN_KEEP_BROWSER_MEDIA" not in config
     assert "process.env.CI" not in config
 
 
