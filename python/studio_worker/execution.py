@@ -152,6 +152,32 @@ class DurableWorkerExecution:
         async with self.artifact_reference_barrier.awriter():
             yield
 
+    @asynccontextmanager
+    async def lease_heartbeat(
+        self,
+        claim: ClaimedRun,
+        *,
+        on_lease_lost: Callable[[], None] | None = None,
+    ) -> AsyncIterator[asyncio.Event]:
+        """Keep a claimed run owned while synchronous scheduler work is in flight."""
+
+        cancellation = CancellationToken()
+        lease_lost = asyncio.Event()
+        heartbeat = asyncio.create_task(
+            self._heartbeat(
+                claim,
+                cancellation,
+                lease_lost,
+                on_lease_lost=on_lease_lost,
+            )
+        )
+        try:
+            yield lease_lost
+        finally:
+            heartbeat.cancel()
+            with suppress(asyncio.CancelledError):
+                await heartbeat
+
     async def _append_event(self, claim: ClaimedRun, kind: str, message: str = "") -> None:
         occurred_at = self.now()
         event = StoredExecutionEvent(
@@ -284,7 +310,14 @@ class DurableWorkerExecution:
         claim: ClaimedRun,
         cancellation: CancellationToken,
         lease_lost: asyncio.Event,
+        *,
+        on_lease_lost: Callable[[], None] | None = None,
     ) -> None:
+        def notify_lease_lost() -> None:
+            if on_lease_lost is not None:
+                with suppress(BaseException):
+                    on_lease_lost()
+
         try:
             while True:
                 await asyncio.sleep(self.heartbeat_interval_seconds)
@@ -310,6 +343,7 @@ class DurableWorkerExecution:
                 if not owned:
                     cancellation.cancel()
                     lease_lost.set()
+                    notify_lease_lost()
                     return
         except asyncio.CancelledError:
             raise
@@ -318,6 +352,7 @@ class DurableWorkerExecution:
             # and force all later fenced writes through the lease-lost path.
             cancellation.cancel()
             lease_lost.set()
+            notify_lease_lost()
             return
 
     async def _watch_cancellation(
@@ -383,18 +418,22 @@ class DurableWorkerExecution:
     ) -> WorkerExecutionOutcome:
         """Commit one non-notebook scheduler result as durable run evidence."""
 
-        cancellation = CancellationToken()
-        lease_lost = asyncio.Event()
-        heartbeat = asyncio.create_task(self._heartbeat(claim, cancellation, lease_lost))
-        try:
-            async with self._writer_lease():
-                return await self._run_scheduler_result_under_lease(
-                    claim, result, lease_lost=lease_lost
-                )
-        finally:
-            heartbeat.cancel()
-            with suppress(asyncio.CancelledError):
-                await heartbeat
+        async with self.lease_heartbeat(claim) as lease_lost:
+            return await self.persist_scheduler_result(claim, result, lease_lost=lease_lost)
+
+    async def persist_scheduler_result(
+        self,
+        claim: ClaimedRun,
+        result: SchedulerWorkloadResult,
+        *,
+        lease_lost: asyncio.Event | None = None,
+    ) -> WorkerExecutionOutcome:
+        """Persist scheduler evidence while a caller-owned lease heartbeat is active."""
+
+        async with self._writer_lease():
+            return await self._run_scheduler_result_under_lease(
+                claim, result, lease_lost=lease_lost
+            )
 
     async def _run_scheduler_result_under_lease(
         self,

@@ -538,6 +538,74 @@ def test_restart_reclaims_queryflux_job_and_executes_once(tmp_path: Path) -> Non
     asyncio.run(scenario())
 
 
+def test_queryflux_scheduler_heartbeat_covers_slow_provider_execution(tmp_path: Path) -> None:
+    class SlowQueryFluxRunner:
+        def __call__(self, payload, *, cancellation_requested, run_id):
+            del payload, cancellation_requested, run_id
+            time.sleep(2.5)
+            return {"state": "succeeded", "row_count": 1, "evidence": {"digest": "d" * 64}}
+
+    async def scenario() -> None:
+        config = replace(
+            _config(tmp_path),
+            queryflux_runner=SlowQueryFluxRunner(),
+            lease_seconds=2,
+            heartbeat_interval_seconds=0.1,
+        )
+        store = SqliteJobStore(config.database_path, migration_now=START)
+        payload = json.dumps(
+            {
+                "workspace_id": "workspace-slow",
+                "project_id": "project-slow",
+                "run_id": "run-slow",
+                "attempt_id": "attempt-slow",
+                "sql": "SELECT 1",
+                "engine": "trino",
+            },
+            separators=(",", ":"),
+        )
+        store.create_job(
+            Job(
+                id=JobId("job-queryflux-slow"),
+                project_id="project-slow",
+                idempotency_key="queryflux-slow-key",
+                request_digest="e" * 64,
+                state=JobState.QUEUED,
+                created_at=START,
+                updated_at=START,
+                target="data-engineering.queryflux-execution.v1",
+                parameters_json=payload,
+            ),
+            Run(
+                id=RunId("run-slow"),
+                job_id=JobId("job-queryflux-slow"),
+                ordinal=1,
+                state=RunState.PENDING,
+                not_before=START,
+                created_at=START,
+                updated_at=START,
+            ),
+        )
+
+        async with LocalWorkerRuntime(
+            config,
+            migration_now=START,
+            engine_path="docker",
+        ) as runtime:
+            outcome = await runtime.run_once(
+                attempt_id=AttemptId("attempt-queryflux-slow"),
+                lease_token=LeaseToken("lease-queryflux-slow"),
+            )
+
+        assert outcome.execution is not None
+        assert outcome.execution.state is AttemptState.SUCCEEDED
+        final_job = store.get_job(JobId("job-queryflux-slow"))
+        assert final_job is not None
+        assert final_job.state is JobState.SUCCEEDED
+
+    asyncio.run(scenario())
+
+
 def test_pipeline_scheduler_failure_persists_terminal_evidence(tmp_path: Path) -> None:
     class PipelineRunner:
         def run(self, **_kwargs) -> dict[str, object]:

@@ -407,6 +407,35 @@ class LocalWorkerRuntime:
             )
         return WorkerExecutionOutcome(AttemptState.FAILED, (), (), failure_code)
 
+    def _build_worker(self, claim: ClaimedRun) -> DurableWorkerExecution:
+        """Build the durable worker boundary shared by scheduler and notebook runs."""
+
+        executor = DockerContainerKernelExecutor(
+            ContainerExecutorConfig(
+                image=self.config.image,
+                limits=self.config.limits,
+                engine=self.config.engine,
+            ),
+            ExecutionAttemptId(str(claim.attempt_id)),
+            LocalExecutionEvidenceStore(self.config.execution_evidence_root),
+            run_id=str(claim.run.id),
+            runner=self._runner,
+            engine_path=self._engine_path,
+        )
+        return DurableWorkerExecution(
+            self._service,
+            self._artifact_store,
+            executor,
+            self._policy,
+            self.config.owner,
+            lease_seconds=self.config.lease_seconds,
+            heartbeat_interval_seconds=self.config.heartbeat_interval_seconds,
+            now=self._now,
+            artifact_max_workers=self.config.artifact_max_workers,
+            artifact_max_in_flight=self.config.artifact_max_in_flight,
+            artifact_reference_barrier=self._artifact_reference_barrier,
+        )
+
     @staticmethod
     def _log_execution_outcome(
         claim: ClaimedRun,
@@ -458,6 +487,7 @@ class LocalWorkerRuntime:
             claim.run.id,
             self._engine_path or self.config.engine,
         )
+        worker = self._build_worker(claim)
         if claim.job.target in {
             "sql.query",
             "graph.query",
@@ -546,63 +576,76 @@ class LocalWorkerRuntime:
                 workspace_id = (
                     parameters.get("workspace_id") if isinstance(parameters, dict) else None
                 )
-                try:
-                    result = await loop.run_in_executor(
-                        self._preparation_executor,
-                        lambda: execute_scheduler_job(
-                            claim.job,
-                            sql_engine=self.config.scheduler_sql_engine,
-                            graph_adapter=self.config.scheduler_graph_adapter,
-                            quality_adapter=self.config.scheduler_quality_adapter,
-                            artifact_store=self._artifact_store,
-                            workspace_id=workspace_id,
-                            run_id=str(claim.run.id),
-                            now=self._now(),
-                            connector_sync_service=self._connector_sync_service,
-                            connector_connection=self._connector_connection,
-                            connector_asset=self._connector_asset,
-                            connector_secrets=self._connector_secrets,
-                            connector_destination=self._connector_destination,
-                            cancellation_requested=(
-                                cancellation_requested.is_set if is_cancellable_scheduler else None
+                async with worker.lease_heartbeat(
+                    claim,
+                    on_lease_lost=cancellation_requested.set,
+                ) as lease_lost:
+                    try:
+                        result = await loop.run_in_executor(
+                            self._preparation_executor,
+                            lambda: execute_scheduler_job(
+                                claim.job,
+                                sql_engine=self.config.scheduler_sql_engine,
+                                graph_adapter=self.config.scheduler_graph_adapter,
+                                quality_adapter=self.config.scheduler_quality_adapter,
+                                artifact_store=self._artifact_store,
+                                workspace_id=workspace_id,
+                                run_id=str(claim.run.id),
+                                now=self._now(),
+                                connector_sync_service=self._connector_sync_service,
+                                connector_connection=self._connector_connection,
+                                connector_asset=self._connector_asset,
+                                connector_secrets=self._connector_secrets,
+                                connector_destination=self._connector_destination,
+                                cancellation_requested=(
+                                    cancellation_requested.is_set
+                                    if is_cancellable_scheduler
+                                    else None
+                                ),
+                                notification_sink=self.config.notification_sink,
+                                notification_artifacts=self.config.notification_artifacts,
+                                notification_now=self._now(),
+                                ml_runner=self.config.ml_runner,
+                                ml_lab=self.config.ml_lab,
+                                ml_pipeline=self.config.ml_pipeline,
+                                ml_rows=self.config.ml_rows,
+                                semantic_refresh_runner=self.config.semantic_refresh_runner,
+                                pipeline_runner=self.config.pipeline_runner,
+                                queryflux_runner=cast(
+                                    Callable[..., dict[str, object]] | None,
+                                    self.config.queryflux_runner,
+                                ),
                             ),
-                            notification_sink=self.config.notification_sink,
-                            notification_artifacts=self.config.notification_artifacts,
-                            notification_now=self._now(),
-                            ml_runner=self.config.ml_runner,
-                            ml_lab=self.config.ml_lab,
-                            ml_pipeline=self.config.ml_pipeline,
-                            ml_rows=self.config.ml_rows,
-                            semantic_refresh_runner=self.config.semantic_refresh_runner,
-                            pipeline_runner=self.config.pipeline_runner,
-                            queryflux_runner=cast(
-                                Callable[..., dict[str, object]] | None,
-                                self.config.queryflux_runner,
-                            ),
-                        ),
-                    )
-                except SchedulerWorkloadCancelled:
+                        )
+                    except SchedulerWorkloadCancelled:
+                        await self._stop_cancellation_watch(cancellation_watch)
+                        if cancellation_watch_failures:
+                            raise WorkerExecutionError(
+                                "could not confirm connector sync cancellation state"
+                            ) from cancellation_watch_failures[0]
+                        if not cancellation_requested.is_set():
+                            raise
+                        await self._complete_scheduler_cancellation(claim)
+                        return WorkerExecutionOutcome(AttemptState.CANCELLED, (), ())
+                    if lease_lost.is_set():
+                        raise WorkerExecutionError("attempt lease lost during scheduler execution")
+                    if cancellation_requested.is_set() and result.state == "succeeded":
+                        raise WorkerExecutionError(
+                            "scheduler workload completed after cancellation was requested"
+                        )
                     await self._stop_cancellation_watch(cancellation_watch)
                     if cancellation_watch_failures:
-                        raise WorkerExecutionError(
-                            "could not confirm connector sync cancellation state"
-                        ) from cancellation_watch_failures[0]
-                    if not cancellation_requested.is_set():
-                        raise
-                    await self._complete_scheduler_cancellation(claim)
-                    return WorkerExecutionOutcome(AttemptState.CANCELLED, (), ())
-                if cancellation_requested.is_set() and result.state == "succeeded":
-                    raise WorkerExecutionError(
-                        "scheduler workload completed after cancellation was requested"
-                    )
-                await self._stop_cancellation_watch(cancellation_watch)
-                if cancellation_watch_failures:
-                    _LOGGER.warning(
-                        "connector sync cancellation monitor failed after workload completion "
-                        "(job_id=%s, run_id=%s, failure_type=%s)",
-                        claim.job.id,
-                        claim.run.id,
-                        type(cancellation_watch_failures[0]).__name__,
+                        _LOGGER.warning(
+                            "connector sync cancellation monitor failed after workload completion "
+                            "(job_id=%s, run_id=%s, failure_type=%s)",
+                            claim.job.id,
+                            claim.run.id,
+                            type(cancellation_watch_failures[0]).__name__,
+                        )
+                    return await worker.persist_scheduler_result(
+                        claim,
+                        result,
+                        lease_lost=lease_lost,
                     )
             except Exception:
                 await self._stop_cancellation_watch(cancellation_watch)
@@ -632,32 +675,6 @@ class LocalWorkerRuntime:
                     now=self._now(),
                 )
                 raise
-            executor = DockerContainerKernelExecutor(
-                ContainerExecutorConfig(
-                    image=self.config.image,
-                    limits=self.config.limits,
-                    engine=self.config.engine,
-                ),
-                ExecutionAttemptId(str(claim.attempt_id)),
-                LocalExecutionEvidenceStore(self.config.execution_evidence_root),
-                run_id=str(claim.run.id),
-                runner=self._runner,
-                engine_path=self._engine_path,
-            )
-            worker = DurableWorkerExecution(
-                self._service,
-                self._artifact_store,
-                executor,
-                self._policy,
-                self.config.owner,
-                lease_seconds=self.config.lease_seconds,
-                heartbeat_interval_seconds=self.config.heartbeat_interval_seconds,
-                now=self._now,
-                artifact_max_workers=self.config.artifact_max_workers,
-                artifact_max_in_flight=self.config.artifact_max_in_flight,
-                artifact_reference_barrier=self._artifact_reference_barrier,
-            )
-            return await worker.run_scheduler_result(claim, result)
         try:
             request, identities = await loop.run_in_executor(
                 self._preparation_executor,
@@ -669,31 +686,6 @@ class LocalWorkerRuntime:
         except Exception as exc:
             return await self._fail_preparation(claim, exc)
 
-        executor = DockerContainerKernelExecutor(
-            ContainerExecutorConfig(
-                image=self.config.image,
-                limits=self.config.limits,
-                engine=self.config.engine,
-            ),
-            ExecutionAttemptId(str(claim.attempt_id)),
-            LocalExecutionEvidenceStore(self.config.execution_evidence_root),
-            run_id=str(claim.run.id),
-            runner=self._runner,
-            engine_path=self._engine_path,
-        )
-        worker = DurableWorkerExecution(
-            self._service,
-            self._artifact_store,
-            executor,
-            self._policy,
-            self.config.owner,
-            lease_seconds=self.config.lease_seconds,
-            heartbeat_interval_seconds=self.config.heartbeat_interval_seconds,
-            now=self._now,
-            artifact_max_workers=self.config.artifact_max_workers,
-            artifact_max_in_flight=self.config.artifact_max_in_flight,
-            artifact_reference_barrier=self._artifact_reference_barrier,
-        )
         return await worker.run(claim, request, identities)
 
     async def _watch_connector_sync_cancellation(
