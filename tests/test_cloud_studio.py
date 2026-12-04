@@ -1,6 +1,8 @@
+import socket
 from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.request import Request
 
 import pytest
 import studio_cloud.backends as cloud_backends
@@ -76,7 +78,14 @@ def test_external_backends_share_the_same_contract() -> None:
     assert floci.health()["endpoint"] == "http://127.0.0.1:4566"
     assert localstack.health()["license_required"] is True
     assert isinstance(floci, TerraformEmulatorBackend)
-    assert isinstance(HttpEmulatorBackend("test", "http://127.0.0.1:4566"), HttpEmulatorBackend)
+    assert isinstance(
+        HttpEmulatorBackend(
+            "test",
+            "http://127.0.0.1:4566",
+            allow_private_network=True,
+        ),
+        HttpEmulatorBackend,
+    )
 
 
 def test_http_backend_posts_real_json_contract(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -94,14 +103,17 @@ def test_http_backend_posts_real_json_contract(monkeypatch: pytest.MonkeyPatch) 
 
     captured: list[object] = []
 
-    def fake_urlopen(request: object, timeout: float) -> Response:
+    def fake_open(request: object, timeout: float, **_kwargs: object) -> Response:
         captured.append((request, timeout))
         return Response()
 
-    monkeypatch.setattr(cloud_backends, "urlopen", fake_urlopen)
-    result = HttpEmulatorBackend("remote", "http://backend:4566", timeout_seconds=7).apply(
-        topology()
-    )
+    monkeypatch.setattr(cloud_backends, "_open_without_redirects", fake_open)
+    result = HttpEmulatorBackend(
+        "remote",
+        "http://backend:4566",
+        timeout_seconds=7,
+        allow_private_network=True,
+    ).apply(topology())
     request, timeout = captured[0]
     assert result == {"status": "accepted"}
     assert request.full_url == "http://backend:4566/v1/cloud-studio/apply"
@@ -110,10 +122,65 @@ def test_http_backend_posts_real_json_contract(monkeypatch: pytest.MonkeyPatch) 
     assert b'"aws.s3.bucket"' in request.data
 
 
+def test_cloud_http_transport_rejects_private_dns_before_connect(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def resolve(_host: str, _port: int, *, type: int):
+        assert type == socket.SOCK_STREAM
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", 443))]
+
+    def forbidden_connect(*_args: object, **_kwargs: object) -> object:
+        pytest.fail("Cloud backend connected before rejecting a private address")
+
+    monkeypatch.setattr(cloud_backends.socket, "getaddrinfo", resolve)
+    monkeypatch.setattr(cloud_backends.socket, "create_connection", forbidden_connect)
+
+    with pytest.raises(OSError, match="non-public network"):
+        cloud_backends._open_without_redirects(
+            Request("https://backend.example.test/v1/cloud-studio/health"),
+            1.0,
+            allow_private_network=False,
+        )
+
+
+def test_cloud_http_transport_connects_only_to_the_validated_dns_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    connections: list[tuple[str, int]] = []
+
+    def resolve(_host: str, port: int, *, type: int):
+        assert type == socket.SOCK_STREAM
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", port))]
+
+    def connect(address: tuple[str, int], *, timeout: float) -> object:
+        del timeout
+        connections.append(address)
+        raise OSError("stop before TLS")
+
+    monkeypatch.setattr(cloud_backends.socket, "getaddrinfo", resolve)
+    monkeypatch.setattr(cloud_backends.socket, "create_connection", connect)
+
+    with pytest.raises(OSError, match="stop before TLS"):
+        cloud_backends._open_without_redirects(
+            Request("https://backend.example.test/v1/cloud-studio/health"),
+            1.0,
+            allow_private_network=False,
+        )
+
+    assert connections == [("93.184.216.34", 443)]
+
+
+def test_cloud_backend_requires_explicit_private_network_opt_in() -> None:
+    backend = HttpEmulatorBackend("remote", "http://127.0.0.1:4566")
+    result = backend.health()
+    assert result["available"] is False
+    assert "allow_private_network" in result["error"]
+
+
 def test_http_backend_exposes_rfc9457_problem(monkeypatch: pytest.MonkeyPatch) -> None:
     from urllib.error import HTTPError
 
-    def failing_urlopen(_request: object, **_kwargs: object) -> object:
+    def failing_open(_request: object, **_kwargs: object) -> object:
         raise HTTPError(
             "http://backend/v1/cloud-studio/refresh",
             422,
@@ -122,9 +189,13 @@ def test_http_backend_exposes_rfc9457_problem(monkeypatch: pytest.MonkeyPatch) -
             BytesIO(b'{"type":"urn:ronin:invalid","title":"Invalid topology","detail":"bad edge"}'),
         )
 
-    monkeypatch.setattr(cloud_backends, "urlopen", failing_urlopen)
+    monkeypatch.setattr(cloud_backends, "_open_without_redirects", failing_open)
     with pytest.raises(cloud_backends.HttpBackendError) as error:
-        HttpEmulatorBackend("remote", "http://backend").refresh()
+        HttpEmulatorBackend(
+            "remote",
+            "http://backend",
+            allow_private_network=True,
+        ).refresh()
     assert error.value.status_code == 422
     assert error.value.problem["type"] == "urn:ronin:invalid"
 
@@ -161,7 +232,12 @@ def test_factory_reads_backend_from_environment(monkeypatch) -> None:
 
 
 def test_external_backend_workspace_is_injected(tmp_path) -> None:
-    plugin = CloudStudioPlugin("floci", "http://127.0.0.1:4566", terraform_root=str(tmp_path))
+    plugin = CloudStudioPlugin(
+        "floci",
+        "http://127.0.0.1:4566",
+        terraform_root=str(tmp_path),
+        allow_private_network=True,
+    )
     assert plugin.backend.workspace_dir == str(tmp_path)
 
 
@@ -327,6 +403,7 @@ def test_plugin_derives_isolated_terraform_workspace_directories(tmp_path) -> No
         endpoint="http://127.0.0.1:4566",
         snapshot_dir=str(tmp_path / "snapshots"),
         terraform_root=str(tmp_path / "terraform"),
+        allow_private_network=True,
     )
     alpha = plugin._backend_for_workspace("alpha")
     beta = plugin._backend_for_workspace("beta")
@@ -355,6 +432,7 @@ def test_terraform_backend_passes_runtime_endpoint_to_mutating_commands(
         "floci",
         "http://127.0.0.1:52399",
         workspace_dir=str(tmp_path / "terraform"),
+        allow_private_network=True,
     )
 
     backend._run("apply", "-auto-approve")
@@ -402,7 +480,11 @@ def test_snapshot_store_cleans_temporary_file_when_fsync_fails(tmp_path, monkeyp
 
 
 def test_external_health_reports_unreachable_without_raising() -> None:
-    result = create_backend("floci", "http://127.0.0.1:1").health()
+    result = create_backend(
+        "floci",
+        "http://127.0.0.1:1",
+        allow_private_network=True,
+    ).health()
     assert result["available"] is False
     assert "error" in result
 
@@ -423,7 +505,11 @@ def test_external_health_requires_success_readiness_status() -> None:
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        result = create_backend("floci", f"http://127.0.0.1:{server.server_port}").health()
+        result = create_backend(
+            "floci",
+            f"http://127.0.0.1:{server.server_port}",
+            allow_private_network=True,
+        ).health()
         assert result["available"] is False
         assert result["status_code"] == 503
     finally:

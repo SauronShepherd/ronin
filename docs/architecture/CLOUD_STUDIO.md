@@ -21,7 +21,11 @@ by Ronin OSS; the emulator endpoint is the only external dependency of this feat
 
 The plugin reads `RONIN_CLOUD_STUDIO_ENDPOINT` when present. Terraform output contains the
 AWS provider endpoint overrides, so the same generated configuration can be used with
-Terraform or OpenTofu against localhost.
+Terraform or OpenTofu against localhost. External HTTP endpoints must use HTTPS and are
+resolved and pinned per request; loopback/private/link-local/reserved destinations are
+blocked by default. Local emulator qualification uses the explicit
+`allow_private_network=True` profile, and the plugin exposes the equivalent
+`RONIN_CLOUD_STUDIO_ALLOW_PRIVATE_NETWORK=true` opt-in for trusted local networks.
 
 Snapshots are stored as atomic JSON files under `RONIN_CLOUD_STUDIO_SNAPSHOTS` (default
 `.ronin/cloud-studio`) and are addressed by workspace name through the snapshot API routes.

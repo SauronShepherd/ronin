@@ -143,6 +143,7 @@ def qualify(
         endpoint,
         workspace_dir=workspace,
         iac_executable=terraform_executable,
+        allow_private_network=True,
     )
     if hasattr(selected, "command_timeout_seconds"):
         selected.command_timeout_seconds = command_timeout_seconds

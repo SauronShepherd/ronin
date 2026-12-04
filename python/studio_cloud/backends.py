@@ -6,17 +6,159 @@ editor and plugin API remain provider-neutral.
 
 from __future__ import annotations
 
+import http.client
+import ipaddress
 import json
 import os
+import socket
+import ssl
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.parse import SplitResult, urlsplit
+from urllib.request import (
+    HTTPHandler,
+    HTTPRedirectHandler,
+    HTTPSHandler,
+    OpenerDirector,
+    ProxyHandler,
+    Request,
+    build_opener,
+)
 
 from .engine import CloudEmulator, CloudTopology, export_terraform
+
+
+class _RejectRedirects(HTTPRedirectHandler):
+    def redirect_request(self, *_args: object, **_kwargs: object) -> None:
+        return None
+
+
+def _validated_endpoint(endpoint: str, *, allow_private_network: bool) -> SplitResult:
+    try:
+        parsed = urlsplit(endpoint)
+        hostname = parsed.hostname
+        port = parsed.port
+    except (TypeError, ValueError) as exc:
+        raise ValueError("emulator endpoint must use an absolute http or https URL") from exc
+    if (
+        parsed.scheme not in {"http", "https"}
+        or not parsed.netloc
+        or not hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.fragment
+    ):
+        raise ValueError(
+            "emulator endpoint must be an absolute http or https URL "
+            "without credentials or fragment"
+        )
+    if port is not None and not 1 <= port <= 65535:
+        raise ValueError("emulator endpoint port must be between 1 and 65535")
+    if not isinstance(allow_private_network, bool):
+        raise ValueError("emulator allow_private_network must be boolean")
+    if parsed.scheme == "http" and not allow_private_network:
+        raise ValueError(
+            "emulator HTTP endpoints must use HTTPS unless allow_private_network is enabled"
+        )
+    return parsed
+
+
+def _resolved_addresses(
+    hostname: str,
+    port: int,
+    *,
+    allow_private_network: bool,
+) -> tuple[str, ...]:
+    try:
+        addresses = tuple(
+            sorted(
+                {
+                    ipaddress.ip_address(info[4][0]).compressed
+                    for info in socket.getaddrinfo(
+                        hostname,
+                        port,
+                        type=socket.SOCK_STREAM,
+                    )
+                }
+            )
+        )
+    except (OSError, ValueError) as exc:
+        raise OSError("emulator hostname could not be resolved safely") from exc
+    if not addresses or (
+        not allow_private_network
+        and any(not ipaddress.ip_address(address).is_global for address in addresses)
+    ):
+        raise OSError("emulator hostname resolves to a non-public network")
+    return addresses
+
+
+def _open_without_redirects(
+    request: Request,
+    timeout: float,
+    *,
+    allow_private_network: bool,
+) -> object:
+    parsed = urlsplit(request.full_url)
+    hostname = parsed.hostname
+    if not hostname:
+        raise OSError("emulator endpoint requires a hostname")
+    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    addresses = _resolved_addresses(
+        hostname,
+        port,
+        allow_private_network=allow_private_network,
+    )
+    tls_context = ssl.create_default_context()
+
+    class _PinnedHTTPConnection(http.client.HTTPConnection):
+        def connect(self) -> None:
+            last_error: OSError | None = None
+            for address in addresses:
+                try:
+                    self.sock = socket.create_connection((address, port), timeout=self.timeout)
+                    return
+                except OSError as exc:
+                    last_error = exc
+            if last_error is not None:
+                raise last_error
+            raise OSError("emulator hostname has no connectable addresses")
+
+    class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+        def connect(self) -> None:
+            last_error: OSError | None = None
+            for address in addresses:
+                try:
+                    sock = socket.create_connection((address, port), timeout=self.timeout)
+                    try:
+                        self.sock = tls_context.wrap_socket(sock, server_hostname=self.host)
+                    except OSError as exc:
+                        sock.close()
+                        raise exc
+                    return
+                except OSError as exc:
+                    last_error = exc
+            if last_error is not None:
+                raise last_error
+            raise OSError("emulator hostname has no connectable addresses")
+
+    class _PinnedHTTPHandler(HTTPHandler):
+        def http_open(self, req: Request) -> object:
+            return self.do_open(_PinnedHTTPConnection, req)
+
+    class _PinnedHTTPSHandler(HTTPSHandler):
+        def https_open(self, req: Request) -> object:
+            return self.do_open(_PinnedHTTPSConnection, req)
+
+    opener: OpenerDirector = build_opener(
+        ProxyHandler({}),
+        _RejectRedirects(),
+        _PinnedHTTPHandler(),
+        _PinnedHTTPSHandler(),
+    )
+    return opener.open(request, timeout=timeout)
 
 
 class EmulatorBackend(Protocol):
@@ -85,6 +227,7 @@ class HttpEmulatorBackend:
     endpoint: str | None
     license_required: bool = False
     timeout_seconds: float = 2.0
+    allow_private_network: bool = False
 
     def _request(
         self,
@@ -94,16 +237,21 @@ class HttpEmulatorBackend:
     ) -> dict[str, object]:
         if self.endpoint is None:
             raise ValueError("emulator endpoint is not configured")
-        parsed = urlparse(self.endpoint)
-        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-            raise ValueError("emulator endpoint must use an absolute http or https URL")
+        _validated_endpoint(
+            self.endpoint,
+            allow_private_network=self.allow_private_network,
+        )
         url = self.endpoint.rstrip("/") + "/v1/cloud-studio/" + operation
         data = json.dumps(payload or {}).encode("utf-8") if payload is not None else None
         request = Request(url, data=data, method=method, headers={"Accept": "application/json"})  # noqa: S310
         if data is not None:
             request.add_header("Content-Type", "application/json")
         try:
-            with urlopen(request, timeout=self.timeout_seconds) as response:  # noqa: S310
+            with _open_without_redirects(
+                request,
+                timeout=self.timeout_seconds,
+                allow_private_network=self.allow_private_network,
+            ) as response:
                 body = response.read().decode("utf-8")
                 return json.loads(body) if body else {}
         except HTTPError as exc:
@@ -168,17 +316,23 @@ class HttpEmulatorBackend:
         try:
             if self.endpoint is None:
                 raise ValueError("emulator endpoint is not configured")
-            if urlparse(self.endpoint).scheme not in {"http", "https"}:
-                raise ValueError("emulator endpoint must use http or https")
+            _validated_endpoint(
+                self.endpoint,
+                allow_private_network=self.allow_private_network,
+            )
             request = Request(self.endpoint, method="GET")  # noqa: S310
-            with urlopen(request, timeout=self.timeout_seconds) as response:  # noqa: S310
+            with _open_without_redirects(
+                request,
+                timeout=self.timeout_seconds,
+                allow_private_network=self.allow_private_network,
+            ) as response:
                 result["available"] = 200 <= response.status < 300
                 result["status_code"] = response.status
         except HTTPError as exc:
             exc.close()
             result["available"] = False
             result["status_code"] = exc.code
-        except (OSError, URLError, TimeoutError) as exc:
+        except (OSError, URLError, TimeoutError, ValueError) as exc:
             result["error"] = str(exc)
         return result
 
@@ -194,6 +348,11 @@ class TerraformEmulatorBackend(HttpEmulatorBackend):
     initialized: bool = False
 
     def _run(self, *arguments: str) -> dict[str, object]:
+        if self.endpoint is not None:
+            _validated_endpoint(
+                self.endpoint,
+                allow_private_network=self.allow_private_network,
+            )
         environment = os.environ.copy()
         if self.plugin_cache_dir:
             Path(self.plugin_cache_dir).mkdir(parents=True, exist_ok=True)
@@ -321,24 +480,29 @@ def create_backend(
     endpoint: str | None = None,
     workspace_dir: str | None = None,
     iac_executable: str = "terraform",
+    allow_private_network: bool = False,
 ) -> EmulatorBackend:
     if kind == "in-memory":
         return InMemoryBackend(CloudEmulator())
     if kind == "floci":
+        configured_endpoint = endpoint or "http://127.0.0.1:4566"
         return TerraformEmulatorBackend(
             "floci",
-            endpoint or "http://127.0.0.1:4566",
+            configured_endpoint,
             workspace_dir=workspace_dir or ".ronin/cloud-studio/terraform/floci",
             plugin_cache_dir=os.getenv("TF_PLUGIN_CACHE_DIR") or None,
             terraform_executable=iac_executable,
+            allow_private_network=allow_private_network or endpoint is None,
         )
     if kind == "localstack":
+        configured_endpoint = endpoint or "http://127.0.0.1:4566"
         return TerraformEmulatorBackend(
             "localstack",
-            endpoint or "http://127.0.0.1:4566",
+            configured_endpoint,
             license_required=True,
             workspace_dir=workspace_dir or ".ronin/cloud-studio/terraform/localstack",
             plugin_cache_dir=os.getenv("TF_PLUGIN_CACHE_DIR") or None,
             terraform_executable=iac_executable,
+            allow_private_network=allow_private_network or endpoint is None,
         )
     raise ValueError(f"unsupported emulator backend: {kind}")

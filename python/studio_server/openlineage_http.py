@@ -3,13 +3,26 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
+import ipaddress
 import math
+import socket
+import ssl
 from collections.abc import Callable, Mapping
 from contextlib import closing
+from functools import partial
 from typing import Any, cast
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import (
+    HTTPHandler,
+    HTTPRedirectHandler,
+    HTTPSHandler,
+    OpenerDirector,
+    ProxyHandler,
+    Request,
+    build_opener,
+)
 
 from studio_core import OpenLineageTransportError, validate_openlineage_event
 from studio_core.canonical_json import encode as encode_canonical_json
@@ -21,8 +34,99 @@ class _RejectRedirects(HTTPRedirectHandler):
         return None
 
 
-def _open_without_redirects(request: Request, timeout: float) -> object:
-    return build_opener(_RejectRedirects()).open(request, timeout=timeout)
+def _resolved_addresses(
+    hostname: str,
+    port: int,
+    *,
+    allow_private_network: bool,
+) -> tuple[str, ...]:
+    try:
+        addresses = tuple(
+            sorted(
+                {
+                    ipaddress.ip_address(info[4][0]).compressed
+                    for info in socket.getaddrinfo(
+                        hostname,
+                        port,
+                        type=socket.SOCK_STREAM,
+                    )
+                }
+            )
+        )
+    except (OSError, ValueError) as exc:
+        raise OSError("OpenLineage hostname could not be resolved safely") from exc
+    if not addresses or (
+        not allow_private_network
+        and any(not ipaddress.ip_address(address).is_global for address in addresses)
+    ):
+        raise OSError("OpenLineage hostname resolves to a non-public network")
+    return addresses
+
+
+def _open_without_redirects(
+    request: Request,
+    timeout: float,
+    *,
+    allow_private_network: bool = False,
+) -> object:
+    parsed = urlsplit(request.full_url)
+    hostname = parsed.hostname
+    if not hostname:
+        raise OSError("OpenLineage endpoint requires a hostname")
+    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    addresses = _resolved_addresses(
+        hostname,
+        port,
+        allow_private_network=allow_private_network,
+    )
+    tls_context = ssl.create_default_context()
+
+    class _PinnedHTTPConnection(http.client.HTTPConnection):
+        def connect(self) -> None:
+            last_error: OSError | None = None
+            for address in addresses:
+                try:
+                    self.sock = socket.create_connection((address, port), timeout=self.timeout)
+                    return
+                except OSError as exc:
+                    last_error = exc
+            if last_error is not None:
+                raise last_error
+            raise OSError("OpenLineage hostname has no connectable addresses")
+
+    class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+        def connect(self) -> None:
+            last_error: OSError | None = None
+            for address in addresses:
+                try:
+                    sock = socket.create_connection((address, port), timeout=self.timeout)
+                    try:
+                        self.sock = tls_context.wrap_socket(sock, server_hostname=self.host)
+                    except OSError as exc:
+                        sock.close()
+                        raise exc
+                    return
+                except OSError as exc:
+                    last_error = exc
+            if last_error is not None:
+                raise last_error
+            raise OSError("OpenLineage hostname has no connectable addresses")
+
+    class _PinnedHTTPHandler(HTTPHandler):
+        def http_open(self, req: Request) -> object:
+            return self.do_open(_PinnedHTTPConnection, req)
+
+    class _PinnedHTTPSHandler(HTTPSHandler):
+        def https_open(self, req: Request) -> object:
+            return self.do_open(_PinnedHTTPSConnection, req)
+
+    opener: OpenerDirector = build_opener(
+        ProxyHandler({}),
+        _RejectRedirects(),
+        _PinnedHTTPHandler(),
+        _PinnedHTTPSHandler(),
+    )
+    return opener.open(request, timeout=timeout)
 
 
 class HttpOpenLineageSink:
@@ -33,6 +137,7 @@ class HttpOpenLineageSink:
         endpoint: str,
         *,
         timeout_seconds: float = 5.0,
+        allow_private_network: bool = False,
         opener: Callable[..., object] | None = None,
     ):
         try:
@@ -57,8 +162,12 @@ class HttpOpenLineageSink:
             )
         if port is not None and not 1 <= port <= 65535:
             raise ValueError("OpenLineage endpoint port must be between 1 and 65535")
-        if parsed.scheme == "http" and hostname not in {"localhost", "127.0.0.1", "::1"}:
-            raise ValueError("OpenLineage HTTP endpoints must use HTTPS outside localhost")
+        if not isinstance(allow_private_network, bool):
+            raise ValueError("OpenLineage allow_private_network must be boolean")
+        if parsed.scheme == "http" and not allow_private_network:
+            raise ValueError(
+                "OpenLineage HTTP endpoints must use HTTPS unless allow_private_network is enabled"
+            )
         if (
             isinstance(timeout_seconds, bool)
             or not isinstance(timeout_seconds, (int, float))
@@ -69,7 +178,10 @@ class HttpOpenLineageSink:
             raise ValueError("OpenLineage timeout must be between 0 and 60 seconds")
         self._endpoint = endpoint
         self._timeout_seconds = timeout_seconds
-        self._opener = opener or _open_without_redirects
+        self._opener = opener or partial(
+            _open_without_redirects,
+            allow_private_network=allow_private_network,
+        )
 
     def publish(self, event: Mapping[str, JsonValue]) -> None:
         validate_openlineage_event(event)

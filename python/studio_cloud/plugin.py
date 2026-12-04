@@ -54,6 +54,7 @@ class CloudStudioPlugin:
         snapshot_dir: str | None = None,
         terraform_root: str | None = None,
         iac_executable: str = "terraform",
+        allow_private_network: bool = False,
     ) -> None:
         self.started = False
         self.backend = create_backend(
@@ -61,6 +62,7 @@ class CloudStudioPlugin:
             endpoint,
             terraform_root or os.getenv("RONIN_CLOUD_STUDIO_TERRAFORM_ROOT") or None,
             os.getenv("RONIN_CLOUD_STUDIO_IAC", iac_executable),
+            allow_private_network=allow_private_network,
         )
         self._workspace_backends: dict[str, EmulatorBackend] = {"default": self.backend}
         configured_snapshot_root = os.getenv("RONIN_CLOUD_STUDIO_SNAPSHOTS")
@@ -248,6 +250,7 @@ class CloudStudioPlugin:
                 endpoint=self.backend.endpoint,
                 license_required=self.backend.license_required,
                 timeout_seconds=self.backend.timeout_seconds,
+                allow_private_network=self.backend.allow_private_network,
                 workspace_dir=str(workspace_root),
                 terraform_executable=self.backend.terraform_executable,
                 command_timeout_seconds=self.backend.command_timeout_seconds,
@@ -373,4 +376,7 @@ def factory() -> CloudStudioPlugin:
         endpoint=os.getenv("RONIN_CLOUD_STUDIO_ENDPOINT") or None,
         snapshot_dir=os.getenv("RONIN_CLOUD_STUDIO_SNAPSHOTS") or None,
         terraform_root=os.getenv("RONIN_CLOUD_STUDIO_TERRAFORM_ROOT") or None,
+        allow_private_network=(
+            os.getenv("RONIN_CLOUD_STUDIO_ALLOW_PRIVATE_NETWORK", "false").casefold() == "true"
+        ),
     )

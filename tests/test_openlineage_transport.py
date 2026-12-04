@@ -1,6 +1,8 @@
+import socket
 from urllib.request import Request
 
 import pytest
+import studio_server.openlineage_http as openlineage_http
 from studio_core import (
     MAX_OPENLINEAGE_EVENT_BYTES,
     OpenLineageTransport,
@@ -244,9 +246,12 @@ def test_http_sink_posts_canonical_json_with_bounded_configuration() -> None:
         calls.append((request, timeout))
         return response
 
-    HttpOpenLineageSink("http://127.0.0.1:8080/events", timeout_seconds=2, opener=opener).publish(
-        EVENT
-    )
+    HttpOpenLineageSink(
+        "http://127.0.0.1:8080/events",
+        timeout_seconds=2,
+        allow_private_network=True,
+        opener=opener,
+    ).publish(EVENT)
     assert calls[0][1] == 2
     assert response.closed
     assert calls[0][0].get_method() == "POST"
@@ -276,6 +281,47 @@ def test_http_sink_rejects_insecure_remote_endpoint_and_sanitizes_failure() -> N
         )
 
 
+def test_http_sink_rejects_private_dns_before_connect(monkeypatch: pytest.MonkeyPatch) -> None:
+    def resolve(_host: str, _port: int, *, type: int):
+        assert type == socket.SOCK_STREAM
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", 443))]
+
+    def forbidden_connect(*_args: object, **_kwargs: object) -> object:
+        pytest.fail("OpenLineage connected before rejecting a private address")
+
+    monkeypatch.setattr(openlineage_http.socket, "getaddrinfo", resolve)
+    monkeypatch.setattr(openlineage_http.socket, "create_connection", forbidden_connect)
+
+    with pytest.raises(OpenLineageTransportError, match="request failed"):
+        HttpOpenLineageSink("https://lineage.example.test/events").publish(EVENT)
+
+
+def test_http_sink_connects_only_to_the_validated_dns_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    connections: list[tuple[str, int]] = []
+
+    def resolve(_host: str, port: int, *, type: int):
+        assert type == socket.SOCK_STREAM
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", port))]
+
+    def connect(address: tuple[str, int], *, timeout: float) -> object:
+        del timeout
+        connections.append(address)
+        raise OSError("stop before TLS")
+
+    monkeypatch.setattr(openlineage_http.socket, "getaddrinfo", resolve)
+    monkeypatch.setattr(openlineage_http.socket, "create_connection", connect)
+
+    with pytest.raises(OSError, match="stop before TLS"):
+        openlineage_http._open_without_redirects(
+            Request("https://lineage.example.test/events"),
+            1.0,
+        )
+
+    assert connections == [("93.184.216.34", 443)]
+
+
 @pytest.mark.parametrize(
     "endpoint",
     [
@@ -288,6 +334,13 @@ def test_http_sink_rejects_insecure_remote_endpoint_and_sanitizes_failure() -> N
 def test_http_sink_rejects_ambiguous_or_credential_bearing_urls(endpoint: str) -> None:
     with pytest.raises(ValueError, match="endpoint"):
         HttpOpenLineageSink(endpoint)
+
+
+def test_http_sink_requires_explicit_private_network_opt_in() -> None:
+    with pytest.raises(ValueError, match="allow_private_network"):
+        HttpOpenLineageSink("http://127.0.0.1:8080/events")
+
+    HttpOpenLineageSink("http://127.0.0.1:8080/events", allow_private_network=True)
 
 
 def test_http_sink_does_not_follow_redirects() -> None:
