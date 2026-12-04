@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2804 — Full Docker operational acceptance current candidate (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@dbd54096e1ceaab07e004a7122131bc9b4ad8440`: preflight `44/44`; Docker `27/27`, `0` skips/fallos; strict v0.1 `15/15`; worker digest `ronin@sha256:b658b03c4d349b9741cc20f7e3039f776811c2c8b291f36f78510f985e6f36a5`; cleanup PASS.
+- Evidence: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2804-docker-full-d36-20261204`; manifest `144a0cc7e602e9e6d2d3412a400cb604c1852605525d9d53abef82b68b9a36f2`; preflight `6baafc4c3e9128062878e79c24deea8b3eb50daed1f6dd33b57a1f40cf322cdf`.
+- Es aceptación local bounded con PostgreSQL, Floci/Azurite y worker Docker; no certifica P11 completo, operación indefinida, HA productiva, hosted providers, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2803 — Full Python/PostgreSQL suite current candidate (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@d36caf8552d707efec8b03ff44834fa3065e2008`: preflight `201/201`; suite completa `4774/4805`, `31` skips explícitos, `0` fallos, `0` errores y `13` warnings; PostgreSQL 16.4 aislado y cleanup PASS.
@@ -1855,7 +1861,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `d36caf8552d707efec8b03ff44834fa3065e2008` (2026-12-04).
+**Observed source baseline:** `dbd54096e1ceaab07e004a7122131bc9b4ad8440` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

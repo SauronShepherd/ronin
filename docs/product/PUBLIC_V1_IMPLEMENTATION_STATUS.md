@@ -1,5 +1,14 @@
 # Ronin Public v1 implementation status
 
+## D2804 — Full Docker operational acceptance current candidate (2026-12-04)
+
+- Candidato exacto: `main@dbd54096e1ceaab07e004a7122131bc9b4ad8440`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
+- Brecha P11 elegida: aceptación Docker completa con worker/runtime real, PostgreSQL, Floci, Azurite, backup/restore, reclaim/cancelación y strict v0.1; D2747 permanece ligado a su SHA histórico.
+- Resultado: `PASS_BOUNDED`. Preflight `44/44`; Docker `27/27`, `0` skips/fallos, strict v0.1 `15/15`; worker `ronin@sha256:b658b03c4d349b9741cc20f7e3039f776811c2c8b291f36f78510f985e6f36a5`; cleanup PASS.
+- Evidence: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2804-preflight-d36-docker-20261204`; `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2804-docker-full-d36-20261204`.
+- SHA-256 de manifests: preflight `6baafc4c3e9128062878e79c24deea8b3eb50daed1f6dd33b57a1f40cf322cdf`; live `144a0cc7e602e9e6d2d3412a400cb604c1852605525d9d53abef82b68b9a36f2`; cleanup inventory `6b6d16932f394f181c6de7efc882098c52456096006439bb2d9fab3321b410a9`.
+- Es aceptación Docker local bounded con Floci/Azurite emulados y no cierra P11 completo ni certifica operación indefinida, HA productiva, hosted providers, P13 o release; `P11=in_progress`, `P13=blocked`, release `NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2803 — Full Python/PostgreSQL suite current candidate (2026-12-04)
 
 - Candidato exacto: `main@d36caf8552d707efec8b03ff44834fa3065e2008`; frontera de producción: `2a3ea7737ffa70188f93bb26f1f82bde1a23cc18`.
@@ -3175,7 +3184,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `d36caf8552d707efec8b03ff44834fa3065e2008` (2026-12-04).
+**Observed source head:** `dbd54096e1ceaab07e004a7122131bc9b4ad8440` (2026-12-04).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
