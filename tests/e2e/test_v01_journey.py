@@ -731,6 +731,7 @@ def test_step_01_compose_reaches_healthy_within_60s() -> None:
             "RONIN_IMAGE_REF": _IMAGE,
             "RONIN_TOKEN": secrets.token_urlsafe(32),
             "RONIN_RUNNER_BROKER_TOKEN": secrets.token_urlsafe(32),
+            "POSTGRES_PASSWORD": secrets.token_urlsafe(32),
             "RONIN_PORT": free_port(),
             "RONIN_POSTGRES_PORT": free_port(),
         }
