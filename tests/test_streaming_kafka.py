@@ -246,6 +246,54 @@ def test_kafka_source_surfaces_missing_partition_leader_before_idle_result(
     assert consumer.closed
 
 
+def test_kafka_source_surfaces_partition_watermark_failure_before_idle_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class _UnavailableWatermarkConsumer(_Consumer):
+        def list_topics(self, *, topic: str, timeout: float):
+            assert topic == "events"
+            assert timeout == 0.1
+            return SimpleNamespace(
+                topics={
+                    "events": SimpleNamespace(
+                        partitions={0: SimpleNamespace(error=None, leader=1)}
+                    )
+                }
+            )
+
+        def get_watermark_offsets(self, topic_partition, *, timeout: float, cached: bool):
+            assert topic_partition == _TopicPartition("events", 0, -2)
+            assert timeout == 0.1
+            assert cached is False
+            raise RuntimeError("broker watermark unavailable")
+
+    consumer = _UnavailableWatermarkConsumer([])
+
+    def consumer_type(settings):
+        return _capture_config(consumer, settings)
+
+    fake_kafka = SimpleNamespace(
+        Consumer=consumer_type,
+        TopicPartition=_TopicPartition,
+        KafkaError=SimpleNamespace(_PARTITION_EOF=-191),
+        OFFSET_BEGINNING=-2,
+    )
+    monkeypatch.setattr(kafka_adapter, "import_module", lambda _name: fake_kafka)
+    source = KafkaJsonSource(
+        bootstrap_servers="localhost:9092",
+        topic="events",
+        partitions=(0,),
+    )
+
+    try:
+        with pytest.raises(RuntimeError, match="partition watermarks unavailable"):
+            source.poll(StreamCheckpoint(), limit=1, timeout_seconds=0.0)
+    finally:
+        source.close()
+
+    assert consumer.closed
+
+
 def test_kafka_source_retries_a_transient_empty_poll_for_a_later_partition(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

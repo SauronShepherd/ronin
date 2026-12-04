@@ -35,7 +35,7 @@ _KAFKA_EMPTY_BATCH_GRACE_SECONDS = 1.0
 def _probe_kafka_metadata(
     consumer: Any,
     *,
-    bootstrap_servers: str,
+    topic_partition_factory: Any,
     topic: str,
     partitions: tuple[int, ...],
     timeout_seconds: float,
@@ -71,8 +71,28 @@ def _probe_kafka_metadata(
         if callable(error):
             error = error()
         leader = getattr(details, "leader", None)
-        if error is not None or not isinstance(leader, int) or isinstance(leader, bool) or leader < 0:
+        if (
+            error is not None
+            or not isinstance(leader, int)
+            or isinstance(leader, bool)
+            or leader < 0
+        ):
             raise RuntimeError("Kafka partition metadata unavailable")
+    get_watermark_offsets = getattr(consumer, "get_watermark_offsets", None)
+    if not callable(get_watermark_offsets):
+        return
+    watermark_timeout = max(float(timeout_seconds), 0.1)
+    for partition in partitions:
+        try:
+            low, high = get_watermark_offsets(
+                topic_partition_factory(topic, partition),
+                timeout=watermark_timeout,
+                cached=False,
+            )
+        except Exception as exc:
+            raise RuntimeError("Kafka partition watermarks unavailable") from exc
+        if low < 0 or high < low:
+            raise RuntimeError("Kafka partition watermarks unavailable")
 
 
 class KafkaDependencyError(RuntimeError):
@@ -209,7 +229,7 @@ class KafkaJsonSource:
             # runtime reports provider unavailability rather than false idle.
             _probe_kafka_metadata(
                 consumer,
-                bootstrap_servers=self._bootstrap_servers,
+                topic_partition_factory=TopicPartition,
                 topic=self._topic,
                 partitions=self._partitions,
                 timeout_seconds=timeout_seconds,
