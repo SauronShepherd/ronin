@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2802 — RF3 streaming three-broker bounded (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@bb073176eb3d03b55c61cfbfc9ea0e9524cd974a`: preflight `87/87`, build worker exitoso y RF3 live `11/11` casos, `0` skips/fallos, `750/750` eventos correlacionados, `multiBroker=true`, `supervisorSoakSeconds=600` y cleanup PASS.
+- El backlog de dos particiones pasó `runAttempts <40` sin cambios; también pasaron failover multi-broker, reset/replay, backpressure, Parquet, event workflow, byte boundaries y supervisor soak bounded. Worker: `ronin@sha256:b0bb2f6a6b449dfe580ca39a968b898395ec0480fe3b224c82ff750b7c5e2994`.
+- Evidence: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2802-live-rf3-bb-run-20261204`; manifest `b0b51c63018b51fb4f5f6cfbdc0cf2dfb24276a2a616a7f73eedb03aa50aa2e8`; preflight `3defa2759943de586e337e917d2cadec2b76d2ff6132546ab4f4007a895af708`; build `955767e8ab68f30fd0457ea9f0be60fd8d4475f3746dccde52f6efa4cb2741e9`.
+- Es una lane RF3 local bounded, no certifica P11 completo, operación indefinida, HA productiva, hosted providers, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2801 — Route-wide worker-backed operation bounded (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@31f5016f8e5643d8bca08308d0115f7013e409d2`: preflight `58/58`, build worker exitoso y live `43/44` casos Playwright con `1` skip RF3, `0` fallos, `25` rutas auditadas y `470/470` eventos correlacionados.
@@ -1842,7 +1849,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `31f5016f8e5643d8bca08308d0115f7013e409d2` (2026-12-04).
+**Observed source baseline:** `bb073176eb3d03b55c61cfbfc9ea0e9524cd974a` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

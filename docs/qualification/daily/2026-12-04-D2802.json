@@ -1,0 +1,58 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2802",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "bb073176eb3d03b55c61cfbfc9ea0e9524cd974a",
+  "source_boundary_sha": "bb073176eb3d03b55c61cfbfc9ea0e9524cd974a",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2802. The exact clean main candidate was exercised through the three-broker RF3 PostgreSQL/Redpanda/Ronin API/worker lane.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2802-live-rf3-bb-run-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2802-preflight-bb-rf3-stream-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2802-build-bb-rf3-stream-20261204"
+  ],
+  "execution_scope": "Current-candidate filtered RF3 streaming diagnostic with three Redpanda brokers, real PostgreSQL, Ronin API, digest-bound Docker worker, explicit 600-second supervisor soak bound and strict two-partition backlog assertion.",
+  "commands": [
+    "git switch main; git rev-parse --verify bb073176eb3d03b55c61cfbfc9ea0e9524cd974a^{commit}; git diff --check",
+    "See <preflight>/command.txt for the exact qualification-Python preflight command.",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2802-rf3-bb .",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory <live> -WorkerImage ronin:qualification-d2802-rf3-bb -StorageBackend postgres -TestGrep streaming -MultiBroker -SupervisorSoakSeconds 600 -RequestTimeoutSeconds 240",
+    "docker image rm --force ronin:qualification-d2802-rf3-bb; docker ps -a; docker image ls --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 RF3 recovery: current-candidate three-broker failover, replay, backlog and supervisor bounded operation after D2801's explicit RF3 skip.",
+    "preflight": "PASS_BOUNDED: 87 passed in 30.60s, 0 skips, 0 failures, exit code 0.",
+    "build": "PASS_BOUNDED: Docker build completed with exit code 0; worker resolved to ronin@sha256:b0bb2f6a6b449dfe580ca39a968b898395ec0480fe3b224c82ff750b7c5e2994.",
+    "live_runtime": "PASS_BOUNDED: 11/11 filtered Playwright cases passed in 751.52s; runner elapsed 838.18s; 0 skips and 0 failures; multiBroker=true and supervisorSoakSeconds=600.",
+    "strict_backlog": "PASS_BOUNDED: live streaming drains a two-partition backlog in bounded micro-batches passed with strict runAttempts <40 unchanged; failover, empty partition, reset/replay, backpressure, Parquet, 600-second supervisor soak, event workflow and byte boundaries also passed.",
+    "api_correlation": "750/750 API events correlated; 742 OK and 8 expected WARN; 0 uncorrelated events, authorization gaps, unexpected server/network errors or application ERROR/CRITICAL outcomes.",
+    "cleanup": "PASS: the official runner removed PostgreSQL, all three brokers, volume and network; the exact worker image was removed with exit code 0; captured global inventory has 0 containers, 0 Ronin/qualification/D2802 images, 0 anonymous volume matches, 0 scoped networks and no kind clusters; unrelated named resources were preserved.",
+    "status_documents": "PASS: final status/publication/progress regression passed 20/20 in 2.73s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2802-status-tests-bb-rf3-20261204 and its manifest is 8ad4b0a07d84f8193db25536e552e37156a98a914284f81ecb99ea2dafb4bee8. P11, P13 and release remain intentionally unchanged."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "3defa2759943de586e337e917d2cadec2b76d2ff6132546ab4f4007a895af708",
+    "build/sha256-manifest.json": "955767e8ab68f30fd0457ea9f0be60fd8d4475f3746dccde52f6efa4cb2741e9",
+    "live/sha256-manifest.json": "b0b51c63018b51fb4f5f6cfbdc0cf2dfb24276a2a616a7f73eedb03aa50aa2e8",
+    "live/cleanup-inventory.txt": "09ba9885b99efe612c29685744494673fffb08a50dd1e2aae2d2247f44d87671",
+    "status-regression/sha256-manifest.json": "8ad4b0a07d84f8193db25536e552e37156a98a914284f81ecb99ea2dafb4bee8"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is a focused current-candidate RF3 bounded local diagnostic with a 600-second supervisor soak, not route-wide coverage, indefinite operation, production HA, hosted-provider certification or complete P11.",
+    "D2793 remains bound to its exact prior candidate and 1800-second scope; D2801 remains the separate route-wide receipt with its one explicit RF3 skip. D2802 does not reattribute either receipt or manufacture a combined claim.",
+    "D2718 remains historical NOT_PASS_DIAGNOSTIC and its strict runAttempts <40 assertion was not changed or claimed by D2802.",
+    "D2802 does not provide hosted provider credentials or human security/legal/license/product/governance approvals. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
