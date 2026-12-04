@@ -1,5 +1,13 @@
 # Ronin Public v1 implementation status
 
+## D2824 — provider/object-store local bounded sobre el candidato actual (2026-12-04)
+
+- Candidato exacto: `main@4dda02e5da869b8dc9ffbf6910baa1f9d4cc206c`; frontera de producción: `484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`; no hubo commit de implementación en D2824.
+- Brecha P11 elegida: repetir la lane provider/object-store sobre el candidato actual, con comprobación explícita de disponibilidad hosted. Preflight contractual/runtime `97/97`; Docker filtrado `2/2` seleccionados, `25` deselected, `0` skips/fallos.
+- S3 JSON contra Floci pasó retry después de pérdida de respuesta tras PUT, digest/readback, metadata, discovery y paginación. Azure Blob JSONL contra Azurite pasó discovery, lectura, checkpoint snapshot y replay vacío. Imagen exacta `ronin@sha256:799e232577e0828bf1e6f8e45f9654e2bcd89e3bff091d88ecbcadeca428da36`; cleanup PASS y la imagen del candidato fue eliminada.
+- Evidence preflight `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2824-preflight-4dd-provider-20261204`; manifest `8725c88231db8578335e12e0a33bdc3d176b429d4ea4ad649172bdfe1fafc803`; live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2824-live-provider-4dd-20261204`; manifest `9500998ec56ca95d5efc15cd58d49aeee75873d37c50a2b9bf9b94228c3167c2`.
+- No había endpoint ni credenciales hosted; Floci/Azurite son emuladores locales y no se presentan como AWS/Azure/GCP. Es `PASS_BOUNDED` local, no certificación externa ni cierre de P11/P13/release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+
 ## D2823 — RF3 supervisor soak bounded de 600 segundos (2026-12-04)
 
 - Candidato exacto: `main@6fca4e1120b5bbeef592c52ebc0eecdb8e0dbe6d`; frontera de producción: `484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`; no hubo commit de implementación en D2823.

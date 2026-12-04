@@ -1,0 +1,74 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2824",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "4dda02e5da869b8dc9ffbf6910baa1f9d4cc206c",
+  "source_boundary_sha": "4dda02e5da869b8dc9ffbf6910baa1f9d4cc206c",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6",
+  "production_change": "No production code changed in D2824. The exact clean main candidate was exercised through the provider/object-store integration lane with local Floci S3-compatible and Azurite Azure Blob-compatible services. No hosted provider, external credential, workflow or release policy was introduced or inferred.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2824-live-provider-4dd-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2824-preflight-4dd-provider-20261204"
+  ],
+  "execution_scope": "Bounded local provider/object-store qualification for exact clean main candidate 4dda02e5da869b8dc9ffbf6910baa1f9d4cc206c. The filtered Docker runner built the candidate image, started isolated Floci 2.1.0 and Azurite services, ran the real S3 JSON and Azure Blob JSONL integration tests, and removed the exact Ronin image and compose resources. The environment had no authorized hosted S3/Azure endpoint or credentials; local emulators are not promoted as hosted-provider evidence.",
+  "commands": [
+    "git switch main; git rev-parse --verify 4dda02e5da869b8dc9ffbf6910baa1f9d4cc206c^{commit}; git rev-parse --verify 484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6^{commit}; git diff --check",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_docker_qualification_contract.py tests/test_s3_json_connector.py tests/test_azure_blob_json_connector.py tests/test_s3_artifacts.py tests/test_artifact_qualification.py tests/test_cloud_studio_floci_qualification.py --junitxml=<preflight-evidence>\\pytest.xml",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory <live-evidence> -ImageTag ronin:qualification-d2824-provider-4dd -TestFilter \"s3_json_connector_real or azure_blob_connector_real\"",
+    "Inspect docker-cleanup.json, v01-acceptance.xml, Floci/Azurite logs, external-provider-availability.txt, cleanup-inventory.txt and sha256-manifest.json",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 provider/object-store lane on the current main candidate, with explicit availability check for hosted credentials and endpoints. D2808/D2795 remain bound to their historical candidates and are not reattributed.",
+    "implementation": "PASS_BOUNDED qualification-only result: no production implementation changed. The current candidate was exercised against isolated local Floci and Azurite services.",
+    "pre_change_baseline": "The provider and Docker contracts were inspected before execution. Historical D2808/D2795 local-emulator receipts remain bound to their exact SHAs; no historical provider evidence is reattributed.",
+    "post_change_regression": "PASS_BOUNDED: affected preflight passed 97/97 with 0 skips and 0 failures. Filtered Docker integration passed 2/2 selected cases, with 25 deselected, 0 skips and 0 failures in 3.11s.",
+    "provider_object_store": "S3 JSON against Floci passed write/read, retry after lost PUT response, stable idempotency metadata, digest/readback, discovery and pagination. Azure Blob JSONL against Azurite passed discovery, read, snapshot checkpoint and empty replay.",
+    "hosted_provider_availability": "NOT_AVAILABLE_AND_NOT_CLAIMED: RONIN_TEST_S3_ENDPOINT, AWS credentials, RONIN_AZURITE_ENDPOINT and RONIN_AZURITE_ACCOUNT_KEY were absent before the run. Floci/Azurite are local emulators and do not certify AWS/Azure/GCP hosted providers or P13.",
+    "cleanup": "PASS: docker-cleanup.json reports image_cleanup=succeeded and status=passed with no failures. Post-run scoped inventories report no Ronin qualification containers, temporary Ronin image, scoped volumes or networks; kind reports no clusters and known qualification ports are not listening. The unrelated fraud-graph-arena_fga-local-data volume and shared provider base images were preserved.",
+    "status_documents": "Pending the final post-receipt status/publication/progress regression; its exact JUnit, log and manifest hashes will be added before the D2824 documentation is published."
+  },
+  "evidence_hashes": {
+    "preflight/candidate-sha.txt": "470ae8e3aaa92698a56e0add507b52bc89f749ad8d246738ad1e5f2a69503dd2",
+    "preflight/cleanup-inventory.txt": "e31fc0062008362c84f18caf5e0efc27693fb3723cdb51ca49d30e3bb30e2d72",
+    "preflight/external-provider-availability.txt": "0dacce5695b3848d8e6c246f5b19524befb0b4f2aad8978e88f9c20e8708e8cc",
+    "preflight/metadata.txt": "00a54ec9cf044754ef27c0e0ead3ad68c187cf94ce42e96be20a0056528cc7ff",
+    "preflight/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/pytest.log": "7abcdbb8a334bebec9ce7547257cb8ba01bbab460cedcaa32713c6bc21d52b50",
+    "preflight/pytest.xml": "8a1eac3e3b7d5529589e5f6ba0b028208a3759e59cbfd66c5fc70b83cabc1930",
+    "preflight/repository-state.txt": "59d2de52dbf2f775bd5cebe58af78ee6afc689c82dba4d9ca052ec7c22bdb01a",
+    "preflight/sha256-manifest.json": "8725c88231db8578335e12e0a33bdc3d176b429d4ea4ad649172bdfe1fafc803",
+    "live/azurite-qualification.log": "743bb38d25315541f220ba84ec40b860417fbaafb076cd7f752016ca58ff3842",
+    "live/candidate-sha.txt": "470ae8e3aaa92698a56e0add507b52bc89f749ad8d246738ad1e5f2a69503dd2",
+    "live/cleanup-inventory.txt": "9e900860a44897a067ee7fdb22f0c0ae665eaec37a949a0d676e6caf364b1983",
+    "live/docker-cleanup.json": "8ce930ea04379021ff7e93055cb7297956adb24972b0a88ae35f2c4e45ad2184",
+    "live/docker-pytest-output.log": "5fc23c403761d9934972007112e69f3238e32b3803dfe44a6d0e026ba8df053c",
+    "live/docker-qualification.log": "348e8335a9e52d9c0c34a5ec12cccf3626430bdbeedd857540b5faea341e401f",
+    "live/external-provider-availability.txt": "30657bae14acc803d7d79c00bed367e450049e4bf72bcc1a118b54d9ebada40e",
+    "live/floci-s3-qualification.log": "6bc3169fa1b2e68e5466b458daf196583e56a453817b9143957031279422a74b",
+    "live/metadata.txt": "98b5d838f6cae825fe54d035b503afda68827f992b0c71f31289e8a121f80013",
+    "live/qualification-summary.json": "3992bfdb7e4ca598b43a2c15a208d94d4e897e1b97717d99ff570d21db57f5cb",
+    "live/repository-state.txt": "59d2de52dbf2f775bd5cebe58af78ee6afc689c82dba4d9ca052ec7c22bdb01a",
+    "live/runner-command.txt": "26055b96d4e38f7d1d257ab8f91fd9d6c1b57327a1b24c49b5bb80ea2f9df275",
+    "live/runner.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "live/sha256-manifest.json": "9500998ec56ca95d5efc15cd58d49aeee75873d37c50a2b9bf9b94228c3167c2",
+    "live/v01-acceptance.xml": "3719c93b47bec367a20ead79100c1b77657b15863b2999f6f7ef20ad398ed13a"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is finite local provider/object-store evidence using Floci and Azurite emulators. It does not certify AWS/Azure/GCP hosted providers, external credentials, external secret providers, or cloud-specific behavior.",
+    "The filtered Docker runner is diagnostic and does not evaluate strict v0.1 acceptance. It does not certify worker/notebook execution, indefinite operation/SLO, HA, P13 or release.",
+    "D2824 does not reattribute D2795, D2808, D2809 or any D83-D2823 evidence. P11 remains in_progress, P13 remains blocked and release remains NO-GO; the public ledger remains 1/13 families and 0/10 gates."
+  ]
+}
