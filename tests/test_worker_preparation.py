@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import shutil
-import subprocess
 from dataclasses import replace
 from pathlib import Path
 
@@ -37,6 +36,8 @@ from studio_worker import (
     runtime_snapshot_digest,
 )
 
+from tests.support.git import run_git as _git
+
 NOW = "2026-09-06T17:00:00.000000Z"
 
 
@@ -57,16 +58,6 @@ def _job(
         target=target,
         parameters_json=parameters_json,
     )
-
-
-def _git(path: Path, *args: str) -> str:
-    result = subprocess.run(  # noqa: S603
-        (shutil.which("git") or "git", "-C", str(path), *args),  # noqa: S607
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    return result.stdout.strip()
 
 
 def _load_demo(monkeypatch: pytest.MonkeyPatch) -> LoadedProject:

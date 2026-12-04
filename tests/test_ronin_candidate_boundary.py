@@ -2,27 +2,17 @@ from __future__ import annotations
 
 import hashlib
 import json
-import subprocess
 from pathlib import Path
 
 import pytest
 
+from tests.support.git import run_git as _git
 from tools.ronin_candidate_boundary import (
     CandidateBoundaryError,
     cleanup_candidate,
     generate_candidate,
     verify_candidate,
 )
-
-
-def _git(repo: Path, *args: str) -> str:
-    result = subprocess.run(  # noqa: S603, S607 - tests invoke fixed Git commands
-        ["git", "-C", str(repo), *args],  # noqa: S607
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    return result.stdout.strip()
 
 
 def _source_repo(tmp_path: Path) -> tuple[Path, str]:
@@ -64,6 +54,20 @@ def test_generation_binds_exact_commit_excludes_untracked_and_has_no_git_metadat
     assert not any(path.name == ".git" for path in artifacts.sandbox.rglob("*"))
     assert artifacts.archive.parent != repo
     assert artifacts.archive.parent not in repo.parents
+
+
+def test_candidate_boundary_ignores_ambient_git_configuration(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "foreign-git-dir"))
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "core.worktree")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", str(tmp_path / "foreign-worktree"))
+    repo, source_sha = _source_repo(tmp_path)
+
+    artifacts = generate_candidate(source_sha, tmp_path / "candidate", repo=repo)
+
+    assert verify_candidate(artifacts.output_dir, repo=repo).source_sha == source_sha
 
 
 def test_archive_manifest_listing_and_digest_are_reproducible(tmp_path: Path) -> None:

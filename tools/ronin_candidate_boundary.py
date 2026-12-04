@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -71,6 +72,24 @@ class _ArchiveSnapshot:
     directories: tuple[str, ...]
 
 
+def _git_environment() -> dict[str, str]:
+    """Remove ambient Git overrides before building or verifying a candidate."""
+
+    environment = os.environ.copy()
+    for name in tuple(environment):
+        if name.startswith("GIT_") or name in {"GCM_INTERACTIVE", "SSH_ASKPASS"}:
+            environment.pop(name, None)
+    environment.update(
+        {
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_TERMINAL_PROMPT": "0",
+            "GCM_INTERACTIVE": "Never",
+        }
+    )
+    return environment
+
+
 def _canonical_json(payload: object) -> bytes:
     try:
         rendered = json.dumps(
@@ -115,6 +134,8 @@ def _run_git(repo: Path, *args: str) -> bytes:
             ["git", "-C", str(repo), *args],  # noqa: S607
             check=False,
             capture_output=True,
+            stdin=subprocess.DEVNULL,
+            env=_git_environment(),
         )  # noqa: S603, S607 - Git arguments are fixed by this tool
     except OSError as exc:
         raise CandidateBoundaryError(f"cannot execute Git: {exc}") from exc
