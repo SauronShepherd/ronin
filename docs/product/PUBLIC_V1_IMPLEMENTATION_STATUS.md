@@ -1,5 +1,13 @@
 # Ronin Public v1 implementation status
 
+## D2825 — route-wide worker-backed operation bounded (2026-12-04)
+
+- Candidato exacto: `main@a7b63d011d056a333f5b4de3ed3404f8a38519cb`; frontera de producción: `484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`; no hubo commit de implementación en D2825.
+- Brecha P11 elegida: repetir la operación route-wide con PostgreSQL, Redpanda, API Ronin y worker Docker real. Preflight `58/58`; live `43/44` PASS con `1` skip RF3 explícito y `0` fallos; se auditaron `25` rutas (`24` API-backed, `1` UI-only).
+- Notebook Studio creó/versionó/ejecutó contra el worker real `ronin@sha256:1d5d16d7355bb463cd99f052f2329fa40816e1459d64149e657315ed8e528bd0`. Tráfico `466/466` correlacionado: `443 OK`, `21 WARN` esperables y `2 ERROR` de recovery; `ERROR=2`, `CRITICAL=0`. La imagen y servicios aislados fueron eliminados.
+- Evidence preflight `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2825-preflight-a7b-worker-20261204`; manifest `4613b33e199c39b254e9c6ce78c8fa1fec84ddf668e39e8993c5339c52dea036`; build `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2825-build-a7b-worker-20261204`; manifest `22a16a424ab4c09cbe0b7cb31733d75a90e10ff7d48d540ee493898fb64760cc`; live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2825-live-worker-a7b-20261204`; manifest `878a3294cf5b32a2c83bd346747ce7def9f169802f18fae2cea115dc26d24428`.
+- Es evidencia local bounded single-broker: no cierra RF3/HA multi-worker, operación indefinida, hosted providers, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+
 ## D2824 — provider/object-store local bounded sobre el candidato actual (2026-12-04)
 
 - Candidato exacto: `main@4dda02e5da869b8dc9ffbf6910baa1f9d4cc206c`; frontera de producción: `484e02beacb9ea8bd084e5f65bff1fc8f9d8bda6`; no hubo commit de implementación en D2824.

@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2825 — route-wide worker-backed operation bounded (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@a7b63d011d056a333f5b4de3ed3404f8a38519cb`: preflight `58/58`; live `43/44` con `1` skip RF3 explícito; `25` rutas activas auditadas y `466/466` eventos API correlacionados.
+- PostgreSQL, Redpanda, API Ronin y worker Docker fueron reales; Notebook Studio ejecutó contra `ronin@sha256:1d5d16d7355bb463cd99f052f2329fa40816e1459d64149e657315ed8e528bd0`. Cleanup eliminó la imagen exacta y servicios aislados. Manifest live `878a3294cf5b32a2c83bd346747ce7def9f169802f18fae2cea115dc26d24428`.
+- Es evidencia local bounded de un solo broker; el skip RF3 no se promociona, y no hay claim de HA, hosted provider, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
+
 ## D2824 — provider/object-store local bounded sobre el candidato actual (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@4dda02e5da869b8dc9ffbf6910baa1f9d4cc206c`: preflight `97/97`; Docker provider lane `2/2` seleccionados, `25` deselected, con S3 JSON/Floci y Azure Blob JSONL/Azurite.
