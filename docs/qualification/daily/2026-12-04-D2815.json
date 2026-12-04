@@ -1,0 +1,62 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2815",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "963548aa0ead5c355aed8bbf86fc8af0c068c7b4",
+  "source_boundary_sha": "c664f4bef99fbbc36646539cba609c3ee674d34d",
+  "implementation_commit_sha": "963548aa0ead5c355aed8bbf86fc8af0c068c7b4",
+  "production_boundary_sha": "c664f4bef99fbbc36646539cba609c3ee674d34d",
+  "production_change": "AUD-OPS-001 hardening: compose.yaml now pins the verified PostgreSQL 16.4 Alpine image digest, requires a non-empty POSTGRES_PASSWORD and removes the insecure password fallback from both the DSN and service environment. The Compose qualification gate, direct qualification runners and affected contract tests enforce the same immutable-image and fail-closed secret boundary.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-ops-001-preflight-963-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-ops-001-baseline-tests-c664-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-ops-001-baseline-c664-20261204"
+  ],
+  "execution_scope": "Bounded Compose operations-contract qualification on the exact candidate. The pre-change source boundary was archived and its affected regression passed 44/44; the old Compose snapshot was separately rejected by the new fail-closed gate. The candidate then passed positive docker compose config, expected negative config without POSTGRES_PASSWORD, and the affected unit/contract/backend suite.",
+  "commands": [
+    "git switch main; git rev-parse --verify 963548aa0ead5c355aed8bbf86fc8af0c068c7b4^{commit}; git rev-parse --verify c664f4bef99fbbc36646539cba609c3ee674d34d^{commit}; git diff --check",
+    "The pre-change source archive at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-ops-001-baseline-tests-c664-20261204 ran tests/test_compose_qualification.py tests/test_runner_broker_compose_topology.py tests/test_docker_qualification_contract.py tests/test_backend_configuration.py: 44 passed in 2.61s, exit 0.",
+    "The current fail-closed gate replay against the old compose snapshot at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-ops-001-baseline-c664-20261204 exited 1 as expected; its diagnostic is retained and is not promoted evidence.",
+    "docker compose -f compose.yaml config --quiet with an ephemeral non-empty POSTGRES_PASSWORD; then the same command without POSTGRES_PASSWORD; then pytest against the four affected test files. See the exact command and logs in the preflight evidence directory.",
+    "Inspect cleanup-inventory.txt and sha256-manifest.json; verify docker ps -a, scoped docker images/volumes/networks and kind get clusters.",
+    "The final status/publication/progress suite is recorded in C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2815-status-tests-963-ops-final-20261204 after the public ledgers are updated.",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "AUD-OPS-001 immutable PostgreSQL Compose image and fail-closed secret boundary, selected as a new bounded operations gap for P11. D2718-D2814 and all earlier evidence remain bound to their exact historical candidates.",
+    "implementation": "PASS_BOUNDED: compose.yaml uses postgres:16.4-alpine@sha256:5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c, requires POSTGRES_PASSWORD to be supplied and non-empty, and the static qualification gate rejects mutable images and password defaults. Direct qualification runners and affected contract tests use the same digest.",
+    "pre_change_baseline": "PASS: the archived source boundary c664f4be passed 44 affected tests in 2.61s with exit code 0. The old Compose snapshot is independently retained as a diagnostic because the new gate rejects its missing non-empty-secret contract; no historical receipt was reattributed.",
+    "post_change_regression": "PASS: the exact candidate passed 46 affected tests in 1.44s with exit code 0; positive docker compose config exited 0 and the negative no-secret config exited 1 as required.",
+    "runtime_backend": "PASS_BOUNDED: this lane qualifies the local Compose operations contract and fail-closed startup configuration. It does not claim a live hosted provider, indefinite operation, HA production or completion of the strict D2718 backlog assertion.",
+    "cleanup": "PASS: preflight cleanup-inventory.txt reports no scoped containers, images, volumes or networks and kind reports no clusters. No temporary Docker or kind resource was created by this contract qualification.",
+    "status_documents": "Final status/publication/progress regression passed 20/20 in 1.11s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2815-status-tests-963-ops-final-20261204 and its manifest is ac47f1c7e6c61d23abe576bdf6fa980dba2d564c3eeb4bef40b1f650b4620dc0. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  },
+  "evidence_hashes": {
+    "pre_change_regression/sha256-manifest.json": "7c2bb2a309fe0ea0c0388cd0df9be16ebb10ddc37ef85e8b67da9853a9028bbb",
+    "pre_change_regression/pytest.xml": "4e3c44377bd93f93d07d2fd930d62ced01619dddfe89719de41c6b04c4e9e4ce",
+    "pre_change_gate_diagnostic/sha256-manifest.json": "2c2089b6ecca39809b4332d46de5e6ab2614eb25f86e74270835d4f175894c3",
+    "pre_change_gate_diagnostic/gate-replay.log": "6e925eb308ef7ec5664f9b67e5ecefcf55bbf50d34d3b9a494343799a5b98e23",
+    "candidate/sha256-manifest.json": "a6abcced02905abf559dafdb4978b23e9a640bcbc97f0aa8df069df1fb8a8ec0",
+    "candidate/pytest.xml": "cc43a780f0fbb7fcb9bbb28107eb0e9aae7cbb669947630e27f191e84529bc80",
+    "candidate/cleanup-inventory.txt": "d01572113af198fc6c9d0f2a276028497dcff54721b1e580283790cb42092dc8",
+    "status/sha256-manifest.json": "ac47f1c7e6c61d23abe576bdf6fa980dba2d564c3eeb4bef40b1f650b4620dc0",
+    "status/pytest.xml": "1cbc8dae6207e9db4c41c274bbf7b89f0cef41e5cd47812dcc5ad1110afd51d7",
+    "status/cleanup-inventory.txt": "f31c2c328aa7dbbf53095b40aa81cc556414d2a682071ccde5ea34d9d8ceb916"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is finite local Compose contract evidence. It is not hosted-provider certification, indefinite operation, HA production, complete P11 evidence, P13 approval or release approval.",
+    "The old Compose gate replay is a retained NOT_PASS_DIAGNOSTIC reproduction of the pre-change gap and is not counted as a passing qualification.",
+    "No historical D83-D2814 evidence was reattributed, no D2718 assertion was changed or relaxed, P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2815 — Compose PostgreSQL digest y secreto fail-closed (2026-12-04)
+
+- PASS_BOUNDED sobre main@963548aa0ead5c355aed8bbf86fc8af0c068c7b4: AUD-OPS-001 fija el digest verificado de PostgreSQL, elimina el password fallback y falla cerrado si POSTGRES_PASSWORD falta o está vacío.
+- La línea base archivada pasó 44/44; el candidato pasó 46/46; Compose positivo 0 y negativo sin secreto 1. Cleanup PASS sin recursos Docker/kind; manifest candidato a6abcced02905abf559dafdb4978b23e9a640bcbc97f0aa8df069df1fb8a8ec0.
+- Es evidencia local bounded del contrato de operaciones y no certifica P11 completo, hosted providers, P13 ni release. P11=in_progress, P13=blocked y release=NO-GO.
+
 ## D2814 — colisiones Parquet case-insensitive y runtime SQL bounded (2026-12-04)
 
 - PASS_BOUNDED sobre main@256ca5d013f767f7796ca6973ebe0fc36560c6a3: AUD-DATA-001 detecta por casefold() las relaciones Parquet que DuckDB trataría como el mismo identificador y falla antes de reemplazar una view.
@@ -1931,7 +1937,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `256ca5d013f767f7796ca6973ebe0fc36560c6a3` (2026-12-04).
+**Observed source baseline:** `963548aa0ead5c355aed8bbf86fc8af0c068c7b4` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
