@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2818 — entorno Git determinista para VCS y frontera de candidato (2026-12-04)
+
+- PASS_BOUNDED sobre main@009a9fa62ab206e21dd0f7f0d8ecd46ffa5766f7: AUD-TEST-002 elimina GIT_* heredado en la frontera de candidato y centraliza los helpers Git de VCS/worker.
+- La frontera anterior exacta reprodujo 14 fallos bajo contaminación; el candidato pasó 72 tests con 3 skips explícitos y produjo dos archives idénticos. Manifest de evidencia 11c0fca14eb83bf99a6468566ac8f7c3ac2b5a4952db1c54cac5fae1a7ee5378.
+- La regresión documental final pasó 20/20 en 1.97s y los cuatro checks de ledger/publicación/capability/diff devolvieron 0.
+- Cleanup PASS sin recursos Docker/kind. Es evidencia bounded de reproducibilidad y no certifica P11 completo, hosted providers, P13 ni release. P11=in_progress, P13=blocked y release=NO-GO.
+
 ## D2817 — paquete local de tests y colección reproducible (2026-12-04)
 
 - PASS_BOUNDED sobre main@9b4086b8fecd0ee9952ee7c57ab24cab6fedd8c4: AUD-TEST-001 declara tests como paquete local y protege la resolución con un smoke contract.
@@ -1951,7 +1958,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `9b4086b8fecd0ee9952ee7c57ab24cab6fedd8c4` (2026-12-04).
+**Observed source baseline:** `009a9fa62ab206e21dd0f7f0d8ecd46ffa5766f7` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
