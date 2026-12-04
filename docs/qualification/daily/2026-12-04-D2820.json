@@ -1,0 +1,80 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2820",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "f02725d56d2877731611c92a8f751e7cfd5cf45a",
+  "source_boundary_sha": "f02725d56d2877731611c92a8f751e7cfd5cf45a",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "9e7d5cbb14dbd5631724d835998001eea89b94e6",
+  "production_change": "No production runtime change in D2820. The exact current main candidate was subjected to five reproducible local HTTP contention repetitions and a final performance class regression; no hosted provider, runtime service or release policy was changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-perf-001-20261204-f027",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2820-status-tests-f027-r2-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2820-status-tests-f027-r3-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2820-status-tests-f027-20261204"
+  ],
+  "execution_scope": "Bounded local loopback HTTP performance qualification for AUD-PERF-001 on exact main candidate f02725d56d2877731611c92a8f751e7cfd5cf45a. Each repetition ran the real contention test with warmup, 200 POST samples, 200 GET samples and one blocked SQLite status worker against unchanged POST p95 <100 ms and GET p95 <30 ms budgets. The historical audit observation of a GET p95 over budget remains separate diagnostic context and was not reattributed, relaxed or promoted.",
+  "commands": [
+    "git switch main; git rev-parse --verify f02725d56d2877731611c92a8f751e7cfd5cf45a^{commit}; git rev-parse --verify 9e7d5cbb14dbd5631724d835998001eea89b94e6^{commit}; git diff --check",
+    "Qualification Python: pytest tests/perf/test_http_contention_budgets.py::test_real_http_submit_status_meet_p95_budgets_under_bounded_contention -q -s, repeated five times with RONIN_PERFORMANCE_ARTIFACT bound to separate performance-run-N.json outputs",
+    "Qualification Python: pytest tests/perf/test_http_contention_budgets.py -q -s --junitxml=<evidence>\\pytest.xml",
+    "Inspect performance-run-1.json through performance-run-5.json, performance-final.json, distribution-summary.json, run-status.tsv and sha256-manifest.json",
+    "Verify scoped Docker containers/images/volumes/networks and kind clusters; no D2820 service resources were created",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "AUD-PERF-001 from the 2026-12-04 audit report: bounded HTTP contention p95 required a fresh statistical repetition because the historical observation exceeded the GET <30 ms budget. No D2718 assertion or performance budget was relaxed.",
+    "implementation": "PASS_BOUNDED qualification-only result: no production implementation changed; the exact current candidate was measured five times under the same test contract, with warmup and one blocked SQLite status worker per repetition.",
+    "pre_change_baseline": "The audit snapshot 7596a1928d0f40e42b54b4564795e7d112a0646a records a historical GET p95 observation of 33.393 ms against <30 ms. It is retained as diagnostic context only, was not re-run as a new baseline and is not reattributed to D2820.",
+    "post_change_regression": "PASS: all five repetitions exited 0. Aggregate POST p95 range was 17.682-26.259 ms and aggregate GET p95 range was 12.081-17.872 ms. The final class run passed 2/2 with POST p95 26.256 ms and GET p95 21.049 ms; no budget relaxation was used.",
+    "runtime_backend": "PASS_BOUNDED for local loopback HTTP contention only; no Docker, kind, hosted provider, indefinite-operation, HA or production SLO claim was made.",
+    "cleanup": "PASS: D2820 created no service/container/image/volume/network/kind resources. The evidence directories are intentionally retained for reproducibility and hashing; the cleanup inventory reports NONE for scoped Docker resources and no qualification service outputs.",
+    "status_documents": "Corrected status/publication/progress regression passed 20/20 in 1.23s with exit code 0; the final post-receipt regression also passed 20/20 in 0.97s with exit code 0. Final evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2820-status-tests-f027-r3-20261204 and its manifest is d1f3594680689696fbae79f18eead61db7fc59684aa2d73b359a5e64884a4eb0. The ledger-linked corrected regression is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2820-status-tests-f027-r2-20261204 with manifest 83019ca83550b56b96ecdc3fbd4c7f0e7099454782b5825c9b1fdba2e4d42a09; the prior marker-divergence run is retained separately as NOT_PASS_DIAGNOSTIC."
+  },
+  "evidence_hashes": {
+    "performance/candidate-sha.txt": "31115b09f681adb9d23af24106a781cbd9badca40b06466a53f24293008ebebc",
+    "performance/cleanup-inventory.txt": "6d85a0168e89ee552e21b03794656e2b759d99060bc722d29374264b141c6c92",
+    "performance/distribution-summary.json": "e271139911faae07585d98858f03e981f2da14a895757de3f160dbc0f26849b3",
+    "performance/metadata.txt": "6b28e2f9129d176eca3a7f7b47a5a60f3322168bac1bf80cd0f8ff729971a01e",
+    "performance/performance-final.json": "0c3e1be22f804d99b189bedf2efa249054a53722584a7191cf2159db317d1cec",
+    "performance/performance-run-1.json": "0805b1bedbe2ad19a70fed14ff3f33cb9fec81db6968d985be7b179d09b88176",
+    "performance/performance-run-2.json": "71fc4efa5edd44687283eea0c51d29d12137d255cc2e0ceea43960014ca98fa0",
+    "performance/performance-run-3.json": "ae8c49fee0d7f53a628b725ed2fc32a97701199f53641cfa5f2fa0f5faf47190",
+    "performance/performance-run-4.json": "88a949ab75f279adeddd71c8f261b6f1d735cee8aeba59eababc32a85371c4ee",
+    "performance/performance-run-5.json": "272b4fcd3df7f8e0b2573bb16b3a7cf3c2d6ad2350b55347ec07693124801bc6",
+    "performance/pytest.log": "09454399f5a717b5bc2caa31a67bfab9a5dcde35d8e6a29ea76285e5cb8c8f6b",
+    "performance/pytest.xml": "796b8851053dd3b68c865e803f8df21e22c0e978ff3a5f545d4b05f4f7f3548b",
+    "performance/repository-state.txt": "2180ceef7e70cbce69df01180ec53e43f1d80f49352c4f489fc662ba70b839a4",
+    "performance/run-1.log": "483cb8595ccdd33f32a442ad8fd2bbead88f43aae582ed33f1688d35b377a98e",
+    "performance/run-2.log": "7ba3a2b7e39a614005c62755722dd183474797b866f6233d5ee40bf2a30940a2",
+    "performance/run-3.log": "bf1c2d803e4351717ec87d49b1d9c8eac71077b751edd1856a0bd449056c6d4e",
+    "performance/run-4.log": "1562d30dd92c900f785db92c11dc249271b684ec42adce17305f115624dac857",
+    "performance/run-5.log": "f49cbf99982645da731eb9141bc96dbdb70a5b3bd4904e640d1222376c48d732",
+    "performance/run-status.tsv": "412e62c240d1b9d2ad6a50c5de4213a23a2d0d1678174dade4491904ec8a353b",
+    "performance/sha256-manifest.json": "efeac64eb7827b697730662d82a10990490762efc5b92b2cd9b26a0651842bc8",
+    "status/sha256-manifest.json": "83019ca83550b56b96ecdc3fbd4c7f0e7099454782b5825c9b1fdba2e4d42a09",
+    "status/pytest.xml": "c082803890abc821bb0a4b25511f7981ddc511188faa6ea0488d8ce3528f9dba",
+    "status/pytest.log": "9a74df7c739d588a7409d006d61e571184f46db79bda3ab0ac5d434743aac69d",
+    "status/cleanup-inventory.txt": "8487c29f765c2d918cbc7664f717f47a90feded434cf52eb687f62d2aa057fe0",
+    "status-final/sha256-manifest.json": "d1f3594680689696fbae79f18eead61db7fc59684aa2d73b359a5e64884a4eb0",
+    "status-final/pytest.xml": "d4c5c9325af5395f594555e09e1f14a1dc2f41947a6bc6aabf1e078192b27a0c",
+    "status-final/pytest.log": "2f5aafdb1bf1fbccc80d3671e619bd2de655d646159b7ba297bd529d4d8b7536",
+    "status-final/cleanup-inventory.txt": "8487c29f765c2d918cbc7664f717f47a90feded434cf52eb687f62d2aa057fe0"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local loopback performance evidence and not hosted-provider certification, indefinite operation/SLO, complete P11 evidence, P13 approval or release approval.",
+    "The final class includes a synthetic budget-violation assertion test that passes by verifying the guard rejects an over-budget distribution; the reported qualification result is the real HTTP contention case plus the five independent repetitions, all of which pass the unchanged budgets.",
+    "The first D2820 status regression found stale Markdown observed-SHA markers and remains NOT_PASS_DIAGNOSTIC; it is not promoted. No D2718 assertion was changed or relaxed; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

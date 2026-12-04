@@ -1,5 +1,14 @@
 # Ronin Public v1 implementation status
 
+## D2820 — repetición estadística del presupuesto HTTP bajo contención (2026-12-04)
+
+- Candidato exacto: `main@f02725d56d2877731611c92a8f751e7cfd5cf45a`; no hubo cambio de producción en D2820; la frontera de producción sigue en `9e7d5cbb14dbd5631724d835998001eea89b94e6`.
+- `PASS_BOUNDED` para `AUD-PERF-001`: cinco repeticiones independientes de la prueba HTTP con 200 POST y 200 GET por repetición, warmup y un worker SQLite de status bloqueado; se conservaron los presupuestos `POST p95 <100 ms` y `GET p95 <30 ms` sin relajarlos.
+- Todas las repeticiones pasan: POST p95 agregado `17.682–26.259 ms`; GET p95 agregado `12.081–17.872 ms`. La ejecución final de la clase pasó `2/2`; POST p95 `26.256 ms`, GET p95 `21.049 ms`.
+- Evidence: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-perf-001-20261204-f027`; manifest `efeac64eb7827b697730662d82a10990490762efc5b92b2cd9b26a0651842bc8`; distribution `e271139911faae07585d98858f03e981f2da14a895757de3f160dbc0f26849b3`; pytest `796b8851053dd3b68c865e803f8df21e22c0e978ff3a5f545d4b05f4f7f3548b`; cleanup `6d85a0168e89ee552e21b03794656e2b759d99060bc722d29374264b141c6c92`.
+- Regresión documental/publicación corregida: `20/20` en `1.23s`, exit code `0`; evidence `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2820-status-tests-f027-r2-20261204`; manifest `83019ca83550b56b96ecdc3fbd4c7f0e7099454782b5825c9b1fdba2e4d42a09`. La corrida previa detectó y conserva una divergencia de marcadores como NOT_PASS_DIAGNOSTIC.
+- Es evidencia local bounded de rendimiento HTTP; el fallo histórico del informe de auditoría no se reatribuye ni se usa para relajar el contrato. No certifica operación indefinida/SLO, hosted providers, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+
 ## D2819 — servidor estático Playwright aislado por ejecución (2026-12-04)
 
 - Candidato exacto: main@9e7d5cbb14dbd5631724d835998001eea89b94e6; frontera anterior: a1a6d6b8ba3470568cc5e374a27ddfab85ccb3b5; commit de implementación: 9e7d5cbb14dbd5631724d835998001eea89b94e6.
@@ -3324,7 +3333,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `9e7d5cbb14dbd5631724d835998001eea89b94e6` (2026-12-04).
+**Observed source head:** `f02725d56d2877731611c92a8f751e7cfd5cf45a` (2026-12-04).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

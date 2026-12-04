@@ -1,5 +1,13 @@
 # Ronin Public v1 capability matrix
 
+## D2820 — repetición estadística del presupuesto HTTP bajo contención (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@f02725d56d2877731611c92a8f751e7cfd5cf45a`: `AUD-PERF-001` repite cinco veces la prueba de contención HTTP con los presupuestos originales `POST p95 <100 ms` y `GET p95 <30 ms`, sin cambiar producción ni relajar aserciones.
+- Las cinco repeticiones pasan con POST p95 `17.682–26.259 ms` y GET p95 `12.081–17.872 ms`; la clase final pasa `2/2` con POST `26.256 ms` y GET `21.049 ms`.
+- Evidence `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-perf-001-20261204-f027`; manifest `efeac64eb7827b697730662d82a10990490762efc5b92b2cd9b26a0651842bc8`; distribution `e271139911faae07585d98858f03e981f2da14a895757de3f160dbc0f26849b3`; cleanup `6d85a0168e89ee552e21b03794656e2b759d99060bc722d29374264b141c6c92`.
+- Regresión documental/publicación corregida: `20/20` en `1.23s`, manifest `83019ca83550b56b96ecdc3fbd4c7f0e7099454782b5825c9b1fdba2e4d42a09`; la divergencia inicial de marcadores queda separada como NOT_PASS_DIAGNOSTIC.
+- Es evidencia local bounded y no certifica P11 completo, hosted providers, P13 ni release. El diagnóstico histórico del informe de auditoría queda separado. P11=`in_progress`, P13=`blocked` y release=`NO-GO`.
+
 ## D2819 — servidor estático Playwright aislado por ejecución (2026-12-04)
 
 - PASS_BOUNDED sobre main@9e7d5cbb14dbd5631724d835998001eea89b94e6: AUD-WEB-004 elimina el puerto fijo 8099, reserva un puerto efímero por ejecución y propaga la URL común a todos los workers Playwright.
@@ -1966,7 +1974,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `9e7d5cbb14dbd5631724d835998001eea89b94e6` (2026-12-04).
+**Observed source baseline:** `f02725d56d2877731611c92a8f751e7cfd5cf45a` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
