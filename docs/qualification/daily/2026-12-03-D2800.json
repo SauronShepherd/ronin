@@ -1,0 +1,54 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2800",
+  "date": "2026-12-03",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "9dc2868d8449f268fc31070e74ccb080f5d7359c",
+  "source_boundary_sha": "9dc2868d8449f268fc31070e74ccb080f5d7359c",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2800. The exact clean main candidate was exercised through the real PostgreSQL workflow-store recovery lane.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2800-live-workflow-store-9dc-20261203",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2800-preflight-9dc-workflow-store-20261203"
+  ],
+  "execution_scope": "Current-candidate filtered PostgreSQL runtime/backend qualification of tests/integration/test_postgres_workflow_store_real.py: durable scheduler/workflow state, cancellation authority, outbox reconciliation, fencing, event replay, leadership generation fencing, backfill, migrations and HTTP adapter behavior.",
+  "commands": [
+    "git switch main; git rev-parse --verify 9dc2868d8449f268fc31070e74ccb080f5d7359c^{commit}; git diff --check",
+    "See <preflight>/command.txt for the exact qualification-Python preflight command.",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory <live> -TestPath tests/integration/test_postgres_workflow_store_real.py",
+    "docker ps -a; docker image ls --no-trunc; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 recovery additional: current-candidate real PostgreSQL workflow-store durability beyond D2789's two selected scheduler-daemon cases.",
+    "preflight": "PASS_BOUNDED: 174 passed in 52.27s, 0 failures, exit code 0.",
+    "live_workflow_store": "PASS_BOUNDED: 21/21 selected integration cases passed in 19.58s; runner elapsed 50.135s; 0 skips, 0 failures and 0 deselections.",
+    "coverage": "The file passed durable cancellation authority and outbox reconciliation, attempt lease fencing/reclaim, leadership generation fencing, event inbox freeze/replay, process-crash replay without duplicate execution, backfill reopen/migration, schema migrations, atomic/idempotent snapshots and bundle import, workspace scoping and durable HTTP adapter behavior.",
+    "bounds": "The official runner records execution_mode=postgres-diagnostic-or-full, service_profile=isolated-postgres-16.4, coverage_enabled=disabled and a single filtered test-file selection; this is filtered runtime evidence, not the complete Python/PostgreSQL suite or indefinite/HA production operation.",
+    "cleanup": "PASS: runner cleanup_status=succeeded; captured global inventory has 0 containers, 0 Ronin/qualification/D2800 images, 0 anonymous volume matches, 0 scoped networks and no kind clusters; the unrelated named fraud-graph-arena_fga-local-data volume and pre-existing base images were preserved.",
+    "status_documents": "PASS: final status/publication/progress regression passed 20/20 in 1.95s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2800-status-tests-9dc-workflow-store-20261204 and its manifest is b285d7a2991a16910dc188deea82d3f1c6bf6fa522ef614de163ccc42aee1aef. P11, P13 and release remain intentionally unchanged."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "d4459c201123c31d5bc8996d606781352d8c983e2fb20c6b06a57a0ef34ef341",
+    "live/sha256-manifest.json": "8b1d12e0f8b8b99930643bf88d647a21c95fdc0f8d6008838bd65ef40c1336ef",
+    "live/cleanup-inventory.txt": "3f0f6d00226d6aebcfafc955cd0f63fc6de75135f1f3d889bdbafd75fe47c2be",
+    "status-regression/sha256-manifest.json": "b285d7a2991a16910dc188deea82d3f1c6bf6fa522ef614de163ccc42aee1aef"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is focused current-candidate bounded PostgreSQL evidence, not route-wide coverage, worker-backed execution, full-suite coverage, indefinite operation, HA production topology or hosted-provider certification.",
+    "D2789's two-case daemon evidence, D2794's historical full suite and all earlier receipts remain bound to their exact candidates; D2800 does not reattribute them.",
+    "D2718 remains historical NOT_PASS_DIAGNOSTIC and its strict runAttempts <40 assertion was not changed or claimed by D2800.",
+    "D2800 does not provide hosted provider credentials or human security/legal/license/product/governance approvals. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

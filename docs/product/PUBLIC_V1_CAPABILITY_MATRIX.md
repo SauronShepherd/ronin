@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2800 — Workflow store PostgreSQL recovery bounded (2026-12-03)
+
+- `PASS_BOUNDED` sobre `main@9dc2868d8449f268fc31070e74ccb080f5d7359c`: preflight `174/174`; integración real del workflow store PostgreSQL `21/21`, `0` skips/fallos/deselections y cleanup PASS.
+- La evidencia cubre cancelación durable, outbox/reconcile, fencing y reclaim, leadership generation fencing, event freeze/replay, process-crash replay sin duplicado, backfill/reopen, migraciones, snapshots, bundle import, workspace scoping y HTTP durable; D2789 y D2794 permanecen ligados a sus candidatos exactos.
+- Evidence: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2800-live-workflow-store-9dc-20261203`; manifest `8b1d12e0f8b8b99930643bf88d647a21c95fdc0f8d6008838bd65ef40c1336ef`; preflight `d4459c201123c31d5bc8996d606781352d8c983e2fb20c6b06a57a0ef34ef341`.
+- Es runtime/backend local bounded, no certifica P11 completo, operación indefinida, HA productiva, hosted providers, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2799 — Backpressure 512 current candidate bounded (2026-12-03)
 
 - `PASS_BOUNDED` sobre `main@a661f15f10a9e27806c7d50b34b71e0cef7ad10f`: preflight `87/87`; caso live `1/1`, `12/12` eventos API correlacionados y todos OK, cleanup PASS.
@@ -1828,7 +1835,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `a661f15f10a9e27806c7d50b34b71e0cef7ad10f` (2026-12-03).
+**Observed source baseline:** `9dc2868d8449f268fc31070e74ccb080f5d7359c` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
