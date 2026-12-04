@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2837 — external provider/object-store availability diagnostic (2026-12-04)
+
+- `NOT_PASS_DIAGNOSTIC` sobre `main@a86f9d7f7cc779ba17619be7ed36e9b9e1412335`: los contratos S3 JSON/Azure Blob/registry ejecutaron `62` tests con `0` fallos; las dos integraciones de provider real se saltaron porque no existían endpoint S3 externo ni endpoint/clave Azure autorizados.
+- No se hizo ninguna llamada cloud ni se inventaron credenciales. Floci/Azurite permanecen como evidencia local de D2824/D2795, sin reatribución.
+- Cleanup PASS: cero recursos Docker Ronin/qualification y cero clústeres kind. Manifest `761b349bcb0fd2d7f55a8b7c0e1a811a9c8e903411aa5ae874239eb90e1495fe`; handoff `docs/qualification/handoffs/2026-12-04-D2837.md`.
+- No cambia la matriz: `1/13` familias, `0/10` gates, `P11=in_progress`, `P13=blocked`, release=`NO-GO`. Esta evidencia no certifica AWS/Azure/GCP hosted, P13 ni release.
+
 ## D2836 — AUD-TEST-003 collection timing and layer policy (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@834c1009ef75e70188b9fb6da68cc28d38e16e8b`: preflight contractual `41/41`, `0` skips y `0` fallos; el timing schema `v4` ahora emite colección por módulo y capas reproducibles.

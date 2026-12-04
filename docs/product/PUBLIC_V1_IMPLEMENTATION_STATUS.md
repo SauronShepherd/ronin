@@ -1,5 +1,13 @@
 # Ronin Public v1 implementation status
 
+## D2837 — diagnóstico de disponibilidad de provider/object store externo (2026-12-04)
+
+- Candidato exacto: `main@a86f9d7f7cc779ba17619be7ed36e9b9e1412335`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`. No hubo cambio de producción ni llamada hosted.
+- Se inspeccionaron los contratos S3 JSON/Azure Blob y se ejecutaron `62` tests de contrato con `0` fallos. Los dos tests de integración real quedaron en skip por sus guardas explícitas: faltaban `RONIN_TEST_S3_ENDPOINT` y endpoint/clave Azure.
+- Clasificación: `NOT_PASS_DIAGNOSTIC`. No había endpoint S3 externo ni credenciales AWS autorizadas; el perfil Azure no aportaba token/end-point utilizable. No se hizo ninguna escritura cloud y no se sustituyó el provider hosted por Floci/Azurite.
+- Cleanup: inventario scoped sin contenedores, imágenes, volúmenes o redes Docker Ronin/qualification y sin clústeres kind. Evidencia: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2837-preflight-external-provider-a86-r2-20261204`; manifest `761b349bcb0fd2d7f55a8b7c0e1a811a9c8e903411aa5ae874239eb90e1495fe`; handoff `docs/qualification/handoffs/2026-12-04-D2837.md`.
+- D2837 no promueve P11/P13 ni release: `P11=in_progress`, `P13=blocked`, `release=NO-GO`, `1/13` familias y `0/10` gates. D2824/D2795 y todo D83–D2717 conservan sus candidatos y clasificaciones exactas.
+
 ## D2836 — AUD-TEST-003 timing de colección y política de capas (2026-12-04)
 
 - Candidato exacto: `main@834c1009ef75e70188b9fb6da68cc28d38e16e8b`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; commit de implementación del harness: `834c1009ef75e70188b9fb6da68cc28d38e16e8b`. No cambia runtime de producto.

@@ -1,0 +1,56 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2837",
+  "date": "2026-12-04",
+  "status": "NOT_PASS_DIAGNOSTIC",
+  "candidate_sha": "a86f9d7f7cc779ba17619be7ed36e9b9e1412335",
+  "source_boundary_sha": "a86f9d7f7cc779ba17619be7ed36e9b9e1412335",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e",
+  "production_change": "None. D2837 inspected the external provider contract and ran the existing bounded connector contracts only; no Ronin runtime, provider adapter, hosted workflow or release policy changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2837-preflight-external-provider-a86-r2-20261204",
+  "supporting_diagnostics": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2837-preflight-external-provider-a86-20261204"
+  ],
+  "execution_scope": "Clean-main external provider/object-store availability boundary probe. The exact candidate was inspected against the S3 and Azure connector contracts, then the real-provider integration guards were executed with hosted endpoint and credential variables explicitly absent. Local Floci/Azurite evidence was not substituted for hosted-provider evidence.",
+  "commands": [
+    "git switch main; git rev-parse --verify a86f9d7f7cc779ba17619be7ed36e9b9e1412335^{commit}; git diff --check",
+    "PowerShell process environment cleared RONIN_TEST_S3_ENDPOINT, RONIN_AZURITE_ENDPOINT, RONIN_AZURITE_ACCOUNT_KEY, AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_s3_json_connector.py tests/test_azure_blob_json_connector.py tests/test_connector_registry.py tests/integration/test_s3_json_connector_real.py tests/integration/test_azure_blob_connector_real.py --junitxml <evidence>\\pytest.xml",
+    "Scoped Docker container/image/volume/network inventory and kind get clusters were captured after the run."
+  ],
+  "result": {
+    "chosen_gap": "P11 external provider/object-store qualification, following the audit priority for provider or external object-store evidence. D2824/D2795 are retained as local Floci/Azurite evidence only.",
+    "contract_preflight": "62 tests passed and 0 failed across S3 JSON, Azure Blob JSON and connector-registry contracts; the two real-provider tests were explicit skips because their required endpoints/credentials were absent.",
+    "external_provider_lane": "NOT_PASS_DIAGNOSTIC: no authorized hosted S3 endpoint or AWS credential set was available, and no Azure Blob endpoint/token was available. No external cloud call or write was attempted.",
+    "cleanup": "PASS: no Ronin/qualification Docker containers, images, volumes or networks and no kind clusters were present after the probe.",
+    "status_effect": "No family or gate changed. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates."
+  },
+  "evidence_hashes": {
+    "r2/sha256-manifest.json": "761b349bcb0fd2d7f55a8b7c0e1a811a9c8e903411aa5ae874239eb90e1495fe",
+    "r2/candidate-sha.txt": "d25f75de0c2b3d7779a26db6769afc4183782aa9c005c348bd8a07e430aa675e",
+    "r2/provider-availability.txt": "d87b76516d6cab70ac5be3859f7a10242420337037efe712ab0c6616504e8124",
+    "r2/pytest.xml": "9a5f6cdc242dce88b77b873a57b79dc059134c75be39df1dce0cc997822acb89",
+    "r2/pytest.log": "a400bfc4674fbe720f5d5fa1506ea99859d924348ffe13e2b00652c240bbb8bf",
+    "r2/pytest.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "r2/cleanup-inventory.txt": "688a2aa21bc7f72d9eebc7faafa919b40046b170d8d02d5b94cbbc8c27d43cf3",
+    "r2/observations.txt": "74e002b7ccd14ef8ee9b89db38da0a8d177da4f15cd03ba0ac32743bdbd2c175",
+    "initial-tooling-diagnostic/sha256-manifest.json": "4dc7dd09261eb553e5cc32c4bff81bd78d2440bec01ab1c2830a771b533e941f"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is an external-provider availability diagnostic, not hosted AWS/Azure/GCP qualification; no endpoint or credential was available and none was invented.",
+    "Floci and Azurite remain local emulator evidence from their exact historical receipts and are not reattributed to D2837.",
+    "No human security, legal, product, governance or release approval was available or inferred; P13 remains blocked and release remains NO-GO.",
+    "D2718, D2741 and all D83-D2717 evidence remain bound to their exact historical candidates and classifications."
+  ]
+}
