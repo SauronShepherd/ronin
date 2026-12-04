@@ -1,0 +1,73 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2830",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "f18a3740c51a290f00955faf34b26d79b5fdf659",
+  "source_boundary_sha": "f18a3740c51a290f00955faf34b26d79b5fdf659",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e",
+  "production_change": "No production code changed in D2830. The current clean main candidate was exercised through a new bounded P11 Parquet sink reset/replay lane; D2828's accessibility production boundary remains exact and separate.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2830-live-parquet-f18-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2830-preflight-parquet-f18-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2830-build-parquet-f18-20261204"
+  ],
+  "execution_scope": "New bounded P11 Parquet sink reset/replay qualification for exact clean main candidate f18a3740c51a290f00955faf34b26d79b5fdf659. The runner used isolated PostgreSQL, single-broker Redpanda, Ronin API and a digest-bound Docker worker, capped and resumed a two-partition stream, verified idle replay, reset twice and checked Parquet sink commit identities.",
+  "commands": [
+    "git switch main; git rev-parse --verify f18a3740c51a290f00955faf34b26d79b5fdf659^{commit}; git rev-parse --verify bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e^{commit}; git diff --check",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=<preflight-evidence>\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2830-parquet-f18 .",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory <live-evidence> -StorageBackend postgres -WorkerImage ronin:qualification-d2830-parquet-f18 -TestGrep 'live streaming parquet sink' -RequestTimeoutSeconds 240",
+    "docker image inspect ronin:qualification-d2830-parquet-f18; docker image rm --force ronin:qualification-d2830-parquet-f18",
+    "Inspect qualification-summary.json, browser-live.xml, live-api-traffic.json, structured server/worker logs, worker-image-cleanup.log, cleanup-inventory.txt and sha256-manifest.json",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "New current-candidate P11 bounded Parquet sink reset/replay operation. D2765 and all earlier streaming receipts remain bound to their exact candidates and are not reattributed.",
+    "implementation": "PASS_BOUNDED qualification-only result: no production implementation changed. The current candidate was built into the immutable worker image ronin@sha256:406c14fd3b8d843ab5635e548aea725ee8be4e8c9d791da49983dd62e35c8822 and exercised with PostgreSQL, Redpanda and Ronin API.",
+    "pre_change_baseline": "The live runner, Parquet sink Playwright case, worker lifecycle and streaming/runtime/Docker contracts were inspected before execution. Preflight passed 58/58; no assertion, timeout or test expectation was relaxed.",
+    "post_change_regression": "PASS_BOUNDED: preflight passed 58/58 with 0 failures. The focused live journey passed 1/1 Playwright case with 0 skips and 0 failures in 19.4s.",
+    "parquet_recovery": "The bounded stream observed initial lag 64, stopped at 10 records, resumed the remaining 54 to lag 0, replayed idle with 0 records, reset and replayed 7 records twice; both reset runs returned Parquet sink commit identities and no duplicate failure.",
+    "runtime_backend": "PASS_BOUNDED: PostgreSQL=true, Kafka/Redpanda=true, Ronin API=true and workerImage=ronin@sha256:406c14fd3b8d843ab5635e548aea725ee8be4e8c9d791da49983dd62e35c8822. Real API traffic had 11/11 events correlated with structured HTTP logs; all 11 outcomes were OK and application ERROR/CRITICAL remained 0/0.",
+    "cleanup": "PASS: the live runner removed PostgreSQL, Redpanda, isolated volume/network and browser media; the exact worker image was removed. Final scoped inventories report no Ronin containers, qualification images, volumes or networks; kind reports no clusters. The unrelated fraud-graph-arena_fga-local-data volume was preserved.",
+    "status_documents": "The canonical post-receipt status/publication/progress/capability-matrix regression is pending attachment after the initial receipt commit. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "fb3c42aca90d6a0f80402602893756eca089f9f86487fced2167f9cdd582775f",
+    "preflight/pytest.xml": "f728f7d83f9cd23e12573ab507b08996cb8d9cc2e83b1d3b8cd3e816cd6b9baa",
+    "preflight/pytest.log": "c3729e42ed79a5f22eeb662e7709326d40e9c7725a07bc663a81650c17d5459f",
+    "preflight/cleanup-inventory.txt": "0c935f0e60d6489fff891bf3fa69aea8089baab258b5e5276023b00b3c72a532",
+    "build/sha256-manifest.json": "c36053f5f1f6e37d492db85d4d06d9269531689a6586e2898e56dc61f1cfe16b",
+    "build/docker-build.log": "3223f99fefb320245972e091de93dc73b940089a68db315cdce3c0147dba1e01",
+    "build/image-digest.txt": "c8e0ca5bd9397e4e02e0d6d331ffc9579bcb040aa9607761d929850ec01aaafc",
+    "live/sha256-manifest.json": "6c9f774c1398cc40ce904b09cc802f5394697146bf6d1585b0dc1350254681d1",
+    "live/qualification-summary.json": "490d08aa27f50d53ce3f12662aa0cbd4f0ff2d7fdc2705837ca99a1f47e11784",
+    "live/browser-live.xml": "00b4429e94d69310473dcc94f5a48503f11994a7ad07e211d3fad20d740703c1",
+    "live/browser-live.log": "6b71bc260c08958a000ec281309224cb762cf12fe13007f788ddd15d6ee90e0c",
+    "live/browser-live-html/index.html": "b4eccc5b4e252aaf85117a81a0bb0ee46ba2475bfc4093b8c1151bdefa194285",
+    "live/live-api-traffic.json": "691e2b537fcc455b32f881bfe9e4c89c9c22bf5eb9cddbbeef2512a553b15811",
+    "live/live-server.stderr.log": "a66d9ce295aba88dfc1b24fde88ae866d4eafba42e1ecb765988d625b46efe1a",
+    "live/live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/worker-image-digest-before-cleanup.txt": "c8e0ca5bd9397e4e02e0d6d331ffc9579bcb040aa9607761d929850ec01aaafc",
+    "live/worker-image-cleanup.log": "a67cbb8e1e9e91f145ac9e5f5838bca1bd162228232d1dff5d64ebaf80bfa14a",
+    "live/cleanup-inventory.txt": "591f135fc67828a1d566e265bd1fd870ef2d075eb7bbfb73de4cddd6bfdabb3c",
+    "live/runner.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local single-broker Parquet sink reset/replay evidence. It does not prove route-wide operation, indefinite operation/SLO, RF3/HA, multi-failure quorum, multi-worker behavior, hosted providers, Kubernetes production, P13 or release approval.",
+    "D2765 and all D83-D2829 receipts remain candidate-bound and are not reattributed. D2718's historical NOT_PASS_DIAGNOSTIC remains unchanged; no strict assertion was changed or relaxed.",
+    "No hosted endpoint, human security/legal/product/governance approval or release authorization was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

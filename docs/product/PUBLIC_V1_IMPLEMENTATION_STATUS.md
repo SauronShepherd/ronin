@@ -1,5 +1,12 @@
 # Ronin Public v1 implementation status
 
+## D2830 — Parquet sink reset/replay P11 bounded (2026-12-04)
+
+- Candidato exacto: `main@f18a3740c51a290f00955faf34b26d79b5fdf659`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; no hubo commit de implementación en D2830.
+- Brecha P11 elegida: sink Parquet con cap/resume, idle replay y dos resets sobre PostgreSQL, Redpanda, API Ronin y worker Docker reales. Preflight `58/58`; live `1/1` PASS, `0` skips y `0` fallos; `11/11` eventos API correlacionados, todos `OK`, `ERROR=0`, `CRITICAL=0`.
+- El journey pasó de lag `64` a cap `10`, reanudó `54` hasta `0`, comprobó replay vacío y verificó dos commits `parquet-batch:` de `7` registros tras reset. Worker `ronin@sha256:406c14fd3b8d843ab5635e548aea725ee8be4e8c9d791da49983dd62e35c8822`; preflight manifest `fb3c42aca90d6a0f80402602893756eca089f9f86487fced2167f9cdd582775f`; live manifest `6c9f774c1398cc40ce904b09cc802f5394697146bf6d1585b0dc1350254681d1`.
+- Es evidencia local bounded single-broker: no cierra route-wide, operación indefinida/SLO, RF3/multi-broker, multi-worker HA, providers hosted, Kubernetes productivo, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+
 ## D2829 — event-trigger workflow P11 bounded (2026-12-04)
 
 - Candidato exacto: `main@50258a9afcb536b58103074237463e4f96efed14`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; no hubo commit de implementación en D2829.
