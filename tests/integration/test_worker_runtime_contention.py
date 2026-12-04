@@ -77,9 +77,9 @@ def _config(tmp_path: Path) -> LocalWorkerRuntimeConfig:
 
 
 def _fast_heartbeat_config(tmp_path: Path) -> LocalWorkerRuntimeConfig:
-    """Keep lease-renewal stress semantics while avoiding production-length sleeps."""
+    """Keep lease-renewal stress semantics without expiring during preflight cleanup."""
     config = _config(tmp_path)
-    return replace(config, lease_seconds=2, heartbeat_interval_seconds=0.1)
+    return replace(config, lease_seconds=30, heartbeat_interval_seconds=0.1)
 
 
 def _seed(config: LocalWorkerRuntimeConfig) -> None:

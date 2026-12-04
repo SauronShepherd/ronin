@@ -19,7 +19,7 @@ def test_project_configuration_preserves_validation_contract() -> None:
 
     pytest = config["tool"]["pytest"]["ini_options"]
     assert pytest["testpaths"] == ["tests", "packages/pyronin/tests"]
-    assert "e2e" in pytest["markers"][0]
+    assert any(marker.startswith("e2e:") for marker in pytest["markers"])
 
     coverage = set(config["tool"]["coverage"]["run"]["source"])
     assert {"studio_core", "studio_server", "studio_worker", "pyronin"} <= coverage
