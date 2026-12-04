@@ -35,7 +35,7 @@
     "event_workflow": "A committed stream record triggered one delivered event-trigger workflow run, the durable workflow run was readable, replay found no duplicate record and delivery remained idempotent.",
     "runtime_backend": "PASS_BOUNDED: PostgreSQL=true, Kafka/Redpanda=true, Ronin API=true and workerImage=ronin@sha256:5ba6cadc16797f8ea4fe96c0cd024559cbc4f7b1eb10e73ad4ececf248ca2d01. Real API traffic had 10/10 events correlated with structured HTTP logs; all 10 outcomes were OK and application ERROR/CRITICAL remained 0/0.",
     "cleanup": "PASS: the live runner removed PostgreSQL, Redpanda, isolated volume/network and browser media; the exact worker image was removed. Final scoped inventories report no Ronin containers, qualification images, volumes or networks; kind reports no clusters. The unrelated fraud-graph-arena_fga-local-data volume was preserved.",
-    "status_documents": "The canonical post-receipt status/publication/progress/capability-matrix regression is pending attachment after the initial receipt commit. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+    "status_documents": "D2829 canonical post-receipt status/publication/progress/capability-matrix regression passed 20/20 in 34.41s with exit code 0 on clean HEAD=origin/main=41845bcd2691981d1530d673595788f822357389. Evidence is C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2829-status-tests-418-20261204; manifest e91c8068e5902288eb86dcc72f12252d238fb5fa184b01ea5d9d351bd48ef282, pytest.xml 06b91e78fedae2c28b0b3d57e905550fe340f6249509e8632d3bb6d01a5542df and pytest.log e7d8cafe7426c1b46cda3606c00e43b81c77c7a4fd08c4e38abe4c4d13e64dba. Cleanup reports no scoped Docker resources and no kind clusters; the unrelated fraud-graph-arena_fga-local-data volume was preserved. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
   },
   "evidence_hashes": {
     "preflight/sha256-manifest.json": "2f94ba05990b723b1c27304188dcb13fb69404eeaa02e136f365b3ad1a3f7302",
@@ -57,7 +57,15 @@
     "live/worker-image-digest-before-cleanup.txt": "47f3ced78faac4b7aa4d7603c74b1e9ac318a126d258891cfc3838b316f1ff0c",
     "live/worker-image-cleanup.log": "46b4483921edb53e82eeefee00cfd6c027541091134e25e0b95c991e61ad8640",
     "live/cleanup-inventory.txt": "591f135fc67828a1d566e265bd1fd870ef2d075eb7bbfb73de4cddd6bfdabb3c",
-    "live/runner.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    "live/runner.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "status/candidate-sha.txt": "0f6edbe43275a2d9dc0687d7f2012936456663598ba3ad61034ba7bd40994066",
+    "status/cleanup-inventory.txt": "591f135fc67828a1d566e265bd1fd870ef2d075eb7bbfb73de4cddd6bfdabb3c",
+    "status/command.txt": "6891436523299a9f55327a621b4ee5b6c91fbf3bdfb4495b98a2b9dc29767c6a",
+    "status/pytest.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "status/pytest.log": "e7d8cafe7426c1b46cda3606c00e43b81c77c7a4fd08c4e38abe4c4d13e64dba",
+    "status/pytest.xml": "06b91e78fedae2c28b0b3d57e905550fe340f6249509e8632d3bb6d01a5542df",
+    "status/repository-state.txt": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "status/sha256-manifest.json": "e91c8068e5902288eb86dcc72f12252d238fb5fa184b01ea5d9d351bd48ef282"
   },
   "progress_before": {
     "families": "1/13",

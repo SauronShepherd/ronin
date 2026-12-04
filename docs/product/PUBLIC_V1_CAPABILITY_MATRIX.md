@@ -4,6 +4,7 @@
 
 - `PASS_BOUNDED` sobre `main@50258a9afcb536b58103074237463e4f96efed14`: preflight `58/58`; live focalizado `1/1` PASS, `0` skips y `0` fallos con PostgreSQL, Redpanda, API Ronin y worker Docker reales.
 - Un registro comprometido disparó un workflow durable, el replay no duplicó el registro y la entrega fue idempotente; `10/10` eventos API correlacionados, todos `OK`, con `ERROR/CRITICAL=0/0`. Worker `ronin@sha256:5ba6cadc16797f8ea4fe96c0cd024559cbc4f7b1eb10e73ad4ececf248ca2d01`; manifest live `b59b8a3b8acb3a6dc44f0228220ebabd34194ccd9c10f32fc85ac59b48ff191c`.
+- Regresión documental/publicación/capability: `20/20` en `34.41s` sobre `HEAD=origin/main=41845bcd2691981d1530d673595788f822357389`, manifest `e91c8068e5902288eb86dcc72f12252d238fb5fa184b01ea5d9d351bd48ef282`.
 - Es evidencia local bounded single-broker y no certifica operación indefinida, HA multi-broker/multi-worker, hosted providers, Kubernetes productivo, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
 
 ## D2828 — accesibilidad de estados interactivos bounded (2026-12-04)
