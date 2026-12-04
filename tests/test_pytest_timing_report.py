@@ -108,6 +108,21 @@ def test_pytest_plugin_writes_scope_outcomes_and_skip_reasons(tmp_path: Path) ->
     assert result.returncode == 0, result.stdout + result.stderr
     report = json.loads(timing_path.read_text(encoding="utf-8"))
     assert report["schema"] == "ronin.pytest-timing-evidence/v4"
+    collection = report["collection"]
+    assert collection["summary"]["modules"] == 2
+    assert collection["summary"]["selected_items"] == 2
+    assert collection["summary"]["collection_skips"] == 1
+    assert collection["policy"]["explicit_markers"] == [
+        "live",
+        "e2e",
+        "integration",
+        "performance",
+        "contract",
+        "unit",
+    ]
+    assert sum(module["selected_items"] for module in collection["modules"]) == 2
+    assert all(module["duration_seconds"] >= 0 for module in collection["modules"])
+    assert {module["layer"] for module in collection["modules"]} == {"unit"}
     assert report["summary"] == {
         "selected": 3,
         "selected_test_items": 2,

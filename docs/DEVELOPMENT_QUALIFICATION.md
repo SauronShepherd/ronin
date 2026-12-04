@@ -245,6 +245,38 @@ optimizing any further. Keep timeouts, retry/recovery windows, and waits when
 they exercise production behavior; improve fixture startup, test selection,
 or redundant setup instead.
 
+### Collection timing and test-layer policy
+
+The repository-wide collection/startup cost is measured separately from test
+execution. A diagnostic collection run must load the timing plugin and write
+its artifact outside the checkout:
+
+```powershell
+$evidence = Join-Path $env:TEMP ("ronin-collection-" + [guid]::NewGuid().ToString("N"))
+$env:RONIN_PYTEST_TIMINGS_PATH = Join-Path $evidence "pytest-timings.json"
+$env:RONIN_TEST_EXECUTION_MODE = "local-only-diagnostic"
+$env:RONIN_TEST_SELECTION = "collect-only-nonperformance"
+$env:RONIN_TEST_SERVICE_PROFILE = "none"
+$env:RONIN_TEST_COVERAGE = "disabled"
+python -m pytest --collect-only -q -p tools.pytest_timing_report --ignore=tests/perf
+```
+
+`pytest-timings.json` uses `ronin.pytest-timing-evidence/v4` and now includes
+`collection.summary` plus one bounded record per Python test module with its
+collection duration, selected item count, outcome and resolved layer. Explicit
+markers take precedence (`live`, `e2e`, `integration`, `performance`,
+`contract`, `unit`). When a test is unmarked, the reproducible path policy is
+`tests/e2e` → `e2e`, `tests/integration` → `integration`, `tests/perf` →
+`performance`, contract-like filenames → `contract`, and otherwise `unit`.
+The artifact reports the policy and never treats a timing-only collection run
+as functional or release evidence.
+
+The current service-backed runners retain their own bounded request/process
+timeouts; this collection artifact does not shorten recovery waits or invent a
+per-test timeout. Adding a timeout plugin remains a separate dependency and
+qualification decision. A layer report with `unclassified` or unexpected
+collection skips is a diagnostic finding, not a pass.
+
 Latest measured dirty-worktree run on 2026-11-03: the full Python/PostgreSQL
 suite completed **4,440 passed, 25 skipped, 0 failed of 4,465 in 884.06s**.
 The skips were reported individually; they include opt-in Docker tests in this

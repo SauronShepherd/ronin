@@ -261,6 +261,11 @@ testpaths = ["tests", "packages/pyronin/tests"]
 pythonpath = ["python", "packages/pyronin/src", "packages/ronin-plugin-performance/src", "."]
 addopts = "-ra --strict-config --strict-markers"
 markers = [
+  "unit: fast service-free unit tests (path policy default unless overridden)",
+  "contract: public/API/qualification contract tests",
+  "integration: tests that exercise a real or disposable service boundary",
+  "live: tests that require the live product qualification runner",
+  "performance: bounded performance and contention tests",
   "e2e: full v0.1 acceptance journey; requires Docker and a built image",
   "asyncio: run the test in an asyncio event loop",
 ]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections import Counter
 from pathlib import Path
 from time import monotonic
 from typing import Any
@@ -13,8 +14,46 @@ _collected_nodeids: list[str] = []
 _deselected_nodeids: list[str] = []
 _collection_skips: list[dict[str, Any]] = []
 _reports: dict[str, dict[str, Any]] = {}
+_collection_started: dict[str, float] = {}
+_collection_modules: dict[str, dict[str, Any]] = {}
 _session_started: float | None = None
 _collection_finished: float | None = None
+
+_EXPLICIT_LAYERS = ("live", "e2e", "integration", "performance", "contract", "unit")
+
+
+def _module_nodeid(nodeid: str) -> str | None:
+    """Return the relative module portion of a pytest node ID."""
+    module = nodeid.replace("\\", "/").split("::", 1)[0]
+    return module if module.endswith(".py") else None
+
+
+def _path_layer(module: str) -> str:
+    """Apply the repository's visible path policy when no marker overrides it."""
+    normalized = module.replace("\\", "/").casefold()
+    if "/e2e/" in normalized or normalized.startswith("e2e/"):
+        return "e2e"
+    if "/integration/" in normalized or normalized.startswith("integration/"):
+        return "integration"
+    if "/perf/" in normalized or normalized.startswith("perf/"):
+        return "performance"
+    filename = normalized.rsplit("/", 1)[-1]
+    if any(
+        token in filename
+        for token in ("contract", "qualification", "publication", "capability", "boundary")
+    ):
+        return "contract"
+    return "unit"
+
+
+def _item_layer(item: Any) -> str:
+    """Resolve an item's layer from explicit markers, then the path policy."""
+    markers = {marker.name for marker in item.iter_markers()}
+    for layer in _EXPLICIT_LAYERS:
+        if layer in markers:
+            return layer
+    module = _module_nodeid(str(item.nodeid))
+    return _path_layer(module or str(item.nodeid))
 
 
 def _test_summary(
@@ -78,6 +117,8 @@ def pytest_sessionstart(session: Any) -> None:  # noqa: ARG001 - pytest hook sig
     _deselected_nodeids.clear()
     _collection_skips.clear()
     _reports.clear()
+    _collection_started.clear()
+    _collection_modules.clear()
     _collection_finished = None
     _session_started = monotonic()
 
@@ -87,6 +128,19 @@ def pytest_collection_finish(session: Any) -> None:
     global _collection_finished
     _collection_finished = monotonic()
     _collected_nodeids.extend(item.nodeid for item in session.items)
+    module_items: dict[str, int] = Counter()
+    module_layers: dict[str, Counter[str]] = {}
+    for item in session.items:
+        module = _module_nodeid(str(item.nodeid))
+        if module is None:
+            continue
+        module_items[module] += 1
+        module_layers.setdefault(module, Counter())[_item_layer(item)] += 1
+    for module, record in _collection_modules.items():
+        layer_counts = module_layers.get(module, Counter({_path_layer(module): 0}))
+        record["selected_items"] = module_items.get(module, 0)
+        record["layers"] = dict(sorted(layer_counts.items()))
+        record["layer"] = next(iter(layer_counts)) if len(layer_counts) == 1 else "mixed"
 
 
 def pytest_deselected(items: list[Any]) -> None:
@@ -94,8 +148,26 @@ def pytest_deselected(items: list[Any]) -> None:
     _deselected_nodeids.extend(item.nodeid for item in items)
 
 
+def pytest_collectstart(collector: Any) -> None:
+    """Start a clock for each Python module so collection cost is attributable."""
+    nodeid = str(getattr(collector, "nodeid", ""))
+    if _module_nodeid(nodeid) == nodeid:
+        _collection_started[nodeid] = monotonic()
+
+
 def pytest_collectreport(report: Any) -> None:
     """Keep module/collector skips that never become pytest test items."""
+    nodeid = str(report.nodeid)
+    if _module_nodeid(nodeid) == nodeid:
+        started = _collection_started.pop(nodeid, None)
+        _collection_modules[nodeid] = {
+            "nodeid": nodeid,
+            "duration_seconds": (monotonic() - started if started is not None else None),
+            "outcome": report.outcome,
+            "selected_items": 0,
+            "layers": {},
+            "layer": _path_layer(nodeid),
+        }
     if report.outcome != "skipped":
         return
     _collection_skips.append(
@@ -154,6 +226,10 @@ def pytest_sessionfinish(session: Any, exitstatus: int) -> None:  # noqa: ARG001
     target = Path(os.environ.get("RONIN_PYTEST_TIMINGS_PATH", "pytest-timings.json"))
     target.parent.mkdir(parents=True, exist_ok=True)
     tests = [_reports[nodeid] for nodeid in sorted(_reports)]
+    modules = [_collection_modules[nodeid] for nodeid in sorted(_collection_modules)]
+    layer_counts = Counter(
+        module["layer"] for module in modules if isinstance(module.get("layer"), str)
+    )
     payload = {
         "schema": "ronin.pytest-timing-evidence/v4",
         "execution": {
@@ -181,6 +257,26 @@ def pytest_sessionfinish(session: Any, exitstatus: int) -> None:  # noqa: ARG001
         "selected_nodeids": _collected_nodeids,
         "filtered_out_nodeids": _deselected_nodeids,
         "collection_skips": _collection_skips,
+        "collection": {
+            "policy": {
+                "explicit_markers": list(_EXPLICIT_LAYERS),
+                "path_rules": {
+                    "tests/e2e": "e2e",
+                    "tests/integration": "integration",
+                    "tests/perf": "performance",
+                    "contract-like filenames": "contract",
+                    "otherwise": "unit",
+                },
+                "unclassified": "reported as unit; explicit markers take precedence",
+            },
+            "summary": {
+                "modules": len(modules),
+                "selected_items": len(_collected_nodeids),
+                "collection_skips": len(_collection_skips),
+                "layers": dict(sorted(layer_counts.items())),
+            },
+            "modules": modules,
+        },
         "executed_nodeids": [
             record["nodeid"] for record in tests for _ in range(record["attempts"])
         ],
