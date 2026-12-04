@@ -31,7 +31,7 @@
     "coverage": "V8 function coverage threshold 0.20: app.js 24/67=0.3582089552; command-palette.js 17/22=0.7727272727; studio-context.js 5/6=0.8333333333.",
     "browser_matrix": "Chromium Desktop Chrome and Chromium Pixel 5 mobile/touch. Live specs and the Chromium-only coverage spec are excluded from the mobile project because those lanes require their explicit single-browser/runtime contracts.",
     "cleanup": "PASS: static Playwright servers exited after each run; scoped Docker containers, Ronin/qualification images, volumes and networks are empty; kind reports no clusters. Evidence directories remain intentionally retained.",
-    "status_documents": "The canonical post-receipt status/publication/progress/capability regression is pending attachment after the initial D2833 documentation commit. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+    "status_documents": "D2833 canonical post-receipt status/publication/progress/capability-matrix regression passed 20/20 in 2.41s with exit code 0 on clean HEAD=origin/main=47d2bf0fbfff1cbf44a025e46e9774249fbb659. Evidence is C:/Users/angel.alvarez/AppData/Local/Temp/ronin-d2833-status-tests-47d-20261204; manifest f6d8d4f7bc2893171ad85abe48e02c429b9dcd1178b5f46ff41cba628f47817b, pytest.xml 307afd6a340c68a2141f3f947ec87f09181c19464388c8ed00c6bed2a9fbfef3 and pytest.log e6a016b892f5165d87b7bbab590c972a57f92fab0eb6607e216ceabd955691b6. Cleanup reports no scoped Docker resources and no kind clusters; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
   },
   "evidence_hashes": {
     "preflight/sha256-manifest.json": "26e31a07252068eac820a9131f55e5aa15ef6f6c860eb741996f64e246318f96",
@@ -40,8 +40,8 @@
     "preflight/production-boundary-sha.txt": "5d2b3ec7fd66c19ecaa06134e44e86249cd3ab54eb60c54c4ed9464667a4c522",
     "preflight/node-check.log": "a6b1168079f6fb7fab0cd5f8a02eb154968fe8d5f28e02bd27749984e73a804d",
     "preflight/cleanup-inventory.txt": "c70bb28b007345377f1058e90fa4d3a3672902be1e8faa4ccbfbc203ba48495f",
-    "live/sha256-manifest.json": "e681a0c3bcb492071befc9d816aab8b53a4155a094461d7fb844ae9a567f25c7",
-    "live/qualification-summary.json": "4dcdf696ad27debe1e303bf4fab1ff0073c25e6aa354dd37ffdfb16351bddfe5",
+    "live/sha256-manifest.json": "6d9095f79af97f53c8fdb346a660c0ba90066efff26a367a7535c1d0b7a5ac88",
+    "live/qualification-summary.json": "b36c5d9c94947f9964918557a922029512e54d82d783d6c70b481f3147c64bef",
     "live/repository-state.txt": "e4968c3783c5453568c5cb2d70651c59304dda5ca7a7a4ba82a5f78c88665e68",
     "live/cleanup-inventory.txt": "c70bb28b007345377f1058e90fa4d3a3672902be1e8faa4ccbfbc203ba48495f",
     "live/desktop-full/junit.xml": "08f8e1c217e603e209559a34f731dbb6afb548f1a3616bb5c78c40c54ebec3a8",
@@ -55,7 +55,15 @@
     "live/snapshots/command-palette-open-chromium-mobile-touch-win32.png": "b1953d574ac2118de48b4b2bcac14394d9748d240b4a8710de3895bde52be423",
     "live/snapshots/command-palette-open-chromium-win32.png": "62e346ce3affa0963e97feddcaa1e63e73059dcc9130fa1b4efb598117632a1e",
     "live/snapshots/home-shell-chromium-mobile-touch-win32.png": "71c7f2a1c7bef20fd1fd028d56291ca8a6f125eb7d516d25c4126342aa6ef986",
-    "live/snapshots/home-shell-chromium-win32.png": "699bb60ab857eb942bb2ede5eb40369115bd52bc32397c8127c737afddfe31f7"
+    "live/snapshots/home-shell-chromium-win32.png": "699bb60ab857eb942bb2ede5eb40369115bd52bc32397c8127c737afddfe31f7",
+    "status/candidate-sha.txt": "4d117da078e0c1d458deaa15f8990dcc2301f2df6172c1ba5efec29a82ce8fdd",
+    "status/cleanup-inventory.txt": "688a2aa21bc7f72d9eebc7faafa919b40046b170d8d02d5b94cbbc8c27d43cf3",
+    "status/command.txt": "5220a07434221193984f0f8a07e54254feb130c688957161c320d50e696f882c",
+    "status/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "status/pytest.log": "e6a016b892f5165d87b7bbab590c972a57f92fab0eb6607e216ceabd955691b6",
+    "status/pytest.xml": "307afd6a340c68a2141f3f947ec87f09181c19464388c8ed00c6bed2a9fbfef3",
+    "status/repository-state.txt": "84f5d249f9ae139a7cf8e5f81a8f10064b1e1f7a6a3dd6926244f3212d1760d6",
+    "status/sha256-manifest.json": "f6d8d4f7bc2893171ad85abe48e02c429b9dcd1178b5f46ff41cba628f47817b"
   },
   "progress_before": {
     "families": "1/13",
