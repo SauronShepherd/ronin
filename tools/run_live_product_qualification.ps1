@@ -674,14 +674,17 @@ try {
     ) {
         throw "Broker restart diagnostic must capture at least two expected HTTP 503 outages with health and run coverage; captured $($expectedBrokerRestartOutages.Count) (health=$($expectedBrokerRestartHealthOutages.Count), run=$($expectedBrokerRestartRunOutages.Count))."
     }
-    $quorumLossCaseName = "live streaming multi-broker quorum loss recovers after two broker restart"
-    $quorumLossCaseSelected = $TestGrep -eq $quorumLossCaseName
-    $quorumLossCaseExecuted = $caseNames -contains $quorumLossCaseName
+    $quorumLossCaseNames = @(
+        "live streaming multi-broker quorum loss recovers after two broker restart",
+        "live streaming multi-broker quorum loss drains a two-partition backlog after broker restart"
+    )
+    $quorumLossCaseSelected = $quorumLossCaseNames -contains $TestGrep
+    $quorumLossCaseExecuted = @($caseNames | Where-Object { $quorumLossCaseNames -contains $_ }).Count -gt 0
     $allowExpectedQuorumLossOutages = ($quorumLossCaseSelected -or $quorumLossCaseExecuted) -and $MultiBroker.IsPresent
     $expectedQuorumLossOutages = @($serverErrors | Where-Object {
         $allowExpectedQuorumLossOutages -and
         [int]$_.status -eq 503 -and
-        [string]$_.path -match '^/v1/workspaces/[^/]+/streams/events%2Fmulti-broker-quorum/(health|run)$'
+        [string]$_.path -match '^/v1/workspaces/[^/]+/streams/events%2Fmulti-broker-quorum(?:-backlog)?/(health|run)$'
     })
     $expectedQuorumLossRunOutages = @($expectedQuorumLossOutages | Where-Object {
         [string]$_.path -match '/run$'
@@ -707,7 +710,7 @@ try {
         ) -and -not (
             $allowExpectedQuorumLossOutages -and
             [int]$_.status -eq 503 -and
-            [string]$_.path -match '^/v1/workspaces/[^/]+/streams/events%2Fmulti-broker-quorum/(health|run)$'
+            [string]$_.path -match '^/v1/workspaces/[^/]+/streams/events%2Fmulti-broker-quorum(?:-backlog)?/(health|run)$'
         )
     })
     if ($unexpectedMissingAuth.Count -gt 0 -or $unexpectedServerErrors.Count -gt 0) {

@@ -1532,6 +1532,159 @@ test('live streaming multi-broker quorum loss recovers after two broker restart'
   }
 });
 
+test('live streaming multi-broker quorum loss drains a two-partition backlog after broker restart', async ({ page }) => {
+  test.setTimeout(240_000);
+  test.skip(
+    !liveReady || process.env.RONIN_LIVE_MULTIBROKER !== '1',
+    'Run via the multi-broker live qualification diagnostic with a three-node Redpanda fixture.',
+  );
+
+  const calls = installLiveApiProxy(page);
+  const workspace = process.env.RONIN_LIVE_WORKSPACE;
+  const api = process.env.RONIN_LIVE_API_URL;
+  const token = process.env.RONIN_LIVE_API_TOKEN;
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    'Content-Type': 'application/json',
+  };
+  const streamId = 'events/multi-broker-quorum-backlog';
+  const encodedWorkspace = encodeURIComponent(workspace);
+  const encodedStream = encodeURIComponent(streamId);
+  const streamPath = `/v1/workspaces/${encodedWorkspace}/streams/${encodedStream}`;
+  const runPath = `${streamPath}/run`;
+  const healthPath = `${streamPath}/health`;
+  const definition = {
+    id: streamId,
+    name: 'Live multi-broker quorum backlog recovery',
+    source: {
+      connection_id: 'live-kafka',
+      resource: 'ronin-live-sustained-events',
+      partitions: [0, 1],
+      format: 'json',
+    },
+    sink: { kind: 'table', target_ref: 'live-multi-broker-quorum-backlog', mode: 'append' },
+    schema: [{ name: 'event', data_type: 'string', nullable: false }],
+    runtime: { profile_id: 'local', batch_limit: 4, timeout_seconds: 1 },
+  };
+
+  const request = async (method, path, data) => {
+    const response = await page.evaluate(async ({ apiBase, requestPath, requestMethod, requestHeaders, body }) => {
+      const upstream = await fetch(`${apiBase}${requestPath}`, {
+        method: requestMethod,
+        headers: requestHeaders,
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      return { status: upstream.status, text: await upstream.text() };
+    }, { apiBase: api, requestPath: path, requestMethod: method, requestHeaders: headers, body: data });
+    return {
+      status: () => response.status,
+      text: async () => response.text,
+      json: async () => JSON.parse(response.text),
+    };
+  };
+
+  const saved = await request('PUT', streamPath, { definition, checkpoint_policy: 'reset' });
+  expect(saved.status(), await saved.text()).toBe(200);
+  const initialHealth = await request('GET', healthPath);
+  expect(initialHealth.status(), await initialHealth.text()).toBe(200);
+  const initialPayload = await initialHealth.json();
+  expect(initialPayload).toMatchObject({
+    source_status: 'available',
+    partitions: 2,
+    total_lag: 64,
+  });
+  expect(initialPayload.lag).toEqual({ '0': 32, '1': 32 });
+
+  const firstRun = await request('POST', runPath, { limit: 4, timeout_seconds: 1 });
+  expect(firstRun.status(), await firstRun.text()).toBe(200);
+  expect(await firstRun.json()).toMatchObject({ status: 'succeeded', records: 4, rows: 4 });
+
+  const { execFileSync } = await import('node:child_process');
+  const brokerNames = execFileSync(
+    'docker',
+    ['ps', '--filter', 'name=streaming-broker', '--format', '{{.Names}}'],
+    { encoding: 'utf8' },
+  ).trim().split(/\r?\n/).filter(Boolean).sort();
+  expect(brokerNames).toHaveLength(3);
+  const brokersToStop = brokerNames.slice(0, 2);
+  const stoppedBrokers = [];
+  try {
+    for (const broker of brokersToStop) {
+      execFileSync('docker', ['stop', broker], { encoding: 'utf8', timeout: 20_000 });
+      stoppedBrokers.push(broker);
+    }
+    await page.waitForTimeout(3_000);
+    for (const broker of brokersToStop) {
+      expect(execFileSync('docker', ['inspect', '-f', '{{.State.Running}}', broker], { encoding: 'utf8' }).trim()).toBe('false');
+    }
+
+    const unavailableHealth = await request('GET', healthPath);
+    expect(unavailableHealth.status(), await unavailableHealth.text()).toBe(503);
+    expect((await unavailableHealth.json()).error.code).toBe('streaming_unavailable');
+    const unavailableRun = await request('POST', runPath, { limit: 4, timeout_seconds: 5 });
+    expect(unavailableRun.status(), await unavailableRun.text()).toBe(503);
+    expect((await unavailableRun.json()).error.code).toBe('streaming_unavailable');
+
+    for (const broker of stoppedBrokers) {
+      execFileSync('docker', ['start', broker], { encoding: 'utf8', timeout: 20_000 });
+    }
+    stoppedBrokers.length = 0;
+    for (const broker of brokersToStop) {
+      let brokerHealth = '';
+      for (let attempt = 0; attempt < 120; attempt += 1) {
+        brokerHealth = execFileSync(
+          'docker',
+          ['inspect', '-f', '{{.State.Health.Status}}', broker],
+          { encoding: 'utf8' },
+        ).trim();
+        if (brokerHealth === 'healthy') break;
+        await page.waitForTimeout(500);
+      }
+      expect(brokerHealth).toBe('healthy');
+    }
+    await page.waitForTimeout(1_000);
+
+    let remainingLag = (await (await request('GET', healthPath)).json()).total_lag;
+    let consumedRecords = 4;
+    let runAttempts = 0;
+    while (remainingLag > 0 && runAttempts < 40) {
+      runAttempts += 1;
+      const run = await request('POST', runPath, { limit: 4, timeout_seconds: 1 });
+      expect(run.status(), await run.text()).toBe(200);
+      const runPayload = await run.json();
+      expect(runPayload).toMatchObject({ stream_id: streamId });
+      expect(runPayload.records).toBeGreaterThanOrEqual(0);
+      expect(runPayload.records).toBeLessThanOrEqual(4);
+      if (runPayload.status === 'succeeded') {
+        expect(runPayload.records).toBeGreaterThan(0);
+        expect(runPayload.rows).toBe(runPayload.records);
+        consumedRecords += runPayload.records;
+      } else {
+        expect(runPayload).toMatchObject({ status: 'idle', records: 0, rows: 0 });
+      }
+
+      const health = await request('GET', healthPath);
+      expect(health.status(), await health.text()).toBe(200);
+      const healthPayload = await health.json();
+      expect(healthPayload.total_lag).toBeLessThanOrEqual(remainingLag);
+      remainingLag = healthPayload.total_lag;
+      if (runPayload.status === 'idle' && remainingLag > 0) await page.waitForTimeout(250);
+    }
+
+    expect(runAttempts).toBeLessThan(40);
+    expect(remainingLag).toBe(0);
+    expect(consumedRecords).toBe(64);
+    expect(calls.some(call => call.path === healthPath && call.status === 503)).toBe(true);
+    expect(calls.some(call => call.path === runPath && call.status === 503)).toBe(true);
+    expect(calls.some(call => call.path === runPath && call.status === 200 && call.outcome === 'OK')).toBe(true);
+    await flushLiveTraffic();
+  } finally {
+    for (const broker of stoppedBrokers) {
+      execFileSync('docker', ['start', broker], { encoding: 'utf8', timeout: 20_000 });
+    }
+  }
+});
+
 test('live streaming drains a two-partition backlog in bounded micro-batches', async ({ page }) => {
   test.setTimeout(180_000);
   test.skip(!liveReady, 'Run via npm run test:live with a live Ronin API and Redpanda fixture.');
