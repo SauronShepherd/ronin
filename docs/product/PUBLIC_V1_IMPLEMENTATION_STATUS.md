@@ -6,6 +6,7 @@
 - Brecha P11 nueva: backlog de `64` registros en dos particiones, worker Docker real, parada de dos de tres brokers RF3, `503 streaming_unavailable` en health/run y recuperación durable con aserción estricta `runAttempts <40`. Worker: `ronin@sha256:a79b3885ccea5413f0ec57745e7916c17b50ddcbc248646050be025fee1fd160`.
 - Preflight: `131/131` en `50.97s`, Ruff PASS, `node --check` PASS y `git diff --check` PASS. Live: `1/1` PASS, `0` skips/fallos en `52.5s`; se consumieron `64/64` registros y el lag final fue `0`.
 - Tráfico live: `36/36` eventos correlacionados (`34 OK`, `2 ERROR` esperados por la interrupción), sin errores inesperados; `ERROR/CRITICAL=2/0`. Evidencia: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2840-live-quorum-backlog-20261204`; manifest live `f0a917896dcd8f1443440fa92316d13e64caac1f57b3d10a0b1a9801c330adbb`.
+- Regresión canónica de status/publicación/progress/capability: `20/20` en `1.08s`, exit code `0`, sobre `HEAD=2a679e15730fc5c9951fd76385f91033a6a080c8`; evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2840-status-tests-2a6-20261204`; manifest `c64f18bf03b20268cf8cb8a5c3b8958d07a35c4ffa37127a8d0b20ac5891792b`. Cleanup scoped vacío.
 - D2840 es `PASS_BOUNDED` y no promueve familia/gate: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. Es evidencia local finita; no certifica hosted providers, Kubernetes productivo, HA multi-worker, P13, operación indefinida/SLO ni aprobaciones humanas.
 
 ## D2839 — quorum RF3 con worker Docker real (2026-12-04)
