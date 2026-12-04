@@ -6,6 +6,7 @@
 - Brecha P11 nueva: pérdida de quorum RF3 deteniendo dos de tres brokers y recuperación desde checkpoint durable. El preflight afectado pasó `131/131`, Ruff y `git diff --check` pasaron. La corrección elimina la cache cross-cycle de metadata Kafka, valida líderes y exige watermarks frescos `cached=False` antes de que `/run` pueda responder idle.
 - El primer live diagnostic en `ba955b0a18ad693704eaecb62c0aeeffe5cd15a8` y el repro en `4f5da9d1824af6d6d9d77e528f0de630af7fb1e8` conservaron `health=503` pero `run=200 idle`; ambos son `NOT_PASS_DIAGNOSTIC` y no se promovieron. La prueba final exacta pasó `1/1`: tras parar dos brokers, health y run devolvieron `503 streaming_unavailable`; tras reiniciarlos se drenaron `4` registros restantes y el lag final fue `0`.
 - Tráfico live: `7/7` eventos correlacionados (`5 OK`, `2 ERROR` esperados por la interrupción), sin errores inesperados. Evidencia: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2838-live-quorum-e2d-20261204`; manifest `4070af41daa30efb169bd6f1807f5c09c05f979ce29827396f19ae91c925ddd4`; receipt `docs/qualification/daily/2026-12-04-D2838.json`; handoff `docs/qualification/handoffs/2026-12-04-D2838.md`.
+- Regresión canónica de documentación/publicación/progress/capability: `20/20` en `1.35s`, exit code `0`, sobre `HEAD=origin/main=9462349178bd4fbdfac776c2225daaa18adbbbc6`; manifest `51fa8d05ea5e7b2a59027b61592a7bbdb51948a9c91e94209396589b7ba06d1c`. El primer intento `19/20` por ledger stale se conserva como diagnóstico.
 - Cleanup PASS: PostgreSQL, tres brokers, volumen/red aislados y media de browser eliminados; inventario scoped sin recursos Ronin/qualification y sin clusters kind. D2718 permanece sin cambios y D83–D2717 conservan candidatos/clasificaciones exactos.
 - D2838 no promueve familia/gate: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. Esta evidencia local finita no certifica hosted providers, Kubernetes productivo, operación indefinida/SLO ni aprobaciones humanas.
 
@@ -3480,7 +3481,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `2005d1912da34c5f394f78f4deb42d454c5bb30a` (2026-12-04).
+**Observed source head:** `9462349178bd4fbdfac776c2225daaa18adbbbc6` (2026-12-04).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

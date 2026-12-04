@@ -4,6 +4,7 @@
 
 - `PASS_BOUNDED` sobre `main@e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`: preflight `131/131`, Ruff y `git diff --check` PASS.
 - El live RF3 detuvo dos de tres brokers, exigió `503 streaming_unavailable` en health y run, reinició ambos, reanudó el checkpoint durable y drenó los `4` registros restantes hasta lag `0`; `7/7` API events correlacionados (`5 OK`, `2 ERROR` esperados). Manifest `4070af41daa30efb169bd6f1807f5c09c05f979ce29827396f19ae91c925ddd4`.
+- La regresión canónica de estado pasó `20/20` en `1.35s` sobre `HEAD=origin/main=9462349178bd4fbdfac776c2225daaa18adbbbc6`; manifest `51fa8d05ea5e7b2a59027b61592a7bbdb51948a9c91e94209396589b7ba06d1c`. El intento previo `19/20` por ledger stale quedó retenido como diagnóstico.
 - La primera reproducción `200 idle` durante quorum-loss queda documentada como `NOT_PASS_DIAGNOSTIC`; no se relajó la aserción. Esta evidencia es local, finita y no certifica hosted providers, Kubernetes productivo, P13 ni release. `P11=in_progress`, `P13=blocked`, release=`NO-GO`.
 
 ## D2837 — external provider/object-store availability diagnostic (2026-12-04)
@@ -2093,7 +2094,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `2005d1912da34c5f394f78f4deb42d454c5bb30a` (2026-12-04).
+**Observed source baseline:** `9462349178bd4fbdfac776c2225daaa18adbbbc6` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

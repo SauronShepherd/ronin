@@ -21,7 +21,8 @@
   "supporting_diagnostics": [
     "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2838-live-quorum-ba9-20261204",
     "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2838-live-quorum-4f5-20261204",
-    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2838-live-quorum-aba-r2-20261204"
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2838-live-quorum-aba-r2-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2838-status-tests-946-20261204"
   ],
   "execution_scope": "New bounded P11 RF3 quorum-loss recovery qualification on clean main. The runner used PostgreSQL, three Redpanda brokers at replication factor 3 and the Ronin API without a worker image. The journey consumed one record, stopped two brokers, required 503 streaming_unavailable from health and run, restarted both brokers, resumed the durable checkpoint and drained the remaining records.",
   "commands": [
@@ -39,6 +40,7 @@
     "live": "PASS_BOUNDED: the focused Playwright case passed 1/1 in 47.2 seconds with 0 skips/failures. Initial run processed 1 record; after two brokers stopped, both health and run returned HTTP 503 streaming_unavailable; after both restarted, run returned HTTP 200 and processed the remaining 4 records; final health reported lag 0.",
     "api_correlation": "7/7 API events correlated with structured HTTP logs: 5 OK and 2 expected ERROR outcomes for the explicit 503 outage responses; 0 uncorrelated events, 0 unexpected authorization/server/network errors and application ERROR/CRITICAL=2/0.",
     "cleanup": "PASS: the live runner removed PostgreSQL, all three Redpanda containers, its isolated volume and network; browser media cleanup succeeded. The scoped post-run inventory reports no D2838 containers, volumes or networks and kind reports no clusters.",
+    "status_documents": "PASS: the canonical status/publication/progress/capability-matrix regression passed 20/20 in 1.35s with exit code 0 on clean HEAD=origin/main=9462349178bd4fbdfac776c2225daaa18adbbbc6. Evidence is C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2838-status-tests-946-r2-20261204; manifest 51fa8d05ea5e7b2a59027b61592a7bbdb51948a9c91e94209396589b7ba06d1c, pytest.xml 0af4274c3a6ee5b12e120d3b0b92b187341a16808bba42259c5df91b27b2ad2b and pytest.log 2b6415aa4662c5cd49b901150882015b03850d2e0ecfa5e04bdd92e255db3ea1.",
     "status_effect": "No family or gate was promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. D2718, D2741 and all D83-D2717 evidence remain bound to their exact historical candidates and classifications."
   },
   "evidence_hashes": {
@@ -60,7 +62,12 @@
     "live/cleanup-inventory.txt": "afe8f0e92ad913cafbe3d452ec605d3e2fff955f8bca86f3419f310bbd75794d",
     "live/observations.txt": "5651a57c8b1f01c6f2307c3b484a537d7ce416e04f7fc35d3d29e8e6afcf7c7e",
     "diagnostic/ba9-sha256-manifest.json": "995faee61d891bfd528a04c5ce5f1e5c82cba18dae28c6dc0cbb096830027a4c",
-    "diagnostic/4f5-sha256-manifest.json": "f06050c21b869479414be2f603370ea9db99fe3210df8b4fb353b70e23dcf388"
+    "diagnostic/4f5-sha256-manifest.json": "f06050c21b869479414be2f603370ea9db99fe3210df8b4fb353b70e23dcf388",
+    "status/sha256-manifest.txt": "51fa8d05ea5e7b2a59027b61592a7bbdb51948a9c91e94209396589b7ba06d1c",
+    "status/pytest.xml": "0af4274c3a6ee5b12e120d3b0b92b187341a16808bba42259c5df91b27b2ad2b",
+    "status/pytest.log": "2b6415aa4662c5cd49b901150882015b03850d2e0ecfa5e04bdd92e255db3ea1",
+    "status/pytest.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "status/cleanup-inventory.txt": "07ecdf48e8ca03d1b9cfdfbb268f35a827ce84ec8390b3ceea5997e2f0fd3f5e"
   },
   "progress_before": {
     "families": "1/13",
@@ -76,6 +83,7 @@
     "This is finite local RF3 quorum-loss evidence without a worker image. It does not certify hosted providers, Kubernetes production, multi-worker HA, indefinite operation/SLO, human approvals, P13 or release readiness.",
     "The two ERROR outcomes and application ERROR=2 are the explicit 503 recovery signals and remain visible in traffic and logs; they are not relabeled as OK. No timeout or D2718 assertion was relaxed.",
     "The intermediate ba955b0a18ad693704eaecb62c0aeeffe5cd15a8 and 4f5da9d1824af6d6d9d77e528f0de630af7fb1e8 diagnostics remain preserved as NOT_PASS_DIAGNOSTIC and are not promoted.",
+    "The first status regression attempt is retained as a documentation diagnostic: 19/20 passed because the observed ledger SHA was 14 commits stale. The ledger was synchronized to 9462349178bd4fbdfac776c2225daaa18adbbbc6 and the corrected 20/20 run is the promoted status regression.",
     "No human security, legal, product, governance or release approval was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
   ]
 }
