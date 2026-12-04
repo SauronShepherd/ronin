@@ -2839,6 +2839,35 @@ def test_authentication_and_denial_are_stable_json() -> None:
         assert authorizer.requirements[-1].permission == "workspace.read"
 
 
+def test_studio_assets_require_control_plane_authentication(tmp_path: Path) -> None:
+    studio_root = tmp_path / "studio"
+    studio_root.mkdir()
+    secret = b"control-plane-secret"
+    (studio_root / "secret.txt").write_bytes(secret)
+
+    with _server(_Store(), _Authorizer(), studio_root=studio_root) as address:
+        unauthenticated = http.client.HTTPConnection(*address, timeout=10)
+        unauthenticated.request("GET", "/studio/secret.txt")
+        denied = unauthenticated.getresponse()
+        denied_body = denied.read()
+        unauthenticated.close()
+
+        authenticated = http.client.HTTPConnection(*address, timeout=10)
+        authenticated.request(
+            "GET",
+            "/studio/secret.txt",
+            headers={"Authorization": "Bearer good"},
+        )
+        allowed = authenticated.getresponse()
+        allowed_body = allowed.read()
+        authenticated.close()
+
+    assert denied.status == 401
+    assert secret not in denied_body
+    assert allowed.status == 200
+    assert allowed_body == secret
+
+
 def test_workspace_list_filters_before_pagination() -> None:
     store = _Store()
     for workspace_id in (_WS_A, _WS_B, _WS_C):

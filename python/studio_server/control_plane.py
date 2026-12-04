@@ -1446,10 +1446,10 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
             )
 
     def do_GET(self) -> None:  # noqa: N802
-        if self._serve_studio():
-            return
         actor = self._authenticate()
         if actor is None:
+            return
+        if self._serve_studio():
             return
         try:
             segments, query = self._split()
