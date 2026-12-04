@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "observed_at": "2026-12-04T20:47:34+01:00",
-  "observed_main_sha": "2324019180ca8b3c5250d625215a6c0145acf8ca",
+  "observed_at": "2026-12-04T21:09:04+01:00",
+  "observed_main_sha": "638d413bf7b19e934c687f6b688b7d697591b2a3",
   "current_d2843_workspace_state": "D2843 is recorded on main candidate 22ca79a6d8a5fa8ba2d37e7c9f3a35ab6c4f68c8 as PASS_BOUNDED for the complete current non-performance Python/PostgreSQL lane. The isolated PostgreSQL runner passed 4801 cases, skipped 31 explicit opt-in/platform cases and failed 0 in 913.40s with coverage enabled and cleanup succeeded. The 31 skips remain literal and are not counted as passes; P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates.",
   "current_d2843_status_regression": "D2843 canonical status/publication/progress/capability regression passed 20/20 in 4.62s with exit code 0 on HEAD=88d9b15e86278c5ab1e666d593eb2cc6237f6fc8. Evidence is C:/Users/angel.alvarez/AppData/Local/Temp/ronin-d2843-status-tests-88d-d2843-20261204; manifest 22ed3b8041aac524f4ddfad9f4ae236b9b969f81b584d7149e958ea407bc52fa. Cleanup inventory is empty for scoped Docker resources and kind clusters; P11 remains in_progress, P13 remains blocked and release remains NO-GO.",
   "current_d2842_workspace_state": "D2842 is recorded on main candidate 7645c3a493e66bde566bbc53e005c70dddc87cf0 as PASS_BOUNDED for a new bounded PostgreSQL scheduler recovery lane. The isolated PostgreSQL runner passed 5/5 selected integration cases in 14.25s with cleanup succeeded, and the related scheduler/backfill unit contracts passed 31/31 in 16.23s. The lane covered process-crash replay without duplicate job, expired-lease reacquisition without duplicate fire, persistent generation fencing, backfill through reopen and schema migration. No production runtime changed; P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates.",
