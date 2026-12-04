@@ -1,0 +1,77 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2829",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "50258a9afcb536b58103074237463e4f96efed14",
+  "source_boundary_sha": "50258a9afcb536b58103074237463e4f96efed14",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e",
+  "production_change": "No production code changed in D2829. The current clean main candidate was exercised through a new bounded P11 event-trigger workflow lane; D2828's accessibility production boundary remains exact and separate.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2829-live-event-502-r2-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2829-preflight-event-502-r2-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2829-build-event-502-r2-20261204"
+  ],
+  "supporting_diagnostics": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2829-preflight-event-502-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2829-live-event-502-20261204"
+  ],
+  "execution_scope": "New bounded P11 event-trigger workflow qualification for exact clean main candidate 50258a9afcb536b58103074237463e4f96efed14. The runner used isolated PostgreSQL, single-broker Redpanda, Ronin API and a digest-bound Docker worker, committed a streaming record, observed the durable event-trigger workflow run and checked idempotent replay through the real API.",
+  "commands": [
+    "git switch main; git rev-parse --verify 50258a9afcb536b58103074237463e4f96efed14^{commit}; git rev-parse --verify bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e^{commit}; git diff --check",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=<preflight-evidence>\\pytest.xml",
+    "docker build --pull=false --progress=plain --file docker/Dockerfile --tag ronin:qualification-d2829-event-502-r2 .",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory <live-evidence> -StorageBackend postgres -WorkerImage ronin:qualification-d2829-event-502-r2 -TestGrep 'live streaming event workflow' -RequestTimeoutSeconds 240",
+    "docker image rm --force ronin:qualification-d2829-event-502-r2",
+    "Inspect qualification-summary.json, browser-live.xml, live-api-traffic.json, structured server/worker logs, worker-image-cleanup.log, cleanup-inventory.txt and sha256-manifest.json",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "New current-candidate P11 bounded event-trigger workflow operation. D2764 and all earlier streaming receipts remain bound to their exact candidates and are not reattributed.",
+    "implementation": "PASS_BOUNDED qualification-only result: no production implementation changed. The current candidate was built into the immutable worker image ronin@sha256:5ba6cadc16797f8ea4fe96c0cd024559cbc4f7b1eb10e73ad4ececf248ca2d01 and exercised with PostgreSQL, Redpanda and Ronin API.",
+    "pre_change_baseline": "The live runner, event-workflow Playwright case, worker lifecycle and streaming/runtime/Docker contracts were inspected before execution. Corrected preflight passed 58/58. The first preflight had a PowerShell junit-argument expansion error and 0 collected tests; the first live wrapper prefilled the evidence directory and never entered the runner. Both diagnostics are retained and not promoted; no assertion or timeout was relaxed.",
+    "post_change_regression": "PASS_BOUNDED: preflight passed 58/58 with 0 failures. The focused live journey passed 1/1 Playwright case with 0 skips and 0 failures.",
+    "event_workflow": "A committed stream record triggered one delivered event-trigger workflow run, the durable workflow run was readable, replay found no duplicate record and delivery remained idempotent.",
+    "runtime_backend": "PASS_BOUNDED: PostgreSQL=true, Kafka/Redpanda=true, Ronin API=true and workerImage=ronin@sha256:5ba6cadc16797f8ea4fe96c0cd024559cbc4f7b1eb10e73ad4ececf248ca2d01. Real API traffic had 10/10 events correlated with structured HTTP logs; all 10 outcomes were OK and application ERROR/CRITICAL remained 0/0.",
+    "cleanup": "PASS: the live runner removed PostgreSQL, Redpanda, isolated volume/network and browser media; the exact worker image was removed. Final scoped inventories report no Ronin containers, qualification images, volumes or networks; kind reports no clusters. The unrelated fraud-graph-arena_fga-local-data volume was preserved.",
+    "status_documents": "The canonical post-receipt status/publication/progress/capability-matrix regression is pending attachment after the initial receipt commit. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "2f94ba05990b723b1c27304188dcb13fb69404eeaa02e136f365b3ad1a3f7302",
+    "preflight/pytest.xml": "33cc2b750678e8a2500171b4562821afb0e3f1ea80c92abff04b87c25a56d36e",
+    "preflight/pytest.log": "de43d121bbf944f94ffc3741a5d7b5e7a1c535d51f9bcec0407a2a182338035e",
+    "preflight/cleanup-inventory.txt": "0c935f0e60d6489fff891bf3fa69aea8089baab258b5e5276023b00b3c72a532",
+    "build/sha256-manifest.json": "fb6f4dbb03367134549b84405c80bca9ca954d4f12f2d2c0aecb7289c1638547",
+    "build/docker-build.log": "33c9f41af881df4e5b3edc6258e92b0afe9c3531fbd2d4cabb5de1013d245ca5",
+    "build/image-digest.txt": "47f3ced78faac4b7aa4d7603c74b1e9ac318a126d258891cfc3838b316f1ff0c",
+    "live/sha256-manifest.json": "b59b8a3b8acb3a6dc44f0228220ebabd34194ccd9c10f32fc85ac59b48ff191c",
+    "live/qualification-summary.json": "ed39baf97537babf52233d8731e4623d93491637a4c4d32c0670e7bc7e5007fd",
+    "live/browser-live.xml": "f9fe3b0955f27b6579dc46eef2be67b3fbc72e24a54f393bc8a03f955784a465",
+    "live/browser-live.log": "72ff15efb08c53120e18de6861bae059401b84e25fb67ec3f1da4da1580da7b9",
+    "live/browser-live-html/index.html": "29f6af15d8142f52bf5da5ee294b3bf146b7178b74241a39645fd43c1bbb1478",
+    "live/live-api-traffic.json": "4c9f08deb126bd8eab4231142d3f450ba4aa20f7ec24396c615072a28c13b0b7",
+    "live/live-server.stderr.log": "8b0feeb11cc8dadb707a633cdecbd3ecf4a4d9cc1e4a9a7299ad5a159513c8ad",
+    "live/live-worker.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/live-worker.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/worker-image-digest-before-cleanup.txt": "47f3ced78faac4b7aa4d7603c74b1e9ac318a126d258891cfc3838b316f1ff0c",
+    "live/worker-image-cleanup.log": "46b4483921edb53e82eeefee00cfd6c027541091134e25e0b95c991e61ad8640",
+    "live/cleanup-inventory.txt": "591f135fc67828a1d566e265bd1fd870ef2d075eb7bbfb73de4cddd6bfdabb3c",
+    "live/runner.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is finite local single-broker event-workflow evidence. It does not certify indefinite operation/SLO, multi-broker HA, multi-worker HA, all streaming failure modes, hosted providers, Kubernetes production, P13 or release approval.",
+    "D2764 and all D83-D2828 receipts remain candidate-bound and are not reattributed. D2718's historical NOT_PASS_DIAGNOSTIC remains unchanged; no strict assertion was relaxed.",
+    "No hosted endpoint, human security/legal/product/governance approval or release authorization was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

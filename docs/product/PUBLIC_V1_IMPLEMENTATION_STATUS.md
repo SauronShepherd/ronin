@@ -1,5 +1,12 @@
 # Ronin Public v1 implementation status
 
+## D2829 — event-trigger workflow P11 bounded (2026-12-04)
+
+- Candidato exacto: `main@50258a9afcb536b58103074237463e4f96efed14`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; no hubo commit de implementación en D2829.
+- Brecha P11 elegida: workflow streaming disparado por evento con PostgreSQL, Redpanda, API Ronin y worker Docker reales. Preflight `58/58`; live `1/1` PASS, `0` skips y `0` fallos; `10/10` eventos API correlacionados, todos `OK`, `ERROR=0`, `CRITICAL=0`.
+- El registro comprometido disparó un run durable; el replay no creó duplicado y la entrega fue idempotente. Worker `ronin@sha256:5ba6cadc16797f8ea4fe96c0cd024559cbc4f7b1eb10e73ad4ececf248ca2d01`; preflight manifest `2f94ba05990b723b1c27304188dcb13fb69404eeaa02e136f365b3ad1a3f7302`; live manifest `b59b8a3b8acb3a6dc44f0228220ebabd34194ccd9c10f32fc85ac59b48ff191c`.
+- Es evidencia local bounded single-broker: no cierra operación indefinida/SLO, HA multi-broker/multi-worker, providers hosted, Kubernetes productivo, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+
 ## D2828 — accesibilidad de estados interactivos bounded (2026-12-04)
 
 - Candidato exacto: `main@bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; frontera y commit de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`.
