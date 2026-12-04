@@ -1,0 +1,75 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2831",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "b716348e1488a48ae77b218ff2538ceac480ef0d",
+  "source_boundary_sha": "b716348e1488a48ae77b218ff2538ceac480ef0d",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e",
+  "production_change": "No production code changed in D2831. The exact clean main candidate was exercised through a new bounded P11 empty-partition health/lag lane; D2828's accessibility production boundary remains exact and separate.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2831-live-empty-b71-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2831-preflight-empty-b71-20261204"
+  ],
+  "execution_scope": "New bounded P11 empty-partition health qualification for exact clean main candidate b716348e1488a48ae77b218ff2538ceac480ef0d. The runner used isolated PostgreSQL, single-broker Redpanda and Ronin API; it created the empty-partition stream, checked health and bounded drain behavior, and preserved the unchanged no-false-lag assertions.",
+  "commands": [
+    "git switch main; git rev-parse --verify b716348e1488a48ae77b218ff2538ceac480ef0d^{commit}; git rev-parse --verify bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e^{commit}; git diff --check",
+    "Qualification Python: C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_streaming_kafka.py tests/test_streaming_runtime.py tests/test_docker_qualification_contract.py --junitxml=<preflight-evidence>\\pytest.xml",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory <live-evidence> -StorageBackend postgres -TestGrep 'live streaming health reports an empty partition' -RequestTimeoutSeconds 180",
+    "Inspect qualification-summary.json, browser-live.xml, live-api-traffic.json, structured server logs, live-python-freeze.txt, cleanup-inventory.txt and sha256-manifest.json",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "New current-candidate P11 bounded empty-partition health and false-lag operation. D2802 covered the same assertion inside a prior RF3 campaign on another candidate; D2831 is separate current-candidate evidence and does not reattribute D2802 or D2718-D2830.",
+    "implementation": "PASS_BOUNDED qualification-only result: no production implementation changed. The current candidate was exercised with isolated PostgreSQL, Redpanda and Ronin API services; this case does not execute a worker-backed notebook route.",
+    "pre_change_baseline": "The exact Playwright case, runner empty-partition diagnostic branch and streaming/runtime/Docker contracts were inspected before execution. Preflight passed 58/58 with 0 failures; no assertion, timeout or test expectation was relaxed.",
+    "post_change_regression": "PASS_BOUNDED: the focused live journey passed 1/1 Playwright case with 0 skips and 0 failures in 5.8s; the runner completed with exit code 0.",
+    "empty_partition_health": "The live case created events/empty-partition across two partitions, verified health did not report false lag for the empty partition, and completed the bounded health/run assertions without a false positive record or lag.",
+    "runtime_backend": "PASS_BOUNDED: PostgreSQL=true, Kafka/Redpanda=true, Ronin API=true and workerImage=null by design for this health-only case. Real API traffic had 4/4 events correlated with structured HTTP logs; all 4 outcomes were OK and application ERROR/CRITICAL remained 0/0.",
+    "cleanup": "PASS: the live runner removed PostgreSQL, Redpanda, isolated volume/network and browser media. Final scoped inventories report no Ronin containers, qualification images, volumes or networks; kind reports no clusters. The unrelated fraud-graph-arena_fga-local-data volume was preserved.",
+    "status_documents": "The canonical post-receipt status/publication/progress/capability-matrix regression is pending attachment after the initial receipt commit. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "7ac850051c19ecba8a7220effac121ca5929c78f4cdb97d2cb5d6f459401b944",
+    "preflight/candidate-sha.txt": "c73ae8d222b5270f8d213e9aff92d2bcea0bad3625d16c5543489c3cb3d9f462",
+    "preflight/pytest.xml": "7f3996fa012cd4a11e9191348489bd139263de48d0f7f1ce543f600618d44915",
+    "preflight/pytest.log": "3fc72cb8ece5a3d53610e9f9060ff0ccbecdfbe7e593727826fcb5bfed156d10",
+    "preflight/pytest.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "preflight/repository-state.txt": "75b66887a5bf1dc7550244acc369f9960e98a921a1dcf8cc294082e365702803",
+    "preflight/cleanup-inventory.txt": "08672ce44ee68db0fa37c691bd2f32e8c704de41946a081ba9dc5c50318baaa3",
+    "live/sha256-manifest.json": "5e674690903be5c67d7313205d214dee5f228d516fbc6eb9177e7703c042438e",
+    "live/browser-live-artifacts/.last-run.json": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+    "live/browser-live-html/index.html": "cde263b2f90fe9e4dcfa97dd61f2d15cd7794fde92fa5484bb0985755f5630b0",
+    "live/browser-live.xml": "4ad377cb716c882a5848549244c013ac1a554454265b1a16c9078c6f9836eeb6",
+    "live/browser-live.log": "4ff94ff8cc0a2925e3e604915b01ee3cf2944a27f3c716ff5a1afd2060a9aba3",
+    "live/qualification-summary.json": "7d35af05e87f1b30a13a86b1a819460adf8f85c25f6bc6820a9f06cc2b6b6611",
+    "live/live-api-traffic.json": "45337773bf04bdb21d8cb412083647b6b4ba740744032fc567864fb93bccfc89",
+    "live/live-server.stderr.log": "63d5ffe70b079981311639b3eee613d737a5357de71e187f5229a12c7383b9b6",
+    "live/live-server.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live/live-python-freeze.txt": "08825f7ae44a77006cd901e16809535bcfee31c6dccfe2730a057150fd4e1882",
+    "live/candidate-sha.txt": "c73ae8d222b5270f8d213e9aff92d2bcea0bad3625d16c5543489c3cb3d9f462",
+    "live/production-boundary-sha.txt": "5d2b3ec7fd66c19ecaa06134e44e86249cd3ab54eb60c54c4ed9464667a4c522",
+    "live/runner-command.txt": "8fd7999d112373c37b3997a3d09798fca6284694126fe05795f7f9658333e136",
+    "live/runner.exitcode": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "live/repository-state.txt": "75b66887a5bf1dc7550244acc369f9960e98a921a1dcf8cc294082e365702803",
+    "live/cleanup-inventory.txt": "074c4d47396f40aa7808bb79610063ff2d7c8f8d4918d964ee4efb2dc61c26b5",
+    "live/web-test-dependency-cache.json": "8dc49380e156de0e68480e71c76fb0b0b986c0949246a7eaf21d4457c7e51ce1"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local single-broker empty-partition health evidence. It does not prove route-wide operation, indefinite operation/SLO, RF3/HA, multi-worker behavior, hosted providers, Kubernetes production, P13 or release approval.",
+    "D2802 and all D83-D2830 receipts remain candidate-bound and are not reattributed. D2718's historical NOT_PASS_DIAGNOSTIC remains unchanged; no strict assertion was changed or relaxed.",
+    "This focused case intentionally used no worker image because it qualifies health/lag behavior only; it is not evidence of worker-backed execution.",
+    "No hosted endpoint, human security/legal/product/governance approval or release authorization was available or inferred; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

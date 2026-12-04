@@ -1,5 +1,12 @@
 # Ronin Public v1 implementation status
 
+## D2831 — Empty-partition health P11 bounded (2026-12-04)
+
+- Candidato exacto: `main@b716348e1488a48ae77b218ff2538ceac480ef0d`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; no hubo commit de implementación en D2831.
+- Brecha P11 elegida: health de una partición vacía sin falso lag sobre PostgreSQL, Redpanda y API Ronin reales. Preflight `58/58`; live `1/1` PASS, `0` skips y `0` fallos; `4/4` eventos API correlacionados, todos `OK`, `ERROR=0`, `CRITICAL=0`.
+- El journey creó `events/empty-partition` y comprobó las aserciones bounded de health/run sin falso lag. Preflight manifest `7ac850051c19ecba8a7220effac121ca5929c78f4cdb97d2cb5d6f459401b944`; live manifest `5e674690903be5c67d7313205d214dee5f228d516fbc6eb9177e7703c042438e`.
+- Es evidencia local bounded single-broker y health-only, sin worker: no cierra route-wide, operación indefinida/SLO, RF3/multi-broker, multi-worker HA, providers hosted, Kubernetes productivo, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+
 ## D2830 — Parquet sink reset/replay P11 bounded (2026-12-04)
 
 - Candidato exacto: `main@f18a3740c51a290f00955faf34b26d79b5fdf659`; frontera de producción: `bf17d1c2cd511ff4a817c5d4e3cbfa11785e693e`; no hubo commit de implementación en D2830.

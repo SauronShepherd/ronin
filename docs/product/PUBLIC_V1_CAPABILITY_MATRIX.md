@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2831 — Empty-partition health P11 bounded (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@b716348e1488a48ae77b218ff2538ceac480ef0d`: preflight `58/58`; live focalizado `1/1` PASS, `0` skips y `0` fallos con PostgreSQL, Redpanda y API Ronin reales.
+- El caso comprobó `events/empty-partition` sin falso lag; `4/4` eventos API correlacionados, todos `OK`, `ERROR/CRITICAL=0/0`; preflight manifest `7ac850051c19ecba8a7220effac121ca5929c78f4cdb97d2cb5d6f459401b944`, live manifest `5e674690903be5c67d7313205d214dee5f228d516fbc6eb9177e7703c042438e`.
+- Es evidencia local bounded single-broker y health-only, sin worker; no certifica route-wide, operación indefinida, RF3/HA, providers hosted, Kubernetes productivo, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
+
 ## D2830 — Parquet sink reset/replay P11 bounded (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@f18a3740c51a290f00955faf34b26d79b5fdf659`: preflight `58/58`; live focalizado `1/1` PASS, `0` skips y `0` fallos con PostgreSQL, Redpanda, API Ronin y worker Docker reales.
