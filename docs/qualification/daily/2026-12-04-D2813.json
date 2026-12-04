@@ -1,0 +1,70 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2813",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "a7281930d57dda7cf5f3b7f86b3667ac7002b9a9",
+  "source_boundary_sha": "455ad8acacb0fe812ccef2dab539884c4647227d",
+  "implementation_commit_sha": "a7281930d57dda7cf5f3b7f86b3667ac7002b9a9",
+  "production_boundary_sha": "455ad8acacb0fe812ccef2dab539884c4647227d",
+  "production_change": "AUD-SEC-003 hardening: configurable OpenLineage and Cloud Studio HTTP destinations now resolve and validate every connection address, pin connections to the validated addresses, reject redirects and proxy routing, and block non-global destinations by default. Local loopback use remains an explicit opt-in only for the local qualification profile; the strict D2718 assertion is unchanged.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2813-live-supervisor-900-a728-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-sec-003-baseline-455-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-sec-003-focused-455-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-sec-003-focused-455-v2-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-sec-003-focused-455-v3-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2813-preflight-a728-http-20261204"
+  ],
+  "execution_scope": "Current-candidate bounded single-broker supervisor-soak operation for 900 seconds with real PostgreSQL, Redpanda and Ronin API, plus DNS/private-address/rebinding/pinning/opt-in regressions for OpenLineage and Cloud Studio HTTP transports. The live runner executed one Playwright case, emitted 901 real API events and performed isolated cleanup.",
+  "commands": [
+    "git switch main; git rev-parse --verify a7281930d57dda7cf5f3b7f86b3667ac7002b9a9^{commit}; git rev-parse --verify 455ad8acacb0fe812ccef2dab539884c4647227d^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -q tests/test_openlineage_transport.py tests/test_cloud_studio.py tests/test_webhook_notifications.py tests/test_architecture_contracts.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-sec-003-baseline-455-20261204\\pytest.xml",
+    "See C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-sec-003-focused-455-v3-20261204 for the final 154-test SSRF/pinning regression command and JUnit evidence.",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest -q tests/test_openlineage_transport.py tests/test_cloud_studio.py tests/test_cloud_studio_floci_qualification.py tests/test_webhook_notifications.py tests/test_architecture_contracts.py tests/test_connector_registry.py tests/integration/test_http_json_connector_real.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2813-preflight-a728-http-20261204\\pytest.xml",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2813-live-supervisor-900-a728-20261204 -TestGrep 'supervisor soak' -SupervisorSoakSeconds 900 -RequestTimeoutSeconds 300 -StorageBackend postgres",
+    "Inspect evidence-sha256.txt and cleanup-inventory.txt; verify docker ps -a, scoped docker images/volumes/networks and kind get clusters before promoting the evidence.",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\94deb404bfb2a79ee05cf540e434dc1c29a2b263f92905d5785f4e1ac47e902c\\Scripts\\python.exe -m pytest tests/test_generate_public_v1_status.py tests/test_public_capability_matrix.py tests/test_public_v1_status.py tests/test_capability_status.py tests/test_publication_contract.py tests/test_ronin_daily_progress.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2813-status-tests-a728-http-20261204\\pytest.xml",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "AUD-SEC-003 SSRF en destinos HTTP configurables, acompañado por una nueva operación P11 bounded de continuidad del supervisor en el mismo candidato. No se reatribuye D2718-D2812 ni ninguna evidencia histórica.",
+    "implementation": "PASS_BOUNDED: a7281930 añade resolución DNS validada, bloqueo por defecto de destinos no globales, pinning de conexión, rechazo de redirecciones y bypass de proxies para OpenLineage y Cloud Studio; el opt-in privado queda explícito y acotado al perfil local.",
+    "pre_change_baseline": "PASS: 135 tests pasaron en 28.51s con exit code 0 antes de modificar producción.",
+    "post_change_regression": "PASS: la regresión SSRF/pinning/opt-in v3 pasó 154 tests en 14.15s con exit code 0. El primer intento dirigido se conserva por separado como diagnóstico de una expectativa incorrecta del contrato health(); no se promociona.",
+    "preflight": "PASS_BOUNDED: 194 tests pasaron en 16.96s con exit code 0; manifest f464ed335b4e7bfc57bbe8b60db1ccdc06e3e8d98b5db952fe6f9adff0b9558c.",
+    "live_runtime": "PASS_BOUNDED: 1/1 caso Playwright pasó en 15.2 minutos con supervisorSoakSeconds=900, PostgreSQL=true, Kafka=true, Ronin API=true y workerImage=null; elapsed=991.13s.",
+    "api_correlation": "901/901 eventos API reales se correlacionaron con logs HTTP estructurados, todos OK; 0 no correlacionados, 0 gaps de autorización inesperados, 0 errores inesperados y application ERROR/CRITICAL=0/0.",
+    "cleanup": "PASS: el runner retiró sus contenedores PostgreSQL/Redpanda, volumen y red. cleanup-inventory.txt confirma 0 contenedores, 0 imágenes Ronin/qualification scoped, 0 volúmenes scoped, 0 redes scoped y kind exit 0 sin clústeres; sólo permanecen el volumen preexistente fraud-graph-arena_fga-local-data y las redes base.",
+    "status_documents": "Final status/publication/progress regression passed 20/20 in 1.03s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2813-status-tests-a728-http-20261204 and its manifest is 56adeefdf9d01c45db4160453ee618cd737f519b9ecb963c88a8778843d94026. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  },
+  "evidence_hashes": {
+    "baseline/sha256-manifest.json": "0de1c323fc897c438b8aa80f9d30ce1b3cc424896906ac46a590a0d2434a09ca",
+    "focused-initial-diagnostic/sha256-manifest.json": "a24b6736fce19f1af22c92f99d40d304204747623126460192b7d67096e86d70",
+    "focused-v2/sha256-manifest.json": "89aad64f80045f1be59cfbcebced0791e61eb2d7eb96e98fbc75cc078a0e9689",
+    "focused-v3/sha256-manifest.json": "eaadb1faf83b2ccb4800d814a7845dee2ae81b99ae27b52b5dec2e87a35047a3",
+    "preflight/sha256-manifest.json": "f464ed335b4e7bfc57bbe8b60db1ccdc06e3e8d98b5db952fe6f9adff0b9558c",
+    "live/evidence-sha256.txt": "744aa19181fcfab58c38f12df14f4a62f2ed576b161a6ef66b1dded431feaeea",
+    "live/qualification-summary.json": "8b72e4738f84b8b9cfedc5dce03693e11d9a3fff1fcd26ac228c6891b4ae1f3a",
+    "live/live-api-traffic.json": "d8fbf3860be8c16ff8cbb71033642ebb7674db8973813683b62e4b24760512e5",
+    "live/browser-live.xml": "a73d2a6f9bb60cd9055486423375bd77fbeb0f257e374f75bf4ba762cbf45d78",
+    "live/cleanup-inventory.txt": "f51d53c23ec54416cb060a9914d7d0c575c32b54e7255d33a8904f13e0e7e179",
+    "status/sha256-manifest.json": "56adeefdf9d01c45db4160453ee618cd737f519b9ecb963c88a8778843d94026"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "The live runner uses a finite local single-broker profile. It is not indefinite operation, production HA, Kubernetes production certification, hosted-provider certification, complete P11 evidence or release approval.",
+    "The live summary reports routeCoverage.audited=false because the invocation intentionally filters to the supervisor-soak case; the evidence claims only the selected case and its real API traffic.",
+    "AUD-SEC-003 hardens configurable HTTP destinations but does not provide external hosted-provider credentials, a private security channel, human license/legal/security decisions or product/governance approval.",
+    "No historical D83-D2812 evidence was reattributed, the D2718 runAttempts <40 assertion was not changed or relaxed, P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

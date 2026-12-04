@@ -1,5 +1,15 @@
 # Ronin Public v1 implementation status
 
+## D2813 — hardening SSRF de destinos HTTP y supervisor soak bounded (2026-12-04)
+
+- Candidato exacto: main@a7281930d57dda7cf5f3b7f86b3667ac7002b9a9; frontera de producción anterior: 455ad8acacb0fe812ccef2dab539884c4647227d; commit de implementación: a7281930d57dda7cf5f3b7f86b3667ac7002b9a9.
+- Brecha AUD-SEC-003 corregida: OpenLineage y Cloud Studio validan resolución DNS, bloquean destinos no globales por defecto, fijan la conexión a direcciones validadas, desactivan proxies y rechazan redirecciones; el uso privado es un opt-in explícito del perfil local.
+- La línea base previa pasó 135 tests; la regresión dirigida v3 pasó 154/154; el preflight pasó 194/194. La aserción estricta de D2718 no cambió.
+- La lane P11 nueva ejecutó supervisor soak single-broker de 900s con PostgreSQL, Redpanda y Ronin API reales: 1/1 caso, 901/901 eventos correlacionados, todos OK, ERROR/CRITICAL=0/0 y cleanup PASS.
+- Evidence: baseline C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-sec-003-baseline-455-20261204; dirigida v3 C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-sec-003-focused-455-v3-20261204; preflight C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2813-preflight-a728-http-20261204; live C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2813-live-supervisor-900-a728-20261204.
+- SHA-256: baseline 0de1c323fc897c438b8aa80f9d30ce1b3cc424896906ac46a590a0d2434a09ca; dirigida v3 eaadb1faf83b2ccb4800d814a7845dee2ae81b99ae27b52b5dec2e87a35047a3; preflight f464ed335b4e7bfc57bbe8b60db1ccdc06e3e8d98b5db952fe6f9adff0b9558c; live 744aa19181fcfab58c38f12df14f4a62f2ed576b161a6ef66b1dded431feaeea; cleanup f51d53c23ec54416cb060a9914d7d0c575c32b54e7255d33a8904f13e0e7e179.
+- Es corrección de seguridad y evidencia local bounded finita; no certifica operación indefinida, HA productiva, hosted providers, P11 completo, P13 ni release. P11=in_progress, P13=blocked y release=NO-GO; 1/13 familias y 0/10 gates.
+
 ## D2812 — timeout bounded de cabeceras del control plane y supervisor soak (2026-12-04)
 
 - Candidato exacto: `main@1f0e8f80449dd59cb466a0dd202ba83057664925`; frontera de producción anterior: `3266f060b9742ce9e0478f75dde3353994d387bc`; commit de implementación: `1f0e8f80449dd59cb466a0dd202ba83057664925`.
@@ -3263,7 +3273,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `1f0e8f80449dd59cb466a0dd202ba83057664925` (2026-12-04).
+**Observed source head:** `a7281930d57dda7cf5f3b7f86b3667ac7002b9a9` (2026-12-04).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

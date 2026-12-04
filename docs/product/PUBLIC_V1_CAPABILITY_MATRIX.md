@@ -1,5 +1,13 @@
 # Ronin Public v1 capability matrix
 
+## D2813 — hardening SSRF de destinos HTTP y supervisor soak bounded (2026-12-04)
+
+- PASS_BOUNDED sobre main@a7281930d57dda7cf5f3b7f86b3667ac7002b9a9: AUD-SEC-003 valida DNS, bloquea destinos no globales por defecto, fija conexiones a direcciones validadas, rechaza redirects y evita proxies en OpenLineage y Cloud Studio.
+- La regresión dirigida pasó 154/154 y el preflight 194/194; el opt-in privado queda explícito para el perfil local. La aserción D2718 permanece estricta e intacta.
+- La lane P11 nueva ejecutó supervisor soak single-broker de 900s con PostgreSQL, Redpanda y Ronin API reales: 1/1 caso, 901/901 eventos correlacionados, todos OK, ERROR/CRITICAL=0/0 y cleanup PASS.
+- Evidence live C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2813-live-supervisor-900-a728-20261204; manifest 744aa19181fcfab58c38f12df14f4a62f2ed576b161a6ef66b1dded431feaeea; preflight f464ed335b4e7bfc57bbe8b60db1ccdc06e3e8d98b5db952fe6f9adff0b9558c.
+- Es evidencia local bounded y no certifica hosted providers, P11 completo, P13 ni release. P11=in_progress, P13=blocked y release=NO-GO.
+
 ## D2812 — timeout bounded de cabeceras del control plane y supervisor soak (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@1f0e8f80449dd59cb466a0dd202ba83057664925`: `AUD-SEC-002` fija un timeout de lectura del socket del control plane y la regresión de cabeceras parciales pasa; la suite afectada quedó en `76/76`.
@@ -1916,7 +1924,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `1f0e8f80449dd59cb466a0dd202ba83057664925` (2026-12-04).
+**Observed source baseline:** `a7281930d57dda7cf5f3b7f86b3667ac7002b9a9` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
