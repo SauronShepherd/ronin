@@ -1,0 +1,77 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2821",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "97d793a81eb3fd96e47cb5f6457c63b128221750",
+  "source_boundary_sha": "97d793a81eb3fd96e47cb5f6457c63b128221750",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "9e7d5cbb14dbd5631724d835998001eea89b94e6",
+  "production_change": "No production runtime change in D2821. The exact clean main candidate was exercised through the existing explicit live browser runner against isolated local PostgreSQL, Redpanda and Ronin API services; no hosted provider, runtime service or release policy was changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-001-live-routes-97d-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-001-live-projects-97d-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-001-contract-97d-final-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2821-status-tests-97d-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2821-status-tests-97d-r2-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-001-contract-97d-20261204"
+  ],
+  "execution_scope": "Bounded local real-backend browser qualification for AUD-WEB-001 on exact clean main candidate 97d793a81eb3fd96e47cb5f6457c63b128221750. The explicit live runner used StorageBackend=postgres, isolated PostgreSQL and Redpanda services, real Ronin API listeners, Chromium and no worker image. The route-wide filter selected the 24 active routes whose routes.json entries declare an API contract; the one UI-only route was deliberately excluded. The runner audited API traffic against structured server logs and removed its Compose resources in finally.",
+  "commands": [
+    "git switch main; git rev-parse --verify 97d793a81eb3fd96e47cb5f6457c63b128221750^{commit}; git rev-parse --verify 9e7d5cbb14dbd5631724d835998001eea89b94e6^{commit}; git diff --check",
+    "pwsh -NoLogo -NoProfile -File tools/run_live_product_qualification.ps1 -EvidenceDirectory <route-wide-evidence> -TestGrep 'route .*loads and reaches the live API' -StorageBackend postgres -RequestTimeoutSeconds 30",
+    "pwsh -NoLogo -NoProfile -File tools/run_live_product_qualification.ps1 -EvidenceDirectory <projects-evidence> -TestGrep 'route projects loads and reaches the live API' -StorageBackend postgres -RequestTimeoutSeconds 30",
+    "Qualification Python: pytest -p no:cacheprovider -q tests/test_docker_qualification_contract.py --junit-xml <contract-evidence>\\pytest.xml",
+    "Inspect qualification-summary.json, browser-live.xml, live-api-traffic.json, structured server logs, cleanup-inventory.txt and sha256-manifest.json for each evidence bundle",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "AUD-WEB-001 from the 2026-12-04 audit report: the default web suite uses a static server and cannot prove backend persistence, authentication or business contracts. D2821 executes and records the existing explicit real-server lane against a bounded local backend.",
+    "implementation": "PASS_BOUNDED qualification result with no production code change: the live runner starts real local PostgreSQL, Redpanda and Ronin API services, seeds a candidate-scoped fixture and runs Chromium against the real Studio/API URL rather than the static server.",
+    "pre_change_baseline": "The audit snapshot 7596a1928d0f40e42b54b4564795e7d112a0646a records that the default 182-case web suite used the static server and that a stable backend/live suite had not been executed. That observation remains historical context and is not reattributed to D2821.",
+    "post_change_regression": "PASS_BOUNDED: route-wide live browser execution passed 24/24 API-backed routes with 0 skips and 0 failures. The separate Projects smoke passed 1/1. Contract regression passed 27/27. API traffic had 219/219 correlated events (211 OK, 8 expected WARN), 0 uncorrelated events, 0 unexpected server/network errors and application ERROR/CRITICAL 0/0.",
+    "runtime_backend": "PASS_BOUNDED for the local real-backend browser lane only: PostgreSQL=true, Redpanda=true, Ronin API=true and workerImage=null. This is not hosted-provider, worker/notebook, HA, indefinite-operation/SLO or complete release-critical-family certification.",
+    "cleanup": "PASS: both live runner invocations removed their owned Compose containers, volume and network; browser media cleanup succeeded; the evidence cleanup inventories report no scoped D2821 containers, temporary images, volumes or networks and kind reports no clusters. The unrelated pre-existing fraud-graph-arena_fga-local-data volume was preserved.",
+    "status_documents": "D2821 status/publication/progress regression passed 20/20 in 13.52s with exit code 0; the final post-receipt regression also passed 20/20 in 2.62s with exit code 0. Final evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2821-status-tests-97d-r2-20261204 and its manifest is b5badf158798dc64fe42a611a4b44b315b8e17c7dd7c64d8d8b2d7a5e51de944. The ledger-linked regression remains at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2821-status-tests-97d-20261204 with manifest 70fbd4620151bf899f953d9dbcd8f765d854cdc6f97951a35e11264aaafabe6b."
+  },
+  "evidence_hashes": {
+    "route_wide/sha256-manifest.json": "a0c93e06c0c14421f32dfea89e155c4aded5470f72f13d944728840f57939aa4",
+    "route_wide/qualification-summary.json": "0e8c010c1f4bcb136ebbe8c6c00f78755d47015a6c55e59503f04bcb9cacfaf5",
+    "route_wide/browser-live.xml": "0eb5e6124385307bc79a4496636701e31024ef7a5043b033b34d30afa74cf3fe",
+    "route_wide/browser-live.log": "f46b1e4682eeb4275c1fb32ab1550aa9fb5b56c266a75b775f00ba2a31f009e3",
+    "route_wide/live-api-traffic.json": "05a688c811394f295593fc844b245f9fa99afac41f20b64ddb7819a0033d73df",
+    "route_wide/cleanup-inventory.txt": "7624e766b543092bbd901ba99f6bd74553cba7b5b053e522db8e72616a6c11c3",
+    "projects/sha256-manifest.json": "5b3e32dc5907ab465ae92fd7551d63710fbb4890f6be0cba79d76b2d8a04e713",
+    "projects/qualification-summary.json": "a3a5732bcbeed5c7070eb6551981ec0531e3492a1ec6215d62005620efa35983",
+    "projects/browser-live.xml": "8bdd5162c32451571d7abb750de0421c3ed8aa3ec28861f00267a5bd33be26b2",
+    "projects/live-api-traffic.json": "5412e2434554bff0afa32ad170edfca362c6ce7a18026f43c653751cee1ad926",
+    "projects/cleanup-inventory.txt": "7624e766b543092bbd901ba99f6bd74553cba7b5b053e522db8e72616a6c11c3",
+    "contract/sha256-manifest.json": "a0c4e43508f4934c5c6352b9231ca9f08cbe03afc4f22481bbc0f4ce5742c320",
+    "contract/pytest.xml": "bfc4ee8bef06b7760c92dbc8bedbf376c4638a3b179f25d8a391039fc2a13f6f",
+    "contract/pytest.log": "4d6fc0ede8f0747887418b0a7427978697be0f4d006f59016e199e2233e6d589",
+    "status/sha256-manifest.json": "70fbd4620151bf899f953d9dbcd8f765d854cdc6f97951a35e11264aaafabe6b",
+    "status/pytest.xml": "6caa369d5055396868ef9a2246221f547d35e10f70cd0d58b3f259e5b46b16b1",
+    "status/pytest.log": "2c67f3894d5bdcdfbb4b093c34834d8fecfe26b8c77c488d131f406dbac9d381",
+    "status/cleanup-inventory.txt": "0998f501036a322cb22b5daf6aba6cc587ebaa5b90ae2ecd0bdcab9f9cd6a3f0",
+    "status_final/sha256-manifest.json": "b5badf158798dc64fe42a611a4b44b315b8e17c7dd7c64d8d8b2d7a5e51de944",
+    "status_final/pytest.xml": "3d92196d07e88fe8bf7480816b3a3b9a4f4efb564ab831d53e6e71b3541daca7",
+    "status_final/pytest.log": "6fb58bace37e265250125306e234bdc0f7b977ebf16f9d0a53d323ce75d1ea67",
+    "status_final/cleanup-inventory.txt": "0998f501036a322cb22b5daf6aba6cc587ebaa5b90ae2ecd0bdcab9f9cd6a3f0"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "The default npm web suite remains a static-smoke lane; D2821 proves the explicit real-server lane but does not claim that every published web case reaches a backend.",
+    "The route-wide lane excludes the one UI-only route by contract and does not execute the worker-backed notebook journey; no worker image was authorized or required for this bounded route contract.",
+    "Local PostgreSQL and Redpanda are loopback qualification services, not hosted-provider certification. Manual visual/accessibility, cross-browser, external object-store, human security/legal/product/governance decisions and release approval remain unavailable.",
+    "D2821 is PASS_BOUNDED evidence only. P11 remains in_progress, P13 remains blocked and release remains NO-GO; D2718 and all D83-D2820 receipts remain bound to their historical candidates."
+  ]
+}

@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2821 — lane Playwright contra backend local real (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@97d793a81eb3fd96e47cb5f6457c63b128221750`: el runner live explícito levantó PostgreSQL, Redpanda y Ronin API locales y pasó `24/24` rutas con contrato API en Chromium.
+- Se correlacionaron `219/219` eventos API (`211 OK`, `8 WARN` esperables), sin errores de servidor/red ni `ERROR/CRITICAL`; el smoke de Projects separado pasó `1/1` con `7/7 OK`.
+- Evidence `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-web-001-live-routes-97d-20261204`; manifest `a0c93e06c0c14421f32dfea89e155c4aded5470f72f13d944728840f57939aa4`; cleanup `7624e766b543092bbd901ba99f6bd74553cba7b5b053e522db8e72616a6c11c3`.
+- Es evidencia local bounded y no certifica todos los journeys release-critical, worker/notebooks, hosted providers, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked` y release=`NO-GO`.
+
 ## D2820 — repetición estadística del presupuesto HTTP bajo contención (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@f02725d56d2877731611c92a8f751e7cfd5cf45a`: `AUD-PERF-001` repite cinco veces la prueba de contención HTTP con los presupuestos originales `POST p95 <100 ms` y `GET p95 <30 ms`, sin cambiar producción ni relajar aserciones.

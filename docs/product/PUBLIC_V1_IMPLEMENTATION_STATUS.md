@@ -1,5 +1,13 @@
 # Ronin Public v1 implementation status
 
+## D2821 — lane Playwright contra backend local real (2026-12-04)
+
+- Candidato exacto: `main@97d793a81eb3fd96e47cb5f6457c63b128221750`; no hubo cambio de producción en D2821; la frontera de producción sigue en `9e7d5cbb14dbd5631724d835998001eea89b94e6`.
+- `PASS_BOUNDED` para `AUD-WEB-001`: el runner live explícito levantó PostgreSQL, Redpanda y API Ronin locales aislados, y ejecutó las 24 rutas activas con contrato API contra backend real. Chromium pasó `24/24`, sin skips ni fallos.
+- El tráfico real tuvo `219/219` eventos correlacionados con logs HTTP estructurados: `211 OK`, `8 WARN` esperables, `0` no correlacionados y `0/0` niveles ERROR/CRITICAL. Un smoke separado de Projects pasó `1/1` con `7/7 OK`.
+- Evidence route-wide: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-web-001-live-routes-97d-20261204`; manifest `a0c93e06c0c14421f32dfea89e155c4aded5470f72f13d944728840f57939aa4`; JUnit `0eb5e6124385307bc79a4496636701e31024ef7a5043b033b34d30afa74cf3fe`; traffic `05a688c811394f295593fc844b245f9fa99afac41f20b64ddb7819a0033d73df`; cleanup `7624e766b543092bbd901ba99f6bd74553cba7b5b053e522db8e72616a6c11c3`.
+- Es evidencia bounded de backend local real, no cierre de todos los journeys release-critical: no ejecuta worker/notebooks, la ruta UI-only queda fuera, el default estático sigue separado y no hay claim hosted, P11 completo, P13 o release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+
 ## D2820 — repetición estadística del presupuesto HTTP bajo contención (2026-12-04)
 
 - Candidato exacto: `main@f02725d56d2877731611c92a8f751e7cfd5cf45a`; no hubo cambio de producción en D2820; la frontera de producción sigue en `9e7d5cbb14dbd5631724d835998001eea89b94e6`.
