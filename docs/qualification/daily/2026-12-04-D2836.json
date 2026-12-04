@@ -30,7 +30,7 @@
     "collection_reproducibility": "PASS_BOUNDED: both runs on candidate 834c1009 collected 4,818 test items plus 8 explicit collection skips, across 489 modules with layers contract=49, e2e=2, integration=37 and unit=401. Run 1 startup/collection was 13.43s and run 2 was 10.93s on the same host; counts and layer policy matched exactly.",
     "baseline": "The pre-change candidate bf04a26b collected the same 4,818 items plus 8 collection skips and measured 69.59s in a cold run. This is retained for context only; host cache effects mean D2836 makes no performance-improvement claim.",
     "cleanup": "PASS: all three collection bundles and the contract bundle report no Ronin/qualification Docker containers, images, volumes or networks and no kind clusters.",
-    "status_documents": "Pending the post-receipt status/publication/capability regression; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+    "status_documents": "PASS: canonical status/publication/progress/capability-matrix regression passed 20/20 in 2.53s with exit code 0 on clean HEAD=origin/main=2ba66821cf7cdbf9c7e8119cd816893d222ab9f9. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
   },
   "evidence_hashes": {
     "contract/sha256-manifest.json": "8886ee26f65df2a18321479a5cf57ca20d5a20848408920a9df667d6ef5638af",
@@ -52,7 +52,15 @@
     "run2/sha256-manifest.json": "d679a9271bc23c9a6fcc912a0db62c63827bb425a1070804911e4f2f45eb6019",
     "run2/pytest-timings.json": "e83140773b5a3e5eaac5b6afe5468d48f1330421a49ee786d797908294912d2f",
     "run2/collect.log": "c4d42f070f96e8d45d553ea670d74572bea459616a6ad901042e3ca5dadea3d5",
-    "run2/observations.txt": "7fbdced877a4a236b7671833d4091602970d7fb3ce7583befc760bc0de3ff41f"
+    "run2/observations.txt": "7fbdced877a4a236b7671833d4091602970d7fb3ce7583befc760bc0de3ff41f",
+    "status/sha256-manifest.json": "eeb8e8a857128c34e54e55bcff74a09bee472719b08a455fb1d6b141d0dcd5fc",
+    "status/candidate-sha.txt": "64bd4daee86aea840c17c0a5000e79599e251d2c45396f27d507c16814f27bbe",
+    "status/command.txt": "8a7400bf9e1ff3d9f26db6e389bfac80f7bc4f46d11b380f25d28075adcf5081",
+    "status/pytest.xml": "347343d44f0648fbdc846b75fad6924c122a9727ab5256cd47526b334088b22b",
+    "status/pytest.log": "50c949f016e966daae19af7bbe999c4058db1fbdabf659558495a8915ac4785f",
+    "status/pytest.exitcode": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "status/repository-state.txt": "23922ec856faa66d3217bb33d8a26e76d6153a520b97f87798be479db9c70fcd",
+    "status/cleanup-inventory.txt": "688a2aa21bc7f72d9eebc7faafa919b40046b170d8d02d5b94cbbc8c27d43cf3"
   },
   "progress_before": {
     "families": "1/13",
