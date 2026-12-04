@@ -1,0 +1,67 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2819",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "9e7d5cbb14dbd5631724d835998001eea89b94e6",
+  "source_boundary_sha": "a1a6d6b8ba3470568cc5e374a27ddfab85ccb3b5",
+  "implementation_commit_sha": "9e7d5cbb14dbd5631724d835998001eea89b94e6",
+  "production_boundary_sha": "a1a6d6b8ba3470568cc5e374a27ddfab85ccb3b5",
+  "production_change": "AUD-WEB-004 qualification hardening: the local Playwright static server no longer fixes port 8099; each run reserves an OS port, passes it to the server and shares the resulting URL with every Playwright worker. Expected BrokenPipeError, ConnectionAbortedError, ConnectionResetError and FileNotFoundError handler failures are treated as client-abort events while unexpected errors retain default handling. No hosted provider, runtime service or release policy was changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-004-final-9e7-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-004-concurrent-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-004-integration-20261204",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2819-status-tests-9e7-web-r2-20261204"
+  ],
+  "execution_scope": "Bounded local Chromium static-UI qualification. The original AUD-WEB-004 contract fixed 127.0.0.1:8099 and the first dynamic-port implementation attempt is retained as NOT_PASS_DIAGNOSTIC: the main server listened on 62754 but Playwright workers imported fresh configs and used separate unserved ports, producing ERR_CONNECTION_REFUSED. The exact candidate 9e7d5cbb14dbd5631724d835998001eea89b94e6 propagates the main URL to workers, passes the affected route traversal and passes two simultaneous independent executions.",
+  "commands": [
+    "git switch main; git rev-parse --verify 9e7d5cbb14dbd5631724d835998001eea89b94e6^{commit}; git rev-parse --verify a1a6d6b8ba3470568cc5e374a27ddfab85ccb3b5^{commit}; git diff --check",
+    "python -m pytest tests/test_web_static_server.py -q; ruff format --check web-tests/static_server.py tests/test_web_static_server.py; ruff check web-tests/static_server.py tests/test_web_static_server.py; node --check web-tests/playwright.config.mjs; node --check web-tests/tests/route-traversal.spec.mjs",
+    "npm exec -- playwright test tests/route-traversal.spec.mjs --project=chromium --workers=2 with PLAYWRIGHT_OUTPUT_DIR, PLAYWRIGHT_HTML_OUTPUT_DIR and PLAYWRIGHT_JUNIT_OUTPUT_FILE bound to the exact candidate evidence directory",
+    "Two simultaneous npm exec -- playwright test tests/route-traversal.spec.mjs --project=chromium --workers=2 executions with separate evidence directories and no RONIN_STUDIO_E2E_URL or RONIN_STATIC_PORT override",
+    "Qualification Python: pytest --randomly-seed=314159 -p no:cacheprovider tests/test_publication_contract.py tests/test_capability_status.py tests/test_public_v1_status.py tests/test_ronin_daily_progress.py tests/test_public_capability_matrix.py tests/test_generate_public_v1_status.py --junitxml=<evidence>\\pytest.xml",
+    "Qualification Python: python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check",
+    "Inspect cleanup-inventory.txt for known static-server ports, scoped Docker containers/images/volumes/networks and kind clusters; retain pre-existing digest-pinned provider bases without deleting them."
+  ],
+  "result": {
+    "chosen_gap": "AUD-WEB-004: web-tests/static_server.py fixed 127.0.0.1:8099 and Playwright workers did not receive an isolated run URL; client-abort exceptions were not explicitly bounded.",
+    "implementation": "PASS_BOUNDED: static_server.py accepts an environment/CLI port with 0 meaning ephemeral, prints the bound URL and suppresses only expected client-abort handler errors. playwright.config.mjs reserves one port in the main configuration load, stores the URL for worker imports, and injects the same port into the server. route-traversal.spec.mjs recognizes the propagated local origin. tests/test_web_static_server.py adds eight unit checks for port selection, ephemeral binding and expected/unexpected error handling.",
+    "pre_change_baseline": "NOT_PASS_DIAGNOSTIC: the first dynamic-port attempt started a server at 62754, but each Playwright worker reserved a different port and route-traversal requests failed with ERR_CONNECTION_REFUSED. Evidence is retained at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-aud-web-004-integration-20261204 with diagnostic manifest 4b6c4007b8164a385365beb8322d0108178750bb0de9bddc6e077f37b6afbd3e; it is not promoted.",
+    "post_change_regression": "PASS: exact candidate unit regression passed 8/8 in 4.10s; Ruff format/check and Node syntax checks passed. The final Playwright route-traversal lane passed 27/27 in 37.1s with JUnit tests=27, failures=0, skipped=0. Two simultaneous runs passed 27/27 each with exit code 0 on ports 64691 and 64692.",
+    "runtime_backend": "PASS_BOUNDED for the local static Chromium/UI lane only; no Docker, kind, provider or hosted runtime was required or certified.",
+    "cleanup": "PASS: final cleanup inventory reports NONE for known Ronin static-server listeners and scoped Docker containers, temporary images, volumes and networks; kind exits 0 with No kind clusters found. Pre-existing digest-pinned Floci, Azurite and Redpanda provider bases are listed and preserved because they are not D2819 temporary outputs. The unrelated pre-existing uvicorn process on 127.0.0.1:8000 was outside the qualification scope and was not modified.",
+    "status_documents": "Final status/publication/progress regression passed 20/20 in 2.17s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2819-status-tests-9e7-web-r2-20261204 and its manifest is d92dd746248b7d0f74bc3775d9b77e59f0c6af11d92c68a1ab9bfcf5b7a1f8f3. The four checks also exited 0. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  },
+  "evidence_hashes": {
+    "candidate/sha256-manifest.json": "f0b0f753512b950f94e34c24144ebbc1f5c1425399693e67da5b68f93847eda7",
+    "candidate/junit.xml": "7cee235726385dc8c3143ada7db5f6c2f33653a2d8ff45f4eddb602ed109735d",
+    "candidate/playwright.log": "9602109099107d49418c9d575f1dac1bf952d84b867fd288468cca71676c5376",
+    "candidate/unit.log": "143a4073f784b0c78664636371d021efa76cf1aab7c05bfe91d5d8acfd233387",
+    "candidate/cleanup-inventory.txt": "a4d5e965c5943e608161470a7e0a221fcd65c84680fc80f5d0a8e6f98362e412",
+    "concurrent/sha256-manifest.json": "07a31e1e3e1c8a9a2963843781bae1f202771df3efed6820722e659c4ed5dccc",
+    "concurrent/run-a/playwright.log": "8a3d05675669166d8e17ada48d1eccb645688e288e109db63b1422560e6d8c0e",
+    "concurrent/run-b/playwright.log": "eb0a10c25f6f6ccac2144382302e6a6a41a31b6e696625428294e0686130b40a",
+    "diagnostic/sha256-manifest.json": "4b6c4007b8164a385365beb8322d0108178750bb0de9bddc6e077f37b6afbd3e",
+    "diagnostic/playwright.log": "8aadbb160ec7dcec5118ff79de52cf8956c15cd046777de7b7cc033ab04953ab",
+    "status/sha256-manifest.json": "d92dd746248b7d0f74bc3775d9b77e59f0c6af11d92c68a1ab9bfcf5b7a1f8f3",
+    "status/pytest.xml": "c05dcabd2acf472ab464f2c5e0a5e600601b70dc4ea4788aa880457c67aa3f55",
+    "status/pytest.log": "33fa715afc453d893014fc867cc01e230c6b608c9543694da5ca68ec7b0fba82",
+    "status/cleanup-inventory.txt": "a4d5e965c5943e608161470a7e0a221fcd65c84680fc80f5d0a8e6f98362e412"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local static Chromium/UI qualification and not hosted-provider certification, complete P11 evidence, P13 approval or release approval.",
+    "The lane does not replace manual visual review, accessibility sign-off, cross-browser certification or human product/security/legal/governance decisions.",
+    "The first worker-propagation attempt remains NOT_PASS_DIAGNOSTIC and is not reattributed to D2818 or earlier evidence. No D2718 assertion was changed or relaxed; P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}

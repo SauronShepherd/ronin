@@ -1,5 +1,13 @@
 # Ronin Public v1 capability matrix
 
+## D2819 — servidor estático Playwright aislado por ejecución (2026-12-04)
+
+- PASS_BOUNDED sobre main@9e7d5cbb14dbd5631724d835998001eea89b94e6: AUD-WEB-004 elimina el puerto fijo 8099, reserva un puerto efímero por ejecución y propaga la URL común a todos los workers Playwright.
+- El candidato exacto pasa 27/27 casos Chromium de route-traversal con JUnit 0 fallos y 0 skips; dos ejecuciones simultáneas pasan 27/27 cada una en los puertos 64691 y 64692. Los errores esperables de clientes abortados quedan cubiertos por unitarias.
+- La primera tentativa de propagación por worker queda como NOT_PASS_DIAGNOSTIC en C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-web-004-integration-20261204; no se reatribuye ni promociona.
+- Evidence C:\Users\angel.alvarez\AppData\Local\Temp\ronin-aud-web-004-final-9e7-20261204; manifest f0b0f753512b950f94e34c24144ebbc1f5c1425399693e67da5b68f93847eda7; cleanup a4d5e965c5943e608161470a7e0a221fcd65c84680fc80f5d0a8e6f98362e412; concurrent manifest 07a31e1e3e1c8a9a2963843781bae1f202771df3efed6820722e659c4ed5dccc.
+- Es evidencia local bounded de UI estática y no certifica P11 completo, hosted providers, P13 ni release. P11=in_progress, P13=blocked y release=NO-GO.
+
 ## D2818 — entorno Git determinista para VCS y frontera de candidato (2026-12-04)
 
 - PASS_BOUNDED sobre main@009a9fa62ab206e21dd0f7f0d8ecd46ffa5766f7: AUD-TEST-002 elimina GIT_* heredado en la frontera de candidato y centraliza los helpers Git de VCS/worker.
@@ -1958,7 +1966,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `009a9fa62ab206e21dd0f7f0d8ecd46ffa5766f7` (2026-12-04).
+**Observed source baseline:** `9e7d5cbb14dbd5631724d835998001eea89b94e6` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
