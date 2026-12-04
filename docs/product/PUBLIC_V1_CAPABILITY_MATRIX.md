@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2807 — Scaled streaming backpressure current candidate (2026-12-04)
+
+- `PASS_BOUNDED` sobre `main@84c9e11e4bbde9b0a0e4355fbf2fb9731833e1a1`: preflight `58/58`; backpressure live `1/1`, `0` skips/fallos y `13/13` eventos API correlacionados, todos `OK`; cleanup PASS.
+- La operación real usó PostgreSQL y Redpanda single-broker, `16.384` registros en dos particiones, cap `73`, reanudación a lag `0`, replay idle y reset/replay de `7 + 7`; timeout bounded `300s`. No incluye worker ni RF3.
+- Evidence live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2807-live-backpressure-16384-84c-20261204`; manifest `76d8f6cb9675e882bbbfeaa6302b1ae3ff01bcd64d229bac24291d1d720bf5be`; preflight `33e8a41dc643034dcf7c8566753c9a74a47dd727a5f37b6f7d5fba30993775e2`; cleanup inventory `93fdeaa7be37324cd6cf414436ee9cda985b72a1390e4463bac828d547e2066c`.
+- Es evidencia local bounded de escala y no certifica P11 completo, operación indefinida, HA productiva, hosted providers, P13 ni release. Release unchanged: `NO-GO`; `P11=in_progress`, `P13=blocked`.
+
 ## D2806 — Route-wide worker-backed operation current candidate (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@8ea413fdac2a1e53e075bef248cdc6a613647cd2`: preflight `58/58`; live `43/44` casos, `1` skip RF3 explícito de tres brokers, `0` fallos, `25` rutas auditadas y `466/466` eventos API correlacionados.
@@ -1874,7 +1881,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `8ea413fdac2a1e53e075bef248cdc6a613647cd2` (2026-12-04).
+**Observed source baseline:** `84c9e11e4bbde9b0a0e4355fbf2fb9731833e1a1` (2026-12-04).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

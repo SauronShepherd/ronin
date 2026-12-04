@@ -1,0 +1,54 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2807",
+  "date": "2026-12-04",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "84c9e11e4bbde9b0a0e4355fbf2fb9731833e1a1",
+  "source_boundary_sha": "84c9e11e4bbde9b0a0e4355fbf2fb9731833e1a1",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "2a3ea7737ffa70188f93bb26f1f82bde1a23cc18",
+  "production_change": "No production runtime change in D2807. The exact clean main candidate was exercised through a scaled bounded streaming operation with real local PostgreSQL, single-broker Redpanda and Ronin API; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2807-live-backpressure-16384-84c-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2807-preflight-84c-backpressure-v2-20261204"
+  ],
+  "execution_scope": "Current-candidate bounded local streaming operation with PostgreSQL and single-broker Redpanda: 16,384 seeded records across two partitions, max_records cap 73, bounded resume to lag zero, idle replay, reset, and two seven-record replay segments. Request and backpressure timeouts were both explicitly 300 seconds. No worker image or multi-broker HA was inferred.",
+  "commands": [
+    "git switch main; git rev-parse --verify 84c9e11e4bbde9b0a0e4355fbf2fb9731833e1a1^{commit}; git diff --check",
+    "See C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2807-preflight-84c-backpressure-v2-20261204\\command.txt for the exact qualification-Python preflight command.",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2807-live-backpressure-16384-84c-20261204 -TestGrep 'sustained backpressure' -BackpressureRecords 16384 -BackpressureTimeoutSeconds 300 -RequestTimeoutSeconds 300 -StorageBackend postgres",
+    "docker ps -a; docker image ls; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 operation bounded: repeat the scaled 16,384-record backpressure/cap/resume/reset/replay journey on the current clean main candidate, beyond D2806's route-wide default fixture and without reattributing D67.",
+    "preflight": "PASS_BOUNDED: 58 passed in 59.11s, 0 skips/failures, exit code 0; manifest 33e8a41dc643034dcf7c8566753c9a74a47dd727a5f37b6f7d5fba30993775e2.",
+    "live": "PASS_BOUNDED: 1/1 Playwright case passed in 240.72s; 16,384 records across two partitions; cap 73, resume drained the remaining records to lag zero, idle replay was empty, reset restored the backlog and two seven-record replays succeeded; 13/13 API events correlated and all were OK; application ERROR=0, CRITICAL=0.",
+    "cleanup": "PASS: the live runner removed isolated PostgreSQL, Redpanda, volume and network. Final inventory has no containers, Ronin/qualification images, scoped volumes, scoped networks or kind clusters; unrelated resources were not removed.",
+    "status_documents": "Final status/publication/progress regression passed 20/20 in 5.93s with exit code 0; evidence is at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2807-status-tests-84c-backpressure-20261204 and its manifest is a1ef1639008638b85363d3cc2c28c9453d6855f86b727cb7fd0dde87dc9e655f. P11, P13 and release remain intentionally unchanged."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "33e8a41dc643034dcf7c8566753c9a74a47dd727a5f37b6f7d5fba30993775e2",
+    "live/sha256-manifest.json": "76d8f6cb9675e882bbbfeaa6302b1ae3ff01bcd64d229bac24291d1d720bf5be",
+    "live/qualification-summary.json": "e89b8c5f7a4ae1ab65f7e1dc9eb46404a8e8c49bf52b3ababbd05ea9e318bfdf",
+    "live/live-api-traffic.json": "ea50633fe737eca5096b936fbe7c9d8c5f1da289d692216efea493a5824c5658",
+    "live/browser-live.xml": "0b1f678a28a05c200c304a0b8a9d5dfd9d2ca7a1e0a2d245592ef847b090ae5d",
+    "live/cleanup-inventory.txt": "93fdeaa7be37324cd6cf414436ee9cda985b72a1390e4463bac828d547e2066c"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is finite local single-broker evidence bounded by max_batches/max_records and 300-second request/backpressure timeouts; it does not establish indefinite supervisor operation, multi-broker HA, hosted provider behavior or complete P11.",
+    "No worker image, RF3 three-broker lane, hosted provider or human approval was part of D2807; D67 and all earlier receipts remain bound to their exact candidates without reattribution.",
+    "The first D2807 preflight attempt exited 4 because its generated junit argument was malformed; it is preserved outside the repository as a non-qualification diagnostic. The v2 preflight above is the only preflight promoted for D2807.",
+    "No production runtime files changed; the strict D2718 runAttempts <40 assertion was not changed or relaxed. P11 remains in_progress, P13 remains blocked and release remains NO-GO."
+  ]
+}
