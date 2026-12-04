@@ -7,6 +7,7 @@
 - Notebook Studio creó/versionó/ejecutó contra el worker real `ronin@sha256:1d5d16d7355bb463cd99f052f2329fa40816e1459d64149e657315ed8e528bd0`. Tráfico `466/466` correlacionado: `443 OK`, `21 WARN` esperables y `2 ERROR` de recovery; `ERROR=2`, `CRITICAL=0`. La imagen y servicios aislados fueron eliminados.
 - Evidence preflight `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2825-preflight-a7b-worker-20261204`; manifest `4613b33e199c39b254e9c6ce78c8fa1fec84ddf668e39e8993c5339c52dea036`; build `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2825-build-a7b-worker-20261204`; manifest `22a16a424ab4c09cbe0b7cb31733d75a90e10ff7d48d540ee493898fb64760cc`; live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2825-live-worker-a7b-20261204`; manifest `878a3294cf5b32a2c83bd346747ce7def9f169802f18fae2cea115dc26d24428`.
 - Es evidencia local bounded single-broker: no cierra RF3/HA multi-worker, operación indefinida, hosted providers, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`; `1/13` familias y `0/10` gates.
+- Regresión documental canónica post-receipt: `20/20` en `26.15s` sobre `HEAD=origin/main=960ac6cab6e618545516105b623c516c0e9067b7`; manifest `f7c2155edf470a9266a4288cf829725bb32fdc2115057d40ca1cff8c8941c81b`, JUnit `a76d704710d82ae10dcd3153a7f117567c092c4f300c7dfbdb4313643d85fe48` y log `7b856d2ddca2442a6bd5a9154bd506c51c5b8a9c11ea54a71191cecf899da6ed`; `worktree_status_lines=0`.
 
 ## D2824 — provider/object-store local bounded sobre el candidato actual (2026-12-04)
 

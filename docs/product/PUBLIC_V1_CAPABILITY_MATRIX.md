@@ -5,6 +5,7 @@
 - `PASS_BOUNDED` sobre `main@a7b63d011d056a333f5b4de3ed3404f8a38519cb`: preflight `58/58`; live `43/44` con `1` skip RF3 explícito; `25` rutas activas auditadas y `466/466` eventos API correlacionados.
 - PostgreSQL, Redpanda, API Ronin y worker Docker fueron reales; Notebook Studio ejecutó contra `ronin@sha256:1d5d16d7355bb463cd99f052f2329fa40816e1459d64149e657315ed8e528bd0`. Cleanup eliminó la imagen exacta y servicios aislados. Manifest live `878a3294cf5b32a2c83bd346747ce7def9f169802f18fae2cea115dc26d24428`.
 - Es evidencia local bounded de un solo broker; el skip RF3 no se promociona, y no hay claim de HA, hosted provider, P11 completo, P13 ni release. P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
+- Regresión documental canónica post-receipt: `20/20` en `26.15s` sobre `HEAD=origin/main=960ac6cab6e618545516105b623c516c0e9067b7`, manifest `f7c2155edf470a9266a4288cf829725bb32fdc2115057d40ca1cff8c8941c81b`.
 
 ## D2824 — provider/object-store local bounded sobre el candidato actual (2026-12-04)
 
