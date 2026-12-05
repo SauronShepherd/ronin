@@ -13,16 +13,22 @@
   "production_change": "Closed concurrent SnapshotStore races with unique temporary files, per-workspace locking, fsync, atomic replace and bounded Windows replace retry; bounded external Cloud Studio HTTP reads with separate success/error budgets, incremental identity reads, declared-length preflight and total deadlines; typed the OpenLineage opener without silencing mypy.",
   "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2856-backend-c61-20261205",
   "status_regression": {
-    "candidate_sha": "PENDING_DOCUMENTARY_COMMIT",
+    "candidate_sha": "4ad5105d8b2a747bfdd38885e953df9f353b25e0",
     "production_candidate_sha": "c61bfa299a4bd966f305d97967cf567f30e7db48",
-    "result": "PENDING",
-    "tests": 0,
+    "result": "PASS",
+    "tests": 19,
     "failures": 0,
     "skipped": 0,
     "errors": 0,
-    "duration_seconds": 0,
-    "evidence": "PENDING",
-    "cleanup": "PENDING: documentary regression will run after the receipt and handoff commit."
+    "duration_seconds": 1.313,
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2856-status-tests-4ad5105d-20261205",
+    "sha256_manifest": "3E5D3CFF57AEE59F085CABB38DE6A8FE74F8749DFEE7431B4468EDFA5D9064A1",
+    "manifest_sha256": "392AE0E814935872B5A38D359FE3959993A3D54D5A66CBAD780948D03C156529",
+    "metadata_sha256": "4C2DB6187E1481E44CBAA92C56FB58A9AD266A4110248F5544A3782FE950B966",
+    "pytest_log_sha256": "B9890299755AAF9864B8216C6D1402C352F5D6E31371B0ABA4394A7EFC66D33F",
+    "pytest_xml_sha256": "B20A36662FD969E72F9B72C9AE7A50C194158C85466ECE52C95211CA9A3FF00F",
+    "exit_code_sha256": "5FECEB66FFC86F38D952786C6D696C79C2DBC239DD4E91B46729D73A27FB57E9",
+    "cleanup": "PASS: documentary regression only; no Docker, kind cluster, provider or external resource was created."
   },
   "execution_scope": "Exact main candidate local runtime/backend qualification for AUD-RELIABILITY-2025-001/002. The audit report, separate Fabric emulation handoff, SnapshotStore, Cloud Studio backend, OpenLineage opener, configuration and affected unit/integration contracts were inspected before implementation. The lane covered 64 concurrent writers, atomic JSON validity, own-temporary cleanup, oversized declared/chunked responses, truncated JSON, compressed content, slow reads, separate HTTP error budget and global mypy.",
   "commands": [
