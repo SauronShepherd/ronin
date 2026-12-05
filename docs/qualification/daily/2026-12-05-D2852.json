@@ -43,7 +43,16 @@
     "benign.tf": "b52a46b8ad696af7219bae2665fc976b8148348e08b2bc1c4486e7b937113f64",
     "pytest-cloud.log": "856d6bebcf8e4496b514fd4dae429f8b9bd042a6bb3b315a4c802952d409c834",
     "terraform-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "manifest.sha256": "4ef9b77d6dfc2b6643bf633e44c2061167f529dfcbe47213fbf41dfcacb4bbf1"
+    "manifest.sha256": "5965b8b4aa788c11b7587c784969519e9efbd830dbc9b9ba3936869dd6f5e963"
+  },
+  "status_regression": {
+    "result": "PASS",
+    "tests": "19 passed in 1.07s",
+    "exit_code": 0,
+    "candidate_sha": "5b987abf152a540ceebf82eb83b81d863dfd412f",
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2852-status-tests-5b98-20261205-r2",
+    "manifest_sha256": "e01620bd1fbeb1cc5279bf0616b8d53327a1263bc32de4ee12f0caefe0879339",
+    "supporting_diagnostic": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2852-status-tests-5b98-20261205"
   },
   "progress_before": {
     "families": "1/13",
