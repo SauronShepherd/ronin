@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2852 — cierre HCL/Terraform contra inyección (2026-12-05)
+
+- `PASS_BOUNDED` sobre `main@19e1cd859cc6de0bd927eb2794eaafc97304f442`; frontera previa de producción `9a5d514f7ecc0cd7c646cb84035d22b577774179` y commits de implementación `6a7599b85ef77b3bd7ad5dfcb3deba120ca22b6e`, `19e1cd859cc6de0bd927eb2794eaafc97304f442`.
+- `AUD-SEC-2025-001`: allowlist cerrada en la validación de topología, serialización JSON/HCL de strings, claves de catálogo y rechazo de expresiones/bloques anidados en importación. Los cuatro payloads adversariales y el `provisioner` importado fueron rechazados; el round-trip benigno conserva exactamente dos recursos.
+- `52` tests Cloud Studio/Floci, Ruff, formato, mypy del engine, compileall y `terraform fmt -check` pasaron. Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2852-hcl-19e1-20261205-r2`; manifest `4ef9b77d6dfc2b6643bf633e44c2061167f529dfcbe47213fbf41dfcacb4bb1` y probe `0a65f24a1f7791f2eec94893cd2d1330811dfa0e9eddfe0d979b8e44a570fc1c`.
+- Es una cualificación local bounded; no hubo `init/plan/apply/destroy`, provider hosted ni aprobación humana. `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2851 — suite Python/PostgreSQL reproducible del candidato actual (2026-12-05)
 
 - `PASS_BOUNDED` sobre `main@95dc59859dbc368699b3f738d803e1f266a366c0`; no hubo cambio de producción y la frontera permanece `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
@@ -2190,7 +2197,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `966c5972603f25df7281aca0ed06df8f8c5b184e` (2026-12-05).
+**Observed source baseline:** `19e1cd859cc6de0bd927eb2794eaafc97304f442` (2026-12-05).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

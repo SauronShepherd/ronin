@@ -1,0 +1,64 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2852",
+  "date": "2026-12-05",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "19e1cd859cc6de0bd927eb2794eaafc97304f442",
+  "source_boundary_sha": "cdd3b9b2223d761006c722e26c55d0616173eb54",
+  "production_boundary_sha": "9a5d514f7ecc0cd7c646cb84035d22b577774179",
+  "implementation_commit_sha": "19e1cd859cc6de0bd927eb2794eaafc97304f442",
+  "implementation_commits": [
+    "6a7599b85ef77b3bd7ad5dfcb3deba120ca22b6e",
+    "19e1cd859cc6de0bd927eb2794eaafc97304f442"
+  ],
+  "production_change": "Closed the AUD-SEC-2025-001 HCL/Terraform injection path in the Cloud Studio topology contract and exporter; added adversarial regressions and canonical Terraform formatting.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2852-hcl-19e1-20261205-r2",
+  "supporting_diagnostics": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2852-hcl-6a7599b-20261205"
+  ],
+  "execution_scope": "Exact main candidate HCL security qualification. The contract, runtime call sites, affected Cloud Studio tests and audit reproduction were inspected before implementation. The lane exercised export/import, adversarial names/property keys/string values/comments/provisioner blocks, exact benign resource round-trip, focused unit/backend tests, static checks and terraform fmt parsing. Terraform init/plan/apply/destroy and hosted providers were deliberately not executed.",
+  "commands": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\0ec6791817183f7f334df0f6dce40e1a90cec00cca3737c97081cd3b72e04a7b\\Scripts\\python.exe -m pytest -q tests/test_cloud_studio.py tests/test_cloud_studio_floci_qualification.py",
+    "ruff check python/studio_cloud/engine.py tests/test_cloud_studio.py",
+    "ruff format --check python/studio_cloud/engine.py tests/test_cloud_studio.py",
+    "mypy python/studio_cloud/engine.py --show-error-codes",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\0ec6791817183f7f334df0f6dce40e1a90cec00cca3737c97081cd3b72e04a7b\\Scripts\\python.exe -m compileall -q python/studio_cloud",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\0ec6791817183f7f334df0f6dce40e1a90cec00cca3737c97081cd3b72e04a7b\\Scripts\\python.exe hcl_probe.py",
+    "terraform fmt -check -no-color benign.tf",
+    "git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 audit-driven security/runtime contract: Terraform/HCL injection through untrusted Cloud Studio resource names, property keys or scalar values.",
+    "inspection": "The audit reproduction, CloudTopology.validate, export_terraform, import_terraform, TerraformEmulatorBackend._write_config and all direct Cloud Studio regression tests were inspected before changing production. The previous candidate accepted a quoted provisioner payload and emitted an extra Terraform block.",
+    "implementation": "CloudTopology applies strict identifier/property-key/schema/scalar/finite-number/HCL-character validation. export_terraform uses JSON/HCL scalar serialization and deterministic attribute alignment. import_terraform restricts resource labels and scalar string syntax and continues to reject expressions/nested blocks. Adversarial tests cover resource name, property key, string value, comment and provisioner cases.",
+    "tests": "PASS: 52 focused Cloud Studio/Floci tests; Ruff, Ruff format, mypy on studio_cloud.engine, compileall and git diff --check all exit 0.",
+    "terraform_syntax": "PASS_BOUNDED: benign two-resource export round-tripped to exactly 2 resources and terraform fmt -check exited 0. No init, provider download, plan, apply or destroy was run.",
+    "adversarial": "PASS_BOUNDED: all four unsafe export topologies and an imported nested provisioner block raised ValueError; no hostile HCL was written by the exporter and no command was executed.",
+    "cleanup": "PASS: this lane created only files in the exact evidence directory; no Docker container, image, volume, network or kind cluster was created. The evidence directory is retained for reproducibility.",
+    "status_effect": "No family or release gate was promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. No human security, legal, product, governance, hosted-provider or release approval was available or inferred. D2718 and all D83-D2851 evidence retain their original attribution."
+  },
+  "evidence_hashes": {
+    "sha256-manifest.json": "4ef9b77d6dfc2b6643bf633e44c2061167f529dfcbe47213fbf41dfcacb4bbf1",
+    "probe-result.json": "0a65f24a1f7791f2eec94893cd2d1330811dfa0e9eddfe0d979b8e44a570fc1c",
+    "benign.tf": "b52a46b8ad696af7219bae2665fc976b8148348e08b2bc1c4486e7b937113f64",
+    "pytest-cloud.log": "856d6bebcf8e4496b514fd4dae429f8b9bd042a6bb3b315a4c802952d409c834",
+    "terraform-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "manifest.sha256": "4ef9b77d6dfc2b6643bf633e44c2061167f529dfcbe47213fbf41dfcacb4bbf1"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local HCL contract evidence. It does not certify Terraform provider initialization, Floci/LocalStack apply, hosted providers, backend credentials, command execution safety under a provider, P13 or release readiness.",
+    "The first evidence directory is retained as a separate diagnostic because its candidate verification command was malformed in PowerShell and terraform fmt identified non-canonical alignment. The r2 evidence was generated from the exact published candidate and is the only promoted evidence.",
+    "P13 remains blocked for the independent human/security/legal/product/governance requirements; no approval was inferred from this technical fix."
+  ],
+  "handoff": "docs/qualification/handoffs/2026-12-05-D2852.md"
+}

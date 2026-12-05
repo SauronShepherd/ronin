@@ -1,5 +1,14 @@
 # Ronin Public v1 implementation status
 
+## D2852 — cierre HCL/Terraform contra inyección (2026-12-05)
+
+- Candidato de producción exacto: `main@19e1cd859cc6de0bd927eb2794eaafc97304f442`; frontera previa de producción: `9a5d514f7ecc0cd7c646cb84035d22b577774179`; frontera documental anterior: `cdd3b9b2223d761006c722e26c55d0616173eb54`.
+- Brecha P11 elegida del informe de auditoría: `AUD-SEC-2025-001`. `CloudTopology.validate()` ahora aplica una allowlist cerrada de identificadores, claves de propiedad, escalares y caracteres HCL; `export_terraform()` serializa strings mediante JSON/HCL y alinea atributos de forma determinista; el importador rechaza labels inseguros, expresiones y bloques `provisioner`.
+- Regresión adversarial: el nombre/valor con comillas, llaves, `provisioner` y comentario del informe, una clave `provisioner`, un valor con comentario y un bloque anidado son rechazados; el round-trip benigno conserva exactamente `2/2` recursos (`assets`, `events`). No se ejecutó `terraform init`, `plan`, `apply` ni `destroy`.
+- Pruebas: `52` tests Cloud Studio/Floci pasaron; Ruff, formato, mypy del engine, compileall y `terraform fmt -check` pasaron. Evidencia: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2852-hcl-19e1-20261205-r2`; manifest `4ef9b77d6dfc2b6643bf633e44c2061167f529dfcbe47213fbf41dfcacb4bb1`; probe `0a65f24a1f7791f2eec94893cd2d1330811dfa0e9eddfe0d979b8e44a570fc1c`.
+- La primera invocación se conserva separadamente como diagnóstico no promovido (`C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2852-hcl-6a7599b-20261205`, manifest `f1ddf4460a616e3ecd33b743a5452fbdbd337c4c065c97547f95bc03dd5298f4`) por no resolver el SHA y detectar formato no canónico; `r2` corrige ambos sin reatribuir evidencia.
+- Clasificación: `PASS_BOUNDED`. No promueve familia ni gate: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. No se infiere aprobación humana, security, legal, hosted-provider ni release.
+
 ## D2851 — suite Python/PostgreSQL reproducible del candidato actual (2026-12-05)
 
 - Candidato exacto: `main@95dc59859dbc368699b3f738d803e1f266a366c0`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`. No cambia producción ni la política de release.
@@ -3593,7 +3602,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `966c5972603f25df7281aca0ed06df8f8c5b184e` (2026-12-05).
+**Observed source head:** `19e1cd859cc6de0bd927eb2794eaafc97304f442` (2026-12-05).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de
