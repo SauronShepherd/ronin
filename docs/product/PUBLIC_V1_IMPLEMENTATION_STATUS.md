@@ -5,6 +5,7 @@
 - Candidato exacto: `main@95dc59859dbc368699b3f738d803e1f266a366c0`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`. No cambia producción ni la política de release.
 - Brecha P11 runtime/backend: dos suites completas no-performance con PostgreSQL 16.4 real aislado, cobertura habilitada y orden/semilla independientes. Cada corrida obtuvo `4802/4833` pasados, `31` skips explícitos, `0` fallos y `13` warnings; pytest duró `959.85s` y `1055.84s`.
 - Evidencia run 1 `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2851-postgres-full-95dc-20261205` / manifest `e36c234854d8938f98c5152324d39705493941b0a17f43e2382b0c7608d00c73`; run 2 `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2851-postgres-full-95dc-20261205-r2` / manifest `b7f7bde4a62622d9c76cecfb12153d3640f1969a42a7c622872e7911b240f4bb`. Ambos cleanup `succeeded` y los inventarios scoped quedaron vacíos.
+- Regresión canónica de status/publicación/progress/capability: `19/19` en `11.49s`, exit code `0`, sobre commit documental `966c5972603f25df7281aca0ed06df8f8c5b184e`; evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2851-status-tests-966-20261205`; manifest `aa00a893605c7359b426649266dde206f4a7e14f37c6695a2051636fb00a632d`.
 - Los `31` skips no son passes: incluyen Docker worker/Compose/appliance, hosted S3 y Trino/OTLP/Azurite/SDP/Spark externos sin configuración autorizada, multi-broker y limitaciones POSIX/symlink de Windows. D2851 es `PASS_BOUNDED`, no promueve familia/gate: mantiene `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
 
 ## D2850 — recuperación Helm/kind bounded con PostgreSQL (2026-12-05)
@@ -3592,7 +3593,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `95dc59859dbc368699b3f738d803e1f266a366c0` (2026-12-05).
+**Observed source head:** `966c5972603f25df7281aca0ed06df8f8c5b184e` (2026-12-05).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

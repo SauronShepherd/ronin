@@ -42,6 +42,14 @@
     "run-2/runner-timings.json": "0943da7f641fdd42f5af2d36bf429d30e4c733b27ac2113cfbbecdb34f7b2cdb",
     "run-2/cleanup-inventory.txt": "3466d5ff293e175e9166e5391c8df2174baec1cbf4d0bf17132d93379474d42b"
   },
+  "status_regression": {
+    "result": "PASS",
+    "tests": "19 passed in 11.49s",
+    "exit_code": 0,
+    "candidate_sha": "966c5972603f25df7281aca0ed06df8f8c5b184e",
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2851-status-tests-966-20261205",
+    "manifest_sha256": "aa00a893605c7359b426649266dde206f4a7e14f37c6695a2051636fb00a632d"
+  },
   "progress_before": {
     "families": "1/13",
     "gates": "0/10",
