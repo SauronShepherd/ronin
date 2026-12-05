@@ -43,11 +43,11 @@
   },
   "status_regression": {
     "status": "PASS",
-    "candidate_sha": "3fef40eea210ee0bc2212ec3dc9d4130d8e13946",
-    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2853-status-tests-3fef-20261205",
-    "result": "19 passed in 1.59s; exit code 0",
-    "manifest_sha256_json": "0C15F5B4F25F32F7705288362DEEE8B8221D0C77D8D490C8E876EAE7E368949A",
-    "manifest_sha256_file": "C0F05519C47DB4FF06C6973275349D0E8C68F16F8D78A784421AB5262E1B95EA"
+    "candidate_sha": "0c7447248f7391d43863c74408d2318b37d3f559",
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2853-status-tests-0c7447-20261205",
+    "result": "19 passed in 0.75s; exit code 0",
+    "manifest_sha256_json": "01D25B99EF37CE507779B7503483DCA0E251AFD66DDCD860954D019D55C8CF6B",
+    "manifest_sha256_file": "92E5DD04B9E2F2A776E94DE0B7403DC23962A27B313A6952E08800A3E89A0023"
   },
   "progress_before": {
     "families": "1/13",
