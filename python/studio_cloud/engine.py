@@ -8,6 +8,7 @@ stable topology contract.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 from dataclasses import dataclass, field
@@ -53,6 +54,12 @@ CATALOG: dict[str, dict[str, Any]] = {
 MAX_TOPOLOGY_RESOURCES = 256
 MAX_RESOURCE_PROPERTIES = 64
 MAX_IDENTIFIER_LENGTH = 128
+_SAFE_IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
+_SAFE_PROPERTY_KEY = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+# Cloud Studio deliberately exports a closed scalar subset.  In particular,
+# interpolation, quotes, braces, comments, escapes and control characters are
+# not part of that subset and must be rejected before Terraform sees the file.
+_SAFE_HCL_STRING = re.compile(r"[A-Za-z0-9 ._:/=@,+-]*")
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,12 +79,15 @@ class CloudTopology:
         errors: list[str] = []
         if len(self.resources) > MAX_TOPOLOGY_RESOURCES:
             errors.append(f"topology exceeds resource limit ({MAX_TOPOLOGY_RESOURCES})")
-        ids = {item.id for item in self.resources}
+        ids = {item.id for item in self.resources if isinstance(item.id, str)}
         if len(ids) != len(self.resources):
             errors.append("resource ids must be unique")
         for resource in self.resources:
-            if resource.type not in CATALOG:
+            if not isinstance(resource.type, str) or resource.type not in CATALOG:
                 errors.append(f"unsupported resource type: {resource.type}")
+            if not isinstance(resource.id, str) or not isinstance(resource.name, str):
+                errors.append("resource id and name must be strings")
+                continue
             if not resource.id or not resource.name:
                 errors.append("resource id and name are required")
             if (
@@ -87,22 +97,38 @@ class CloudTopology:
                 errors.append(
                     f"resource identifiers exceed {MAX_IDENTIFIER_LENGTH} characters: {resource.id}"
                 )
+            if not _SAFE_IDENTIFIER.fullmatch(resource.id):
+                errors.append(f"resource id is not a safe Terraform identifier: {resource.id}")
+            if not _SAFE_IDENTIFIER.fullmatch(resource.name):
+                errors.append(f"resource name is not a safe Terraform identifier: {resource.name}")
+            if not isinstance(resource.properties, dict):
+                errors.append(f"resource properties must be an object: {resource.id}")
+                continue
             if len(resource.properties) > MAX_RESOURCE_PROPERTIES:
                 errors.append(
                     f"resource properties exceed limit ({MAX_RESOURCE_PROPERTIES}): {resource.id}"
                 )
-            if any(
-                not isinstance(value, (str, bool, int, float))
-                for value in resource.properties.values()
-            ):
-                errors.append(f"resource properties must be scalar: {resource.id}")
             schema = CATALOG.get(resource.type, {}).get("properties", {})
             for key, value in resource.properties.items():
+                if not isinstance(key, str) or not _SAFE_PROPERTY_KEY.fullmatch(key):
+                    errors.append(f"property key is not safe for Terraform: {key}")
+                    continue
                 expected = schema.get(key)
+                if expected is None:
+                    errors.append(f"unsupported property {key} on {resource.id}")
+                    continue
+                if not isinstance(value, (str, bool, int, float)):
+                    errors.append(f"resource properties must be scalar: {resource.id}")
+                    continue
+                if isinstance(value, float) and not math.isfinite(value):
+                    errors.append(f"property {key} on {resource.id} must be finite")
+                    continue
                 if expected == "string" and not isinstance(value, str):
                     errors.append(f"property {key} on {resource.id} must be a string")
                 if expected == "boolean" and not isinstance(value, bool):
                     errors.append(f"property {key} on {resource.id} must be boolean")
+                if isinstance(value, str) and not _SAFE_HCL_STRING.fullmatch(value):
+                    errors.append(f"property {key} on {resource.id} contains unsafe HCL characters")
         for source, target in self.edges:
             if source not in ids or target not in ids:
                 errors.append(f"edge references an unknown resource: {source}->{target}")
@@ -219,13 +245,19 @@ def export_terraform(topology: CloudTopology) -> str:
             properties.setdefault("bucket", resource.name)
         elif resource.type == "aws.sqs.queue":
             properties.setdefault("name", resource.name)
-        lines = [f'resource "{tf_type}" "{resource.name}" {{']
+        lines = [f"resource {_render_hcl_string(tf_type)} {_render_hcl_string(resource.name)} {{"]
         for key, value in sorted(properties.items()):
-            rendered = f'"{value}"' if isinstance(value, str) else str(value).lower()
+            rendered = _render_hcl_string(value) if isinstance(value, str) else json.dumps(value)
             lines.append(f"  {key} = {rendered}")
         lines.append("}")
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks) + ("\n" if blocks else "")
+
+
+def _render_hcl_string(value: str) -> str:
+    if not _SAFE_HCL_STRING.fullmatch(value):
+        raise ValueError("string contains characters outside the Cloud Studio HCL subset")
+    return json.dumps(value, ensure_ascii=True)
 
 
 def import_terraform(hcl: str) -> CloudTopology:
@@ -236,7 +268,8 @@ def import_terraform(hcl: str) -> CloudTopology:
     """
     resources: list[CloudResource] = []
     block_pattern = re.compile(
-        r'resource\s+"(?P<type>[^"]+)"\s+"(?P<name>[^"]+)"\s*\{(?P<body>.*?)\}',
+        r'resource\s+"(?P<type>[A-Za-z0-9_.-]+)"\s+'
+        r'"(?P<name>[A-Za-z0-9][A-Za-z0-9_-]*)"\s*\{(?P<body>.*?)\}',
         re.DOTALL,
     )
     for match in block_pattern.finditer(hcl):
@@ -255,7 +288,11 @@ def import_terraform(hcl: str) -> CloudTopology:
             if property_match is None:
                 raise ValueError("only scalar property assignments are supported")
             key, raw_value = property_match.groups()
-            if raw_value.startswith('"') and raw_value.endswith('"'):
+            if (
+                raw_value.startswith('"')
+                and raw_value.endswith('"')
+                and _SAFE_HCL_STRING.fullmatch(raw_value[1:-1])
+            ):
                 properties[key] = raw_value[1:-1]
             elif raw_value in {"true", "false"}:
                 properties[key] = raw_value == "true"

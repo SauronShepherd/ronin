@@ -41,6 +41,51 @@ def test_hcl_import_rejects_expressions() -> None:
         import_terraform('resource "aws_s3_bucket" "x" { bucket = var.name }')
 
 
+@pytest.mark.parametrize(
+    "resource",
+    [
+        CloudResource(
+            "bucket",
+            "aws.s3.bucket",
+            'safe" { provisioner "local-exec" { command = "id" } #',
+        ),
+        CloudResource(
+            "bucket",
+            "aws.s3.bucket",
+            "safe",
+            {"bucket": 'safe" { provisioner "local-exec" { command = "id" } #'},
+        ),
+        CloudResource("bucket", "aws.s3.bucket", "safe", {"provisioner": "id"}),
+        CloudResource("bucket", "aws.s3.bucket", "safe", {"bucket": "safe # comment"}),
+    ],
+)
+def test_terraform_export_rejects_hcl_injection_inputs(resource: CloudResource) -> None:
+    with pytest.raises(ValueError, match="invalid topology"):
+        export_terraform(CloudTopology((resource,)))
+
+
+def test_terraform_export_round_trip_has_exact_resource_count() -> None:
+    source = CloudTopology(
+        (
+            CloudResource("bucket", "aws.s3.bucket", "assets"),
+            CloudResource("queue", "aws.sqs.queue", "events", {"fifo_queue": False}),
+        )
+    )
+
+    exported = export_terraform(source)
+    imported = import_terraform(exported)
+
+    assert exported.count("resource ") == len(source.resources)
+    assert [resource.name for resource in imported.resources] == ["assets", "events"]
+
+
+def test_hcl_import_rejects_nested_provisioner_block() -> None:
+    with pytest.raises(ValueError, match="scalar property assignments"):
+        import_terraform(
+            'resource "aws_s3_bucket" "safe" {\n  provisioner "local-exec" { command = "id" }\n}'
+        )
+
+
 def test_emulator_applies_and_snapshots_state() -> None:
     emulator = CloudEmulator()
     assert emulator.apply(topology())["resources"][0]["name"] == "assets"
