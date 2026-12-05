@@ -13,16 +13,22 @@
   "production_change": "Closed the Cloud Studio workspace-confusion gap by requiring one canonical workspace_id query parameter at the control plane, authorizing and auditing that same value, forwarding it unchanged to the plugin, rejecting body/query mismatches, scoping the external HTTP backend and propagating the scope from both web clients.",
   "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2855-final-6102ac6c-r2-20261205",
   "status_regression": {
-    "candidate_sha": "PENDING_DOCUMENTARY_COMMIT",
+    "candidate_sha": "a59f4b9cc53150bc86495d3f50cd74e61693ce01",
     "production_candidate_sha": "6102ac6c984f97c3bb695bb628cf635d372b9450",
-    "result": "PENDING",
-    "tests": 0,
+    "result": "PASS",
+    "tests": 19,
     "failures": 0,
     "skipped": 0,
     "errors": 0,
-    "duration_seconds": 0,
-    "evidence": "PENDING",
-    "cleanup": "PENDING: documentary regression will run after the receipt/status commit."
+    "duration_seconds": 1.62,
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2855-status-tests-a59-20261205",
+    "sha256_manifest": "2780235DB6355E9637AE40B5C212D5401511B4B9581D58E0746081909DF488B3",
+    "manifest_sha256": "56D86BF15D9DB425D28FC8EB1A0597BAA46CA4D5E62B37D10EDFAC195BD9A9AF",
+    "metadata_sha256": "D51A1E65ACF9FFCDD0BEEFFA8A64C7A94B91F64721180F202DB3EDC3B62DC9FF",
+    "pytest_log_sha256": "65651563696A9C7BB4A2722EF34ED8AAEC475740EBD7D8E92AD21D1B8E24DAC4",
+    "pytest_xml_sha256": "7EE4411EDB671360C172A132AEEA09B0032B971D1EA66A752E1EB49155BB665B",
+    "exit_code_sha256": "13BF7B3039C63BF5A50491FA3CFD8EB4E699D1BA1436315AEF9CBE5711530354",
+    "cleanup": "PASS: documentary regression only; no Docker, kind cluster, provider or external resource was created."
   },
   "execution_scope": "Exact main candidate local qualification for AUD-SCOPE-2025-001. The audit report, separate Fabric emulation handoff, route registry, control plane, Cloud Studio plugin/backends, shell and standalone clients, browser configuration and existing regressions were inspected before implementation. The lane covered canonical workspace authorization, cross-workspace denial, body/query mismatch rejection and external HTTP workspace propagation.",
   "commands": [
