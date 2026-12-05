@@ -12,6 +12,22 @@
   ],
   "production_change": "Closed the AUD-SEC-2025-003 Notebook Studio and Scheduler/Streaming XSS paths by rendering API notebook identifiers with DOM text/dataset APIs and routing retryable and non-retryable API errors through one DOM-safe renderer.",
   "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2854-web-sec-15b-20261205",
+  "status_regression": {
+    "candidate_sha": "40d0a8490ba7cd946208024d768effff82bfe9ba",
+    "result": "PASS",
+    "tests": "19/19",
+    "failures": 0,
+    "skipped": 0,
+    "duration_seconds": 1.612,
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2854-status-tests-40d0-20261205",
+    "sha256_manifest": "3db5401758474a1ebbba1be20c0ded8a5c72f01ff5dade858530e623857d43d4",
+    "manifest_sha256": "820847235575dc43c4fab1847e7857414973b5a7a19abced7958391707fa8e1f",
+    "metadata_sha256": "bd1dfd1f270cbf0fcd22f977423f310910d538defbdfc29b35b7b19f39d4a33d",
+    "pytest_log_sha256": "21fd2f893e439c949c4420a5634875df94251653da05faf965dfdc5bf8077322",
+    "pytest_xml_sha256": "c009db2343c5123588dc1100f8ad2540d419b54d4926a3a27c2d003a943c3872",
+    "exit_code_sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "cleanup": "PASS: documentary regression only; no Docker, kind cluster, provider or external resource was created."
+  },
   "execution_scope": "Exact main candidate local web qualification. The Notebook, Scheduler, Streaming, API error contract, existing browser journeys, Playwright matrix, static audit, web budget and Node contracts were inspected before implementation. The lane covered adversarial API identifiers and messages, focused desktop/mobile-touch browser cases, the complete non-live Playwright matrix, static audit, reviewed budget, Node unit contracts and syntax.",
   "commands": [
     "npm exec -- playwright test tests/notebook-scheduler-streaming-security.spec.mjs --workers=1",
