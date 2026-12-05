@@ -1,5 +1,21 @@
 # Ronin Public v1 implementation status
 
+## D2849 — repetición supervisor RF3 bounded de 300 segundos (2026-12-05)
+
+- Candidato exacto: `main@d462139180f0feba508b3349172f9a90ca4f4feb`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`. No cambia producción ni la política de release.
+- Brecha P11 nueva: repetición del supervisor RF3 después del diagnóstico D2848 de `1.200s`, con ventana estricta de `300s`, PostgreSQL, tres brokers Redpanda y API Ronin reales; no se usó worker y no se relajó la aserción de ciclos.
+- Preflight: `7` casos seleccionados pasaron en `12.24s`, `8` quedaron deseleccionados y Ruff pasó. Live: `1/1` PASS en `324.77s`; runner `383.28s`; `303/303` eventos API correlacionados, todos `OK`, `INFO=307`, `WARN/ERROR/CRITICAL=0/0/0`.
+- Evidencia: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2849-supervisor-300-live-d462-20261205`; manifest `ccb3d44ad663ae099dbde26f0393ab7be2a955a6f276428dc111128d20f03a4d`; cleanup scoped vacío y ningún cluster kind.
+- D2848 queda enlazado y sin reclassificar como `NOT_PASS_DIAGNOSTIC`: en su ventana de `1.200s` la aserción estricta recibió `78` ciclos frente a `>=300`, aunque correlacionó `157/157` eventos `OK`. Evidencia D2848: manifest `d5dd57eef23b7a11115912cca57b94b3557372d8c6706aa423f9139706a51459`.
+- D2849 es `PASS_BOUNDED`, no promueve familia/gate: mantiene `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. No certifica hosted providers, worker/HA, operación indefinida/SLO, P13 ni aprobaciones humanas.
+
+## D2848 — diagnóstico supervisor RF3 bounded de 1.200 segundos (2026-12-05)
+
+- Candidato exacto: `main@d462139180f0feba508b3349172f9a90ca4f4feb`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`. No cambia producción.
+- La prueba live estricta ejecutó `0/1` casos con fallo en la aserción de ciclos: recibió `78` frente a `>=300`. Conservó `157/157` eventos API correlacionados, todos `OK`, y `ERROR/WARN/CRITICAL=0/0/0`. La aserción no se relajó.
+- Evidencia: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2848-supervisor-1200-live-d462-20261204`; manifest `d5dd57eef23b7a11115912cca57b94b3557372d8c6706aa423f9139706a51459`; trace, XML, logs y cleanup conservados.
+- Clasificación `NOT_PASS_DIAGNOSTIC`. D2849 es una repetición posterior de `300s` sobre el mismo candidato y no reclassifica ni borra D2848. Estado global: `1/13`, `0/10`, `P11=in_progress`, `P13=blocked`, release=`NO-GO`.
+
 ## D2847 — matriz provider/runtime local y heartbeat scheduler (2026-12-04)
 
 - Candidato exacto: `main@9a5d514f7ecc0cd7c646cb84035d22b577774179`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`. D2847 implementa un fix runtime: el heartbeat del lease cubre la ejecución scheduler síncrona y la persistencia fenced; no cambia hosted workflows ni política de release.
@@ -3558,7 +3574,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `a52ee09473de7ac31303f8e698a00e06e034953e` (2026-12-04).
+**Observed source head:** `d462139180f0feba508b3349172f9a90ca4f4feb` (2026-12-05).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

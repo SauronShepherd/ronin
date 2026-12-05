@@ -1,0 +1,67 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2848",
+  "date": "2026-12-05",
+  "status": "NOT_PASS_DIAGNOSTIC",
+  "candidate_sha": "d462139180f0feba508b3349172f9a90ca4f4feb",
+  "source_boundary_sha": "d462139180f0feba508b3349172f9a90ca4f4feb",
+  "implementation_commit_sha": null,
+  "implementation_commits": [],
+  "production_boundary_sha": "e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f",
+  "production_change": "None. D2848 exercised the existing RF3 streaming supervisor and live qualification runner; no Ronin runtime, provider adapter, hosted workflow or release policy changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2848-supervisor-1200-live-d462-20261204",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2848-preflight-1200-d462-r2-20261204"
+  ],
+  "supporting_diagnostics": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2848-preflight-1200-d462-20261204"
+  ],
+  "execution_scope": "New bounded local RF3 supervisor operation for 1,200 seconds on clean main candidate d462139180f0feba508b3349172f9a90ca4f4feb with PostgreSQL, three Redpanda brokers at replication factor 3 and the Ronin API. No worker image was configured.",
+  "commands": [
+    "git switch main; git rev-parse --verify d462139180f0feba508b3349172f9a90ca4f4feb^{commit}; git rev-parse --verify e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\0ec6791817183f7f334df0f6dce40e1a90cec00cca3737c97081cd3b72e04a7b\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_streaming_runtime.py -k supervisor --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2848-preflight-1200-d462-r2-20261204\\pytest.xml",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\0ec6791817183f7f334df0f6dce40e1a90cec00cca3737c97081cd3b72e04a7b\\Scripts\\python.exe -m ruff check tests/test_streaming_runtime.py",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_live_product_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2848-supervisor-1200-live-d462-20261204 -StorageBackend postgres -TestGrep 'live streaming supervisor soak' -MultiBroker -SupervisorSoakSeconds 1200 -RequestTimeoutSeconds 240",
+    "Inspect qualification-summary.json, browser-live.xml, browser-live.log, live-api-traffic.json, structured server logs, cleanup-inventory.txt and sha256-manifest.json"
+  ],
+  "result": {
+    "chosen_gap": "New P11 bounded operation gap: current-candidate RF3 supervisor continuity for 1,200 seconds, distinct from D2846's 900-second lane, D2758's historical 60-second lane, D2823's historical 600-second lane and D2741's separate 1,800-second NOT_PASS_DIAGNOSTIC.",
+    "inspection": "The audit catalogue, supervisor contract, RF3 runner, streaming runtime and targeted regressions were inspected. The first preflight invocation failed only because PowerShell received an inline junit path as a literal; that tooling diagnostic is retained separately. No production source changed and D2718, D2741, D2758, D2823-D2847 and D83-D2717 were not reattributed.",
+    "preflight": "PASS_BOUNDED: the corrected focused preflight passed 7 selected supervisor tests with 8 deselected in 12.24s and Ruff passed. The initial malformed invocation is not qualification evidence.",
+    "live": "NOT_PASS_DIAGNOSTIC: the strict live case failed 0/1. It reached 157/157 correlated API events, all OK, with application ERROR/WARN/CRITICAL=0/0/0, but the assertion required at least 300 cycles and received 78. The assertion was not relaxed.",
+    "cleanup": "PASS: the live runner removed PostgreSQL, all three Redpanda brokers, its isolated volume and network; browser media cleanup succeeded. The post-run inventory reports no scoped containers, images, volumes, networks or kind clusters.",
+    "status_effect": "No family or release gate was promoted. The result remains a diagnostic, not a P11 pass; P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. D2849 is a separate shorter repeat and does not reclassify this result."
+  },
+  "evidence_hashes": {
+    "sha256-manifest.json": "d5dd57eef23b7a11115912cca57b94b3557372d8c6706aa423f9139706a51459",
+    "qualification-summary.json": "0529bb2881c51c86de1955eba89bfc72aff2acae1efc34b009a00f898067c5ed",
+    "browser-live.xml": "31de646e578eb69e065a7474afa3eda91c14aad69aa54462309691b0c9990f5e",
+    "browser-live.log": "8e30b2057107f87d94ad3db2e569ebce7a912f3e83519caafef2b8e63ca7123c",
+    "live-api-traffic.json": "553c14552587491317b870ff90af27120e1afaf353ee5cb592bfad239bfd79c8",
+    "live-server.stderr.log": "2cb5b211ed69f156a9c337b99bb4c996015cf52cd955e1a7e277e9713a2dcabe",
+    "cleanup-inventory.txt": "671b321b5d249e182ce1f46f4c4a44e6ad18aeb7dfcd6e55c3c12b25c1c86719",
+    "preflight/pytest.xml": "ff430cec9462de988ab5ce5567a532a4b20198f70acce9fa7795a5a5ccc9cb02",
+    "preflight/pytest.log": "b2940ecab2ca010747fa50c8ec611e751bab047a94dad6e7175251a4d56cbc3d",
+    "preflight/ruff.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "preflight/preflight.json": "5b4d959bc1063fe5bc3cd021fa79af153a2f2a1ae8df8290c31ead159669c5ba"
+  },
+  "status_regression": {
+    "result": "NOT_RUN",
+    "reason": "D2848 did not modify the repository; the canonical status regression is bound to the subsequent D2849 documentation closeout."
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This failed finite local operation does not certify a product regression by itself; it records the strict runner result with its exact cycle count and complete API/cleanup evidence.",
+    "It does not certify worker/notebook execution, multi-worker HA, quorum under multiple failures, indefinite operation/SLO, Kubernetes production, hosted providers, P13 or release readiness.",
+    "No historical D83-D2847 receipt is reattributed and no human security, legal, product, governance or release approval is inferred."
+  ]
+}

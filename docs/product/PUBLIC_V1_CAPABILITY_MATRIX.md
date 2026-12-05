@@ -1,5 +1,19 @@
 # Ronin Public v1 capability matrix
 
+## D2849 — repetición supervisor RF3 bounded 300 s (2026-12-05)
+
+- Candidato `d462139180f0feba508b3349172f9a90ca4f4feb`; no hubo cambio de producción.
+- Supervisor RF3 con PostgreSQL, tres brokers Redpanda y API reales: `1/1` PASS en `324.77s`, `303/303` eventos API correlacionados como `OK`, cleanup vacío.
+- Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2849-supervisor-300-live-d462-20261205`; manifest `ccb3d44ad663ae099dbde26f0393ab7be2a955a6f276428dc111128d20f03a4d`.
+- Es `PASS_BOUNDED` y no promueve familia ni gate; D2848 permanece como diagnóstico separado, P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
+
+## D2848 — diagnóstico supervisor RF3 bounded 1.200 s (2026-12-05)
+
+- Candidato `d462139180f0feba508b3349172f9a90ca4f4feb`; la lane no cambió producción.
+- La aserción estricta de ciclos falló `78` frente a `>=300`; `157/157` eventos API fueron `OK` y el cleanup pasó.
+- Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2848-supervisor-1200-live-d462-20261204`; manifest `d5dd57eef23b7a11115912cca57b94b3557372d8c6706aa423f9139706a51459`.
+- `NOT_PASS_DIAGNOSTIC`; no se promociona a P11 ni release y no se altera ninguna evidencia histórica.
+
 ## D2847 — matriz provider/runtime local y heartbeat scheduler (2026-12-04)
 
 - `PASS_BOUNDED` sobre `main@9a5d514f7ecc0cd7c646cb84035d22b577774179`; el fix runtime mantiene la frontera de producción `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
@@ -2160,7 +2174,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `a52ee09473de7ac31303f8e698a00e06e034953e` (2026-12-04).
+**Observed source baseline:** `d462139180f0feba508b3349172f9a90ca4f4feb` (2026-12-05).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
