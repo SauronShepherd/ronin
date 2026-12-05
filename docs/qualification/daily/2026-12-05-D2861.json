@@ -1,0 +1,65 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2861",
+  "date": "2026-12-05",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "1afc9899ba869807da58f9e9bb7089b57720c273",
+  "source_boundary_sha": "1afc9899ba869807da58f9e9bb7089b57720c273",
+  "implementation_commit_sha": "1afc9899ba869807da58f9e9bb7089b57720c273",
+  "production_boundary_sha": "c61bfa299a4bd966f305d97967cf567f30e7db48",
+  "production_change": "Added an opt-in Playwright Firefox/WebKit qualification matrix; no production runtime code changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2861-browser-matrix-1afc-20261205",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2861-preflight-1afc-20261205",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2861-browser-matrix-8d25-20261205"
+  ],
+  "execution_scope": "Exact clean main candidate browser qualification for AUD-WEB-2025-002. The audit report was used as a finding catalog and the separate Fabric handoff was kept in local-emulator scope. The lane covered Firefox and WebKit accessibility, standalone Cloud Studio import security, Notebook/Scheduler/Streaming XSS regressions and responsive breakpoints against the local static shell.",
+  "commands": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\0ec6791817183f7f334df0f6dce40e1a90cec00cca3737c97081cd3b72e04a7b\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_web_document_structure.py tests/test_web_package_assets.py tests/test_studio_web_audit.py tests/test_browser_audit_routes.py tests/test_web_static_server.py tests/test_static_control_plane.py tests/test_studio_static.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2861-preflight-1afc-20261205\\pytest.xml",
+    "node --check web-tests/playwright.config.mjs",
+    "git diff --check",
+    "RONIN_BROWSER_MATRIX=1 npm exec -- playwright test tests/accessibility.spec.mjs tests/cloud-standalone-security.spec.mjs tests/notebook-scheduler-streaming-security.spec.mjs tests/responsive-matrix.spec.mjs --project=firefox --project=webkit --workers=1",
+    "docker ps -a; docker image ls --all; docker volume ls; docker network ls; kind get clusters"
+  ],
+  "result": {
+    "chosen_gap": "P11/P13 audit-driven browser-runtime coverage: Firefox and WebKit were absent from the qualification matrix.",
+    "inspection": "The audit report, separate Fabric emulation handoff, Playwright config, lockfile, dependency preflight and affected browser contracts were inspected before the harness change. The first dirty-worktree pass is retained as NOT_PASS_DIAGNOSTIC; the promoted run is on clean candidate 1afc9899.",
+    "implementation": "web-tests/playwright.config.mjs now exposes Firefox and WebKit only when RONIN_BROWSER_MATRIX=1; the reviewed Chromium desktop/mobile matrix remains the default.",
+    "preflight": "PASS: 35 selected web/static contract tests passed, with node --check and git diff --check exit code 0; manifest af47b3be6616064e118586ac7dc6cd81ce902c7d2ac27e32b28da98e3f200b03.",
+    "browser_matrix": "PASS_BOUNDED: 84/84 Playwright cases passed (42 Firefox and 42 WebKit), 0 failures, 0 skips, 0 errors, JUnit 230.060201 seconds; manifest fc739d9407e2a218ea88f9ff3d27ccded9026f4641b5635651bb61b37df0f5d9.",
+    "cleanup": "PASS: no D2861 Docker resources or kind clusters were created; no Playwright/static-server process or listener remained; pre-existing fraud-graph-arena resources were preserved.",
+    "status_effect": "No family or release gate was promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. No hosted provider, Fabric equivalence, security, legal, governance or human release approval is inferred. D2718 and D83-D2859 retain their original attribution."
+  },
+  "evidence_hashes": {
+    "preflight.sha256-manifest.json": "af47b3be6616064e118586ac7dc6cd81ce902c7d2ac27e32b28da98e3f200b03",
+    "preflight.manifest.sha256": "3991a7554a9c90306fad8e81bca590cc16e9ad856c04d03454f62331bf53e2fc",
+    "preflight.metadata.json": "0a2bb5ec85981ceb72ebc31aee9150cd4fcf8822c2380b3ae61c8da34706acbb",
+    "preflight.pytest.log": "ad867f3cdf7e5bac585971c6b6a0b52d1ed310a9f2b24c28b75ab380a9caeb99",
+    "preflight.pytest.xml": "b74966fde624a71bbcd3dd35fbcd7076212533f324290ed7b5d0fe78010f89b7",
+    "live.sha256-manifest.json": "fc739d9407e2a218ea88f9ff3d27ccded9026f4641b5635651bb61b37df0f5d9",
+    "live.manifest.sha256": "c60f96fe055a88983dd9760cf97c5dd7b2da3cf262cd71493c3c50de17849532",
+    "live.metadata.json": "4cdf35d7145a9e05b165671a82c23d90cf335dde507fe396a7e67d629c7727a3",
+    "live.playwright.xml": "da69172996772b9166ffe1909e61f3f4831dd7d31b508af1017b9ec4a3ebbaa3",
+    "live.browser-matrix.log": "1a5079b113d5455f383ba1b9002d42779c6d9f130d58102fb148e4e77fda51e3",
+    "live.cleanup-inventory.txt": "616238e2f384da3c9669e229b41eb9a4d5e4f5cec56a7082942d5e76d5c05f01",
+    "live.global-cleanup-inventory.txt": "dc7ff7233ae074064b7e322701be74b6085aed2ad1a0fb6be7ec19c5d1647880",
+    "live.static-listener-check.txt": "fdfe658bca728c5df550620451dcbd7b95dfa765bc04e98390d830b7b0b4e7d1",
+    "diagnostic-dirty.sha256-manifest.json": "2dfb71d237c53f364cc42148f07fec17610304c7a99065d10f6cfde966c27934"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local static browser evidence. It does not certify a live frontend-to-backend deployment, hosted provider, managed Fabric equivalence, indefinite operation/SLO, P13 human approval or release readiness.",
+    "The browser smoke is intentionally narrower than the complete Chromium/mobile non-live suite and does not convert excluded live cases into passes.",
+    "The first 8d253e7 dirty-worktree smoke is retained as NOT_PASS_DIAGNOSTIC and is not included in the promoted result."
+  ],
+  "handoff": "docs/qualification/handoffs/2026-12-05-D2861.md"
+}
