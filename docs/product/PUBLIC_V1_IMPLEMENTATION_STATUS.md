@@ -1,5 +1,14 @@
 # Ronin Public v1 implementation status
 
+## D2853 — Cloud Studio standalone contra XSS (2026-12-05)
+
+- Candidato de producción exacto: `main@78230ec816c5e58c41d4119ffe94ef88cdc49029`; frontera previa: `8918a0e91c0b0ae80573fa7c09b01f5172c1d77a`.
+- Brecha P1 `AUD-SEC-2025-002`: `restore()` ahora valida un snapshot cerrado antes de mutar el estado; limita recursos, ids, tipos de catálogo, nombres, propiedades, coordenadas y aristas; `render()` y la paleta construyen nodos con `textContent`/`dataset`, y la importación HCL valida la respuesta antes de renderizar.
+- Regresión adversarial standalone: el JSON con `"><img src=x onerror=alert(1)>` es rechazado sin crear nodos ni `<img>`; un snapshot benigno se ve como texto literal. Chromium desktop y Pixel 5/mobile-touch pasaron `4/4` para esta prueba.
+- Suite web no-live exacta: `379/379` pasaron, `0` fallos, `0` skips, JUnit y log conservados. Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2853-web-cloud-782-20261205`; manifest `92de9aa39c5df5629b4c8082f3932b889a2c55e7a7319ee69c3fabfdcdcb5ad6`; JUnit `88afb2e5c73595c9cf3809591dad28de1d96a9eec2fbc01a8184d3bf8020c425`; log `ff400b963226c8249e8de2ce188ea9b3ed660074c74e440c2ef6cf767db36915`.
+- `studio_web_audit` pasó con `72` archivos y `0` fallos; `node --check` pasó. El budget fue actualizado como baseline revisado y explícito a `asset_bytes=2173491`, `asset_requests=71`, `module_requests=37`, `stylesheet_requests=15`, `html_bytes=5902` porque el baseline anterior (`2171102`/`5838`) ya estaba por debajo del checkout observado y el fix añade validación cerrada; no se rebaselinizó silenciosamente.
+- Clasificación: `PASS_BOUNDED`. No promueve familia ni gate: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. No se infiere aprobación humana, security, legal, hosted-provider ni release.
+
 ## D2852 — cierre HCL/Terraform contra inyección (2026-12-05)
 
 - Candidato de producción exacto: `main@19e1cd859cc6de0bd927eb2794eaafc97304f442`; frontera previa de producción: `9a5d514f7ecc0cd7c646cb84035d22b577774179`; frontera documental anterior: `cdd3b9b2223d761006c722e26c55d0616173eb54`.
@@ -3602,7 +3611,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `4e65d841c1220d933c17c8a55ca59d8dfc737424` (2026-12-05).
+**Observed source head:** `78230ec816c5e58c41d4119ffe94ef88cdc49029` (2026-12-05).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

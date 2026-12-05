@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2853 — Cloud Studio standalone contra XSS (2026-12-05)
+
+- `PASS_BOUNDED` sobre `main@78230ec816c5e58c41d4119ffe94ef88cdc49029`; frontera previa `8918a0e91c0b0ae80573fa7c09b01f5172c1d77a`.
+- `AUD-SEC-2025-002`: snapshot cerrado y fail-closed antes de mutar; renderizado DOM con `textContent`/`dataset`; validación de la respuesta HCL; sin `innerHTML`/`outerHTML`/`insertAdjacentHTML` en `cloud-studio.js`.
+- Seguridad standalone `4/4` en desktop + Pixel 5; suite web no-live `379/379`, `0` fallos y `0` skips. Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2853-web-cloud-782-20261205`; manifest `92de9aa39c5df5629b4c8082f3932b889a2c55e7a7319ee69c3fabfdcdcb5ad6` y JUnit `88afb2e5c73595c9cf3809591dad28de1d96a9eec2fbc01a8184d3bf8020c425`.
+- Baseline web revisado explícitamente: `asset_bytes=2173491`, `html_bytes=5902`; el valor anterior `2171102`/`5838` era stale frente al checkout y no se ocultó la diferencia. `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2852 — cierre HCL/Terraform contra inyección (2026-12-05)
 
 - `PASS_BOUNDED` sobre `main@19e1cd859cc6de0bd927eb2794eaafc97304f442`; frontera previa de producción `9a5d514f7ecc0cd7c646cb84035d22b577774179` y commits de implementación `6a7599b85ef77b3bd7ad5dfcb3deba120ca22b6e`, `19e1cd859cc6de0bd927eb2794eaafc97304f442`.
@@ -2197,7 +2204,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `4e65d841c1220d933c17c8a55ca59d8dfc737424` (2026-12-05).
+**Observed source baseline:** `78230ec816c5e58c41d4119ffe94ef88cdc49029` (2026-12-05).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

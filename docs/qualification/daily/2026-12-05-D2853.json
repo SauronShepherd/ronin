@@ -1,0 +1,60 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2853",
+  "date": "2026-12-05",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "78230ec816c5e58c41d4119ffe94ef88cdc49029",
+  "source_boundary_sha": "8918a0e91c0b0ae80573fa7c09b01f5172c1d77a",
+  "production_boundary_sha": "8918a0e91c0b0ae80573fa7c09b01f5172c1d77a",
+  "implementation_commit_sha": "78230ec816c5e58c41d4119ffe94ef88cdc49029",
+  "implementation_commits": [
+    "78230ec816c5e58c41d4119ffe94ef88cdc49029"
+  ],
+  "production_change": "Closed the AUD-SEC-2025-002 Cloud Studio standalone XSS path by validating imported snapshots before mutation and rendering untrusted values only through DOM text/dataset APIs; added desktop/mobile adversarial browser tests.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2853-web-cloud-782-20261205",
+  "execution_scope": "Exact main candidate standalone web security qualification. The complete cloud-studio.js, standalone HTML/CSS, browser configuration, static audit, web budget and existing browser journeys were inspected before implementation. The lane covered hostile/benign JSON file import, DOM assertions on Chromium desktop and Pixel 5 mobile-touch, the full non-live Playwright matrix, node syntax, static web audit and the explicitly reviewed asset budget.",
+  "commands": [
+    "npm exec -- playwright test tests/cloud-standalone-security.spec.mjs --workers=1",
+    "npm test -- --workers=2",
+    "python -m tools.studio_web_audit",
+    "python -m tools.studio_budget --check",
+    "node --check web/cloud-studio.js",
+    "git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11/P13 audit-driven standalone web security: imported Cloud Studio JSON could inject HTML through innerHTML and had no closed snapshot schema.",
+    "inspection": "The audit reproduction, restore/render/import paths, all Cloud Studio standalone assets, Playwright config and existing web journeys were inspected before changing production.",
+    "implementation": "restore now parses and normalizes only a closed snapshot schema: bounded resources/edges, safe ids/names, catalog types, known scalar property types/characters, finite coordinates, existing endpoints and unique edges. render and palette nodes use createElement, textContent and dataset; HCL responses pass the same validator before state replacement. The unsafe innerHTML sink was removed.",
+    "focused_browser": "PASS_BOUNDED: 4/4 cases across Chromium desktop and chromium-mobile-touch. The hostile name \"><img src=x onerror=alert(1)> was rejected before rendering; no node or img appeared. A benign snapshot rendered S3 bucket · assets and bucket as text.",
+    "full_web": "PASS_BOUNDED: 379/379 non-live Playwright tests passed, 0 failures, 0 skips, JUnit time 632.546s and runner log duration 10.5m. The full matrix includes Chromium desktop and Pixel 5 mobile-touch and the existing accessibility, route, visual and Studio journeys.",
+    "static": "PASS: studio_web_audit reported 72 files and 0 failures; node --check passed; budget check passed against the reviewed baseline.",
+    "budget_baseline_review": "The previous baseline was asset_bytes=2171102 and html_bytes=5838, while the observed checkout before D2853 already measured html_bytes=5902. The reviewed D2853 baseline is asset_bytes=2173491, asset_requests=71, module_requests=37, stylesheet_requests=15 and html_bytes=5902. The update is explicitly recorded here and in the handoff; it is not a silent ratchet.",
+    "cleanup": "PASS: Playwright used an isolated local static server and candidate-scoped output directory; the runner exited 0 and no Docker container, image, volume, network or kind cluster was created. Evidence is retained.",
+    "status_effect": "No family or release gate was promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. No human security, legal, product, governance, hosted-provider or release approval was available or inferred. D2718 and all D83-D2852 evidence retain their original attribution."
+  },
+  "evidence_hashes": {
+    "sha256-manifest.json": "92de9aa39c5df5629b4c8082f3932b889a2c55e7a7319ee69c3fabfdcdcb5ad6",
+    "playwright.xml": "88afb2e5c73595c9cf3809591dad28de1d96a9eec2fbc01a8184d3bf8020c425",
+    "playwright.log": "ff400b963226c8249e8de2ce188ea9b3ed660074c74e440c2ef6cf767db36915",
+    "studio-web-audit.log": "94acf103e14a4adc7752c500f06f169aa2f9fd4b5bccec63412a1bb074451b06",
+    "studio-budget.log": "bde368cf3c601b6cae324979a8bbc09bb9d29f8ce19b701ad14273d5039accb4",
+    "node-cloud.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "manifest.sha256": "AE598FA958A03D15FA4BBC63AF6BE95C5F864C3B7A49856E4D3821A19A1EA4E2"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local standalone web evidence. It does not certify a live frontend-to-backend deployment, hosted provider, backend authorization, browser Firefox/WebKit matrix, P13 human approval or release readiness.",
+    "The full suite excludes tests marked live by the repository contract; the exclusion is visible in the command and is not counted as pass evidence.",
+    "The reviewed baseline records the measured checkout and the reason for the change. It does not claim that the standalone web asset is release-complete."
+  ],
+  "handoff": "docs/qualification/handoffs/2026-12-05-D2853.md"
+}
