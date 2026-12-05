@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2851 — suite Python/PostgreSQL reproducible del candidato actual (2026-12-05)
+
+- `PASS_BOUNDED` sobre `main@95dc59859dbc368699b3f738d803e1f266a366c0`; no hubo cambio de producción y la frontera permanece `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
+- Dos suites completas no-performance con PostgreSQL 16.4 real y cobertura: `4802/4833` pasados, `31` skips explícitos, `0` fallos y `13` warnings en cada ejecución. Manifests run 1 `e36c234854d8938f98c5152324d39705493941b0a17f43e2382b0c7608d00c73` y run 2 `b7f7bde4a62622d9c76cecfb12153d3640f1969a42a7c622872e7911b240f4bb`.
+- Es evidencia local reproducible de runtime/backend; los skips de Docker/hosted/external/POSIX quedan literales y no se promueven. Cleanup scoped vacío y ningún cluster kind. No certifica suite release-complete, provider hosted, P13 ni aprobación humana. `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2850 — recuperación Helm/kind bounded con PostgreSQL (2026-12-05)
 
 - `PASS_BOUNDED` sobre `main@4fe79f919d1805613a7fac4a770345e6fdb42ed1`; no hubo cambio de producción y la frontera permanece `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
@@ -2183,7 +2189,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `a4368803c6aab93728356c3e1605f6e87242d1a3` (2026-12-05).
+**Observed source baseline:** `95dc59859dbc368699b3f738d803e1f266a366c0` (2026-12-05).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

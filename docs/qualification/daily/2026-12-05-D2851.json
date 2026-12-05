@@ -1,0 +1,60 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2851",
+  "date": "2026-12-05",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "95dc59859dbc368699b3f738d803e1f266a366c0",
+  "source_boundary_sha": "95dc59859dbc368699b3f738d803e1f266a366c0",
+  "implementation_commit_sha": null,
+  "implementation_commits": [],
+  "production_boundary_sha": "e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f",
+  "production_change": "None. D2851 exercises the current runtime/backend with the existing scheduler heartbeat fix and qualification contracts; no Ronin runtime, provider adapter, hosted workflow or release policy changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2851-postgres-full-95dc-20261205",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2851-postgres-full-95dc-20261205-r2"
+  ],
+  "supporting_diagnostics": [],
+  "execution_scope": "Two complete reproducible non-performance Python suites on clean main candidate 95dc59859dbc368699b3f738d803e1f266a366c0 with isolated PostgreSQL 16.4, coverage and distinct pytest-randomly seeds. The suite includes the current runtime/backend tests and all available local integration cases; opt-in Docker, hosted provider, external data engineering, multi-broker and platform-limited cases remain explicit skips.",
+  "commands": [
+    "git switch main; git rev-parse --verify 95dc59859dbc368699b3f738d803e1f266a366c0^{commit}; git rev-parse --verify e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f^{commit}; git diff --check",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2851-postgres-full-95dc-20261205",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2851-postgres-full-95dc-20261205-r2",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 runtime/backend qualification and current-candidate reproducibility: execute the full non-performance Python/PostgreSQL suite twice after the audit-driven test and scheduler hardening, rather than relying on historical D2841/D2843 runs.",
+    "inspection": "The attached audit, PostgreSQL runner contract, current runtime diff from production boundary and prior qualification receipts were inspected. The current candidate contains the existing D2847 heartbeat implementation plus tests and documentation; no new production change was made in D2851.",
+    "suite_run_1": "PASS_BOUNDED: 4802/4833 passed, 31 explicit skips, 0 failed, 13 warnings in 959.85s; coverage enabled, PostgreSQL 16.4 real isolated service, runner total 978.459s and cleanup succeeded.",
+    "suite_run_2": "PASS_BOUNDED: 4802/4833 passed, 31 explicit skips, 0 failed, 13 warnings in 1055.84s; same exact candidate and PostgreSQL digest, independent execution order/seed, runner total 1071.061s and cleanup succeeded.",
+    "skip_policy": "The 31 skips remain literal and are not counted as passes: opt-in Docker worker/Compose/appliance cases, hosted S3 and external SDP/Spark/Trino/OTLP/Azurite credentials, multi-broker environment, Windows symlink/POSIX privilege limits and platform-specific process behavior.",
+    "cleanup": "PASS: both runners removed their exact PostgreSQL containers; post-run inventories contain no matching containers, images, volumes or networks and no kind clusters.",
+    "status_effect": "No family or release gate was promoted. The two current-candidate suites are bounded local runtime/backend evidence, not hosted-provider, complete family, indefinite-SLO, P13 or human approval evidence; P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates."
+  },
+  "evidence_hashes": {
+    "run-1/sha256-manifest.json": "e36c234854d8938f98c5152324d39705493941b0a17f43e2382b0c7608d00c73",
+    "run-1/pytest-postgres.xml": "177037f9dac423a75aa93716f44f23730d85b29308292de51b334a8f05d2fdc0",
+    "run-1/pytest-output.log": "0dac081a4687adb24824901db6e02baf86f44cd8856459ed060db9fcb6cce0a6",
+    "run-1/runner-timings.json": "f04d10b68f2b69cfb0ca5f81a1802089db0e7ed46fa859c7d6d0b817e501157d",
+    "run-1/cleanup-inventory.txt": "3466d5ff293e175e9166e5391c8df2174baec1cbf4d0bf17132d93379474d42b",
+    "run-2/sha256-manifest.json": "b7f7bde4a62622d9c76cecfb12153d3640f1969a42a7c622872e7911b240f4bb",
+    "run-2/pytest-postgres.xml": "fdc654d464c951a285bc368cb0c8d04e23b80e38432397c089f3a7f52d90184c",
+    "run-2/pytest-output.log": "3f35d1206c3da4855e67630cfe9ae17e5168011a85134612d96387e550b703be",
+    "run-2/runner-timings.json": "0943da7f641fdd42f5af2d36bf429d30e4c733b27ac2113cfbbecdb34f7b2cdb",
+    "run-2/cleanup-inventory.txt": "3466d5ff293e175e9166e5391c8df2174baec1cbf4d0bf17132d93379474d42b"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local Python/PostgreSQL runtime/backend evidence. The 31 explicit skips are not passes and leave Docker worker acceptance, hosted providers, multi-broker operation and external data-engineering qualification outside this receipt.",
+    "Warnings and ResourceWarning output are preserved in both logs; no warning was hidden or converted into a pass claim.",
+    "No human security, legal, product, governance or release approval was available or inferred; no D2718 or D83-D2850 evidence was reattributed."
+  ]
+}
