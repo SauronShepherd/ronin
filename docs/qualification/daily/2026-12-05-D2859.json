@@ -13,16 +13,22 @@
     "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2859-preflight-1e6-docker-20261205"
   ],
   "status_regression": {
-    "candidate_sha": "PENDING_DOCUMENTARY_COMMIT",
+    "candidate_sha": "3ceab97e82c3f4332ef7c89d6c66e82d587aa22d",
     "production_candidate_sha": "1e6bbb0543bf52fcc390bb578fd7b9379e213c08",
-    "result": "PENDING",
-    "tests": 0,
+    "result": "PASS",
+    "tests": 19,
     "failures": 0,
     "skipped": 0,
     "errors": 0,
-    "duration_seconds": 0,
-    "evidence": "PENDING",
-    "cleanup": "PENDING: documentary regression will run after the receipt and handoff commit."
+    "duration_seconds": 1.354,
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2859-status-tests-3cea-20261205",
+    "sha256_manifest": "C6793E32287B49F0E2434B3F5DC7C8F72280740138BA49DD0F45A8DFCF5EF2C0",
+    "manifest_sha256": "C6793E32287B49F0E2434B3F5DC7C8F72280740138BA49DD0F45A8DFCF5EF2C0",
+    "metadata_sha256": "3EEA0AB97863E13C6278C9A401762F11CEC47B06E3A411B4EA59B73BA80A0AE5",
+    "pytest_log_sha256": "C2D17148F26C85DDF72B2C88C0A47E76942442123E8979D6F2543B66482F6F48",
+    "pytest_xml_sha256": "B64CF7652F3E72F9DCA999EC3771DD3F42E7839E6F1A0774B2A90113696F4B67",
+    "exit_code_sha256": "5FECEB66FFC86F38D952786C6D696C79C2DBC239DD4E91B46729D73A27FB57E9",
+    "cleanup": "PASS: documentary regression only; no Docker, kind cluster, provider or external resource was created."
   },
   "execution_scope": "Current-candidate bounded full Docker acceptance: 27 real integration tests covering strict journeys, Docker worker/runtime, PostgreSQL, Floci S3, Azurite Azure Blob, ML artifact retention, SIGKILL/reclaim and appliance backup/restore, plus strict v0.1 acceptance 15/15. The runner contract, cleanup, D2856 backend, provider adapters and separate Fabric handoff were inspected before execution. No hosted credentials or hosted-provider claim was used.",
   "commands": [
