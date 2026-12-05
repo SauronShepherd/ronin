@@ -13,16 +13,22 @@
     "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2857-preflight-dfe-provider-20261205"
   ],
   "status_regression": {
-    "candidate_sha": "PENDING_DOCUMENTARY_COMMIT",
+    "candidate_sha": "1d0d26f4cd04fbfa79c2b6e45a1b56c4a2cbff4c",
     "production_candidate_sha": "dfe366d3ba6cafdb8fafe6e4ee4b543e8c88199e",
-    "result": "PENDING",
-    "tests": 0,
+    "result": "PASS",
+    "tests": 19,
     "failures": 0,
     "skipped": 0,
     "errors": 0,
-    "duration_seconds": 0,
-    "evidence": "PENDING",
-    "cleanup": "PENDING: documentary regression will run after the receipt and handoff commit."
+    "duration_seconds": 1.645,
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2857-status-tests-1d0d-20261205",
+    "sha256_manifest": "B2F55A260208E9A8A53DFFF202FB7DE53DE0F2F9B287435E18828A76672F05F6",
+    "manifest_sha256": "B2F55A260208E9A8A53DFFF202FB7DE53DE0F2F9B287435E18828A76672F05F6",
+    "metadata_sha256": "49390977ED609C81C4E974A33184F1B5B5E99561C02859836097A0B14E8CD436",
+    "pytest_log_sha256": "841C58772FDCD324A09E313980542396E31BDF2125E56CD18507AFB547888438",
+    "pytest_xml_sha256": "2D4DDD68160A9C1BFF450447389B70EFF3B2221980EF67D73E41D33090F3588A",
+    "exit_code_sha256": "5FECEB66FFC86F38D952786C6D696C79C2DBC239DD4E91B46729D73A27FB57E9",
+    "cleanup": "PASS: documentary regression only; no Docker, kind cluster, provider or external resource was created."
   },
   "execution_scope": "Current-candidate bounded local provider/object-store lane: S3 JSON connector against loopback Floci and Azure Blob JSONL connector against loopback Azurite, with digest-bound Ronin Docker image, real selected integration cases and explicit image/service/volume/network cleanup. The Cloud Studio backend, provider adapters, runner contract and the separate Fabric emulation handoff were inspected before execution. No hosted credentials or hosted-provider claim was used.",
   "commands": [
