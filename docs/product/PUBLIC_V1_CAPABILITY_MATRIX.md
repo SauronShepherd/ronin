@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2854 — Notebook Studio y errores de Scheduler/Streaming contra XSS (2026-12-05)
+
+- `PASS_BOUNDED` sobre `main@15b520850577f59964740b3558247be0374a5b57`; frontera previa `95cae4a949c044f98877865199c10a1d09a343bf`.
+- `AUD-SEC-2025-003`: Notebook construye la lista de API con `createElement`/`textContent`/`dataset`; Scheduler y Streaming comparten un renderer de errores DOM seguro y no insertan `error.message` en HTML sin control.
+- Seguridad adversarial `6/6` en Chromium desktop + Pixel 5; suite web no-live `385/385`, `0` fallos y `0` skips. Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2854-web-sec-15b-20261205`; manifest `C4B25886AD03CB2AE8FD8D5DCCD80CA2F1B92A4C06BE31C4E5CE93D9B7A98B19` y JUnit `af11971fbaebab726af2d9c82cdfc2cd6a1ce419d61ff27cbe03e8dcc292d0bf`.
+- Baseline revisado explícitamente: `asset_bytes=2174474` frente a `2173491` (`+983`); `html_bytes=5902`. `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2853 — Cloud Studio standalone contra XSS (2026-12-05)
 
 - `PASS_BOUNDED` sobre `main@78230ec816c5e58c41d4119ffe94ef88cdc49029`; frontera previa `8918a0e91c0b0ae80573fa7c09b01f5172c1d77a`.

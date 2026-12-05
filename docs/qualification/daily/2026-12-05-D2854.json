@@ -1,0 +1,68 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2854",
+  "date": "2026-12-05",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "15b520850577f59964740b3558247be0374a5b57",
+  "source_boundary_sha": "95cae4a949c044f98877865199c10a1d09a343bf",
+  "production_boundary_sha": "95cae4a949c044f98877865199c10a1d09a343bf",
+  "implementation_commit_sha": "15b520850577f59964740b3558247be0374a5b57",
+  "implementation_commits": [
+    "15b520850577f59964740b3558247be0374a5b57"
+  ],
+  "production_change": "Closed the AUD-SEC-2025-003 Notebook Studio and Scheduler/Streaming XSS paths by rendering API notebook identifiers with DOM text/dataset APIs and routing retryable and non-retryable API errors through one DOM-safe renderer.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2854-web-sec-15b-20261205",
+  "execution_scope": "Exact main candidate local web qualification. The Notebook, Scheduler, Streaming, API error contract, existing browser journeys, Playwright matrix, static audit, web budget and Node contracts were inspected before implementation. The lane covered adversarial API identifiers and messages, focused desktop/mobile-touch browser cases, the complete non-live Playwright matrix, static audit, reviewed budget, Node unit contracts and syntax.",
+  "commands": [
+    "npm exec -- playwright test tests/notebook-scheduler-streaming-security.spec.mjs --workers=1",
+    "npm test -- --workers=2",
+    "python -m tools.studio_web_audit",
+    "python -m tools.studio_budget --check",
+    "node --test web/js/studio-context.test.mjs web/js/i18n.test.mjs",
+    "node --check web/js/dom.js",
+    "node --check web/js/notebook-studio.js",
+    "node --check web/js/scheduler-studio.js",
+    "node --check web/js/streaming-studio.js",
+    "git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11/P13 audit-driven web security: Notebook API identifiers and Scheduler/Streaming error messages could be interpolated into HTML without a single safe renderer.",
+    "inspection": "The audit reproduction, shared API error contract, affected Notebook/Scheduler/Streaming modules, DOM helper, Playwright configuration, existing journeys, static audit and budget contract were inspected before changing production. The exact production boundary was main@95cae4a949c044f98877865199c10a1d09a343bf.",
+    "implementation": "Notebook list items now use replaceChildren, createElement, textContent and dataset. dom.js owns a shared DOM-safe error renderer; Scheduler and Streaming use it for retryable and non-retryable errors. Streaming batch messages no longer enter innerHTML; the existing health payload renderer continues to escape API values.",
+    "focused_browser": "PASS_BOUNDED: 6/6 across Chromium desktop and chromium-mobile-touch. Hostile notebook ids/revisions and Scheduler/Streaming health/batch messages containing quotes, attributes, <svg/onload=alert(1)> and <img src=x onerror=alert(1)> remained literal text with no svg/img nodes.",
+    "full_web": "PASS_BOUNDED: 385/385 non-live Playwright tests passed, 0 failures, 0 skips, JUnit time 696.726197s and runner log duration 11.6m. The matrix includes Chromium desktop and Pixel 5 mobile-touch, accessibility, routes, visual snapshots, existing Notebook/Scheduler/Streaming journeys and the six new security cases.",
+    "static": "PASS: studio_web_audit reported 72 files, 39 modules, 183 route invocations and 0 failures; Node unit contracts passed 2/2; all affected files passed node --check; git diff --check passed.",
+    "budget_baseline_review": "The previous reviewed baseline was asset_bytes=2173491, asset_requests=71, module_requests=37, stylesheet_requests=15 and html_bytes=5902. The observed final candidate measured asset_bytes=2174474 with the other four values unchanged, a reviewed +983-byte increase caused by the shared DOM-safe error renderer. The new baseline is versioned and recorded here; it is not a silent threshold relaxation.",
+    "cleanup": "PASS: Playwright used runner-scoped local static servers and candidate-scoped output directories; the full runner exited 0 and no Docker container, image, volume, network or kind cluster was created. Full and focused evidence directories are retained. An earlier pre-fix focused attempt that failed because the shared import was incomplete is retained at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2853-sec003-focused-final-20261205 and is not promoted.",
+    "status_effect": "No family or release gate was promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. No human security, legal, product, governance, hosted-provider or release approval was available or inferred. D2718 and all D83-D2853 evidence retain their original attribution."
+  },
+  "evidence_hashes": {
+    "sha256-manifest.json": "C4B25886AD03CB2AE8FD8D5DCCD80CA2F1B92A4C06BE31C4E5CE93D9B7A98B19",
+    "playwright.xml": "af11971fbaebab726af2d9c82cdfc2cd6a1ce419d61ff27cbe03e8dcc292d0bf",
+    "playwright.log": "3d809c3bbe70276a95de59588c27fd33225375bde53288348bbaa429bec16315",
+    "studio-web-audit.log": "6ea88a1b99a8d49b825cfb8bf28ee212b911989cbb201463162d6a7b053a8929",
+    "studio-budget.log": "95dcf197c679403abb15ba1ac8eadc2c648b40dec52468005af80d137cb5ba8d",
+    "node-unit.log": "baba31d35cfe67ee0645630a0557f3874d9fa25c2dbc4856853580fd2b18bcaf",
+    "node-syntax.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "git-diff-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "manifest.sha256": "34BEADE6324AF11CED26D9BB2B412902B703AA1FAAEE6BE392B3733486678E2F",
+    "focused.sha256-manifest.json": "C72E7981485C93FAADA60F3ACE714A9FA349E7B03DC326BDA136295235D0968B",
+    "focused.manifest.sha256": "EB9827042056E911E96B054089B5EB6D4C49B78A4B0EBD50E5F0BB415B8C8292"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local standalone web evidence. It does not certify a live frontend-to-backend deployment, hosted provider, backend authorization, Firefox/WebKit matrix, P13 human approval or release readiness.",
+    "The full suite excludes tests marked live by the repository contract; the exclusion is visible in the package command and is not counted as pass evidence.",
+    "A pre-fix focused diagnostic is retained separately and is not included in PASS_BOUNDED evidence; the promoted focused run is the exact candidate 15b520850577f59964740b3558247be0374a5b57."
+  ],
+  "handoff": "docs/qualification/handoffs/2026-12-05-D2854.md"
+}

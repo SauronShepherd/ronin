@@ -1,5 +1,14 @@
 # Ronin Public v1 implementation status
 
+## D2854 — Notebook Studio y errores de Scheduler/Streaming contra XSS (2026-12-05)
+
+- Candidato de producción exacto: `main@15b520850577f59964740b3558247be0374a5b57`; frontera previa: `95cae4a949c044f98877865199c10a1d09a343bf`.
+- Brecha P1/P2 `AUD-SEC-2025-003`: la lista de Notebook ya no interpola `id`/`revision` de API en HTML; Scheduler y Streaming usan un renderer DOM común con `textContent` para errores reintentables y no reintentables, y el mensaje de batch ya no entra en `innerHTML`.
+- Regresiones adversariales: ids y mensajes con comillas, atributos, `<svg/onload=alert(1)>` y `<img src=x onerror=alert(1)>` se muestran como texto sin crear nodos `svg`/`img`. Chromium desktop y Pixel 5/mobile-touch pasaron `6/6`.
+- Suite web no-live exacta: `385/385` pasaron, `0` fallos, `0` skips; JUnit registra `696.726197s`. Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2854-web-sec-15b-20261205`; manifest `C4B25886AD03CB2AE8FD8D5DCCD80CA2F1B92A4C06BE31C4E5CE93D9B7A98B19`; JUnit `af11971fbaebab726af2d9c82cdfc2cd6a1ce419d61ff27cbe03e8dcc292d0bf`; log `3d809c3bbe70276a95de59588c27fd33225375bde53288348bbaa429bec16315`.
+- `studio_web_audit` pasó con `72` archivos y `0` fallos; unitarias Node `2/2` y sintaxis pasaron. El baseline web se revisó explícitamente de `asset_bytes=2173491` a `2174474` (`+983`), manteniendo `asset_requests=71`, `module_requests=37`, `stylesheet_requests=15`, `html_bytes=5902`; el cambio corresponde al renderer seguro compartido y está versionado, no es una relajación silenciosa.
+- Clasificación: `PASS_BOUNDED`. No promueve familia ni gate: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. No se infiere aprobación humana, security, legal, hosted-provider ni release.
+
 ## D2853 — Cloud Studio standalone contra XSS (2026-12-05)
 
 - Candidato de producción exacto: `main@78230ec816c5e58c41d4119ffe94ef88cdc49029`; frontera previa: `8918a0e91c0b0ae80573fa7c09b01f5172c1d77a`.
