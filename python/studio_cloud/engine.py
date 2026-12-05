@@ -246,9 +246,10 @@ def export_terraform(topology: CloudTopology) -> str:
         elif resource.type == "aws.sqs.queue":
             properties.setdefault("name", resource.name)
         lines = [f"resource {_render_hcl_string(tf_type)} {_render_hcl_string(resource.name)} {{"]
+        property_width = max((len(key) for key in properties), default=0)
         for key, value in sorted(properties.items()):
             rendered = _render_hcl_string(value) if isinstance(value, str) else json.dumps(value)
-            lines.append(f"  {key} = {rendered}")
+            lines.append(f"  {key.ljust(property_width)} = {rendered}")
         lines.append("}")
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks) + ("\n" if blocks else "")
