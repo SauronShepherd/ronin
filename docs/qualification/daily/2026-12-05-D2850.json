@@ -52,6 +52,14 @@
     "helm/helm-qualification.log": "5dce469a368ea2731bbd3f3cef873c630d253047b135180a1e739e013c6df5a4",
     "helm/cleanup-after.json": "0a33fbe98836cef5aa899d92641396630ca2d404b7e60eb89216f899234cca89"
   },
+  "status_regression": {
+    "result": "PASS",
+    "tests": "19 passed in 4.30s",
+    "exit_code": 0,
+    "candidate_sha": "a4368803c6aab93728356c3e1605f6e87242d1a3",
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2850-status-tests-a436-20261205",
+    "manifest_sha256": "007d4a09bf523a22830a44a379eaf7de14b84b4357abaa041d152a984058c97a"
+  },
   "progress_before": {
     "families": "1/13",
     "gates": "0/10",
