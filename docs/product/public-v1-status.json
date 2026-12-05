@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "observed_at": "2026-12-05T08:36:01+00:00",
-  "observed_main_sha": "5ce167b459cee72f2fced83fab8629d8c25d35b2",
+  "observed_at": "2026-12-05T08:45:07+00:00",
+  "observed_main_sha": "dafdfec55a44b99e1b766ded865849cedeb0213c",
   "current_d2859_workspace_state": "D2859 is recorded on exact main candidate 1e6bbb0543bf52fcc390bb578fd7b9379e213c08 as PASS_BOUNDED for the full local Docker acceptance. The clean candidate passed 27/27 real integration tests and strict v0.1 15/15 with zero skipped, xfailed, failed, errored, missing or unexpected steps; PostgreSQL, Docker worker, Floci and Azurite were isolated and cleaned. No hosted provider or human approval is inferred. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates.",
   "current_d2859_qualification": "D2859 preflight is C:/Users/angel.alvarez/AppData/Local/Temp/ronin-d2859-preflight-1e6-docker-20261205 with manifest 10DD8ACAE82909E4122298A522441408F66C90FABABBE0BD464A7E4EC8B153A9. Live evidence is C:/Users/angel.alvarez/AppData/Local/Temp/ronin-d2859-docker-full-1e6-20261205 with manifest 036736D1A5B9725B553A605EFCA0B55147E2D67820A78AC5E61A23939FE30CF3 and cleanup F441AA0FBAC75A5796A043E2A9817F560A283355F99AAB405D91B12F84B279B4. Image ronin@sha256:eb432305db28c0eaf2dde61a48e2cc0bb34ce312cbd878207d0d39eace41f9a0 was removed.",
   "current_d2859_status_regression": "D2859 documentary status regression on commit 3ceab97e82c3f4332ef7c89d6c66e82d587aa22d passed 19/19 in 1.354s with 0 failures, 0 skips and exit code 0. Evidence is C:/Users/angel.alvarez/AppData/Local/Temp/ronin-d2859-status-tests-3cea-20261205; sha256-manifest.json and manifest.sha256 are C6793E32287B49F0E2434B3F5DC7C8F72280740138BA49DD0F45A8DFCF5EF2C0. No family or release gate is promoted by the bounded Docker evidence.",
