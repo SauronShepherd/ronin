@@ -41,6 +41,14 @@
     "node-cloud.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "manifest.sha256": "AE598FA958A03D15FA4BBC63AF6BE95C5F864C3B7A49856E4D3821A19A1EA4E2"
   },
+  "status_regression": {
+    "status": "PASS",
+    "candidate_sha": "3fef40eea210ee0bc2212ec3dc9d4130d8e13946",
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2853-status-tests-3fef-20261205",
+    "result": "19 passed in 1.59s; exit code 0",
+    "manifest_sha256_json": "0C15F5B4F25F32F7705288362DEEE8B8221D0C77D8D490C8E876EAE7E368949A",
+    "manifest_sha256_file": "C0F05519C47DB4FF06C6973275349D0E8C68F16F8D78A784421AB5262E1B95EA"
+  },
   "progress_before": {
     "families": "1/13",
     "gates": "0/10",
