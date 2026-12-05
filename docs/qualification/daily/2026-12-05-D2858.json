@@ -10,16 +10,22 @@
   "production_change": "No production runtime change in D2858. The exact clean main candidate was exercised with the official isolated PostgreSQL runtime/backend runner; only qualification receipt and status documentation are added after the run.",
   "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2858-postgres-full-9c3-20261205",
   "status_regression": {
-    "candidate_sha": "PENDING_DOCUMENTARY_COMMIT",
+    "candidate_sha": "b3af37a032edd70927c78af42bcc4eac7fb9c74e",
     "production_candidate_sha": "9c3fc73579d7936c982e71e29560b799a314d5e9",
-    "result": "PENDING",
-    "tests": 0,
+    "result": "PASS",
+    "tests": 19,
     "failures": 0,
     "skipped": 0,
     "errors": 0,
-    "duration_seconds": 0,
-    "evidence": "PENDING",
-    "cleanup": "PENDING: documentary regression will run after the receipt and handoff commit."
+    "duration_seconds": 1.393,
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2858-status-tests-b3af-20261205",
+    "sha256_manifest": "528B96E535CDA9EC55A7B2418822D776E4B7E874E021DC2F031E31C80289CE8C",
+    "manifest_sha256": "528B96E535CDA9EC55A7B2418822D776E4B7E874E021DC2F031E31C80289CE8C",
+    "metadata_sha256": "49C5626F8571199C056B0072C856E07D1C8A8BBBD70B82CD91A101414B483A3E",
+    "pytest_log_sha256": "B9890299755AAF9864B8216C6D1402C352F5D6E31371B0ABA4394A7EFC66D33F",
+    "pytest_xml_sha256": "7D406AFD3F21205C992E62B8554FBEF0D3BDF87578EEEE10FC80404F8B47EE68",
+    "exit_code_sha256": "5FECEB66FFC86F38D952786C6D696C79C2DBC239DD4E91B46729D73A27FB57E9",
+    "cleanup": "PASS: documentary regression only; no Docker, kind cluster, provider or external resource was created."
   },
   "execution_scope": "Current-candidate bounded runtime/backend qualification using tools/run_postgres_test_suite.ps1, isolated PostgreSQL 16.4, a clean main checkout and sanitized GIT_CONFIG_* environment. The runner executed all non-performance Python tests with coverage and recorded exact skips, warnings, timings and cleanup. No hosted provider, multi-broker environment or human approval was available or inferred.",
   "commands": [
