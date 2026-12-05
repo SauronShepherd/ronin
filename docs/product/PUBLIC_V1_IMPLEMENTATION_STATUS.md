@@ -1,5 +1,14 @@
 # Ronin Public v1 implementation status
 
+## D2850 — recuperación Helm/kind bounded con PostgreSQL (2026-12-05)
+
+- Candidato exacto: `main@4fe79f919d1805613a7fac4a770345e6fdb42ed1`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`. No cambia producción ni la política de release.
+- Brecha P11 nueva: recuperación local actual-candidato con Helm `v4.3.1`, kind de una réplica y PostgreSQL 16.4 real. Se verificaron lint/frontera de Secret, instalación/readiness, health/Studio/API autorizada, upgrade revisión 2, rollback revisión 1, reinicio de PostgreSQL y persistencia tras reinicio del deployment.
+- Preflight: `46` tests contractuales/chart pasaron en `1.95s`, sin skips ni fallos. Docker prerequisite: `27/27` integraciones reales pasaron en `204.73s`; strict v0.1 `15/15`, sin skips, xfails, fallos, errores, missing ni unexpected. Imagen: `ronin@sha256:fd91de12b77cc2e74fbcceb432a7e511846744bf354e371815ebe2d53843d7e6`.
+- Helm: `PASS_BOUNDED`; health `200`, Studio `200`, jobs API autorizado `200`, upgrade/rollback y ambas recuperaciones pasaron. El job `job-134031f0e760440fa8fdcc0b7b0f1e64` conservó el mismo ID queued tras los dos reinicios.
+- Evidencia: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2850-helm-4fe7-20261205-r2`; manifest `4b399374ee5bd711790eb6216a8554bc91af5f30af6c2c210df5b7ea281052f9`. Supporting manifests: preflight `500996effff43cfea6d0a2edf2f7badba8a8c7c5e4cad74c2b13da87f12960ac`, Docker `d8c92dceda784cbd69e2a8d1f8b476dc9e48a6f463b5e53f94aeb95375421988`, PostgreSQL `2869152eb6ae2a278a79fe559392a8e5aee58c4bfe2927337982751763a9ec09`. Cleanup scoped vacío y ningún cluster kind.
+- Los dos primeros intentos rechazados quedan como `NOT_PASS_DIAGNOSTIC` separado y no se promocionan. D2850 no promueve familia/gate: mantiene `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. No certifica provider hosted, Kubernetes productivo, operación indefinida/SLO, HA multi-worker ni aprobaciones humanas.
+
 ## D2849 — repetición supervisor RF3 bounded de 300 segundos (2026-12-05)
 
 - Candidato exacto: `main@d462139180f0feba508b3349172f9a90ca4f4feb`; frontera de producción: `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`. No cambia producción ni la política de release.
@@ -3575,7 +3584,7 @@ acceptance passed 15/15. The global sweep remains disabled until writers and
 retention share a cross-store consistency barrier.
 Untracked qualification output directories are not release evidence.
 PR #527 added atomic, exact-replay SQLite ML Registry Bundle imports. PR #528 extends that transaction guarantee to PostgreSQL, including feature definitions, and merged at `main@72a89d06eaf33f604a613376e630a01c5b163dfd`. Its required exact-head CI, Docker/PostgreSQL coverage, Security, Release and Status gates passed; mutation remained skipped. The first coverage run executed 3929 tests (14 skipped) and prompted the documented ratchet update before the successful rerun. PR #529 then fixed a POSIX child-watcher/Popen polling race that caused synthetic exit code 255 in CI 3.12 and the real Docker worker. Local Windows Docker/PostgreSQL focused coverage passed (11 passed, 1 POSIX-only skip); PR CI and all six post-merge exact-head workflows passed on `main@313b8b87670e3f5cad8d641eeeb4f29cf0c31d63`.
-**Observed source head:** `f737c30375aa432e92ca39df6ffea683b10a8aee` (2026-12-05).
+**Observed source head:** `4fe79f919d1805613a7fac4a770345e6fdb42ed1` (2026-12-05).
 
 D2719 intentó una operación nueva de supervisor bounded a 1.800 segundos sobre
 `main@e6dcdf3c22c7c67d4ecbdb3fb1661ca232b3cdb1`. Los prechecks unitarios de

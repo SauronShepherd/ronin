@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2850 — recuperación Helm/kind bounded con PostgreSQL (2026-12-05)
+
+- `PASS_BOUNDED` sobre `main@4fe79f919d1805613a7fac4a770345e6fdb42ed1`; no hubo cambio de producción y la frontera permanece `e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f`.
+- Preflight contractual/chart `46/46`; Docker prerequisite `27/27` y strict v0.1 `15/15`, sin skips/fallos. Imagen Ronin `ronin@sha256:fd91de12b77cc2e74fbcceb432a7e511846744bf354e371815ebe2d53843d7e6`.
+- Helm `v4.3.1`/kind/PostgreSQL real pasó instalación/readiness, upgrade 2, rollback 1, health/Studio/API `200`, reinicio de PostgreSQL y persistencia del mismo job tras reinicio del deployment. Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2850-helm-4fe7-20261205-r2`; manifest `4b399374ee5bd711790eb6216a8554bc91af5f30af6c2c210df5b7ea281052f9`.
+- Cleanup: cluster kind, contenedor PostgreSQL, imagen temporal y recursos scoped eliminados; inventario final vacío. Es recuperación local finita, no certifica Kubernetes productivo, provider hosted, SLO indefinido, HA multi-worker, P13 ni release. `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2849 — repetición supervisor RF3 bounded 300 s (2026-12-05)
 
 - Candidato `d462139180f0feba508b3349172f9a90ca4f4feb`; no hubo cambio de producción.
@@ -2175,7 +2182,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `f737c30375aa432e92ca39df6ffea683b10a8aee` (2026-12-05).
+**Observed source baseline:** `4fe79f919d1805613a7fac4a770345e6fdb42ed1` (2026-12-05).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

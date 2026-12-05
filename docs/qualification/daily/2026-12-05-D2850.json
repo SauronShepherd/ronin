@@ -1,0 +1,70 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2850",
+  "date": "2026-12-05",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "4fe79f919d1805613a7fac4a770345e6fdb42ed1",
+  "source_boundary_sha": "4fe79f919d1805613a7fac4a770345e6fdb42ed1",
+  "implementation_commit_sha": null,
+  "implementation_commits": [],
+  "production_boundary_sha": "e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f",
+  "production_change": "None. D2850 exercises the existing Helm chart and recovery runner; no Ronin runtime, provider adapter, hosted workflow or release policy changed.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2850-helm-4fe7-20261205-r2",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2850-preflight-4fe7-20261205-r2",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2850-docker-helm-4fe7-20261205",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2850-postgres-4fe7-20261205"
+  ],
+  "supporting_diagnostics": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2850-preflight-4fe7-20261205",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2850-helm-4fe7-20261205"
+  ],
+  "execution_scope": "New bounded local Helm v4.3.1/kind one-replica recovery operation on clean main candidate 4fe79f919d1805613a7fac4a770345e6fdb42ed1 with a real PostgreSQL 16.4 container. The lane covered chart lint and Secret boundary, kind install/readiness, Docker image load, health/Studio/authorized jobs API, Helm upgrade revision 2, rollback revision 1, queued-job durability after PostgreSQL restart and same-job persistence after deployment restart.",
+  "commands": [
+    "git switch main; git rev-parse --verify 4fe79f919d1805613a7fac4a770345e6fdb42ed1^{commit}; git rev-parse --verify e2d37b6e68407804def1cf8d4b1b2aeae15f7a8f^{commit}; git diff --check",
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Ronin\\qualification-cache\\python\\0ec6791817183f7f334df0f6dce40e1a90cec00cca3737c97081cd3b72e04a7b\\Scripts\\python.exe -m pytest -p no:cacheprovider -q tests/test_docker_qualification_contract.py tests/test_v01_acceptance_gate.py tests/test_helm_chart_structure.py --junitxml=C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2850-preflight-4fe7-20261205-r2\\pytest.xml",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2850-docker-helm-4fe7-20261205 -ImageTag ronin:qualification-d2850-helm-4fe7 -KeepImage",
+    "docker run --detach --name ronin-d2850-postgres --publish 127.0.0.1:59041:5432 --env POSTGRES_USER=ronin --env POSTGRES_PASSWORD=ronin --env POSTGRES_DB=ronin postgres:16.4-alpine@sha256:5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_helm_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2850-helm-4fe7-20261205-r2 -ImageRef ronin:qualification-d2850-helm-4fe7 -DockerEvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2850-docker-helm-4fe7-20261205 -StorageBackend postgres -PostgresDsn postgresql://ronin:ronin@host.docker.internal:59041/ronin -PostgresContainerName ronin-d2850-postgres",
+    "docker rm --force --volumes ronin-d2850-postgres; docker image rm --force ronin:qualification-d2850-helm-4fe7; kind get clusters; docker network inspect kind",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 recovery additional: repeat the current-candidate Helm/kind PostgreSQL lane after the earlier bounded recovery evidence, including upgrade/rollback and persistence across both PostgreSQL and deployment restarts.",
+    "inspection": "The audit catalogue, Helm chart, Docker prerequisite contract, runner cleanup and the exact candidate/source boundary were inspected before execution. No authorized hosted S3/Azure endpoint or credentials were present, so no cloud call was attempted and no hosted evidence was inferred.",
+    "preflight": "PASS_BOUNDED: 46 selected contract/chart tests passed in 1.95s with 0 skips or failures using the locked qualification Python environment.",
+    "docker_prerequisite": "PASS_BOUNDED: 27/27 real Docker integration tests passed in 204.73s with 0 skips/failures; strict v0.1 acceptance passed 15/15 with zero skipped, xfailed, failed, errors, missing or unexpected steps. Ronin image was ronin@sha256:fd91de12b77cc2e74fbcceb432a7e511846744bf354e371815ebe2d53843d7e6.",
+    "postgres_setup": "PASS_BOUNDED: PostgreSQL 16.4 became ready on loopback port 59041 from digest sha256:5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c; setup, inspect, readiness and cleanup are recorded separately.",
+    "helm_runtime": "PASS_BOUNDED: Helm v4.3.1 lint, Secret boundary, isolated kind, image load, install/readiness, upgrade revision 2, rollback revision 1, health HTTP 200, Studio HTTP 200, authorized jobs API HTTP 200, queued-job creation, PostgreSQL restart recovery and deployment restart persistence all passed. The same queued job ID job-134031f0e760440fa8fdcc0b7b0f1e64 survived both recovery boundaries.",
+    "cleanup": "PASS: the isolated kind cluster was removed by the runner; the exact PostgreSQL container and qualification image were removed afterward. Final inventory reports no matching containers, temporary Ronin image, scoped volumes, scoped networks, kind network or kind clusters.",
+    "status_effect": "No family or release gate was promoted. D2850 is finite local Helm/kind recovery evidence and does not certify hosted providers, indefinite SLO, multi-worker HA, P13 or human approval; P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates."
+  },
+  "evidence_hashes": {
+    "preflight/sha256-manifest.json": "500996effff43cfea6d0a2edf2f7badba8a8c7c5e4cad74c2b13da87f12960ac",
+    "preflight/pytest.xml": "9e1c61adcbcefa07582300c2619e62ee9471bd78d2f2c0a9e5646a56f70c59c8",
+    "docker/sha256-manifest.json": "d8c92dceda784cbd69e2a8d1f8b476dc9e48a6f463b5e53f94aeb95375421988",
+    "docker/docker-qualification.log": "0b554a379c59c4a9040980f02fec624061ac829faae13c4725b573fb6999b121",
+    "docker/v01-acceptance-strict.json": "5da1b46c5a62ab1f23a067bc5ecb3b5cb60cc79d770f5e515e6821346c7a9b2c",
+    "postgres/sha256-manifest.json": "2869152eb6ae2a278a79fe559392a8e5aee58c4bfe2927337982751763a9ec09",
+    "postgres/cleanup.json": "92eb0d546a4e12cd428dd869a5c405772417e3236fe89549fb08db74269be52e",
+    "helm/sha256-manifest.json": "4b399374ee5bd711790eb6216a8554bc91af5f30af6c2c210df5b7ea281052f9",
+    "helm/helm-qualification.json": "c06f3368755c85369796cbdeda22d87f59c344af21f054e6e7cc5d189d3d4933",
+    "helm/helm-qualification.log": "5dce469a368ea2731bbd3f3cef873c630d253047b135180a1e739e013c6df5a4",
+    "helm/cleanup-after.json": "0a33fbe98836cef5aa899d92641396630ca2d404b7e60eb89216f899234cca89"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is finite local Helm/kind recovery evidence for one replica and one PostgreSQL service. It does not certify production Kubernetes, multi-worker HA, quorum under multiple failures, indefinite operation/SLO, hosted providers, P13 or release readiness.",
+    "The two malformed first invocations are retained as NOT_PASS_DIAGNOSTIC evidence and are not promoted: the preflight had a PowerShell junit path expansion error, and the first Helm attempt was correctly rejected because its evidence directory was not empty.",
+    "No human security, legal, product, governance or release approval was available or inferred; no D2718 or D83-D2849 evidence was reattributed."
+  ]
+}
