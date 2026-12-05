@@ -8,6 +8,8 @@ from urllib.parse import parse_qs
 from studio_core.plugins import PluginContext, PluginManifest, SurfaceContribution
 
 from .backends import (
+    DEFAULT_MAX_ERROR_BYTES,
+    DEFAULT_MAX_RESPONSE_BYTES,
     EmulatorBackend,
     InMemoryBackend,
     TerraformEmulatorBackend,
@@ -23,6 +25,16 @@ from .engine import (
     export_terraform,
     import_terraform,
 )
+
+
+def _configured_byte_limit(name: str, default: int) -> int:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    try:
+        return int(raw)
+    except ValueError as exc:
+        raise ValueError(f"{name} must be an integer") from exc
 
 
 class CloudStudioPlugin:
@@ -56,6 +68,8 @@ class CloudStudioPlugin:
         terraform_root: str | None = None,
         iac_executable: str = "terraform",
         allow_private_network: bool = False,
+        max_response_bytes: int = DEFAULT_MAX_RESPONSE_BYTES,
+        max_error_bytes: int = DEFAULT_MAX_ERROR_BYTES,
     ) -> None:
         self.started = False
         self.backend = create_backend(
@@ -64,6 +78,8 @@ class CloudStudioPlugin:
             terraform_root or os.getenv("RONIN_CLOUD_STUDIO_TERRAFORM_ROOT") or None,
             os.getenv("RONIN_CLOUD_STUDIO_IAC", iac_executable),
             allow_private_network=allow_private_network,
+            max_response_bytes=max_response_bytes,
+            max_error_bytes=max_error_bytes,
         )
         self._workspace_backends: dict[str, EmulatorBackend] = {"default": self.backend}
         configured_snapshot_root = os.getenv("RONIN_CLOUD_STUDIO_SNAPSHOTS")
@@ -292,6 +308,8 @@ class CloudStudioPlugin:
                 command_timeout_seconds=self.backend.command_timeout_seconds,
                 plugin_cache_dir=self.backend.plugin_cache_dir,
                 workspace_id=workspace,
+                max_response_bytes=self.backend.max_response_bytes,
+                max_error_bytes=self.backend.max_error_bytes,
             )
         if workspace not in self._workspace_backends:
             self._workspace_backends[workspace] = InMemoryBackend(CloudEmulator())
@@ -429,5 +447,11 @@ def factory() -> CloudStudioPlugin:
         terraform_root=os.getenv("RONIN_CLOUD_STUDIO_TERRAFORM_ROOT") or None,
         allow_private_network=(
             os.getenv("RONIN_CLOUD_STUDIO_ALLOW_PRIVATE_NETWORK", "false").casefold() == "true"
+        ),
+        max_response_bytes=_configured_byte_limit(
+            "RONIN_CLOUD_STUDIO_MAX_RESPONSE_BYTES", DEFAULT_MAX_RESPONSE_BYTES
+        ),
+        max_error_bytes=_configured_byte_limit(
+            "RONIN_CLOUD_STUDIO_MAX_ERROR_BYTES", DEFAULT_MAX_ERROR_BYTES
         ),
     )

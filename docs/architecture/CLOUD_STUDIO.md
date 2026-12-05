@@ -26,6 +26,11 @@ resolved and pinned per request; loopback/private/link-local/reserved destinatio
 blocked by default. Local emulator qualification uses the explicit
 `allow_private_network=True` profile, and the plugin exposes the equivalent
 `RONIN_CLOUD_STUDIO_ALLOW_PRIVATE_NETWORK=true` opt-in for trusted local networks.
+External JSON responses are read incrementally with a 1 MiB success limit and a
+64 KiB error-body limit by default. Configure them with
+`RONIN_CLOUD_STUDIO_MAX_RESPONSE_BYTES` and `RONIN_CLOUD_STUDIO_MAX_ERROR_BYTES`;
+declared `Content-Length`, unsupported content encodings, oversized chunked bodies and
+slow total reads fail closed before JSON decoding.
 
 Snapshots are stored as atomic JSON files under `RONIN_CLOUD_STUDIO_SNAPSHOTS` (default
 `.ronin/cloud-studio`) and are addressed by workspace name through the snapshot API routes.

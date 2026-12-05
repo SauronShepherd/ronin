@@ -68,7 +68,7 @@ def _open_without_redirects(
     timeout: float,
     *,
     allow_private_network: bool = False,
-) -> object:
+) -> http.client.HTTPResponse:
     parsed = urlsplit(request.full_url)
     hostname = parsed.hostname
     if not hostname:
@@ -113,11 +113,11 @@ def _open_without_redirects(
             raise OSError("OpenLineage hostname has no connectable addresses")
 
     class _PinnedHTTPHandler(HTTPHandler):
-        def http_open(self, req: Request) -> object:
+        def http_open(self, req: Request) -> http.client.HTTPResponse:
             return self.do_open(_PinnedHTTPConnection, req)
 
     class _PinnedHTTPSHandler(HTTPSHandler):
-        def https_open(self, req: Request) -> object:
+        def https_open(self, req: Request) -> http.client.HTTPResponse:
             return self.do_open(_PinnedHTTPSConnection, req)
 
     opener: OpenerDirector = build_opener(
@@ -126,7 +126,7 @@ def _open_without_redirects(
         _PinnedHTTPHandler(),
         _PinnedHTTPSHandler(),
     )
-    return opener.open(request, timeout=timeout)
+    return cast(http.client.HTTPResponse, opener.open(request, timeout=timeout))
 
 
 class HttpOpenLineageSink:

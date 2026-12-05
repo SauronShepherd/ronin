@@ -11,8 +11,11 @@ import json
 import math
 import os
 import re
+import tempfile
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from threading import Lock
 from typing import Any
 
 CATALOG: dict[str, dict[str, Any]] = {
@@ -324,6 +327,12 @@ class SnapshotStore:
     def __init__(self, root: str | Path) -> None:
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
+        self._locks: dict[str, Lock] = {}
+        self._locks_guard = Lock()
+
+    def _lock_for(self, workspace: str) -> Lock:
+        with self._locks_guard:
+            return self._locks.setdefault(workspace, Lock())
 
     def _path(self, workspace: str) -> Path:
         safe = "".join(char for char in workspace if char.isalnum() or char in "-_ ").strip()
@@ -335,24 +344,32 @@ class SnapshotStore:
 
     def save(self, workspace: str, snapshot: dict[str, Any]) -> dict[str, Any]:
         target = self._path(workspace)
-        temporary = target.with_suffix(".tmp")
-        temporary.write_text(json.dumps(snapshot, sort_keys=True), encoding="utf-8")
-        descriptor = os.open(temporary, os.O_RDWR)
-        sync_error: OSError | None = None
-        try:
-            os.fsync(descriptor)
-        except OSError as error:
-            sync_error = error
-        finally:
-            os.close(descriptor)
-        if sync_error is not None:
-            temporary.unlink(missing_ok=True)
-            raise sync_error
-        try:
-            temporary.replace(target)
-        except OSError:
-            temporary.unlink(missing_ok=True)
-            raise
+        temporary: Path | None = None
+        with self._lock_for(workspace):
+            try:
+                with tempfile.NamedTemporaryFile(
+                    mode="w",
+                    encoding="utf-8",
+                    dir=self.root,
+                    prefix=f".{target.name}.",
+                    suffix=".tmp",
+                    delete=False,
+                ) as handle:
+                    temporary = Path(handle.name)
+                    handle.write(json.dumps(snapshot, sort_keys=True))
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                for attempt in range(4):
+                    try:
+                        temporary.replace(target)
+                        break
+                    except PermissionError:
+                        if attempt == 3:
+                            raise
+                        time.sleep(0.01 * (2**attempt))
+            finally:
+                if temporary is not None:
+                    temporary.unlink(missing_ok=True)
         return snapshot
 
     def load(self, workspace: str) -> dict[str, Any] | None:

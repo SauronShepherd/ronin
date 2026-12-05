@@ -128,8 +128,10 @@ Default root:
 .ronin/cloud-studio
 ```
 
-Each workspace maps to a separate JSON file. Snapshot writes use a temporary file followed by
-an atomic replacement. Unsafe workspace names are rejected.
+Each workspace maps to a separate JSON file. Snapshot writes use a unique temporary file,
+flush/fsync and an atomic replacement; a per-workspace lock protects concurrent writers in
+one process and cleanup removes only the writer's own temporary file. The conflict policy is
+last atomic replace wins and unsafe workspace names are rejected.
 
 Snapshot content includes:
 
@@ -158,6 +160,13 @@ The generated provider configuration includes:
 - Endpoints for S3, Lambda, SQS, and DynamoDB.
 
 The external backend can invoke either Terraform or OpenTofu through configuration.
+
+External JSON responses are read incrementally. Successful responses default to a 1 MiB
+limit and error bodies to 64 KiB; configure them with
+`RONIN_CLOUD_STUDIO_MAX_RESPONSE_BYTES` and `RONIN_CLOUD_STUDIO_MAX_ERROR_BYTES`.
+Declared lengths are checked before reading, chunked bodies are counted, non-identity
+content encodings are rejected, and the total read is bounded by the configured request
+timeout. Each limit is constrained to 1..100 MiB.
 
 Cloud Studio also imports a deliberately restricted HCL subset. Import accepts resource blocks
 for catalog resource types and scalar string, boolean, and numeric assignments. It rejects
@@ -478,7 +487,8 @@ All commands:
 - Endpoint schemes are restricted to HTTP and HTTPS.
 - Workspace names reject traversal characters.
 - Terraform state is isolated per workspace.
-- Snapshot writes are atomic.
+- Snapshot writes are unique-temporary, fsynced and atomic under concurrent access.
+- External backend response bytes and error-body bytes are independently bounded.
 - External command execution has bounded time.
 - The configured Terraform/OpenTofu executable is treated as trusted local software.
 - Untrusted HCL parsing is not implemented; arbitrary code must not be executed during import.

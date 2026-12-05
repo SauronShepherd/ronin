@@ -1,4 +1,7 @@
+import gzip
 import socket
+import time
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
@@ -137,14 +140,21 @@ def test_http_backend_posts_real_json_contract(monkeypatch: pytest.MonkeyPatch) 
     class Response:
         status = 200
 
+        def __init__(self) -> None:
+            self.body = b'{"status":"accepted"}'
+
         def __enter__(self) -> "Response":
             return self
 
         def __exit__(self, *args: object) -> None:
             return None
 
-        def read(self) -> bytes:
-            return b'{"status":"accepted"}'
+        def read(self, amount: int = -1) -> bytes:
+            if amount < 0:
+                result, self.body = self.body, b""
+                return result
+            result, self.body = self.body[:amount], self.body[amount:]
+            return result
 
     captured: list[object] = []
 
@@ -168,6 +178,150 @@ def test_http_backend_posts_real_json_contract(monkeypatch: pytest.MonkeyPatch) 
     assert request.method == "POST"
     assert timeout == 7
     assert b'"aws.s3.bucket"' in request.data
+
+
+def test_http_backend_rejects_oversized_declared_response_before_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Response:
+        headers = {"Content-Length": "9"}
+
+        def __init__(self) -> None:
+            self.read_called = False
+
+        def __enter__(self) -> "Response":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def read(self, _amount: int = -1) -> bytes:
+            self.read_called = True
+            return b"x" * 9
+
+    response = Response()
+    monkeypatch.setattr(
+        cloud_backends,
+        "_open_without_redirects",
+        lambda *_args, **_kwargs: response,
+    )
+    backend = HttpEmulatorBackend(
+        "remote",
+        "http://backend:4566",
+        allow_private_network=True,
+        max_response_bytes=8,
+    )
+    with pytest.raises(ValueError, match="response exceeds configured byte limit"):
+        backend.refresh()
+    assert response.read_called is False
+
+
+def test_http_backend_rejects_chunked_oversize_truncated_and_compressed_responses(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Response:
+        def __init__(self, body: bytes, headers: dict[str, str] | None = None) -> None:
+            self.body = body
+            self.headers = headers or {}
+
+        def __enter__(self) -> "Response":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def read(self, amount: int = -1) -> bytes:
+            if amount < 0:
+                result, self.body = self.body, b""
+                return result
+            result, self.body = self.body[:amount], self.body[amount:]
+            return result
+
+    backend = HttpEmulatorBackend(
+        "remote",
+        "http://backend:4566",
+        allow_private_network=True,
+        max_response_bytes=8,
+    )
+    monkeypatch.setattr(
+        cloud_backends,
+        "_open_without_redirects",
+        lambda *_args, **_kwargs: Response(b"123456789"),
+    )
+    with pytest.raises(ValueError, match="response exceeds configured byte limit"):
+        backend.refresh()
+
+    monkeypatch.setattr(
+        cloud_backends,
+        "_open_without_redirects",
+        lambda *_args, **_kwargs: Response(b'{"a":'),
+    )
+    with pytest.raises(ValueError, match="Expecting value|Unterminated"):
+        backend.refresh()
+
+    monkeypatch.setattr(
+        cloud_backends,
+        "_open_without_redirects",
+        lambda *_args, **_kwargs: Response(
+            gzip.compress(b'{"status":"accepted"}'), {"Content-Encoding": "gzip"}
+        ),
+    )
+    with pytest.raises(ValueError, match="content-encoding is unsupported"):
+        backend.refresh()
+
+
+def test_http_backend_enforces_total_response_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
+    class SlowResponse:
+        headers: dict[str, str] = {}
+
+        def __enter__(self) -> "SlowResponse":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def read(self, _amount: int = -1) -> bytes:
+            time.sleep(0.01)
+            return b'{"status":"accepted"}'
+
+    monkeypatch.setattr(
+        cloud_backends,
+        "_open_without_redirects",
+        lambda *_args, **_kwargs: SlowResponse(),
+    )
+    with pytest.raises(TimeoutError, match="response exceeded timeout"):
+        HttpEmulatorBackend(
+            "remote",
+            "http://backend:4566",
+            allow_private_network=True,
+            timeout_seconds=0.001,
+        ).refresh()
+
+
+def test_http_backend_bounds_error_response_separately(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from urllib.error import HTTPError
+
+    def failing_open(_request: object, **_kwargs: object) -> object:
+        raise HTTPError(
+            "http://backend/v1/cloud-studio/refresh",
+            502,
+            "bad gateway",
+            {},
+            BytesIO(b"x" * 16),
+        )
+
+    monkeypatch.setattr(cloud_backends, "_open_without_redirects", failing_open)
+    with pytest.raises(cloud_backends.HttpBackendError) as error:
+        HttpEmulatorBackend(
+            "remote",
+            "http://backend",
+            allow_private_network=True,
+            max_error_bytes=4,
+        ).refresh()
+    assert error.value.status_code == 502
+    assert "response exceeds configured byte limit" in str(error.value.problem["detail"])
 
 
 def test_cloud_http_transport_rejects_private_dns_before_connect(
@@ -276,7 +430,13 @@ def test_terraform_backend_writes_exact_pinned_tool_versions(tmp_path) -> None:
 def test_factory_reads_backend_from_environment(monkeypatch) -> None:
     monkeypatch.setenv("RONIN_CLOUD_STUDIO_BACKEND", "floci")
     monkeypatch.setenv("RONIN_CLOUD_STUDIO_ENDPOINT", "http://emulator:4566")
-    assert factory().backend.health()["endpoint"] == "http://emulator:4566"
+    monkeypatch.setenv("RONIN_CLOUD_STUDIO_MAX_RESPONSE_BYTES", "2048")
+    monkeypatch.setenv("RONIN_CLOUD_STUDIO_MAX_ERROR_BYTES", "256")
+    backend = factory().backend
+    assert backend.health()["endpoint"] == "http://emulator:4566"
+    assert isinstance(backend, TerraformEmulatorBackend)
+    assert backend.max_response_bytes == 2048
+    assert backend.max_error_bytes == 256
 
 
 def test_external_backend_workspace_is_injected(tmp_path) -> None:
@@ -566,7 +726,21 @@ def test_snapshot_store_cleans_temporary_file_when_fsync_fails(tmp_path, monkeyp
     with pytest.raises(OSError, match="simulated disk failure"):
         store.save("failed", {"resources": [], "edges": []})
     assert not (tmp_path / "failed.json").exists()
-    assert not (tmp_path / "failed.tmp").exists()
+    assert not list(tmp_path.glob("*.tmp"))
+
+
+def test_snapshot_store_concurrent_writes_leave_valid_last_writer_snapshot(tmp_path) -> None:
+    store = SnapshotStore(tmp_path)
+    snapshots = [{"resources": [{"id": f"bucket-{index}"}], "edges": []} for index in range(64)]
+
+    with ThreadPoolExecutor(max_workers=16) as executor:
+        results = list(executor.map(lambda value: store.save("concurrent", value), snapshots))
+
+    assert results == snapshots
+    stored = store.load("concurrent")
+    assert stored in snapshots
+    assert not list(tmp_path.glob("*.tmp"))
+    assert (tmp_path / "concurrent.json").read_text(encoding="utf-8").startswith("{")
 
 
 def test_external_health_reports_unreachable_without_raising() -> None:

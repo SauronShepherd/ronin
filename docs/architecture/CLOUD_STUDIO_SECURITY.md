@@ -20,6 +20,7 @@ endpoint configuration, credentials, and packaged UI assets.
 | LocalStack token | Environment-only configuration | Implemented |
 | Container isolation | Compose-local scope and explicit volumes | Documented |
 | Workspace authorization | Canonical workspace_id query is authorized before plugin dispatch and reused for backend/snapshot selection | Implemented |
+| External response bounds | Incremental identity-encoded reads with separate success/error byte limits and total read deadline | Implemented |
 
 ## Threats and mitigations
 
@@ -40,6 +41,23 @@ request. Every route requires exactly one workspace_id query parameter; the cont
 plane authorizes that value, audits mutations against it, and forwards it unchanged to
 the plugin. A body workspace field cannot override or disagree with the canonical query.
 Cross-workspace requests are denied before the plugin can select a backend or snapshot.
+
+### External response exhaustion
+
+Cloud Studio does not decode an external backend response with an unbounded `read()`.
+The client rejects oversized declared lengths before reading, counts chunked bytes, rejects
+non-identity content encodings, applies separate success/error limits and enforces the
+configured total read deadline before JSON decoding. The defaults are 1 MiB for success
+responses and 64 KiB for error bodies; both are configurable through the Cloud Studio
+environment and bounded to 100 MiB.
+
+### Concurrent snapshot writes
+
+Each snapshot write uses a unique temporary file in the target directory, flushes and
+`fsync`s it, then atomically replaces the workspace JSON. Cleanup only removes the writer's
+own temporary path, so concurrent writers cannot delete one another's in-flight file. The
+defined conflict policy is last atomic replace wins and the resulting file is always a
+complete JSON snapshot or the prior complete snapshot.
 
 ### Command hanging
 

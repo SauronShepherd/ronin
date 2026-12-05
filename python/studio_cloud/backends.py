@@ -13,9 +13,10 @@ import os
 import socket
 import ssl
 import subprocess
+import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol
+from typing import Protocol, cast
 from urllib.error import HTTPError, URLError
 from urllib.parse import SplitResult, urlencode, urlsplit
 from urllib.request import (
@@ -30,10 +31,20 @@ from urllib.request import (
 
 from .engine import CloudEmulator, CloudTopology, export_terraform
 
+DEFAULT_MAX_RESPONSE_BYTES = 1_048_576
+DEFAULT_MAX_ERROR_BYTES = 65_536
+MAX_CONFIGURED_RESPONSE_BYTES = 100 * 1024 * 1024
+
 
 class _RejectRedirects(HTTPRedirectHandler):
     def redirect_request(self, *_args: object, **_kwargs: object) -> None:
         return None
+
+
+class _ReadableResponse(Protocol):
+    headers: object
+
+    def read(self, amount: int = -1) -> bytes: ...
 
 
 def _validated_endpoint(endpoint: str, *, allow_private_network: bool) -> SplitResult:
@@ -100,7 +111,7 @@ def _open_without_redirects(
     timeout: float,
     *,
     allow_private_network: bool,
-) -> object:
+) -> http.client.HTTPResponse:
     parsed = urlsplit(request.full_url)
     hostname = parsed.hostname
     if not hostname:
@@ -145,11 +156,11 @@ def _open_without_redirects(
             raise OSError("emulator hostname has no connectable addresses")
 
     class _PinnedHTTPHandler(HTTPHandler):
-        def http_open(self, req: Request) -> object:
+        def http_open(self, req: Request) -> http.client.HTTPResponse:
             return self.do_open(_PinnedHTTPConnection, req)
 
     class _PinnedHTTPSHandler(HTTPSHandler):
-        def https_open(self, req: Request) -> object:
+        def https_open(self, req: Request) -> http.client.HTTPResponse:
             return self.do_open(_PinnedHTTPSConnection, req)
 
     opener: OpenerDirector = build_opener(
@@ -158,7 +169,62 @@ def _open_without_redirects(
         _PinnedHTTPHandler(),
         _PinnedHTTPSHandler(),
     )
-    return opener.open(request, timeout=timeout)
+    return cast(http.client.HTTPResponse, opener.open(request, timeout=timeout))
+
+
+def _validate_byte_limit(value: int, label: str) -> int:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, int)
+        or value < 1
+        or value > MAX_CONFIGURED_RESPONSE_BYTES
+    ):
+        raise ValueError(
+            f"{label} must be an integer between 1 and {MAX_CONFIGURED_RESPONSE_BYTES}"
+        )
+    return value
+
+
+def _read_bounded_response(
+    response: _ReadableResponse,
+    *,
+    max_bytes: int,
+    timeout_seconds: float,
+) -> bytes:
+    headers = getattr(response, "headers", {})
+    get_header = getattr(headers, "get", None)
+    content_length = get_header("Content-Length") if callable(get_header) else None
+    if content_length is not None:
+        try:
+            declared_length = int(str(content_length).strip())
+        except ValueError as exc:
+            raise ValueError("HTTP backend response has an invalid Content-Length") from exc
+        if declared_length < 0:
+            raise ValueError("HTTP backend response has a negative Content-Length")
+        if declared_length > max_bytes:
+            raise ValueError("HTTP backend response exceeds configured byte limit")
+    content_encoding = get_header("Content-Encoding") if callable(get_header) else None
+    if content_encoding and str(content_encoding).casefold() not in {"identity"}:
+        raise ValueError("HTTP backend response content-encoding is unsupported")
+
+    deadline = time.monotonic() + timeout_seconds
+    chunks: list[bytes] = []
+    size = 0
+    while True:
+        if time.monotonic() >= deadline:
+            raise TimeoutError("HTTP backend response exceeded timeout")
+        chunk = response.read(min(64 * 1024, max_bytes - size + 1))
+        if not isinstance(chunk, bytes):
+            raise ValueError("HTTP backend response reader returned non-bytes")
+        if not chunk:
+            break
+        size += len(chunk)
+        if size > max_bytes:
+            raise ValueError("HTTP backend response exceeds configured byte limit")
+        chunks.append(chunk)
+        if time.monotonic() >= deadline:
+            raise TimeoutError("HTTP backend response exceeded timeout")
+    return b"".join(chunks)
 
 
 class EmulatorBackend(Protocol):
@@ -229,6 +295,12 @@ class HttpEmulatorBackend:
     timeout_seconds: float = 2.0
     allow_private_network: bool = False
     workspace_id: str = "default"
+    max_response_bytes: int = DEFAULT_MAX_RESPONSE_BYTES
+    max_error_bytes: int = DEFAULT_MAX_ERROR_BYTES
+
+    def __post_init__(self) -> None:
+        _validate_byte_limit(self.max_response_bytes, "HTTP max_response_bytes")
+        _validate_byte_limit(self.max_error_bytes, "HTTP max_error_bytes")
 
     def _request(
         self,
@@ -252,7 +324,12 @@ class HttpEmulatorBackend:
             + urlencode({"workspace_id": self.workspace_id})
         )
         data = json.dumps(payload or {}).encode("utf-8") if payload is not None else None
-        request = Request(url, data=data, method=method, headers={"Accept": "application/json"})  # noqa: S310
+        request = Request(  # noqa: S310 - endpoint was validated above
+            url,
+            data=data,
+            method=method,
+            headers={"Accept": "application/json", "Accept-Encoding": "identity"},
+        )
         if data is not None:
             request.add_header("Content-Type", "application/json")
         try:
@@ -261,14 +338,25 @@ class HttpEmulatorBackend:
                 timeout=self.timeout_seconds,
                 allow_private_network=self.allow_private_network,
             ) as response:
-                body = response.read().decode("utf-8")
+                body = _read_bounded_response(
+                    cast(_ReadableResponse, response),
+                    max_bytes=self.max_response_bytes,
+                    timeout_seconds=self.timeout_seconds,
+                ).decode("utf-8")
                 return json.loads(body) if body else {}
         except HTTPError as exc:
             try:
-                body = exc.read().decode("utf-8")
+                body = _read_bounded_response(
+                    cast(_ReadableResponse, exc),
+                    max_bytes=self.max_error_bytes,
+                    timeout_seconds=self.timeout_seconds,
+                ).decode("utf-8")
                 problem = json.loads(body) if body else {}
-            except (ValueError, UnicodeDecodeError):
-                problem = {}
+            except (TimeoutError, ValueError, UnicodeDecodeError) as error:
+                problem = {
+                    "title": "HTTP backend error response rejected",
+                    "detail": str(error),
+                }
             finally:
                 exc.close()
             if not isinstance(problem, dict):
@@ -490,6 +578,8 @@ def create_backend(
     workspace_dir: str | None = None,
     iac_executable: str = "terraform",
     allow_private_network: bool = False,
+    max_response_bytes: int = DEFAULT_MAX_RESPONSE_BYTES,
+    max_error_bytes: int = DEFAULT_MAX_ERROR_BYTES,
 ) -> EmulatorBackend:
     if kind == "in-memory":
         return InMemoryBackend(CloudEmulator())
@@ -502,6 +592,8 @@ def create_backend(
             plugin_cache_dir=os.getenv("TF_PLUGIN_CACHE_DIR") or None,
             terraform_executable=iac_executable,
             allow_private_network=allow_private_network or endpoint is None,
+            max_response_bytes=max_response_bytes,
+            max_error_bytes=max_error_bytes,
         )
     if kind == "localstack":
         configured_endpoint = endpoint or "http://127.0.0.1:4566"
@@ -513,5 +605,7 @@ def create_backend(
             plugin_cache_dir=os.getenv("TF_PLUGIN_CACHE_DIR") or None,
             terraform_executable=iac_executable,
             allow_private_network=allow_private_network or endpoint is None,
+            max_response_bytes=max_response_bytes,
+            max_error_bytes=max_error_bytes,
         )
     raise ValueError(f"unsupported emulator backend: {kind}")
