@@ -1,5 +1,5 @@
 import { get, post, put, request } from './api.js';
-import { esc, json, page } from './dom.js';
+import { json, page, renderError } from './dom.js';
 
 const field = (label, name, value) => `<label>${label}<input class="field" name="${name}" value="${value}" required></label>`;
 const retryableSchedulerActions = new Set(['list', 'inspect-schedule', 'next-runs', 'history', 'inspect-run', 'events', 'deliveries', 'inspect-backfill']);
@@ -53,7 +53,7 @@ document.addEventListener('click', async event => {
     else if (action === 'cancel') result = await post(`/v1/workspaces/${workspace}/backfills/${encodeURIComponent(values.backfill_id)}/cancel`, {});
     else return;
     output.textContent = json(result);
-  } catch (error) { output.innerHTML = retryableSchedulerActions.has(action) ? `<div class="error"><strong>Scheduler operation failed.</strong><p>${esc(error.message)}</p><button class="button" type="button" data-scheduler-retry>Retry this observation</button></div>` : `Scheduler operation failed: ${error.message}`; }
+  } catch (error) { renderError(output, { message: error?.message, prefix: 'Scheduler operation failed', heading: 'Scheduler operation failed.', retryLabel: retryableSchedulerActions.has(action) ? 'Retry this observation' : '', retryKey: 'schedulerRetry' }); }
   if (retryableSchedulerActions.has(action)) lastRetryableSchedulerAction = action;
 });
 
@@ -71,7 +71,7 @@ document.addEventListener('click', async event => {
     const result = await get(`/v1/workspaces/${encodeURIComponent(values.workspace)}/event-deliveries?limit=100`);
     if (output) output.textContent = json(result);
   } catch (error) {
-    if (output) output.innerHTML = `<div class="error"><strong>Scheduler operation failed.</strong><p>${esc(error.message)}</p><button class="button" type="button" data-scheduler-retry>Retry this observation</button></div>`;
+    renderError(output, { message: error?.message, prefix: 'Scheduler operation failed', heading: 'Scheduler operation failed.', retryLabel: 'Retry this observation', retryKey: 'schedulerRetry' });
     lastRetryableSchedulerAction = 'deliveries';
   }
 });

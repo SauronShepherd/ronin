@@ -1,5 +1,5 @@
 import { get, put, post } from './api.js';
-import { esc, json, page } from './dom.js';
+import { esc, json, page, renderError } from './dom.js';
 
 let reviewedBundle = null;
 
@@ -96,7 +96,6 @@ function renderStreamHealth(output, payload) {
   const observedAt = payload?.observed_at ? `Observed ${esc(payload.observed_at)}` : 'Observation time unavailable';
   output.innerHTML = `<div class="stream-health-summary"><div><span class="status ${tone}" data-state="${esc(state)}" aria-label="Stream health: ${esc(state)}">${esc(state)}</span><strong>${esc(payload?.stream_id || 'Selected stream')}</strong></div><dl><div><dt>Total lag</dt><dd>${totalLag == null ? '—' : esc(totalLag)}</dd></div><div><dt>Partitions</dt><dd>${partitions == null ? '—' : esc(partitions)}</dd></div></dl><p class="muted" data-empty-partitions>${esc(emptyCopy)}</p><small class="muted" data-observed-at>${observedAt}</small></div><details class="stream-health-raw"><summary>Advanced: raw health evidence</summary><pre class="code">${esc(json(payload))}</pre></details>`;
 }
-
 function render() {
   if (location.hash.slice(1) !== 'streaming') return;
   const view = document.querySelector('#view');
@@ -385,7 +384,7 @@ document.addEventListener('submit', async event => {
       : await get(`${base}/health`);
     if (action === 'health') renderStreamHealth(output, result);
     else output.textContent = json(result);
-  } catch (error) { output.innerHTML = action === 'health' ? `<div class="error"><strong>Streaming health failed.</strong><p>${esc(error.message)}</p><button class="button" type="button" data-stream-retry>Retry health check</button></div>` : `Streaming batch failed: ${error.message}`; }
+  } catch (error) { renderError(output, { message: error?.message, prefix: 'Streaming batch failed', heading: 'Streaming health failed.', retryLabel: action === 'health' ? 'Retry health check' : '', retryKey: 'streamRetry' }); }
 });
 
 setTimeout(() => {
