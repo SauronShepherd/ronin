@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2856 — snapshots concurrentes y límites de respuestas HTTP externas (2026-12-05)
+
+- `PASS_BOUNDED` sobre `main@c61bfa299a4bd966f305d97967cf567f30e7db48`; frontera previa `80712a957a567645a7836d06417a5a0629997f5f`.
+- `AUD-RELIABILITY-2025-001/002`: snapshots con temporal único, lock por workspace, `fsync`, replace atómico y cleanup propio; HTTP externo con límites incrementales separados (`1 MiB` éxito/`64 KiB` error por defecto), `Content-Length`, encoding identity y deadline total.
+- `200/200` tests exact-SHA y mypy `453/453` archivos; evidencias `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2856-backend-c61-20261205` (manifest `F5CFAFBFF0DC91DF7980C74328170D7CB625414D57D9D7600B28F5C3F0A926D2`) y `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2856-static-c61-20261205` (manifest `4F991F56FC7454D42BA6A9C43C10CD944789F962EE6DC6B83269EB551336593E`).
+- Cualificación local bounded; no hubo provider externo real, aprobación humana ni promoción: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2855 — autorización Cloud Studio por workspace canónico (2026-12-05)
 
 - `PASS_BOUNDED` sobre `main@6102ac6c984f97c3bb695bb628cf635d372b9450`; frontera previa `47d6bfe9b8073abb85b54dfeb1cd0d7d2a05a9da`.

@@ -1,5 +1,14 @@
 # Ronin Public v1 implementation status
 
+## D2856 — snapshots concurrentes y límites de respuestas HTTP externas (2026-12-05)
+
+- Candidato de producción exacto: `main@c61bfa299a4bd966f305d97967cf567f30e7db48`; frontera previa: `80712a957a567645a7836d06417a5a0629997f5f`.
+- Brechas `AUD-RELIABILITY-2025-001/002`: `SnapshotStore` usa temporales únicos por escritura, lock por workspace en proceso, `fsync`, replace atómico y cleanup de su propio temporal; `HttpEmulatorBackend` deja de hacer `read()` ilimitado y aplica límites separados de éxito/error, `Content-Length` previo, lectura incremental, encoding identity y deadline total.
+- Configuración: éxito `1 MiB` y error `64 KiB` por defecto; `RONIN_CLOUD_STUDIO_MAX_RESPONSE_BYTES` y `RONIN_CLOUD_STUDIO_MAX_ERROR_BYTES`, ambos acotados a `1..100 MiB`.
+- Regresión exact-SHA: `200 passed in 61.08s`, `0` fallos, `0` skips, incluyendo 64 escritores concurrentes, respuestas sobredimensionadas declaradas/chunked, truncadas, comprimidas, lentas, error-body separado, Cloud Studio, OpenLineage y control plane. Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2856-backend-c61-20261205`; manifest `F5CFAFBFF0DC91DF7980C74328170D7CB625414D57D9D7600B28F5C3F0A926D2`; manifest.sha256 `2F43B5B6529A552B2684C8284E806D7B9124588963895DB6F0511E100CDEF317`.
+- Mypy global pasó `453` archivos; Ruff check/formato, compileall, sintaxis Node y `git diff --check` pasaron. Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2856-static-c61-20261205`; manifest `4F991F56FC7454D42BA6A9C43C10CD944789F962EE6DC6B83269EB551336593E`.
+- Clasificación: `PASS_BOUNDED`. No promueve familia ni gate: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. No se infiere aprobación humana, security, legal, hosted-provider ni release.
+
 ## D2855 — autorización Cloud Studio por workspace canónico (2026-12-05)
 
 - Candidato de producción exacto: `main@6102ac6c984f97c3bb695bb628cf635d372b9450`; frontera previa: `47d6bfe9b8073abb85b54dfeb1cd0d7d2a05a9da`.

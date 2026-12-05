@@ -1,0 +1,74 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2856",
+  "date": "2026-12-05",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "c61bfa299a4bd966f305d97967cf567f30e7db48",
+  "source_boundary_sha": "80712a957a567645a7836d06417a5a0629997f5f",
+  "production_boundary_sha": "80712a957a567645a7836d06417a5a0629997f5f",
+  "implementation_commit_sha": "c61bfa299a4bd966f305d97967cf567f30e7db48",
+  "implementation_commits": [
+    "c61bfa299a4bd966f305d97967cf567f30e7db48"
+  ],
+  "production_change": "Closed concurrent SnapshotStore races with unique temporary files, per-workspace locking, fsync, atomic replace and bounded Windows replace retry; bounded external Cloud Studio HTTP reads with separate success/error budgets, incremental identity reads, declared-length preflight and total deadlines; typed the OpenLineage opener without silencing mypy.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2856-backend-c61-20261205",
+  "status_regression": {
+    "candidate_sha": "PENDING_DOCUMENTARY_COMMIT",
+    "production_candidate_sha": "c61bfa299a4bd966f305d97967cf567f30e7db48",
+    "result": "PENDING",
+    "tests": 0,
+    "failures": 0,
+    "skipped": 0,
+    "errors": 0,
+    "duration_seconds": 0,
+    "evidence": "PENDING",
+    "cleanup": "PENDING: documentary regression will run after the receipt and handoff commit."
+  },
+  "execution_scope": "Exact main candidate local runtime/backend qualification for AUD-RELIABILITY-2025-001/002. The audit report, separate Fabric emulation handoff, SnapshotStore, Cloud Studio backend, OpenLineage opener, configuration and affected unit/integration contracts were inspected before implementation. The lane covered 64 concurrent writers, atomic JSON validity, own-temporary cleanup, oversized declared/chunked responses, truncated JSON, compressed content, slow reads, separate HTTP error budget and global mypy.",
+  "commands": [
+    "pytest -q tests/test_cloud_studio.py tests/test_openlineage_transport.py tests/integration/test_workspace_project_http_api.py --junitxml=pytest.xml",
+    "python -m mypy python tools packages/pyronin/src docker --show-error-codes",
+    "ruff check python/studio_cloud/engine.py python/studio_cloud/backends.py python/studio_cloud/plugin.py python/studio_server/openlineage_http.py tests/test_cloud_studio.py",
+    "ruff format --check python/studio_cloud/engine.py python/studio_cloud/backends.py python/studio_cloud/plugin.py python/studio_server/openlineage_http.py tests/test_cloud_studio.py",
+    "python -m compileall -q python/studio_cloud python/studio_server",
+    "node --check web/js/cloud-studio.js",
+    "node --check web/cloud-studio.js",
+    "git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 reliability: concurrent snapshot writes and unbounded external Cloud Studio HTTP response reads.",
+    "inspection": "The exact pre-change boundary main@80712a957a567645a7836d06417a5a0629997f5f was inspected; runtime/test paths since D2855 had no differences before this implementation. The Fabric handoff is a separate local-emulator scope and does not authorize implementation here.",
+    "implementation": "SnapshotStore now uses unique temporary files, a per-workspace lock, fsync, atomic replacement and bounded Windows retry. HttpEmulatorBackend reads incrementally under separate success/error limits and a total deadline, rejects unsupported content encodings, and factory configuration is bounded. OpenLineage urllib handler return types are precise.",
+    "tests": "PASS_BOUNDED: 200/200 affected unit and integration tests passed in 61.08s, with 0 failures and 0 skips.",
+    "static": "PASS_BOUNDED: mypy found no issues in 453 source files; Ruff, format, compileall, Node syntax and git diff checks passed.",
+    "cleanup": "PASS: tests used local fakes and temporary directories only; no Docker, kind cluster, provider or external resource was created.",
+    "status_effect": "No family or release gate was promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. No human, hosted-provider, Fabric-equivalence or security approval is inferred. D83-D2855 evidence retains its original attribution."
+  },
+  "evidence_hashes": {
+    "backend.sha256-manifest.json": "F5CFAFBFF0DC91DF7980C74328170D7CB625414D57D9D7600B28F5C3F0A926D2",
+    "backend.manifest.sha256": "2F43B5B6529A552B2684C8284E806D7B9124588963895DB6F0511E100CDEF317",
+    "backend.metadata.json": "6700A735C4B10EAEFE0AF555658C6DCE9B7DF49FF2B99BDFD9A988E4A7AF169E",
+    "backend.pytest.log": "54412A8F96708F17BF495751F348C4E973E9E10F6D55E51B2ED3ACA3B7B8C420",
+    "backend.pytest.xml": "A22FC576E01CFEC1967FC6C8FCFDCA5BF577685B30CFA5F0BFF31FCB2E857345",
+    "static.sha256-manifest.json": "4F991F56FC7454D42BA6A9C43C10CD944789F962EE6DC6B83269EB551336593E",
+    "static.manifest.sha256": "45CC9AF678B8B71CCCB0E3D396AAC031A20F2753203D178C909F6508E598FCEE",
+    "static.metadata.json": "49D519A59A9B77E07BDF13FD5D685E17D54D24140074FBD976B1A291BB3A2803",
+    "static.checks.log": "0695C77342B083361F5BDF11615E03949446F486FAC364CF5AD49D738CFC7081"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local reliability/backend evidence. It does not certify a hosted provider, Fabric equivalence, a live frontend-to-backend deployment, indefinite operation/SLO, P13 human approval or release readiness.",
+    "The HTTP provider cases use controlled local fakes; no external provider or Docker lane was executed.",
+    "The complete non-live web matrix and release gates are not reclassified by this backend qualification."
+  ],
+  "handoff": "docs/qualification/handoffs/2026-12-05-D2856.md"
+}
