@@ -63,6 +63,25 @@ if (process.env.PLAYWRIGHT_JUNIT_OUTPUT_FILE) {
   ]);
 }
 
+const projects = [
+  { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+  {
+    name: 'chromium-mobile-touch',
+    testIgnore: [liveSpecPattern, coverageSpecPattern],
+    use: { ...devices['Pixel 5'] },
+  },
+];
+
+// Firefox/WebKit are opt-in so the default feedback lane remains the reviewed
+// Chromium desktop/mobile matrix. Release-style browser qualification must set
+// this flag explicitly and select the resulting projects in its command.
+if (process.env.RONIN_BROWSER_MATRIX === '1') {
+  projects.push(
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+  );
+}
+
 export default defineConfig({
   testDir: './tests',
   // Include browser/page fixture startup in the budget on slower local hosts.
@@ -84,14 +103,7 @@ export default defineConfig({
     video: 'retain-on-failure',
     launchOptions: { slowMo },
   },
-  projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    {
-      name: 'chromium-mobile-touch',
-      testIgnore: [liveSpecPattern, coverageSpecPattern],
-      use: { ...devices['Pixel 5'] },
-    },
-  ],
+  projects,
   webServer: process.env.RONIN_STUDIO_E2E_URL
     ? undefined
     : {
