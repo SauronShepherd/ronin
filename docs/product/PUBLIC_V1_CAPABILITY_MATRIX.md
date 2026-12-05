@@ -1,5 +1,11 @@
 # Ronin Public v1 capability matrix
 
+## D2858 — suite runtime/backend Python + PostgreSQL reproducible (2026-12-05)
+
+- `PASS_BOUNDED` sobre `main@9c3fc73579d7936c982e71e29560b799a314d5e9`; sin cambio de producción y con runtime `c61bfa299a4bd966f305d97967cf567f30e7db48`.
+- PostgreSQL 16.4 real aislado y runner con entorno Git saneado: `4825/4856` pass, `31` skips explícitos, `0` fallos, `13` warnings; manifest `1DC15207B96D6A3A3C133D4E1499A92A9ED2B1C84B5E73911A7B919B850678DB`.
+- Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2858-postgres-full-9c3-20261205`; los skips no se cuentan como pass ni se presentan como provider/hosted/release evidence. `P11=in_progress`, `P13=blocked`, release=`NO-GO`.
+
 ## D2857 — provider/object-store local sobre el candidato actual (2026-12-05)
 
 - `PASS_BOUNDED` sobre `main@dfe366d3ba6cafdb8fafe6e4ee4b543e8c88199e`; no cambia producción y conserva `c61bfa299a4bd966f305d97967cf567f30e7db48` como frontera de runtime.

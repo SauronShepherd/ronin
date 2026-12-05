@@ -1,5 +1,13 @@
 # Ronin Public v1 implementation status
 
+## D2858 — suite runtime/backend Python + PostgreSQL reproducible (2026-12-05)
+
+- Candidato exacto: `main@9c3fc73579d7936c982e71e29560b799a314d5e9`; no hubo cambio de producción. La frontera de runtime permanece en `c61bfa299a4bd966f305d97967cf567f30e7db48`.
+- Runner oficial sobre PostgreSQL 16.4 fijado por digest: `4825/4856` pasaron, `31` skips explícitos, `0` fallos, `0` errores, `13` warnings; pytest `706.172s`, runner `722.284s`, exit code `0`. Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2858-postgres-full-9c3-20261205`, manifest `1DC15207B96D6A3A3C133D4E1499A92A9ED2B1C84B5E73911A7B919B850678DB`.
+- La ejecución saneó `GIT_CONFIG_*`, mantuvo checkout limpio y cubrió el conjunto no-performance con PostgreSQL real aislado. Los skips permanecen explícitos: Docker/worker/Compose, providers externos sin endpoint/credencial, multi-broker, symlinks/POSIX y límites de plataforma.
+- Cleanup: `runner-timings.json` marca `succeeded` y `cleanup_error=null`; no quedan recursos scoped D2858 ni clusters kind. La evidencia demuestra runner reproducible bounded, no suite release-complete, provider hosted, P11 completo ni P13.
+- Clasificación: `PASS_BOUNDED`, sin promoción: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2857 — provider/object-store local sobre el candidato actual (2026-12-05)
 
 - Candidato exacto cualificado: `main@dfe366d3ba6cafdb8fafe6e4ee4b543e8c88199e`; no hubo cambio de runtime/producción. La frontera de producción permanece en `c61bfa299a4bd966f305d97967cf567f30e7db48`.

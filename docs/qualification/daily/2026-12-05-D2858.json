@@ -1,0 +1,65 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2858",
+  "date": "2026-12-05",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "9c3fc73579d7936c982e71e29560b799a314d5e9",
+  "source_boundary_sha": "9c3fc73579d7936c982e71e29560b799a314d5e9",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "c61bfa299a4bd966f305d97967cf567f30e7db48",
+  "production_change": "No production runtime change in D2858. The exact clean main candidate was exercised with the official isolated PostgreSQL runtime/backend runner; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2858-postgres-full-9c3-20261205",
+  "status_regression": {
+    "candidate_sha": "PENDING_DOCUMENTARY_COMMIT",
+    "production_candidate_sha": "9c3fc73579d7936c982e71e29560b799a314d5e9",
+    "result": "PENDING",
+    "tests": 0,
+    "failures": 0,
+    "skipped": 0,
+    "errors": 0,
+    "duration_seconds": 0,
+    "evidence": "PENDING",
+    "cleanup": "PENDING: documentary regression will run after the receipt and handoff commit."
+  },
+  "execution_scope": "Current-candidate bounded runtime/backend qualification using tools/run_postgres_test_suite.ps1, isolated PostgreSQL 16.4, a clean main checkout and sanitized GIT_CONFIG_* environment. The runner executed all non-performance Python tests with coverage and recorded exact skips, warnings, timings and cleanup. No hosted provider, multi-broker environment or human approval was available or inferred.",
+  "commands": [
+    "git switch main; git rev-parse --verify 9c3fc73579d7936c982e71e29560b799a314d5e9^{commit}; git diff --check",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_postgres_test_suite.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2858-postgres-full-9c3-20261205",
+    "docker ps -a; docker image ls --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 runtime/backend reproducibility: full non-performance Python suite against isolated PostgreSQL on a clean current candidate with Git environment sanitation.",
+    "qualification": "PASS_BOUNDED: 4825/4856 passed, 31 explicit skips, 0 failures, 0 errors and 13 warnings; pytest 706.172s, runner pytest wall 709.905s, total runner 722.284s, exit code 0.",
+    "skips": "The 31 skips are retained as non-passes: Docker worker/Compose/appliance, external S3/Trino/OTLP/Azurite/SDP/Spark without endpoints or credentials, multi-broker without environment, symlink/POSIX restrictions and platform constraints.",
+    "cleanup": "PASS: runner-timings.json records cleanup_status=succeeded and cleanup_error=null; current inventory has no d2858/ronin-pytest resources and kind reports no clusters; unrelated fraud-graph-arena resources are preserved.",
+    "status_effect": "No family or release gate was promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. No human, hosted-provider, Fabric-equivalence or security approval is inferred. D83-D2857 evidence retains its original attribution."
+  },
+  "evidence_hashes": {
+    "sha256-manifest.json": "1DC15207B96D6A3A3C133D4E1499A92A9ED2B1C84B5E73911A7B919B850678DB",
+    "manifest.sha256": "1DC15207B96D6A3A3C133D4E1499A92A9ED2B1C84B5E73911A7B919B850678DB",
+    "metadata.json": "E846F7D5CAF4090794C6175A22F490DAC9A48477058925D73F4610EBADF22F9A",
+    "pytest-output.log": "3ECC5E6A8F2A44A35A277A36BAA9CA8FF2F845E236163D6F7D94F1448763BD02",
+    "pytest-postgres.log": "50A5C8184F052B65CA13AAC56D6B22FC928D1C73418A1B9E399766202D28BB56",
+    "pytest-postgres.xml": "6C71D54AEA8144236773EE2292C72BE562A1A92F5F5C203946D1B606BF50F38C",
+    "pytest-timings.json": "97C5D56A07B83B8778753014D5B33FDCD319E8E1691E65687C52C4ABE96802E6",
+    "runner-timings.json": "DC487FF77254C4D949D7AA606760E27B332F559EBFE738D86B1CB72959AEA564",
+    "cleanup-inventory.txt": "D1AA5BAF55F892A0326636826D938BA9D37C74E6E21AB4A1BE58239776802902"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local runtime/backend evidence. The 31 explicit skips prevent release-complete classification and leave external providers, multi-broker, Docker worker, symlink/POSIX and platform-specific paths unqualified in this lane.",
+    "The official runner sanitized GIT_CONFIG_* and passed the full suite; this does not claim that an unsafe direct invocation outside the runner has been repaired because no production or harness code changed.",
+    "The isolated PostgreSQL run is not hosted-provider, indefinite-operation, HA, P13 or release certification."
+  ],
+  "handoff": "docs/qualification/handoffs/2026-12-05-D2858.md"
+}
