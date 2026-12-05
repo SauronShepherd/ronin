@@ -5,6 +5,7 @@
 - Candidato `d462139180f0feba508b3349172f9a90ca4f4feb`; no hubo cambio de producción.
 - Supervisor RF3 con PostgreSQL, tres brokers Redpanda y API reales: `1/1` PASS en `324.77s`, `303/303` eventos API correlacionados como `OK`, cleanup vacío.
 - Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2849-supervisor-300-live-d462-20261205`; manifest `ccb3d44ad663ae099dbde26f0393ab7be2a955a6f276428dc111128d20f03a4d`.
+- Regresión documental canónica: `19/19` en `2.62s`, exit code `0`, sobre `HEAD=f737c30375aa432e92ca39df6ffea683b10a8aee`; manifest `d0d527f5b06617e8e0bc9fa61e7d29e04c37ee03bf091a55e33a77b7d9777012`.
 - Es `PASS_BOUNDED` y no promueve familia ni gate; D2848 permanece como diagnóstico separado, P11=`in_progress`, P13=`blocked`, release=`NO-GO`.
 
 ## D2848 — diagnóstico supervisor RF3 bounded 1.200 s (2026-12-05)
@@ -2174,7 +2175,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `d462139180f0feba508b3349172f9a90ca4f4feb` (2026-12-05).
+**Observed source baseline:** `f737c30375aa432e92ca39df6ffea683b10a8aee` (2026-12-05).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio

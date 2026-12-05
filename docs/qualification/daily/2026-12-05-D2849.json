@@ -47,12 +47,12 @@
     "preflight/preflight.json": "5b4d959bc1063fe5bc3cd021fa79af153a2f2a1ae8df8290c31ead159669c5ba"
   },
   "status_regression": {
-    "result": "PENDING_AFTER_DOCUMENTATION_COMMIT",
-    "tests": null,
-    "exit_code": null,
-    "candidate_sha": null,
-    "evidence": null,
-    "manifest_sha256": null
+    "result": "PASS",
+    "tests": "19 passed in 2.62s",
+    "exit_code": 0,
+    "candidate_sha": "f737c30375aa432e92ca39df6ffea683b10a8aee",
+    "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2849-status-tests-f737-20261205",
+    "manifest_sha256": "d0d527f5b06617e8e0bc9fa61e7d29e04c37ee03bf091a55e33a77b7d9777012"
   },
   "progress_before": {
     "families": "1/13",
