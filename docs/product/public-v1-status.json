@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "observed_at": "2026-12-05T08:07:11+00:00",
-  "observed_main_sha": "83a33ab76ea5aaa5b0d2315483ff9e8290f53da9",
+  "observed_at": "2026-12-05T08:19:06+00:00",
+  "observed_main_sha": "ed8397c838081cfe2c00d40e5a606d28f213873b",
   "current_d2857_workspace_state": "D2857 is recorded on exact main candidate dfe366d3ba6cafdb8fafe6e4ee4b543e8c88199e as PASS_BOUNDED for a new local provider/object-store lane. Floci S3-compatible and Azurite Azure Blob-compatible real integration cases passed 2/2 after a 97-test preflight; the exact temporary Ronin image was removed and no hosted-provider equivalence is inferred. No production runtime changed, P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates.",
   "current_d2857_qualification": "D2857 preflight is C:/Users/angel.alvarez/AppData/Local/Temp/ronin-d2857-preflight-dfe-provider-20261205 with manifest 17F13F0CC18CC96D36124D9A9AC353951B3444248E1B2925B426D1CE5F6780F6. Live evidence is C:/Users/angel.alvarez/AppData/Local/Temp/ronin-d2857-live-provider-dfe-20261205-r2 with manifest A2E7A4F71A646FF1017376366B5E36665BB232AEC660EFBF830CD34FAB5026BB and cleanup receipt 0F88D1DF7473A6F9D15C079DC3DC6FE9EE39A94BD82D6A1A142D615A74D29384. The first setup-only diagnostic at C:/Users/angel.alvarez/AppData/Local/Temp/ronin-d2857-live-provider-dfe-20261205 was not promoted.",
   "current_d2857_status_regression": "D2857 documentary status regression on commit 1d0d26f4cd04fbfa79c2b6e45a1b56c4a2cbff4c passed 19/19 in 1.645s with 0 failures, 0 skips and exit code 0. Evidence is C:/Users/angel.alvarez/AppData/Local/Temp/ronin-d2857-status-tests-1d0d-20261205; sha256-manifest.json and manifest.sha256 are B2F55A260208E9A8A53DFFF202FB7DE53DE0F2F9B287435E18828A76672F05F6. No family or release gate is promoted by the bounded provider evidence.",
