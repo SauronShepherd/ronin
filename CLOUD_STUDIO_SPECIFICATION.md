@@ -317,17 +317,21 @@ All routes are registered under the Ronin plugin contribution system.
 
 | Method | Route | Permission | Purpose |
 |---|---|---|---|
-| GET | `/v1/cloud-studio/catalog` | `cloud-studio:read` | Return catalog, schemas, and compatibility metadata |
-| GET | `/v1/cloud-studio/backend` | `cloud-studio:read` | Return backend health/readiness |
-| POST | `/v1/cloud-studio/validate` | `cloud-studio:read` | Validate topology |
-| POST | `/v1/cloud-studio/plan` | `cloud-studio:read` | Compute desired-state plan |
-| POST | `/v1/cloud-studio/apply` | `cloud-studio:write` | Apply topology |
-| GET | `/v1/cloud-studio/refresh` | `cloud-studio:read` | Refresh current backend state |
-| POST | `/v1/cloud-studio/destroy` | `cloud-studio:write` | Destroy managed state |
-| POST | `/v1/cloud-studio/terraform` | `cloud-studio:read` | Generate provider HCL and resources |
-| POST | `/v1/cloud-studio/import` | `cloud-studio:write` | Import the safe scalar HCL subset |
-| POST | `/v1/cloud-studio/snapshots` | `cloud-studio:write` | Save a workspace snapshot |
-| GET | `/v1/cloud-studio/snapshots` | `cloud-studio:read` | Load a workspace snapshot |
+| GET | `/v1/cloud-studio/catalog?workspace_id={workspace_id}` | `cloud-studio:read` | Return catalog, schemas, and compatibility metadata |
+| GET | `/v1/cloud-studio/backend?workspace_id={workspace_id}` | `cloud-studio:read` | Return backend health/readiness |
+| POST | `/v1/cloud-studio/validate?workspace_id={workspace_id}` | `cloud-studio:read` | Validate topology |
+| POST | `/v1/cloud-studio/plan?workspace_id={workspace_id}` | `cloud-studio:read` | Compute desired-state plan |
+| POST | `/v1/cloud-studio/apply?workspace_id={workspace_id}` | `cloud-studio:write` | Apply topology |
+| GET | `/v1/cloud-studio/refresh?workspace_id={workspace_id}` | `cloud-studio:read` | Refresh current backend state |
+| POST | `/v1/cloud-studio/destroy?workspace_id={workspace_id}` | `cloud-studio:write` | Destroy managed state |
+| POST | `/v1/cloud-studio/terraform?workspace_id={workspace_id}` | `cloud-studio:read` | Generate provider HCL and resources |
+| POST | `/v1/cloud-studio/import?workspace_id={workspace_id}` | `cloud-studio:write` | Import the safe scalar HCL subset |
+| POST | `/v1/cloud-studio/snapshots?workspace_id={workspace_id}` | `cloud-studio:write` | Save a workspace snapshot |
+| GET | `/v1/cloud-studio/snapshots?workspace_id={workspace_id}` | `cloud-studio:read` | Load a workspace snapshot |
+
+The workspace_id query parameter is mandatory and canonical for every route. The control
+plane authorizes that exact value and forwards it to the plugin; an optional body workspace
+or workspace_id is accepted only when it matches.
 
 ### 6.1 Topology request example
 
@@ -372,7 +376,6 @@ All routes are registered under the Ronin plugin contribution system.
 
 ```json
 {
-  "workspace": "orders-dev",
   "resources": [],
   "edges": []
 }

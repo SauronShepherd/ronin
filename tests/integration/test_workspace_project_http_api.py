@@ -14,8 +14,10 @@ from contextlib import contextmanager
 from pathlib import Path
 from threading import Thread
 
+import pytest
 from ronin_plugin_performance.plugin import PerformancePlugin
 from studio_cli import main
+from studio_cloud.plugin import CloudStudioPlugin
 from studio_connectors import (
     ArtifactDestinationWriter,
     ConnectorRegistry,
@@ -1622,6 +1624,70 @@ def test_plugin_project_route_dispatches_after_authorization() -> None:
         manager.stop(plan)
 
 
+@pytest.mark.parametrize(
+    ("method", "path", "body"),
+    [
+        ("GET", "/v1/cloud-studio/catalog", None),
+        ("GET", "/v1/cloud-studio/backend", None),
+        ("GET", "/v1/cloud-studio/refresh", None),
+        ("GET", "/v1/cloud-studio/snapshots", None),
+        ("POST", "/v1/cloud-studio/validate", {"resources": [], "edges": []}),
+        ("POST", "/v1/cloud-studio/plan", {"resources": [], "edges": []}),
+        ("POST", "/v1/cloud-studio/apply", {"resources": [], "edges": []}),
+        ("POST", "/v1/cloud-studio/destroy", {}),
+        ("POST", "/v1/cloud-studio/terraform", {"resources": [], "edges": []}),
+        ("POST", "/v1/cloud-studio/import", {"hcl": ""}),
+        ("POST", "/v1/cloud-studio/snapshots", {"resources": [], "edges": []}),
+    ],
+)
+def test_cloud_studio_routes_authorize_the_same_workspace_the_plugin_operates(
+    method: str, path: str, body: dict[str, object] | None
+) -> None:
+    store = _Store()
+    authorizer = _Authorizer(
+        {
+            (str(_WS_A), "workspace.read"),
+            (str(_WS_A), "workspace.write"),
+        }
+    )
+    plugin = CloudStudioPlugin()
+    manager = PluginManager()
+    plan = manager.compose((PluginRecord(plugin.manifest, plugin, "test"),))
+    host = PluginHost(manager, plan)
+    manager.start(plan)
+    try:
+        with _server(
+            store,
+            authorizer,
+            plugin_host=host,
+            plugin_routes_enabled=True,
+            default_workspace_id=_WS_A,
+        ) as address:
+            scope_a = f"{path}?workspace_id={_WS_A}"
+            scope_b = f"{path}?workspace_id={_WS_B}"
+            authorized_status, _ = _request(
+                address,
+                method,
+                scope_a,
+                body=_json_body(body) if body is not None else None,
+            )
+            denied_status, denied_payload = _request(
+                address,
+                method,
+                scope_b,
+                body=_json_body(body) if body is not None else None,
+            )
+        assert authorized_status == 200
+        assert denied_status == 403
+        assert denied_payload["error"]["code"] == "forbidden"
+        assert [str(requirement.workspace_id) for requirement in authorizer.requirements] == [
+            str(_WS_A),
+            str(_WS_B),
+        ]
+    finally:
+        manager.stop(plan)
+
+
 def test_plugin_workspace_creation_uses_configured_operator_write_scope() -> None:
     store = _Store()
     authorizer = _Authorizer({(str(_WS_A), "workspace.write")})
@@ -2889,7 +2955,7 @@ def test_slow_control_plane_headers_hit_the_configured_read_deadline() -> None:
                 closed = client.recv(4096) == b""
             except (ConnectionAbortedError, ConnectionResetError):
                 closed = True
-            except socket.timeout:
+            except TimeoutError:
                 pass
         finally:
             client.close()

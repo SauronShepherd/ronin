@@ -29,6 +29,9 @@ are not exposed in the Public Studio or its API.
 | Performance | `#performance` | `/api/v1/performance/analyze` | Available |
 | Debugger | `#debugger` | `/v1/data-engineering/debugger/*` | Available |
 | Cloud Studio | `#cloud` | `/v1/cloud-studio/*` | Available |
+
+Cloud Studio requests carry exactly one `workspace_id` query parameter; the control plane
+authorizes that workspace before dispatch and does not fall back to the default workspace.
 | Deployments | `#deployments` | Project environment bindings | Available |
 | Environments | `#environments` | `/v1/workspaces/{id}/environments*` | Available |
 | Settings | `#settings` | Browser-local preferences | Available |

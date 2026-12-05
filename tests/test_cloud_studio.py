@@ -158,10 +158,13 @@ def test_http_backend_posts_real_json_contract(monkeypatch: pytest.MonkeyPatch) 
         "http://backend:4566",
         timeout_seconds=7,
         allow_private_network=True,
+        workspace_id="workspace-a",
     ).apply(topology())
     request, timeout = captured[0]
     assert result == {"status": "accepted"}
-    assert request.full_url == "http://backend:4566/v1/cloud-studio/apply"
+    assert request.full_url == (
+        "http://backend:4566/v1/cloud-studio/apply?workspace_id=workspace-a"
+    )
     assert request.method == "POST"
     assert timeout == 7
     assert b'"aws.s3.bucket"' in request.data
@@ -334,6 +337,48 @@ def test_cloud_api_route_passes_http_body_to_plugin_handler() -> None:
         assert response == {"valid": True, "errors": []}
     finally:
         host.stop()
+
+
+def test_plugin_route_uses_canonical_query_workspace_and_rejects_mismatch() -> None:
+    plugin = CloudStudioPlugin()
+    manager = PluginManager()
+    plan = manager.compose((PluginRecord(plugin.manifest, plugin, "test"),))
+    host = PluginHost(manager, plan)
+    manager.start(plan)
+    payload = {
+        "resources": [{"id": "bucket", "type": "aws.s3.bucket", "name": "assets"}],
+        "edges": [],
+    }
+    try:
+        applied = host.invoke_route(
+            "POST",
+            "/v1/cloud-studio/apply",
+            query="workspace_id=alpha",
+            body=payload,
+        )
+        assert applied["resources"]
+        assert host.invoke_route(
+            "GET",
+            "/v1/cloud-studio/refresh",
+            query="workspace_id=alpha",
+        )["resources"]
+        assert (
+            host.invoke_route(
+                "GET",
+                "/v1/cloud-studio/refresh",
+                query="workspace_id=beta",
+            )["resources"]
+            == []
+        )
+        with pytest.raises(ValueError, match="match workspace_id"):
+            host.invoke_route(
+                "POST",
+                "/v1/cloud-studio/plan",
+                query="workspace_id=alpha",
+                body={**payload, "workspace": "beta"},
+            )
+    finally:
+        manager.stop(plan)
 
 
 def test_plugin_registers_complete_api_surface() -> None:

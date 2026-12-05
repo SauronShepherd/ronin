@@ -19,6 +19,7 @@ endpoint configuration, credentials, and packaged UI assets.
 | Credentials | Mock values only in generated local config | Implemented |
 | LocalStack token | Environment-only configuration | Implemented |
 | Container isolation | Compose-local scope and explicit volumes | Documented |
+| Workspace authorization | Canonical workspace_id query is authorized before plugin dispatch and reused for backend/snapshot selection | Implemented |
 
 ## Threats and mitigations
 
@@ -31,6 +32,14 @@ blocks and scalar assignments.
 
 Workspace names are validated before being converted into snapshot filenames. Terraform roots
 are explicit configuration, not derived from user-provided workspace strings.
+
+### Workspace confusion
+
+Cloud Studio does not infer authorization from the default workspace for an unscoped
+request. Every route requires exactly one workspace_id query parameter; the control
+plane authorizes that value, audits mutations against it, and forwards it unchanged to
+the plugin. A body workspace field cannot override or disagree with the canonical query.
+Cross-workspace requests are denied before the plugin can select a backend or snapshot.
 
 ### Command hanging
 

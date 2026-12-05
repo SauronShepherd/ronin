@@ -1248,6 +1248,19 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
             return None
         return workspace_id
 
+    def _plugin_workspace_scope(self, query: str | None) -> str | None:
+        params = parse_qs(query or "", keep_blank_values=True)
+        workspace_values = params.pop("workspace_id", [])
+        if len(workspace_values) != 1 or params or not workspace_values[0].strip():
+            self._discard_request_body()
+            self._error(
+                HTTPStatus.FORBIDDEN,
+                "plugin_workspace_scope_required",
+                "Cloud Studio routes require exactly one workspace_id query parameter",
+            )
+            return None
+        return workspace_values[0]
+
     def _audit_mutation(
         self,
         actor: Actor,
@@ -1824,8 +1837,10 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                             or permission.startswith("ml-studio:")
                         ):
                             workspace_value = parse_qs(query).get("workspace_id", [None])[0]
-                        if workspace_value is None and permission.startswith("cloud-studio:"):
-                            workspace_value = str(self._server().default_workspace_id or "") or None
+                        if permission.startswith("cloud-studio:"):
+                            workspace_value = self._plugin_workspace_scope(query)
+                            if workspace_value is None:
+                                return
                         if workspace_value is None and (
                             permission.startswith("data-engineering:")
                             or permission.startswith("ml-studio:")
@@ -4044,8 +4059,10 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                             or permission.startswith("ml-studio:")
                         ):
                             workspace_value = parse_qs(query).get("workspace_id", [None])[0]
-                        if workspace_value is None and permission.startswith("cloud-studio:"):
-                            workspace_value = str(self._server().default_workspace_id or "") or None
+                        if permission.startswith("cloud-studio:"):
+                            workspace_value = self._plugin_workspace_scope(query)
+                            if workspace_value is None:
+                                return
                         if permission.startswith("performance:"):
                             workspace_value = str(self._server().default_workspace_id or "") or None
                         if (

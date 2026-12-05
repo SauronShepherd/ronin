@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs
 
 from studio_core.plugins import PluginContext, PluginManifest, SurfaceContribution
 
@@ -222,7 +223,8 @@ class CloudStudioPlugin:
     def shutdown(self) -> None:
         self.started = False
 
-    def catalog(self, *_args: Any, **_kwargs: Any) -> dict[str, Any]:
+    def catalog(self, *_args: Any, **kwargs: Any) -> dict[str, Any]:
+        self._workspace_for_request(query=kwargs.get("query"))
         return {"version": "1", "components": CATALOG}
 
     @staticmethod
@@ -237,6 +239,40 @@ class CloudStudioPlugin:
         if not isinstance(value, dict):
             raise ValueError("cloud request body must be a JSON object")
         return value
+
+    @staticmethod
+    def _workspace_for_request(
+        payload: dict[str, Any] | None = None,
+        *,
+        query: str | None = None,
+        explicit: str | None = None,
+    ) -> str:
+        params = parse_qs(query or "", keep_blank_values=True)
+        query_values = params.pop("workspace_id", [])
+        if params or len(query_values) > 1 or (query_values and not query_values[0].strip()):
+            raise ValueError("Cloud Studio requests require only workspace_id")
+        query_workspace = query_values[0] if query_values else None
+        body_workspaces: list[str] = []
+        if payload is not None:
+            for key in ("workspace_id", "workspace"):
+                if key not in payload:
+                    continue
+                value = payload[key]
+                if not isinstance(value, str) or not value.strip():
+                    raise ValueError(f"{key} must be a non-empty string")
+                body_workspaces.append(value)
+        if body_workspaces and len(set(body_workspaces)) != 1:
+            raise ValueError("workspace_id and workspace must identify the same workspace")
+        body_workspace = body_workspaces[0] if body_workspaces else None
+        if query_workspace is not None:
+            if body_workspace is not None and body_workspace != query_workspace:
+                raise ValueError("request workspace must match workspace_id")
+            return query_workspace
+        if explicit is not None:
+            if body_workspace is not None and body_workspace != explicit:
+                raise ValueError("request workspace must match workspace")
+            return explicit
+        return body_workspace or "default"
 
     def _backend_for_workspace(self, workspace: str) -> EmulatorBackend:
         if not isinstance(self.backend, InMemoryBackend):
@@ -255,6 +291,7 @@ class CloudStudioPlugin:
                 terraform_executable=self.backend.terraform_executable,
                 command_timeout_seconds=self.backend.command_timeout_seconds,
                 plugin_cache_dir=self.backend.plugin_cache_dir,
+                workspace_id=workspace,
             )
         if workspace not in self._workspace_backends:
             self._workspace_backends[workspace] = InMemoryBackend(CloudEmulator())
@@ -268,6 +305,7 @@ class CloudStudioPlugin:
         **_kwargs: Any,
     ) -> dict[str, Any]:
         payload = self._request_payload(payload, body)
+        self._workspace_for_request(payload, query=_kwargs.get("query"))
         topology = self._topology(payload)
         return {"valid": not topology.validate(), "errors": topology.validate()}
 
@@ -279,7 +317,7 @@ class CloudStudioPlugin:
         **_kwargs: Any,
     ) -> dict[str, Any]:
         payload = self._request_payload(payload, body)
-        workspace = str(payload.get("workspace", "default"))
+        workspace = self._workspace_for_request(payload, query=_kwargs.get("query"))
         return self._backend_for_workspace(workspace).apply(self._topology(payload))
 
     def plan(
@@ -290,15 +328,21 @@ class CloudStudioPlugin:
         **_kwargs: Any,
     ) -> dict[str, Any]:
         payload = self._request_payload(payload, body)
-        workspace = str(payload.get("workspace", "default"))
+        workspace = self._workspace_for_request(payload, query=_kwargs.get("query"))
         return self._backend_for_workspace(workspace).plan(self._topology(payload))
 
     def refresh(self, *_args: Any, **kwargs: Any) -> dict[str, Any]:
-        workspace = str(kwargs.get("workspace", "default"))
+        workspace = self._workspace_for_request(
+            query=kwargs.get("query"),
+            explicit=kwargs.get("workspace"),
+        )
         return self._backend_for_workspace(workspace).refresh()
 
     def destroy(self, *_args: Any, **kwargs: Any) -> dict[str, Any]:
-        workspace = str(kwargs.get("workspace", "default"))
+        workspace = self._workspace_for_request(
+            query=kwargs.get("query"),
+            explicit=kwargs.get("workspace"),
+        )
         return self._backend_for_workspace(workspace).destroy()
 
     def terraform(
@@ -309,9 +353,11 @@ class CloudStudioPlugin:
         **_kwargs: Any,
     ) -> dict[str, str]:
         payload = self._request_payload(payload, body)
+        workspace = self._workspace_for_request(payload, query=_kwargs.get("query"))
+        backend = self._backend_for_workspace(workspace)
         return {
             "format": "hcl",
-            "content": terraform_provider_config(self.backend)
+            "content": terraform_provider_config(backend)
             + "\n"
             + export_terraform(self._topology(payload)),
         }
@@ -324,6 +370,7 @@ class CloudStudioPlugin:
         **_kwargs: Any,
     ) -> dict[str, Any]:
         payload = self._request_payload(payload, body)
+        self._workspace_for_request(payload, query=_kwargs.get("query"))
         topology = import_terraform(str(payload.get("hcl", "")))
         return {
             "resources": [
@@ -333,8 +380,9 @@ class CloudStudioPlugin:
             "edges": list(topology.edges),
         }
 
-    def backend_info(self, *_args: Any, **_kwargs: Any) -> dict[str, object]:
-        return self.backend.health()
+    def backend_info(self, *_args: Any, **kwargs: Any) -> dict[str, object]:
+        workspace = self._workspace_for_request(query=kwargs.get("query"))
+        return self._backend_for_workspace(workspace).health()
 
     def save_snapshot(
         self,
@@ -344,7 +392,7 @@ class CloudStudioPlugin:
         **_kwargs: Any,
     ) -> dict[str, Any]:
         payload = self._request_payload(payload, body)
-        workspace = str(payload.get("workspace", "default"))
+        workspace = self._workspace_for_request(payload, query=_kwargs.get("query"))
         topology = self._topology(payload)
         errors = topology.validate()
         if errors:
@@ -366,7 +414,10 @@ class CloudStudioPlugin:
     def load_snapshot(
         self, workspace: str = "default", *_args: Any, **kwargs: Any
     ) -> dict[str, Any]:
-        workspace = str(kwargs.get("workspace", workspace))
+        workspace = self._workspace_for_request(
+            query=kwargs.get("query"),
+            explicit=str(kwargs.get("workspace", workspace)),
+        )
         return {"workspace": workspace, "snapshot": self.snapshots.load(workspace)}
 
 

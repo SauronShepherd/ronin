@@ -29,6 +29,10 @@ blocked by default. Local emulator qualification uses the explicit
 
 Snapshots are stored as atomic JSON files under `RONIN_CLOUD_STUDIO_SNAPSHOTS` (default
 `.ronin/cloud-studio`) and are addressed by workspace name through the snapshot API routes.
+Every Cloud Studio route requires exactly one canonical `workspace_id` query parameter.
+The control plane authorizes that value and forwards the same query unchanged to the
+plugin; the plugin uses it for backend and snapshot selection. A body `workspace` or
+`workspace_id`, when present for compatibility, must match the canonical query value.
 The browser editor can also import and download standalone topology JSON files.
 `tools/cloud_studio_web_audit.mjs` provides a browserless local audit for required controls,
 accessibility attributes, interaction handlers, and JavaScript syntax.
@@ -41,16 +45,16 @@ positions are serialized in imported/exported topology JSON.
 
 | Method | Route | Purpose |
 |---|---|---|
-| GET | `/v1/cloud-studio/catalog` | Resource catalog for the palette |
-| GET | `/v1/cloud-studio/backend` | Backend health/readiness |
-| POST | `/v1/cloud-studio/validate` | Validate a topology |
-| POST | `/v1/cloud-studio/plan` | Compute local plan |
-| POST | `/v1/cloud-studio/apply` | Apply to the selected backend |
-| GET | `/v1/cloud-studio/refresh` | Read current emulator state |
-| POST | `/v1/cloud-studio/destroy` | Destroy local state |
-| POST | `/v1/cloud-studio/terraform` | Generate provider configuration and HCL |
-| POST/GET | `/v1/cloud-studio/snapshots` | Save/load workspace snapshots |
-| POST | `/v1/cloud-studio/import` | Import the safe scalar HCL subset |
+| GET | `/v1/cloud-studio/catalog?workspace_id={workspace_id}` | Resource catalog for the palette |
+| GET | `/v1/cloud-studio/backend?workspace_id={workspace_id}` | Backend health/readiness |
+| POST | `/v1/cloud-studio/validate?workspace_id={workspace_id}` | Validate a topology |
+| POST | `/v1/cloud-studio/plan?workspace_id={workspace_id}` | Compute local plan |
+| POST | `/v1/cloud-studio/apply?workspace_id={workspace_id}` | Apply to the selected backend |
+| GET | `/v1/cloud-studio/refresh?workspace_id={workspace_id}` | Read current emulator state |
+| POST | `/v1/cloud-studio/destroy?workspace_id={workspace_id}` | Destroy local state |
+| POST | `/v1/cloud-studio/terraform?workspace_id={workspace_id}` | Generate provider configuration and HCL |
+| POST/GET | `/v1/cloud-studio/snapshots?workspace_id={workspace_id}` | Save/load workspace snapshots |
+| POST | `/v1/cloud-studio/import?workspace_id={workspace_id}` | Import the safe scalar HCL subset |
 
 ## Compatibility matrix
 

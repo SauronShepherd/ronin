@@ -78,20 +78,24 @@ test('Debugger Studio inherits the active shell workspace', async ({ page }) => 
 });
 
 test('Cloud Studio validates a target and generates a reviewable plan', async ({ page }) => {
+  let requested = '';
   await page.route('**/v1/cloud-studio/**', async route => {
+    requested = route.request().url();
     await route.fulfill({ json: { status: 'ok', resources: [] } });
   });
-  await page.goto('./#cloud');
+  await page.goto('./?workspace=team-a#cloud');
   await page.getByRole('button', { name: 'Validate target' }).click();
   await expect(page.locator('#cloud-result')).toContainText('"status": "ok"');
   await page.getByRole('button', { name: 'Generate plan' }).click();
   await expect(page.locator('#cloud-result')).toContainText('resources');
+  expect(new URL(requested).searchParams.get('workspace_id')).toBe('team-a');
 });
 
 test('Cloud Studio retries target validation without losing the target JSON', async ({ page }) => {
   let attempts = 0;
-  await page.route('**/v1/cloud-studio/validate', async route => {
+  await page.route('**/v1/cloud-studio/validate*', async route => {
     attempts += 1;
+    expect(new URL(route.request().url()).searchParams.get('workspace_id')).toBe('default');
     expect(route.request().postDataJSON()).toEqual({ provider: 'local', resources: [] });
     if (attempts === 1) {
       await route.fulfill({ status: 503, json: { error: { code: 'cloud_unavailable', message: 'Cloud validator is warming up.' } } });

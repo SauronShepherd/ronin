@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 from urllib.error import HTTPError, URLError
-from urllib.parse import SplitResult, urlsplit
+from urllib.parse import SplitResult, urlencode, urlsplit
 from urllib.request import (
     HTTPHandler,
     HTTPRedirectHandler,
@@ -228,6 +228,7 @@ class HttpEmulatorBackend:
     license_required: bool = False
     timeout_seconds: float = 2.0
     allow_private_network: bool = False
+    workspace_id: str = "default"
 
     def _request(
         self,
@@ -241,7 +242,15 @@ class HttpEmulatorBackend:
             self.endpoint,
             allow_private_network=self.allow_private_network,
         )
-        url = self.endpoint.rstrip("/") + "/v1/cloud-studio/" + operation
+        if not isinstance(self.workspace_id, str) or not self.workspace_id.strip():
+            raise ValueError("Cloud Studio backend workspace_id must be non-empty")
+        url = (
+            self.endpoint.rstrip("/")
+            + "/v1/cloud-studio/"
+            + operation
+            + "?"
+            + urlencode({"workspace_id": self.workspace_id})
+        )
         data = json.dumps(payload or {}).encode("utf-8") if payload is not None else None
         request = Request(url, data=data, method=method, headers={"Accept": "application/json"})  # noqa: S310
         if data is not None:
