@@ -1,0 +1,75 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2857",
+  "date": "2026-12-05",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "dfe366d3ba6cafdb8fafe6e4ee4b543e8c88199e",
+  "source_boundary_sha": "dfe366d3ba6cafdb8fafe6e4ee4b543e8c88199e",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "c61bfa299a4bd966f305d97967cf567f30e7db48",
+  "production_change": "No production runtime change in D2857. The exact clean main candidate was exercised against local Floci and Azurite provider emulators with a digest-bound Docker qualification image; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2857-live-provider-dfe-20261205-r2",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2857-preflight-dfe-provider-20261205"
+  ],
+  "status_regression": {
+    "candidate_sha": "PENDING_DOCUMENTARY_COMMIT",
+    "production_candidate_sha": "dfe366d3ba6cafdb8fafe6e4ee4b543e8c88199e",
+    "result": "PENDING",
+    "tests": 0,
+    "failures": 0,
+    "skipped": 0,
+    "errors": 0,
+    "duration_seconds": 0,
+    "evidence": "PENDING",
+    "cleanup": "PENDING: documentary regression will run after the receipt and handoff commit."
+  },
+  "execution_scope": "Current-candidate bounded local provider/object-store lane: S3 JSON connector against loopback Floci and Azure Blob JSONL connector against loopback Azurite, with digest-bound Ronin Docker image, real selected integration cases and explicit image/service/volume/network cleanup. The Cloud Studio backend, provider adapters, runner contract and the separate Fabric emulation handoff were inspected before execution. No hosted credentials or hosted-provider claim was used.",
+  "commands": [
+    "git switch main; git rev-parse --verify dfe366d3ba6cafdb8fafe6e4ee4b543e8c88199e^{commit}; git diff --check",
+    "See C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2857-preflight-dfe-provider-20261205\\command.txt for the exact qualification-Python preflight command.",
+    "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2857-live-provider-dfe-20261205-r2 -ImageTag ronin:qualification-d2857-provider-dfe-r2 -TestFilter \"s3_json_connector_real or azure_blob_connector_real\"",
+    "docker ps -a; docker image ls --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 provider/object-store bounded lane on the current candidate, covering local S3-compatible and Azure Blob-compatible adapters without inferring hosted-provider qualification.",
+    "preflight": "PASS_BOUNDED: 97 passed in 3.57s, 0 skips/failures, exit code 0; manifest 17F13F0CC18CC96D36124D9A9AC353951B3444248E1B2925B426D1CE5F6780F6.",
+    "live": "PASS_BOUNDED: filtered Docker diagnostic selected 2/2 real integration cases, 25 deselected, 0 skips/failures in 6.097s. S3 retry/idempotency/digest/discovery/pagination and Azure Blob discovery/read/snapshot/empty-replay passed; worker digest ronin@sha256:2e6ff5daa3f518c163fdfbbf8b23087c5a7a531e29c60c0d382c59e52b952221.",
+    "cleanup": "PASS: docker-cleanup.json status passed, image cleanup succeeded, failures empty, scoped Floci/Azurite resources removed; unrelated fraud-graph-arena resources preserved; kind clusters absent.",
+    "first_attempt": "NOT_PASS_DIAGNOSTIC setup-only failure at C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2857-live-provider-dfe-20261205 because the runner rejected a pre-populated evidence directory before starting Docker; it is retained separately and not promoted.",
+    "status_effect": "No family or release gate was promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. No human, hosted-provider, Fabric-equivalence or security approval is inferred. D83-D2856 evidence retains its original attribution."
+  },
+  "evidence_hashes": {
+    "preflight.sha256-manifest.json": "17F13F0CC18CC96D36124D9A9AC353951B3444248E1B2925B426D1CE5F6780F6",
+    "preflight.manifest.sha256": "17F13F0CC18CC96D36124D9A9AC353951B3444248E1B2925B426D1CE5F6780F6",
+    "preflight.metadata.json": "77CAAB588DE8779478846C932F21F66DAE7E92F53C50BBD01E748B88F75988F7",
+    "preflight.pytest.log": "7210254F4044E528E2521FE8F288C75C5F0F5B5FA0B5E5E635EAB2C5093FEE22",
+    "live.sha256-manifest.json": "A2E7A4F71A646FF1017376366B5E36665BB232AEC660EFBF830CD34FAB5026BB",
+    "live.manifest.sha256": "A2E7A4F71A646FF1017376366B5E36665BB232AEC660EFBF830CD34FAB5026BB",
+    "live.metadata.json": "4FF0465D0E87D9D2B06C9E36CC6B94F8C23F448AED779279927F938B6ADF227B",
+    "live.docker-cleanup.json": "0F88D1DF7473A6F9D15C079DC3DC6FE9EE39A94BD82D6A1A142D615A74D29384",
+    "live.docker-qualification.log": "221C5F220D8E8D533FAF7F3252C2F12969DFCF7638A39643F744D54732475CCE",
+    "live.docker-pytest-output.log": "463F0FBF7A663E09B9A656004AFBA23CC329E3282D44E7B4BD3490170710E30F",
+    "live.v01-acceptance.xml": "AA4344C3A48F13894701F821D15DEABBF73C7D030620B391A3F510E7012EACDA",
+    "diagnostic.sha256-manifest.json": "AB3C0DC87AF8DD338AC509347A514642D452B6F894B4F4A0D5E9CD2A8952110B",
+    "diagnostic.manifest.sha256": "AB3C0DC87AF8DD338AC509347A514642D452B6F894B4F4A0D5E9CD2A8952110B"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "Floci and Azurite are local emulators; D2857 is not evidence for AWS, Azure, GCP or another hosted provider and does not infer unavailable credentials or approvals.",
+    "This is bounded provider/object-store evidence, not complete P11, indefinite operation, production HA, P13 or release certification; D2856 and all earlier receipts remain bound to their exact candidates.",
+    "The Docker runner used a filtered diagnostic, so strict v0.1 acceptance was intentionally not evaluated in this lane; the selected provider cases are the only promoted live result.",
+    "The first setup-only invocation is retained as NOT_PASS_DIAGNOSTIC and is not included in the PASS_BOUNDED result."
+  ],
+  "handoff": "docs/qualification/handoffs/2026-12-05-D2857.md"
+}

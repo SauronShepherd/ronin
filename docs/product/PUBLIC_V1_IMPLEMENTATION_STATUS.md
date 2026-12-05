@@ -1,5 +1,13 @@
 # Ronin Public v1 implementation status
 
+## D2857 — provider/object-store local sobre el candidato actual (2026-12-05)
+
+- Candidato exacto cualificado: `main@dfe366d3ba6cafdb8fafe6e4ee4b543e8c88199e`; no hubo cambio de runtime/producción. La frontera de producción permanece en `c61bfa299a4bd966f305d97967cf567f30e7db48`.
+- Preflight contractual: `97 passed` en `3.57s`, `0` fallos, `0` skips, exit code `0`; evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2857-preflight-dfe-provider-20261205`, manifest `17F13F0CC18CC96D36124D9A9AC353951B3444248E1B2925B426D1CE5F6780F6`.
+- Lane live `PASS_BOUNDED`: Floci S3-compatible y Azurite Azure Blob-compatible pasaron `2/2` casos reales, `25` deselected, `0` skips/fallos en `6.097s`; imagen exacta `ronin@sha256:2e6ff5daa3f518c163fdfbbf8b23087c5a7a531e29c60c0d382c59e52b952221`. Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2857-live-provider-dfe-20261205-r2`, manifest `A2E7A4F71A646FF1017376366B5E36665BB232AEC660EFBF830CD34FAB5026BB`.
+- Cleanup: `docker-cleanup.json` `passed`, imagen scoped eliminada, fallos vacíos, Floci/Azurite y recursos scoped retirados; no se tocaron recursos ajenos y `kind` no reportó clusters. No hubo credenciales hosted ni equivalencia cloud.
+- Clasificación: `PASS_BOUNDED`, sin promoción de familia/gate: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. El primer intento de preparación con directorio no vacío queda separado como `NOT_PASS_DIAGNOSTIC` y no se reatribuye.
+
 ## D2856 — snapshots concurrentes y límites de respuestas HTTP externas (2026-12-05)
 
 - Candidato de producción exacto: `main@c61bfa299a4bd966f305d97967cf567f30e7db48`; frontera previa: `80712a957a567645a7836d06417a5a0629997f5f`.

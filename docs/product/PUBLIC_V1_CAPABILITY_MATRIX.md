@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2857 — provider/object-store local sobre el candidato actual (2026-12-05)
+
+- `PASS_BOUNDED` sobre `main@dfe366d3ba6cafdb8fafe6e4ee4b543e8c88199e`; no cambia producción y conserva `c61bfa299a4bd966f305d97967cf567f30e7db48` como frontera de runtime.
+- Preflight `97/97`; lane real local `2/2` (`s3_json_connector_real` y `azure_blob_connector_real`), `25` deselected, sin skips/fallos; Floci y Azurite fueron limpiados junto con la imagen exacta `ronin@sha256:2e6ff5daa3f518c163fdfbbf8b23087c5a7a531e29c60c0d382c59e52b952221`.
+- Evidencia live `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2857-live-provider-dfe-20261205-r2`, manifest `A2E7A4F71A646FF1017376366B5E36665BB232AEC660EFBF830CD34FAB5026BB`; no se presenta como AWS/Azure/GCP hosted.
+- Sin promoción: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2856 — snapshots concurrentes y límites de respuestas HTTP externas (2026-12-05)
 
 - `PASS_BOUNDED` sobre `main@c61bfa299a4bd966f305d97967cf567f30e7db48`; frontera previa `80712a957a567645a7836d06417a5a0629997f5f`.
