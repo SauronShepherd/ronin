@@ -1,0 +1,76 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2855",
+  "date": "2026-12-05",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "6102ac6c984f97c3bb695bb628cf635d372b9450",
+  "source_boundary_sha": "47d6bfe9b8073abb85b54dfeb1cd0d7d2a05a9da",
+  "production_boundary_sha": "47d6bfe9b8073abb85b54dfeb1cd0d7d2a05a9da",
+  "implementation_commit_sha": "6102ac6c984f97c3bb695bb628cf635d372b9450",
+  "implementation_commits": [
+    "6102ac6c984f97c3bb695bb628cf635d372b9450"
+  ],
+  "production_change": "Closed the Cloud Studio workspace-confusion gap by requiring one canonical workspace_id query parameter at the control plane, authorizing and auditing that same value, forwarding it unchanged to the plugin, rejecting body/query mismatches, scoping the external HTTP backend and propagating the scope from both web clients.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2855-final-6102ac6c-r2-20261205",
+  "status_regression": {
+    "candidate_sha": "PENDING_DOCUMENTARY_COMMIT",
+    "production_candidate_sha": "6102ac6c984f97c3bb695bb628cf635d372b9450",
+    "result": "PENDING",
+    "tests": 0,
+    "failures": 0,
+    "skipped": 0,
+    "errors": 0,
+    "duration_seconds": 0,
+    "evidence": "PENDING",
+    "cleanup": "PENDING: documentary regression will run after the receipt/status commit."
+  },
+  "execution_scope": "Exact main candidate local qualification for AUD-SCOPE-2025-001. The audit report, separate Fabric emulation handoff, route registry, control plane, Cloud Studio plugin/backends, shell and standalone clients, browser configuration and existing regressions were inspected before implementation. The lane covered canonical workspace authorization, cross-workspace denial, body/query mismatch rejection and external HTTP workspace propagation.",
+  "commands": [
+    "pytest -q tests/test_cloud_studio.py tests/integration/test_workspace_project_http_api.py --junitxml=pytest.xml",
+    "npm exec -- playwright test tests/platform-studio-journeys.spec.mjs tests/cloud-standalone-security.spec.mjs --workers=1",
+    "ruff check python/studio_cloud/backends.py python/studio_cloud/plugin.py python/studio_server/control_plane.py tests/test_cloud_studio.py tests/integration/test_workspace_project_http_api.py",
+    "ruff format --check python/studio_cloud/backends.py python/studio_cloud/plugin.py python/studio_server/control_plane.py tests/test_cloud_studio.py tests/integration/test_workspace_project_http_api.py",
+    "python -m compileall -q python/studio_cloud python/studio_server",
+    "node --check web/js/cloud-studio.js",
+    "node --check web/cloud-studio.js",
+    "git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 audit-driven Cloud Studio authorization must be tied to the workspace actually operated by the plugin and external backend.",
+    "inspection": "The exact production boundary main@47d6bfe9b8073abb85b54dfeb1cd0d7d2a05a9da was inspected before editing. The external Fabric handoff is a separate local-emulator scope and does not authorize implementation in this checkout.",
+    "implementation": "Cloud Studio HTTP routes now require one canonical workspace_id query, use it for authorization/audit/dispatch, and the plugin and HttpEmulatorBackend preserve that same scope. The shell and standalone clients append the active workspace.",
+    "python": "PASS_BOUNDED: 114/114 affected unit and integration tests passed in 58.65s, with 0 failures and 0 skips.",
+    "browser": "PASS_BOUNDED: 60/60 selected Chromium desktop and chromium-mobile-touch tests passed, including Cloud Studio workspace propagation and standalone security.",
+    "static": "PASS_BOUNDED: Ruff check, format check, compileall, both node syntax checks and git diff --check passed.",
+    "cleanup": "PASS: no Docker, kind cluster, provider or external resource was created; local browser/static test servers and scoped output were closed.",
+    "status_effect": "No family or release gate was promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. No human, hosted-provider, Fabric-equivalence or security approval is inferred. D83-D2854 evidence retains its original attribution."
+  },
+  "evidence_hashes": {
+    "python.sha256-manifest.json": "1C2EC27270F316FD0C191E70BF19907927128B90A594BBE0EE6B7C6E33A907B1",
+    "python.manifest.sha256": "0BB4E2948FE84574A8A81F5C042D73EAEF422D26DD7CCC46366F5140DA8A9ACE",
+    "python.metadata.json": "7580CB0A27F1856792A034B91AACD357412F6BDA7AEC3C98D34EAE5EB5C7CF27",
+    "python.pytest.log": "D895E0A88F7B3A26B99912EAD57D5A10DB780FB6F32B22B50AD2580CB5C742E9",
+    "python.pytest.xml": "6B421891A1A08CDEE61E3E899E1F71FC078073696FEFE034A46773206D006692",
+    "browser.sha256-manifest.json": "0FB01BCB1BCFB3264FC4A1BE7E7FCA34332B0223360DEBA4B956E04B0185AC8A2",
+    "browser.manifest.sha256": "9ECA97AEA205B90D9001ABA9933A461FCA6E40BA6E0F8EF5E0E229746EBF54A8",
+    "browser.playwright.log": "03984F858585A1CEC2FA8CF73D2826BA063B486E3E906A4DD785CC12321EC284",
+    "static.sha256-manifest.json": "498115767A9F233044CDB6FDFE19AA367F73F85E12DD0ADDEA396E90DCC4AE15",
+    "static.manifest.sha256": "C416077D3591DEE6196E4F8C7F388FB73E232CAEFDA43FAA225C13925A819537"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local control-plane/plugin/browser evidence. It does not certify a live frontend-to-backend deployment, a hosted provider, Fabric equivalence, Firefox/WebKit, P13 human approval or release readiness.",
+    "The browser run is the affected selected matrix, not the complete non-live web suite; no omitted case is counted as a pass.",
+    "The malformed first Python capture is retained separately and is not included in the promoted r2 evidence."
+  ],
+  "handoff": "docs/qualification/handoffs/2026-12-05-D2855.md"
+}

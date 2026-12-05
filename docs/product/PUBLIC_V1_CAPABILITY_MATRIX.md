@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2855 — autorización Cloud Studio por workspace canónico (2026-12-05)
+
+- `PASS_BOUNDED` sobre `main@6102ac6c984f97c3bb695bb628cf635d372b9450`; frontera previa `47d6bfe9b8073abb85b54dfeb1cd0d7d2a05a9da`.
+- `AUD-SCOPE-2025-001`: Cloud Studio exige un único `workspace_id` query; autorización, auditoría, plugin y backend externo operan sobre el mismo valor. Body y query discrepantes son rechazados; no hay fallback silencioso a `default_workspace_id` en HTTP.
+- Las 11 rutas Cloud Studio pasan el workspace autorizado y niegan el cruzado (`403`); Python afectado `114 passed`, browser enfocado `60 passed` en desktop/mobile-touch y estática/compilación pasan. Evidencias: `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2855-final-6102ac6c-r2-20261205` (manifest `1C2EC27270F316FD0C191E70BF19907927128B90A594BBE0EE6B7C6E33A907B1`), `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2855-browser-6102ac6c-20261205` (manifest `0FB01BCB1BCFB3264FC4A1BE7E7FCA34332B0223360DEBA4B956E04B0185AC8A2`) y `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2855-static-6102ac6c-20261205` (manifest `498115767A9F233044CDB6FDFE19AA367F73F85E12DD0ADDEA396E90DCC4AE15`).
+- El proveedor Fabric descrito en el handoff externo queda fuera de este checkout y no se presenta como equivalencia. `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2854 — Notebook Studio y errores de Scheduler/Streaming contra XSS (2026-12-05)
 
 - `PASS_BOUNDED` sobre `main@15b520850577f59964740b3558247be0374a5b57`; frontera previa `95cae4a949c044f98877865199c10a1d09a343bf`.

@@ -1,5 +1,16 @@
 # Ronin Public v1 implementation status
 
+## D2855 — autorización Cloud Studio por workspace canónico (2026-12-05)
+
+- Candidato de producción exacto: `main@6102ac6c984f97c3bb695bb628cf635d372b9450`; frontera previa: `47d6bfe9b8073abb85b54dfeb1cd0d7d2a05a9da`.
+- Brecha auditada `AUD-SCOPE-2025-001`: las rutas Cloud Studio ya no derivan silenciosamente el workspace desde `default_workspace_id`. El control plane exige exactamente un `workspace_id` canónico en query, autoriza ese valor, lo registra y lo reenvía intacto al plugin; el plugin rechaza discrepancias con el body y cada backend HTTP externo recibe el mismo scope.
+- Regresión cross-workspace: las 11 operaciones GET/POST Cloud Studio pasan con el workspace autorizado y devuelven `403 forbidden` para el workspace no autorizado; el backend in-memory mantiene estados aislados y el contrato HTTP externo propaga `workspace_id`.
+- Python afectado exact-SHA: `114 passed in 58.65s`, `0` fallos, `0` skips. Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2855-final-6102ac6c-r2-20261205`; manifest `1C2EC27270F316FD0C191E70BF19907927128B90A594BBE0EE6B7C6E33A907B1`; manifest.sha256 `0BB4E2948FE84574A8A81F5C042D73EAEF422D26DD7CCC46366F5140DA8A9ACE`.
+- Browser enfocado exact-SHA: `60 passed` en Chromium desktop y chromium-mobile-touch, incluyendo Cloud Studio y standalone; evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2855-browser-6102ac6c-20261205`; manifest `0FB01BCB1BCFB3264FC4A1BE7E7FCA34332B0223360DEBA4B956E04B0185AC8A2`; manifest.sha256 `9ECA97AEA205B90D9001ABA9933A461FCA6E40BA6E0F8EF5E0E229746EBF54A8`.
+- Ruff check, formato, compileall, `node --check` y `git diff --check` pasaron; evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2855-static-6102ac6c-20261205`; manifest `498115767A9F233044CDB6FDFE19AA367F73F85E12DD0ADDEA396E90DCC4AE15`.
+- El handoff `Ronin_Fabric_Emulation_Handoff.md` describe un emulador local en otro checkout (`studio_fabric13`); no existe esa superficie en este repositorio y D2855 no afirma equivalencia Fabric ni provider gestionado.
+- Clasificación: `PASS_BOUNDED`. No promueve familia ni gate: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates. No se infiere aprobación humana, security, legal, hosted-provider ni release.
+
 ## D2854 — Notebook Studio y errores de Scheduler/Streaming contra XSS (2026-12-05)
 
 - Candidato de producción exacto: `main@15b520850577f59964740b3558247be0374a5b57`; frontera previa: `95cae4a949c044f98877865199c10a1d09a343bf`.
