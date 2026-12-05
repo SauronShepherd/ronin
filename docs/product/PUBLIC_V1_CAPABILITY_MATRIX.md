@@ -1,5 +1,12 @@
 # Ronin Public v1 capability matrix
 
+## D2859 — aceptación Docker completa y strict v0.1 (2026-12-05)
+
+- `PASS_BOUNDED` sobre `main@1e6bbb0543bf52fcc390bb578fd7b9379e213c08`; sin cambio de producción y con runtime `c61bfa299a4bd966f305d97967cf567f30e7db48`.
+- Preflight `44/44`; Docker `27/27` y strict v0.1 `15/15`, sin skips, xfails, fallos, errores, missing o unexpected; PostgreSQL, worker, Floci y Azurite reales locales fueron limpiados.
+- Evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2859-docker-full-1e6-20261205`, manifest `036736D1A5B9725B553A605EFCA0B55147E2D67820A78AC5E61A23939FE30CF3`; digest `ronin@sha256:eb432305db28c0eaf2dde61a48e2cc0bb34ce312cbd878207d0d39eace41f9a0`.
+- Es aceptación bounded local, no hosted-provider, operación indefinida, P13 o release GO: `P11=in_progress`, `P13=blocked`, release=`NO-GO`.
+
 ## D2858 — suite runtime/backend Python + PostgreSQL reproducible (2026-12-05)
 
 - `PASS_BOUNDED` sobre `main@9c3fc73579d7936c982e71e29560b799a314d5e9`; sin cambio de producción y con runtime `c61bfa299a4bd966f305d97967cf567f30e7db48`.

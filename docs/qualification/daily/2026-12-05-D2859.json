@@ -1,0 +1,76 @@
+{
+  "schema": "ronin.daily-receipt/v1",
+  "phase": "D2859",
+  "date": "2026-12-05",
+  "status": "PASS_BOUNDED",
+  "candidate_sha": "1e6bbb0543bf52fcc390bb578fd7b9379e213c08",
+  "source_boundary_sha": "1e6bbb0543bf52fcc390bb578fd7b9379e213c08",
+  "implementation_commit_sha": null,
+  "production_boundary_sha": "c61bfa299a4bd966f305d97967cf567f30e7db48",
+  "production_change": "No production runtime change in D2859. The exact clean main candidate was exercised with the official full Docker qualification runner, local Floci/Azurite, isolated PostgreSQL and the strict v0.1 journey; only qualification receipt and status documentation are added after the run.",
+  "evidence": "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2859-docker-full-1e6-20261205",
+  "supporting_evidence": [
+    "C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2859-preflight-1e6-docker-20261205"
+  ],
+  "status_regression": {
+    "candidate_sha": "PENDING_DOCUMENTARY_COMMIT",
+    "production_candidate_sha": "1e6bbb0543bf52fcc390bb578fd7b9379e213c08",
+    "result": "PENDING",
+    "tests": 0,
+    "failures": 0,
+    "skipped": 0,
+    "errors": 0,
+    "duration_seconds": 0,
+    "evidence": "PENDING",
+    "cleanup": "PENDING: documentary regression will run after the receipt and handoff commit."
+  },
+  "execution_scope": "Current-candidate bounded full Docker acceptance: 27 real integration tests covering strict journeys, Docker worker/runtime, PostgreSQL, Floci S3, Azurite Azure Blob, ML artifact retention, SIGKILL/reclaim and appliance backup/restore, plus strict v0.1 acceptance 15/15. The runner contract, cleanup, D2856 backend, provider adapters and separate Fabric handoff were inspected before execution. No hosted credentials or hosted-provider claim was used.",
+  "commands": [
+    "git switch main; git rev-parse --verify 1e6bbb0543bf52fcc390bb578fd7b9379e213c08^{commit}; git diff --check",
+    "See C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2859-preflight-1e6-docker-20261205\\command.txt for the exact preflight command.",
+    "pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File tools/run_docker_qualification.ps1 -EvidenceDirectory C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\ronin-d2859-docker-full-1e6-20261205 -ImageTag ronin:qualification-d2859-docker-full-1e6",
+    "docker ps -a; docker image ls --all; docker volume ls; docker network ls; kind get clusters",
+    "python -m tools.ronin_daily_progress --check; python -m tools.generate_public_v1_status --check; python -m tools.capability_status docs/product/public-v1-status.json; git diff --check"
+  ],
+  "result": {
+    "chosen_gap": "P11 bounded operation: complete local Docker/worker/provider/object-store acceptance and strict v0.1 journey on the current candidate.",
+    "preflight": "PASS_BOUNDED: 44 passed in 2.021s, 0 skips/failures, exit code 0; manifest 10DD8ACAE82909E4122298A522441408F66C90FABABBE0BD464A7E4EC8B153A9.",
+    "integration": "PASS_BOUNDED: 27/27 real Docker integration tests passed in 179.770s, 0 skipped/failures; fixtures included PostgreSQL, Docker worker, Floci/S3, Azurite/Azure and appliance backup/restore.",
+    "strict_v01": "PASS_BOUNDED: live 15/15, skipped 0, xfailed 0, failed 0, errors 0, missing 0, unexpected 0, strict_success=true.",
+    "image": "ronin@sha256:eb432305db28c0eaf2dde61a48e2cc0bb34ce312cbd878207d0d39eace41f9a0, built from the exact clean candidate and removed by cleanup.",
+    "cleanup": "PASS: docker-cleanup.json status passed, image_cleanup succeeded, failures empty; post-run inventory has no d2859/ronin-docker qualification resources and kind reports no clusters; unrelated fraud-graph-arena resources were preserved.",
+    "status_effect": "No family or release gate was promoted. P11 remains in_progress, P13 remains blocked and release remains NO-GO at 1/13 families and 0/10 gates. No human, hosted-provider, Fabric-equivalence or security approval is inferred. D83-D2858 evidence retains its original attribution."
+  },
+  "evidence_hashes": {
+    "preflight.sha256-manifest.json": "10DD8ACAE82909E4122298A522441408F66C90FABABBE0BD464A7E4EC8B153A9",
+    "preflight.manifest.sha256": "10DD8ACAE82909E4122298A522441408F66C90FABABBE0BD464A7E4EC8B153A9",
+    "preflight.metadata.json": "D6A5B8CFBF1E52C66C197E3629B4097B5F344ABEFA957622DF042DBF602CA3B9",
+    "preflight.pytest.log": "E4E5F617E8A41C20A953399DF4C6ABDDFFBB7846F1D1C7132B0646616BEF8270",
+    "live.sha256-manifest.json": "036736D1A5B9725B553A605EFCA0B55147E2D67820A78AC5E61A23939FE30CF3",
+    "live.manifest.sha256": "036736D1A5B9725B553A605EFCA0B55147E2D67820A78AC5E61A23939FE30CF3",
+    "live.metadata.json": "8AF8A717A9F4B2D7A61CA2A39B6948BCBECA3F55A267425F7CE7A1CEDDA53F4F",
+    "live.docker-cleanup.json": "F441AA0FBAC75A5796A043E2A9817F560A283355F99AAB405D91B12F84B279B4",
+    "live.docker-qualification.log": "D7714B5A09086278CAB256ABE2796C569EA5848C3965605404988D9D2194639A",
+    "live.docker-pytest-output.log": "4A6EEF9AE827182B0D29321EFDA22B7FA205BD1B8CE9817FE52F21EB769C5D29",
+    "live.qualification-summary.json": "880D2252117F40FE28762E74323F2619AB2D3B178814A0068FE2C603028BB741",
+    "live.v01-acceptance-strict.json": "5DA1B46C5A62AB1F23A067BC5ECB3B5CB60CC79D770F5E515E6821346C7A9B2C",
+    "live.v01-acceptance.xml": "BCCD799D7BCF94C73C65AEFCE9A78442B99AE0B8DE7AB00EBB5CD89A85A2F599",
+    "live.cleanup-inventory.txt": "D1AA5BAF55F892A0326636826D938BA9D37C74E6E21AB4A1BE58239776802902"
+  },
+  "progress_before": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "progress_after": {
+    "families": "1/13",
+    "gates": "0/10",
+    "release": "NO-GO"
+  },
+  "limitations": [
+    "This is bounded local Docker/provider/worker acceptance. Floci and Azurite are local emulators; no AWS/Azure/GCP hosted provider, indefinite operation, HA or hosted credentials are certified.",
+    "Strict v0.1 15/15 is a local acceptance result and does not by itself satisfy P11 complete, P13 human approval or release dossier gates.",
+    "No production runtime files changed; D2856 and all earlier receipts remain bound to their exact candidates."
+  ],
+  "handoff": "docs/qualification/handoffs/2026-12-05-D2859.md"
+}

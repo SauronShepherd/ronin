@@ -1,5 +1,13 @@
 # Ronin Public v1 implementation status
 
+## D2859 — aceptación Docker completa y strict v0.1 (2026-12-05)
+
+- Candidato exacto: `main@1e6bbb0543bf52fcc390bb578fd7b9379e213c08`; no hubo cambio de producción. La frontera de runtime permanece en `c61bfa299a4bd966f305d97967cf567f30e7db48`.
+- Preflight: `44 passed` en `2.49s`, `0` skips/fallos, exit code `0`; evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2859-preflight-1e6-docker-20261205`, manifest `10DD8ACAE82909E4122298A522441408F66C90FABABBE0BD464A7E4EC8B153A9`.
+- Docker real: `27/27` integraciones, `0` skips/fallos, `179.770s`; strict v0.1 `15/15`, `0` skipped/xfail/failed/errors/missing/unexpected, `strict_success=true`. Fixtures: PostgreSQL, worker Docker, Floci/S3, Azurite/Azure y journeys strict. Imagen exacta `ronin@sha256:eb432305db28c0eaf2dde61a48e2cc0bb34ce312cbd878207d0d39eace41f9a0`; evidencia `C:\Users\angel.alvarez\AppData\Local\Temp\ronin-d2859-docker-full-1e6-20261205`, manifest `036736D1A5B9725B553A605EFCA0B55147E2D67820A78AC5E61A23939FE30CF3`.
+- Cleanup: `docker-cleanup.json` `passed`, imagen exacta eliminada, fallos vacíos; inventario posterior sin recursos scoped D2859 y `kind` sin clusters. Emuladores locales no se presentan como hosted.
+- Clasificación: `PASS_BOUNDED`, sin promoción de familia/gate: `P11=in_progress`, `P13=blocked`, release=`NO-GO`, `1/13` familias y `0/10` gates.
+
 ## D2858 — suite runtime/backend Python + PostgreSQL reproducible (2026-12-05)
 
 - Candidato exacto: `main@9c3fc73579d7936c982e71e29560b799a314d5e9`; no hubo cambio de producción. La frontera de runtime permanece en `c61bfa299a4bd966f305d97967cf567f30e7db48`.
