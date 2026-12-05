@@ -2225,7 +2225,7 @@ profile meets its complete gates, delay publication.
 **Status authority:** [`PUBLIC_V1_SCOPE.md`](PUBLIC_V1_SCOPE.md) and the
 machine-readable [`public-v1-status.json`](public-v1-status.json).
 
-**Observed source baseline:** `942e1b81388c43085814605f96f4de5275fb4dcc` (2026-12-05).
+**Observed source baseline:** `83a33ab76ea5aaa5b0d2315483ff9e8290f53da9` (2026-12-05).
 
 D2784 aporta evidencia `PASS_BOUNDED` de operación bounded RF3 multi-broker sobre
 el candidato actual `main@2bd619214192e242318a316533b3959fb6c14384`, sin cambio
