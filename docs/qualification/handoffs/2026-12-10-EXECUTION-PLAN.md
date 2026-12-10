@@ -110,14 +110,14 @@ la invalidez y referencias rotas descritas arriba. En `candidates/` hay `68`
 receipts con schema actual y `28` referencias a evidencias históricas ausentes.
 La salida debe permanecer fail-closed.
 
-### Performance candidate-bound en `bfa0899ea95ce29ba372117eac20757593d7946c`
+### Performance candidate-bound en `9c5abd45bf73091bd761e3c25a752ac9b5f70ddc`
 
-Receipt externo: `C:/Users/angel.alvarez/AppData/Local/Temp/ronin-performance-bfa0899e.json`.
+Receipt externo: `C:/Users/angel.alvarez/AppData/Local/Temp/ronin-performance-9c5abd45.json`.
 
-- POST `/v1/jobs`: `200` muestras, p50 `15.287 ms`, p95 `22.225 ms`, máximo
-  `80.885 ms`, presupuesto `<100 ms`, throughput `78.721/s`.
-- GET `/v1/jobs/{id}`: `200` muestras, p50 `12.865 ms`, p95 `17.8 ms`, máximo
-  `24.758 ms`, presupuesto `<30 ms`, throughput `101.093/s`.
+- POST `/v1/jobs`: `200` muestras, p50 `14.834 ms`, p95 `19.696 ms`, máximo
+  `80.394 ms`, presupuesto `<100 ms`, throughput `83.698/s`.
+- GET `/v1/jobs/{id}`: `200` muestras, p50 `14.617 ms`, p95 `19.345 ms`, máximo
+  `30.821 ms`, presupuesto `<30 ms`, throughput `90.609/s`.
 
 ### Supply chain y packaging del candidato `53f3b3a6ff246d0b6861de3b5d472f40c530df1f`
 
