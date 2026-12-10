@@ -22,6 +22,24 @@ MATRIX_PATTERN = re.compile(
 MAX_LEDGER_AGE_COMMITS = 10
 
 
+def _git_environment() -> dict[str, str]:
+    """Run Git independently of ambient repository/configuration overrides."""
+
+    environment = os.environ.copy()
+    for name in tuple(environment):
+        if name.startswith("GIT_") or name in {"GCM_INTERACTIVE", "SSH_ASKPASS"}:
+            environment.pop(name, None)
+    environment.update(
+        {
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_TERMINAL_PROMPT": "0",
+            "GCM_INTERACTIVE": "Never",
+        }
+    )
+    return environment
+
+
 def _read_observed() -> tuple[str, str]:
     machine = json.loads(MACHINE.read_text(encoding="utf-8"))
     markdown = MARKDOWN.read_text(encoding="utf-8")
@@ -78,6 +96,7 @@ def check(reference_sha: str | None = None) -> None:
             branch = subprocess.run(
                 ["git", "branch", "--show-current"],  # noqa: S607 - fixed Git executable
                 cwd=ROOT,
+                env=_git_environment(),
                 capture_output=True,
                 text=True,
                 check=True,
@@ -86,6 +105,7 @@ def check(reference_sha: str | None = None) -> None:
                 main_ref = subprocess.run(
                     ["git", "rev-parse", "--verify", "refs/remotes/origin/main"],  # noqa: S607
                     cwd=ROOT,
+                        env=_git_environment(),
                     capture_output=True,
                     text=True,
                 )
@@ -96,6 +116,7 @@ def check(reference_sha: str | None = None) -> None:
                 reference_sha = subprocess.run(  # noqa: S603, S607 - fixed Git executable
                     ["git", "rev-parse", "HEAD"],  # noqa: S607
                     cwd=ROOT,
+                    env=_git_environment(),
                     capture_output=True,
                     text=True,
                     check=True,
@@ -111,6 +132,7 @@ def check(reference_sha: str | None = None) -> None:
             f"{machine_sha}..{reference_sha}",
         ],
         cwd=ROOT,
+        env=_git_environment(),
         capture_output=True,
         text=True,
         check=True,
@@ -118,6 +140,7 @@ def check(reference_sha: str | None = None) -> None:
     ancestor = subprocess.run(  # noqa: S603, S607 - fixed Git executable and validated SHA inputs
         ["git", "merge-base", "--is-ancestor", machine_sha, reference_sha],  # noqa: S607
         cwd=ROOT,
+        env=_git_environment(),
         capture_output=True,
         text=True,
     )

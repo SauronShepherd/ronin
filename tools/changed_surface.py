@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -98,6 +99,26 @@ SUBSYSTEMS = {
     "documentation": ("docs/", ".md"),
 }
 
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _git_environment() -> dict[str, str]:
+    """Run Git independently of ambient repository/configuration overrides."""
+
+    environment = os.environ.copy()
+    for name in tuple(environment):
+        if name.startswith("GIT_") or name in {"GCM_INTERACTIVE", "SSH_ASKPASS"}:
+            environment.pop(name, None)
+    environment.update(
+        {
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_TERMINAL_PROMPT": "0",
+            "GCM_INTERACTIVE": "Never",
+        }
+    )
+    return environment
+
 
 def classify(path: str) -> str | None:
     normalized = path.replace("\\", "/")
@@ -125,6 +146,8 @@ def classify(path: str) -> str | None:
 def changed_files(base: str, head: str) -> list[str]:
     result = subprocess.run(  # noqa: S603, S607 - trusted git command and explicit arguments
         ["git", "diff", "--name-only", "--diff-filter=ACMRT", base, head],  # noqa: S607
+        cwd=ROOT,
+        env=_git_environment(),
         check=True,
         capture_output=True,
         text=True,
