@@ -150,11 +150,18 @@ class _SqliteLifecycleStore:
         return open_database(self._path, check_same_thread=False)
 
     def create_job(self, job: Job, run: Run) -> Job:
-        if run.job_id != job.id:
-            raise ValueError("run must belong to job")
         connection = self._connect()
         try:
             connection.execute("BEGIN IMMEDIATE")
+            existing_identity = connection.execute(
+                "SELECT 1 FROM jobs WHERE job_id=? "
+                "UNION ALL SELECT 1 FROM runs WHERE run_id=? LIMIT 1",
+                (str(job.id), str(run.id)),
+            ).fetchone()
+            if existing_identity is not None:
+                raise ValueError("job or run identity already exists")
+            if run.job_id != job.id:
+                raise ValueError("run must belong to job")
             existing = connection.execute(
                 "SELECT * FROM jobs WHERE project_id=? AND idempotency_key=?",
                 (job.project_id, job.idempotency_key),
