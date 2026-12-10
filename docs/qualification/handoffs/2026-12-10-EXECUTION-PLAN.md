@@ -1,113 +1,208 @@
-# Ronin — ejecución de trabajo restante — 2026-12-10
+# Ronin — plan de implementación, pruebas y gate de release — 2026-12-10
 
-## Objetivo
+## Objetivo y decisión
 
-Cerrar, con evidencia reproducible, los pendientes del handoff de D2862 sin
-convertir resultados históricos, diagnósticos o bloqueos externos en un `GO`.
-El candidato de partida es `ce6bb7457fff3e5d6c8bdd8a528af63103b4b449`.
+Este documento convierte el handoff de D2862 y los informes de auditoría en un
+plan ejecutable, registra lo que se ha implementado y separa con precisión la
+evidencia local de los gates que dependen de infraestructura o de aprobación
+humana. El objetivo es producir un candidato candidate-bound reproducible sin
+convertir evidencia histórica incompleta en una aprobación.
 
-## Reglas de cierre
+La decisión actual es `NO-GO`. No publicar, promover, firmar ni desplegar
+hasta cerrar los gates R-01, R-03, R-04, R-05, R-07 y R-08.
 
-- `GO` requiere un único SHA candidato, checkout limpio y todos los gates
-  obligatorios ejecutados sobre ese mismo SHA.
-- El corpus histórico no se reescribe ni se inventa. Una evidencia ausente se
-  clasifica como no verificable y mantiene el gate cerrado.
-- Los gates live, de proveedores, de worker, legales y humanos no se pueden
-  marcar como aprobados sin ejecución o aprobación real.
-- Todo comando debe registrar resultado, duración, entorno, SHA y artefactos.
+## Criterios de cierre
 
-## Plan y estado
+- `GO` exige un único SHA candidato, checkout limpio y todas las lanes
+  obligatorias ejecutadas sobre ese mismo SHA.
+- Los receipts históricos no se reescriben, rellenan ni inventan. Una
+  referencia ausente es evidencia no verificable y mantiene el gate cerrado.
+- Los gates live, de proveedores, worker image, PostgreSQL externo, seguridad,
+  legales y humanos no se marcan como aprobados sin ejecución o aprobación
+  verificable.
+- El gate Trivy permanece fail-closed para severidades `UNKNOWN,LOW,MEDIUM,
+  HIGH,CRITICAL`; un resultado distinto de cero requiere remediación o una
+  decisión de riesgo explícita y firmada.
+- Los artefactos generados durante una build no deben escribirse dentro del
+  sandbox cuya manifest se usa para congelar el candidato.
 
-| ID | Trabajo | Implementación | Prueba de salida | Estado |
+## Matriz de trabajo
+
+| ID | Trabajo | Implementación realizada | Prueba de salida | Estado |
 |---|---|---|---|---|
-| R-01 | Auditoría estricta de receipts | Auditor fail-closed con schema, JSON, referencias y SHA | `python -m tools.qualification_receipt_audit` y tests dedicados | Implementación cerrada; corpus sigue rojo |
-| R-02 | Limpieza asyncio/Proactor | Terminar y esperar subprocesses Docker en `finally` | worker runtime con `-W error::pytest.PytestUnraisableExceptionWarning` | Cerrado localmente |
-| R-03 | Determinismo web | Diagnóstico de orden, servidor y teardown; corregir causa raíz si se reproduce | matriz larga, Firefox/WebKit y repetición | Pendiente de matriz larga |
-| R-04 | Live frontend↔backend | Validar preflight, worker image, providers, PostgreSQL y configuración externa | lane live con artefactos externos y hashes | Bloqueado por configuración externa |
-| R-05 | Supply chain | Generar SBOM/provenance, validar digests, paquetes y versiones | verificadores de artefactos y manifests | Python local cerrado; imágenes/Trivy pendientes |
-| R-06 | Performance | Repetir candidato bajo carga con baseline y umbrales existentes | receipt candidate-bound de performance | PASS local en SHA provisional; repetir en SHA final |
-| R-07 | Candidato final | Congelar cambios, producir SHA único y checkout limpio | todas las lanes apuntan al mismo SHA | SHA provisional generado; falta congelación final |
-| R-08 | Governance | Completar checklist humana/legal/seguridad | firmas o decisiones reales | Pendiente externo |
+| R-01 | Auditoría estricta de receipts | Auditor fail-closed con schema, JSON, referencias y SHA; política de archivo explícita | `python -m tools.qualification_receipt_audit` y tests dedicados | Rojo por corpus histórico; no se puede cerrar sin resolver/archivar formalmente la evidencia |
+| R-02 | Limpieza asyncio/Proactor | Subprocesses Docker terminados y esperados en `finally`; reloj determinista para heartbeat | worker runtime con `PytestUnraisableExceptionWarning` como error | Cerrado localmente |
+| R-03 | Determinismo web | Diagnóstico y repetición aislada del caso Firefox; no se aumentaron timeouts ni se relajaron gates | matriz larga completa y repetición candidate-bound | Abierto: la matriz larga previa fue `780/781`; aislado `30/30` no explica el fallo bajo carga |
+| R-04 | Live frontend↔backend | Preflight fail-closed conservado; no se inventó configuración externa | lane live con API, jobs, token, workspace, Studio, tráfico y PostgreSQL reales | Bloqueado por configuración externa ausente |
+| R-05 | Supply chain y seguridad | Versiones alineadas, ocho paquetes, imágenes runtime/probe, SBOM CycloneDX, provenance local y dos SBOM Trivy bound | identidad, SBOM, provenance, inventario de contenedores y Trivy estricto | Evidencia estructural PASS; gate de vulnerabilidades NO-GO por seis CVE UNKNOWN en cada imagen |
+| R-06 | Performance | Receipt candidate-bound generado en el SHA de trabajo | carga HTTP candidate-bound y presupuestos existentes | PASS en el candidato d5; repetir tras el último commit de congelación |
+| R-07 | Candidato final | Boundary, manifest y archivo de release generados; se detectó contaminación del sandbox por build outputs | checkout limpio, boundary verificado, un SHA y todas las evidencias enlazadas | Abierto; repetir desde sandbox limpio y build sources fuera de él |
+| R-08 | Governance | Checklist y criterios documentados | firmas/decisiones humanas, legales y de riesgo | Pendiente externo |
 
-## Orden de ejecución
+## Implementación aplicada
 
-1. Validar estado y gates locales después de cada modificación.
-2. Cerrar R-01 y R-02, porque afectan la confiabilidad de la evidencia y de
-   la suite base.
-3. Diagnosticar R-03 con ejecuciones reproducibles; no cambiar timeouts ni
-   relajar proyectos.
-4. Ejecutar R-05 y R-06 en el SHA de trabajo; no reutilizar receipts de otro
-   candidato.
-5. Preparar R-04 y ejecutar sólo si existen todos los endpoints, proveedores,
-   imagen y variables requeridas.
-6. Congelar un SHA limpio para R-07 y repetir las lanes obligatorias.
-7. Solicitar o registrar R-08; mantener `NO-GO` si falta cualquier aprobación.
+1. `tools/qualification_receipt_audit.py` y sus tests validan fail-closed
+   schema, JSON, referencias y SHAs. El corpus actual contiene `2927` JSON:
+   `98` válidos, `2829` inválidos, `677` legacy sin schema, `1` JSON inválido,
+   `1` schema incorrecto y `56` referencias rotas. No se ha reescrito ningún
+   receipt histórico.
+2. `python/studio_worker/runtime.py` ahora conserva y termina/espera los
+   subprocesses de limpieza que hayan quedado vivos después de un timeout.
+   Esto elimina la causa reproducible del `ProactorBasePipeTransport` no
+   cerrado en el recorrido de worker.
+3. `tests/test_worker_runtime.py` usa un reloj monotónico determinista para
+   cubrir heartbeat durante ejecución lenta sin depender del wall clock.
+4. Se alineó la versión a `0.1.0a0` en `VERSION`, metadatos Python, plugins,
+   Helm y README, y se añadió `docs/qualification/VERSION_MATRIX.md` con
+   `tools/version_matrix.py` y tests.
+5. Se refrescaron los pins del probe Alpine, incluidos `musl`, OpenSSL y
+   BusyBox; el contrato Docker quedó en `27` tests.
+6. Se añadió `docs/qualification/RECEIPT_ARCHIVE_POLICY.md`; archivar no
+   convierte evidencia ausente en evidencia válida.
 
-## Comandos de verificación local
+## Evidencia ejecutada
 
-```text
-python -m tools.qualification_receipt_audit
-python -m pytest -q
-python -m pytest -q -W error::pytest.PytestUnraisableExceptionWarning tests/test_worker_runtime.py
-ruff check python tools tests
-mypy python tools
-python -m tools.generate_release_sbom --help
-python -m tools.generate_release_provenance --help
-```
+### Python y calidad estática
 
-## Evidencia observada durante esta ejecución
+- Suite completa previa a esta última congelación: `4769 passed, 90 skipped`.
+  La advertencia global de transporte asyncio fue investigada y el recorrido
+  específico de worker pasó `17/17` con `PytestUnraisableExceptionWarning`
+  tratado como error.
+- Suite dirigida de regresión, supply chain, SBOM, versionado, receipts y
+  performance: `99 passed`.
+- Ruff sobre `python tools tests`: PASS.
+- Mypy sobre `python tools`: PASS.
+- Qualification aislada del artefacto `pyronin`: `92 passed`.
+- Contrato Docker de lock del probe: `27 passed`.
 
-- Suite Python: `4769 passed, 90 skipped`; una advertencia global quedó
-  investigada y el recorrido `test_worker_runtime.py` pasa con warnings como
-  errores.
-- Firefox aislado: `30/30` con diez repeticiones del archivo problemático.
-- Auditor actual: `2927` receipts, `98` válidos, `2829` inválidos, `677`
-  legacy sin schema, `1` JSON inválido, `1` schema incorrecto y `56`
-  referencias rotas.
-- El auditor falla con código distinto de cero cuando existe cualquier
-  invalidez, referencia rota o SHA irresoluble.
+### Web
 
-## Resultados adicionales de esta ejecución
+- Matriz Chromium por defecto: `393/393`.
+- Matriz completa inicial: `781/781`.
+- Repetición larga documentada con Chromium, móvil, Firefox y WebKit, un
+  worker: `780 passed, 1 failed`. El fallo fue timeout Firefox de 60 s en
+  `tests/notebook-scheduler-streaming-security.spec.mjs` durante `goto` o
+  teardown.
+- Repetición aislada del archivo problemático en Firefox, un worker:
+  `30/30`; los tres casos se repitieron diez veces. Se obtuvo el mismo PASS
+  aislado en la repetición posterior.
+- El resultado aislado no demuestra determinismo bajo la carga de la matriz
+  completa; por eso R-03 sigue abierto. No aumentar timeouts, retries ni
+  relajar proyectos como sustituto del análisis causal.
 
-- Commit local provisional: `fc9e1153cc456e0c6ad0afe6e8e2b25a6cf30f62`.
-- Candidate boundary generado y verificado fuera del checkout: 7.165 archivos,
-  28.235.273 bytes, archive SHA-256
-  `bde110723d8f67e7a5d01acaa981c560f8d3c0b04508f3e487b8ed83f96252da` y
-  manifest SHA-256
-  `db013c46821bca6b755ecbc5d5f9265de852933607dcf7f136e21b15532949d7`.
-- Packaging aislado de `pyronin`: wheel/sdist construidos, import desde
-  `site-packages` aislado y `92 passed` de contrato.
-- Packaging del candidato: ocho artefactos wheel/sdist para `ronin-studio`,
-  `pyronin`, `ronin-plugin-performance` y `ronin-plugin-testkit`, todos en
-  `0.1.0a0`; identidad de artefactos, CycloneDX 1.6 y provenance se generaron
-  y verificaron contra el mismo commit. La provenance es evidencia local,
-  autodeclarada y no firmada: no implica builder confiable ni nivel SLSA.
-- Validación de supply chain Python: PASS. El resultado aún no es un gate de
-  release completo porque el inventario de imágenes de contenedor está vacío y
-  el validador de release exige runtime y probe cuando se activa ese perfil.
-- Performance candidate-bound provisional: `2 passed`; POST 200 muestras,
-  p95 `21.372 ms` frente a presupuesto `<100 ms`; GET 200 muestras, p95
-  `22.987 ms` frente a presupuesto `<30 ms`.
-- Preflight live frontend↔backend: bloqueado de forma fail-closed por la falta
-  de `RONIN_LIVE_API_URL`, `RONIN_LIVE_JOBS_API_URL`, `RONIN_LIVE_API_TOKEN`,
-  `RONIN_LIVE_WORKSPACE`, `RONIN_STUDIO_E2E_URL`,
-  `RONIN_LIVE_API_TRAFFIC_OUTPUT` y `RONIN_LIVE_PG_PORT`.
-- El intento de generar el candidato dentro del checkout fue rechazado por el
-  guard de `ronin_candidate_boundary`; la generación válida se hizo fuera del
-  checkout. No se borraron artefactos históricos ni se relajaron timeouts.
+### Receipts
 
-## Estado tras esta pasada
+`python -m tools.qualification_receipt_audit` termina con código no cero por
+la invalidez y referencias rotas descritas arriba. En `candidates/` hay `68`
+receipts con schema actual y `28` referencias a evidencias históricas ausentes.
+La salida debe permanecer fail-closed.
 
-R-01 y R-02 tienen implementación local; R-03 tiene diagnóstico aislado
-reproducible (`30/30` Firefox) pero no una repetición de la matriz larga completa;
-R-04 sigue bloqueado por infraestructura externa; R-05 está cerrado solo para
-los artefactos Python y requiere imágenes runtime/probe más SBOM Trivy para el
-perfil de release; R-06 debe repetirse después de congelar el SHA final; R-07
-requiere ese nuevo SHA y la repetición de gates; R-08 sigue requiriendo decisión
-humana/legal/gobernanza. Por tanto el resultado sigue siendo `NO-GO`.
+### Performance candidate-bound en `d5b6f0db79d192f308d13c47450dea80206f7efa`
 
-## Criterio final
+Receipt: `.tmp/release-artifacts-d5b6f0db79d1/http-performance.json`.
 
-El estado seguirá siendo `NO-GO` hasta que R-01, R-03, R-04, R-05, R-06,
-R-07 y R-08 tengan evidencia suficiente y candidate-bound. Este documento no
-es una aprobación de release.
+- POST `/v1/jobs`: `200` muestras, p50 `3.692 ms`, p95 `27.059 ms`, máximo
+  `59.799 ms`, presupuesto `<100 ms`, throughput `124.435/s`.
+- GET `/v1/jobs/{id}`: `200` muestras, p50 `4.19 ms`, p95 `20.56 ms`, máximo
+  `28.456 ms`, presupuesto `<30 ms`, throughput `146.074/s`.
+
+### Supply chain y packaging del candidato d5
+
+- Ocho artefactos wheel/sdist, todos en `0.1.0a0`.
+- Identidad de artefactos con paquetes, `ronin-runtime.tar`,
+  `ronin-probe.tar` y los dos SBOM Trivy crudos: `12` subjects.
+- SBOM de release CycloneDX `1.6`: generado y verificado contra la identidad.
+- Provenance in-toto/SLSA local: generada y validada contra identidad y SHA;
+  es evidencia local, autodeclarada y no firmada, y no acredita builder
+  confiable ni nivel SLSA.
+- `tools.supply_chain_evidence --require-container-inventory`: PASS con dos
+  imágenes distintas, Trivy `0.76.1`, `56` paquetes OS en probe y `59` en
+  runtime.
+- Imágenes construidas y smoke-tested:
+  - runtime: `sha256:f666ed4d...90b08a`.
+  - probe: `sha256:ffa74eef...d66fe`.
+- Trivy estricto (`vuln,secret`, severidades `UNKNOWN` a `CRITICAL`): cada
+  imagen contiene las mismas seis vulnerabilidades `UNKNOWN` del Go stdlib
+  embebido en Docker CLI `v1.27.4`, todas con corrección disponible en
+  `1.27.5` o `1.26.12`; no se detectaron secretos. CVE: `CVE-2026-97044`,
+  `97047`, `97048`, `97049`, `97050` y `97053`. El comando termina con código
+  `1`, por lo que R-05 permanece bloqueado.
+
+### Live
+
+`npm --prefix web-tests run test:live` se detuvo correctamente en el preflight
+por ausencia de `RONIN_LIVE_API_URL`, `RONIN_LIVE_JOBS_API_URL`,
+`RONIN_LIVE_API_TOKEN`, `RONIN_LIVE_WORKSPACE`, `RONIN_STUDIO_E2E_URL`,
+`RONIN_LIVE_API_TRAFFIC_OUTPUT` y `RONIN_LIVE_PG_PORT`. Sin estos valores no
+se puede afirmar cualificación frontend↔backend, worker image, proveedores,
+PostgreSQL o configuración externa.
+
+## Plan de ejecución restante
+
+### R-01 — receipts históricos
+
+1. Mantener el auditor y su exit code fail-closed.
+2. Obtener del mantenedor la decisión sobre cada familia histórica:
+   recuperar evidencia exacta, registrar un manifest de archivo aprobado o
+   declarar explícitamente no verificable.
+3. No modificar el JSON histórico ni fabricar schemas, SHAs o referencias.
+4. Ejecutar de nuevo el auditor y adjuntar el manifest/decisión; sólo cerrar
+   si el alcance candidate-bound requerido queda sin inválidos.
+
+### R-03 — matriz web larga
+
+1. Repetir el archivo problemático y la matriz completa con un `outputDir`
+   nuevo, reporter line/JUnit y artefactos de trace conservados.
+2. Comparar orden de test, proyecto, worker, puerto del servidor, procesos
+   Firefox huérfanos y estado del static server entre ejecución aislada y
+   ejecución completa.
+3. Si aparece de nuevo, capturar el trace y corregir la causa concreta en
+   fixture/servidor/teardown; no ocultarla con más timeout o retry.
+4. Exigir una matriz completa verde y una repetición estable antes de cerrar.
+
+### R-04 — live
+
+1. Proporcionar configuración externa real y aprobada, incluyendo imagen de
+   worker, proveedores, PostgreSQL y ubicación de tráfico.
+2. Ejecutar el preflight y después todas las suites live con un worker.
+3. Guardar receipts, hashes de imagen/configuración y resultado de autorización.
+
+### R-05 — seguridad y packaging
+
+1. Actualizar o reconstruir el Docker CLI embebido para que Go stdlib sea una
+   versión corregida, verificando compatibilidad del probe y runtime.
+2. Repetir build, smoke, `docker save`, SBOM Trivy y scan estricto; no aceptar
+   una excepción implícita.
+3. Mantener la validación estructural de identidad/SBOM/provenance y documentar
+   cualquier excepción firmada por seguridad si el CVE no puede remediarse.
+
+### R-06/R-07 — congelación candidate-bound
+
+1. Crear un sandbox nuevo desde el SHA final con `ronin_candidate_boundary`.
+2. Construir paquetes desde copias de sus fuentes fuera de ese sandbox para no
+   introducir `build/` ni `*.egg-info` en la manifest.
+3. Construir/smoke-testear imágenes, incluir TAR y SBOM crudo en la identidad,
+   generar SBOM/provenance/bound SBOM y validar todo contra el mismo SHA.
+4. Ejecutar performance, artifact qualification, receipts y las gates locales
+   desde un checkout limpio; verificar boundary al final.
+
+### R-08 — governance
+
+Registrar explícitamente la aprobación o rechazo de producto, seguridad,
+legal/licencias, protección de datos, operaciones y propietario del riesgo.
+Una ausencia no es un PASS.
+
+## Estado actual y criterio final
+
+La implementación local ha cerrado varios defectos reales y ha producido
+evidencia reproducible, pero no ha cerrado el release. El candidate d5 usado
+para packaging dejó un sandbox con outputs de build posteriores a su manifest;
+por tanto no se reutilizará como candidato final aunque sus artefactos sirvan
+para el diagnóstico. La siguiente pasada debe generar un sandbox limpio y un
+SHA posterior al commit de este plan.
+
+El resultado sigue siendo `NO-GO` mientras exista cualquiera de estos hechos:
+receipts inválidos o no verificables en el alcance, matriz web larga no
+determinista, live no ejecutado, Trivy estricto rojo, boundary no verificado o
+aprobaciones humanas/legal/governance ausentes. Este documento no es una
+aprobación de release.
