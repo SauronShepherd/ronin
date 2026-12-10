@@ -13,6 +13,14 @@ S3, Lambda, SQS, and DynamoDB resource types.
 The UI should use the catalog endpoint to render a palette and serialize canvas nodes/edges
 to the topology endpoint. React Flow is a suitable optional frontend implementation.
 
+**AWS Emulator reference decision (2026-11-13):** the official AWS Emulator is
+the second reference, not an implemented Ronin backend. Floci remains the
+external qualification backend, `in-memory` remains the default and LocalStack
+remains optional. Promotion ahead of Floci is blocked pending complete
+mandatory conformance, zero required skips, no regressions, rollback evidence,
+and maintainer approval. See
+[CLOUD_STUDIO_AWS_EMULATOR_ADOPTION.md](CLOUD_STUDIO_AWS_EMULATOR_ADOPTION.md).
+
 ## Running an external backend
 
 Start `examples/cloud-studio/compose.floci.yaml` and set

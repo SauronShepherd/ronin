@@ -13,6 +13,33 @@
 - Terraform se integrará inicialmente mediante HCL + endpoints AWS compatibles; un provider RPC propio queda para una fase posterior.
 - La UI será declarativa y podrá evolucionar hacia React Flow sin hacer obligatorio React en el runtime base.
 
+## AWS Emulator: referencia secundaria (decisión 2026-11-13)
+
+`aws/aws-emulator` queda documentado como referencia secundaria, no como un
+backend runtime implementado. Floci conserva el papel de backend externo de
+cualificación para Docker, S3 y Terraform; el backend por defecto sigue siendo
+`in-memory` y LocalStack continúa siendo opcional. No se anuncia soporte
+operativo de AWS Emulator.
+
+No se sustituirá Floci hasta demostrar, en el mismo SHA, el 100 % de los
+escenarios obligatorios ya cualificados con Floci, sin skips ni fallos, con
+equivalencia o mejora en errores, reintentos, aislamiento, limpieza,
+recuperación, Terraform/OpenTofu, presupuesto y rollback, además de revisión
+de licencias y aprobación ADR/PR. Un emulador local no acredita compatibilidad
+con AWS real ni seguridad de producción.
+
+| Fase | Objetivo | Estado |
+| --- | --- | --- |
+| AWS-0 | Documentar la selección y preservar Floci | documentada |
+| AWS-1 | Compose/versiones fijadas, TLS, telemetría desactivada en tests y cleanup | pendiente |
+| AWS-2 | Adaptador opcional sin cambiar defaults ni contratos existentes | pendiente |
+| AWS-3 | Conformance S3/SQS/DynamoDB/Lambda e IaC por operación | pendiente |
+| AWS-4 | Comparación Floci/AWS Emulator y decisión de preferencia | bloqueada hasta AWS-1..3 |
+| AWS-VER | Tests, CI, supply chain, licencias y receipts exact-SHA | pendiente |
+
+La especificación y los criterios por fase están en
+[`docs/architecture/CLOUD_STUDIO_AWS_EMULATOR_ADOPTION.md`](docs/architecture/CLOUD_STUDIO_AWS_EMULATOR_ADOPTION.md).
+
 ## Fases
 
 ### Fase 0 — Fundaciones (completada)
