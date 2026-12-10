@@ -5,6 +5,7 @@ import json
 import threading
 import time
 from dataclasses import dataclass, field, replace
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -123,6 +124,19 @@ class _Clock:
 
     def __call__(self) -> Instant:
         return self.value
+
+
+@dataclass
+class _AdvancingClock:
+    """Keep the deterministic test epoch while allowing real lease time to advance."""
+
+    value: Instant
+    started: float = field(default_factory=time.monotonic)
+
+    def __call__(self) -> Instant:
+        base = datetime.strptime(str(self.value), "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=UTC)
+        current = base + timedelta(seconds=time.monotonic() - self.started)
+        return Instant(current.strftime("%Y-%m-%dT%H:%M:%S.%fZ"))
 
 
 @dataclass
@@ -591,6 +605,7 @@ def test_queryflux_scheduler_heartbeat_covers_slow_provider_execution(tmp_path: 
             config,
             migration_now=START,
             engine_path="docker",
+            now=_AdvancingClock(START),
         ) as runtime:
             outcome = await runtime.run_once(
                 attempt_id=AttemptId("attempt-queryflux-slow"),

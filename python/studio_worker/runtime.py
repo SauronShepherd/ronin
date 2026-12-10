@@ -83,6 +83,8 @@ async def _cleanup_orphaned_run_containers(run_id: RunId, engine: str) -> None:
     """Best-effort cleanup scoped only to containers tagged with one durable run."""
 
     label = f"io.ronin.run-id={run_id}"
+    listed = None
+    removed = None
     try:
         listed = await asyncio.create_subprocess_exec(
             engine,
@@ -115,6 +117,14 @@ async def _cleanup_orphaned_run_containers(run_id: RunId, engine: str) -> None:
             )
     except Exception:
         _LOGGER.warning("orphaned Docker cleanup failed for run %s", run_id, exc_info=True)
+    finally:
+        for process in (removed, listed):
+            if process is None or process.returncode is not None:
+                continue
+            with suppress(BaseException):
+                process.kill()
+            with suppress(BaseException):
+                await process.wait()
 
 
 _LOGGER = logging.getLogger(__name__)

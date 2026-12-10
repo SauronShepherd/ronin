@@ -20,7 +20,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, OpenerDirector, Request, build_opener
 
-__version__ = "0.0.1a0"
+__version__ = "0.1.0a0"
 
 _DEFAULT_MAX_RESPONSE_BYTES = 1024 * 1024
 _MAX_CURSOR_BYTES = 4096

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ronin-studio"
-version = "0.0.0"
+version = "0.1.0a0"
 description = "Open-source, local-first data and machine-learning platform with vendor-neutral execution contracts."
 requires-python = ">=3.11"
 license = "Apache-2.0"

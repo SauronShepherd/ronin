@@ -12,7 +12,7 @@ class PerformancePlugin:
     manifest = PluginManifest(
         id=PLUGIN_ID,
         name="Performance Studio",
-        version="0.1.0",
+        version="0.1.0a0",
         plugin_api="1.0",
         isolation="worker",
         capabilities=(
