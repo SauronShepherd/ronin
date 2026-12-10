@@ -154,6 +154,15 @@ por ausencia de `RONIN_LIVE_API_URL`, `RONIN_LIVE_JOBS_API_URL`,
 se puede afirmar cualificación frontend↔backend, worker image, proveedores,
 PostgreSQL o configuración externa.
 
+La cualificación PostgreSQL real aislada del runner oficial pasó `3/3` en
+`tests/integration/test_postgres_connector_checkpoint_real.py` con
+`postgres:16.4-alpine` fijado al digest
+`5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c`.
+Evidencia: `C:/Users/angel.alvarez/AppData/Local/Temp/ronin-pg-checkpoint-930`.
+Es evidencia candidate-bound de checkpoint/composición y cleanup, no sustituye
+la configuración live externa ni demuestra cancelación de sentencia
+PostgreSQL end-to-end.
+
 ## Plan de ejecución restante
 
 ### R-01 — receipts históricos
