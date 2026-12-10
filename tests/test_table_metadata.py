@@ -65,6 +65,28 @@ def test_table_metadata_rejects_empty_property_keys_or_values() -> None:
             )
 
 
+def test_table_metadata_rejects_credential_bearing_locations_and_properties() -> None:
+    identifier = OpenTableIdentifier(("analytics",), "events")
+    fields = (OpenTableField("id", "int", False),)
+    with pytest.raises(ValueError, match="credentials"):
+        TableMetadata(
+            identifier,
+            "delta",
+            "s3://user:password@warehouse/events",
+            False,
+            fields,
+        )
+    with pytest.raises(ValueError, match="credentials"):
+        TableMetadata(
+            identifier,
+            "delta",
+            "s3://warehouse/events",
+            False,
+            fields,
+            properties=(("password", "secret"),),
+        )
+
+
 def test_table_metadata_bundle_round_trip_remaps_physical_location(tmp_path) -> None:
     metadata = TableMetadata(
         OpenTableIdentifier(("analytics",), "events"),

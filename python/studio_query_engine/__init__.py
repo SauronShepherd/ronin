@@ -15,6 +15,7 @@ from .contracts import (
     QueryResultPage,
     QueryState,
     QueryStatus,
+    sanitize_query_error,
     TranslationPolicy,
 )
 from .discovery import DiscoveredEngine, DiscoveryClient, discover_engine
@@ -44,6 +45,7 @@ __all__ = [
     "MAX_RESULT_BYTES",
     "QueryState",
     "QueryStatus",
+    "sanitize_query_error",
     "QUERY_ENGINE_NAMESPACE",
     "QUERY_ENGINE_VERSION",
     "TranslationPolicy",

@@ -41,8 +41,15 @@ export function updateQueryProfileControls() {
   }
   const execute = form.querySelector('[data-action="de-sql-execute"]');
   if (execute) {
-    execute.disabled = isQueryFlux && allowedEngines.length === 0;
-    execute.title = execute.disabled ? 'QueryFlux has no authorized engine configured.' : '';
+    const providerReady = capabilities?.status === undefined
+      ? capabilities?.healthy !== false
+      : capabilities.status === 'ready';
+    execute.disabled = isQueryFlux && (!providerReady || allowedEngines.length === 0);
+    execute.title = execute.disabled
+      ? (!providerReady
+        ? 'QueryFlux provider is not healthy.'
+        : 'QueryFlux has no authorized engine configured.')
+      : '';
   }
 }
 

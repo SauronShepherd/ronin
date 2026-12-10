@@ -7,7 +7,12 @@ from dataclasses import dataclass
 from typing import Literal, Protocol
 
 from studio_core.canonical_json import encode as encode_canonical_json
-from studio_sql import normalize_sql_parameters, validate_read_only_select
+from studio_core.redaction import redact_sensitive_text
+from studio_sql import (
+    normalize_sql_parameters,
+    sanitize_sql_explain_text,
+    validate_read_only_select,
+)
 
 QueryState = Literal["queued", "running", "succeeded", "failed", "cancelled"]
 TranslationPolicy = Literal["native_only", "best_effort", "strict"]
@@ -18,6 +23,7 @@ QUERY_ENGINE_NAMESPACE = "ronin.query-engine"
 QUERY_ENGINE_VERSION = "v1"
 DEFAULT_MAX_RESULT_BYTES = 1_048_576
 MAX_RESULT_BYTES = 10_485_760
+_MAX_QUERY_STATUS_MESSAGE_LENGTH = 4_000
 
 
 def _text(value: str, name: str, *, maximum: int = 512) -> str:
@@ -39,6 +45,22 @@ def _digest(value: str, name: str) -> str:
     if not re.fullmatch(r"[0-9a-f]{64}", value):
         raise ValueError(f"{name} must be a lowercase SHA-256 hex digest")
     return value
+
+
+def sanitize_query_error(value: object, *, fallback: str = "query provider failed") -> str:
+    """Return bounded provider text safe for status, evidence, and UI surfaces."""
+
+    text = fallback if value is None else redact_sensitive_text(value)
+    text = (
+        sanitize_sql_explain_text(text)
+        .replace("\r", " ")
+        .replace("\n", " ")
+        .replace("\x00", "")
+    )
+    text = text.strip() or fallback
+    if len(text) > _MAX_QUERY_STATUS_MESSAGE_LENGTH:
+        return text[: _MAX_QUERY_STATUS_MESSAGE_LENGTH - 3] + "..."
+    return text
 
 
 def _parameter_payload(value: object) -> dict[str, object]:
@@ -176,7 +198,9 @@ class QueryStatus:
         if self.state not in {"queued", "running", "succeeded", "failed", "cancelled"}:
             raise ValueError("unsupported query state")
         if self.message is not None:
-            _text(self.message, "query status message", maximum=4_000)
+            message = sanitize_query_error(self.message)
+            _text(message, "query status message", maximum=_MAX_QUERY_STATUS_MESSAGE_LENGTH)
+            object.__setattr__(self, "message", message)
         if self.provider_query_id is not None:
             _text(self.provider_query_id, "provider_query_id")
 
@@ -317,6 +341,7 @@ __all__ = [
     "QueryState",
     "QueryStatus",
     "MAX_RESULT_BYTES",
+    "sanitize_query_error",
     "TranslationPolicy",
     "QUERY_ENGINE_NAMESPACE",
     "QUERY_ENGINE_VERSION",

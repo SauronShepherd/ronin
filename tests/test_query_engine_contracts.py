@@ -10,6 +10,7 @@ from studio_query_engine import (
     QueryRequest,
     QueryResultPage,
     QueryStatus,
+    sanitize_query_error,
 )
 
 
@@ -92,6 +93,16 @@ def test_query_result_and_status_are_bounded_and_shape_checked() -> None:
         QueryRequest("SELECT 1", "local", max_result_bytes=0)
     with pytest.raises(ValueError, match="max_result_bytes"):
         QueryRequest("SELECT 1", "local", max_result_bytes=True)
+
+
+def test_query_status_sanitizes_provider_details_before_durable_use() -> None:
+    status = QueryStatus(
+        "failed",
+        "password=secret at http://engine/private\nnext line",
+    )
+
+    assert status.message == "password=<redacted> at <external> next line"
+    assert sanitize_query_error("token=secret") == "token=<redacted>"
 
 
 def test_query_request_result_byte_budget_is_part_of_canonical_identity() -> None:

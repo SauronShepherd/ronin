@@ -140,7 +140,23 @@ class SqlHTTPAdapter:
             max_bytes=max_bytes,
             timeout_ms=timeout_ms,
         )
-        return {"rows": [[key, value] for key, value in result.rows], "max_bytes": max_bytes}
+        payload: dict[str, object] = {
+            "rows": [[key, value] for key, value in result.rows],
+            "max_bytes": max_bytes,
+        }
+        encoded_size = len(
+            json.dumps(
+                payload,
+                ensure_ascii=False,
+                allow_nan=False,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        )
+        if encoded_size > max_bytes:
+            raise SqlResultLimitError(
+                "SQL EXPLAIN result exceeds max_bytes; request a smaller plan"
+            )
+        return payload
 
 
 __all__ = ("SqlHTTPAdapter", "SqlQueryEngine")
