@@ -254,3 +254,34 @@ receipts inválidos o no verificables en el alcance, matriz web larga no
 determinista, live no ejecutado, Trivy estricto rojo, boundary no verificado o
 aprobaciones humanas/legal/governance ausentes. Este documento no es una
 aprobación de release.
+
+## Actualización de ejecución — `b302141f945b33d6016bb0086600bc5809032630`
+
+Esta sección supersede únicamente los resultados operativos obsoletos de las
+secciones históricas; no reescribe receipts ni relaja criterios de cierre.
+
+- El checkout actual está limpio y el boundary más reciente fue generado y
+  verificado para este SHA: `7165` archivos, `28.253.738` bytes, archive
+  SHA-256 `990c895f783f97d728fa375ac1109560f338f7cdccdb91ff24c2d72ad51944bc`
+  y manifest SHA-256
+  `8dbfefb77418e09e1e63e1e2b3fcb38888f67037615c3f753abc40fa9b39b8a8`.
+- La matriz web larga quedó en `765/765` sobre Chromium desktop/móvil,
+  Firefox y WebKit, y el caso Firefox repetido aisladamente pasó `30/30`.
+  El presupuesto actual (`2.175.267` bytes, `71` assets) y el auditor web
+  (`72` archivos, `39` módulos, `183` invocaciones, sin fallos) pasan.
+- La auditoría estricta de receipts sigue fail-closed: `2927` analizados,
+  `98` válidos, `2829` inválidos y `56` referencias rotas. El manifiesto
+  derivado conserva estado propuesto y no valida ni promociona históricos
+  inválidos.
+- El contrato del runner Docker exige ahora referencias inmutables con formato
+  `repository@sha256:<digest>`, coherente con el contrato del appliance. Sus
+  `27` tests pasan y una cualificación aislada del appliance pasó `1/1`; la
+  imagen del caller se preservó.
+- La cualificación Docker completa local anterior pasó `27/27`, pero sus
+  imágenes y receipts no se consideran automáticamente candidate-bound a este
+  SHA posterior y deben regenerarse en la congelación final.
+
+La decisión continúa siendo `NO-GO`: siguen abiertos el corpus histórico, la
+lane live externa, el scan Trivy por seis CVE `UNKNOWN` corregibles, la
+regeneración completa de packaging/SBOM/provenance para el SHA final y las
+aprobaciones humanas, legales y de governance.
