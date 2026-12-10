@@ -634,8 +634,8 @@ def test_runtime_images_pin_current_bases_and_hash_lock_python_dependencies() ->
     assert "musl=1.2.6-r7" in apk_runtime_lock
     assert "musl-utils=1.2.6-r7" in apk_runtime_lock
     assert "sqlite-libs=3.54.1-r0" in apk_runtime_lock
-    assert "libcrypto3=3.5.9-r1" in apk_probe_lock
-    assert "libssl3=3.5.9-r1" in apk_probe_lock
+    assert "libcrypto3=3.5.10-r0" in apk_probe_lock
+    assert "libssl3=3.5.10-r0" in apk_probe_lock
     assert "zlib=1.4-r0" in apk_probe_lock
     assert f"FROM {docker_cli} AS docker-cli" in dockerfile
     assert "apk upgrade" not in dockerfile + probe
