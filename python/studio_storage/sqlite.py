@@ -153,6 +153,32 @@ class _SqliteLifecycleStore:
         connection = self._connect()
         try:
             connection.execute("BEGIN IMMEDIATE")
+            existing = connection.execute(
+                "SELECT * FROM jobs WHERE project_id=? AND idempotency_key=?",
+                (job.project_id, job.idempotency_key),
+            ).fetchone()
+            if existing is not None:
+                found = _job(existing)
+                job_identity = connection.execute(
+                    "SELECT 1 FROM jobs WHERE job_id=? AND job_id<>?",
+                    (str(job.id), str(found.id)),
+                ).fetchone()
+                run_identity = connection.execute(
+                    "SELECT job_id FROM runs WHERE run_id=?",
+                    (str(run.id),),
+                ).fetchone()
+                if job_identity is not None or (
+                    run_identity is not None and run_identity["job_id"] != str(run.job_id)
+                ):
+                    raise ValueError("job or run identity already exists")
+                if run.job_id != job.id:
+                    raise ValueError("run must belong to job")
+                if found.request_digest != job.request_digest:
+                    raise IdempotencyConflict(
+                        "idempotency key already exists for different request"
+                    )
+                connection.execute("COMMIT")
+                return found
             existing_identity = connection.execute(
                 "SELECT 1 FROM jobs WHERE job_id=? "
                 "UNION ALL SELECT 1 FROM runs WHERE run_id=? LIMIT 1",
@@ -162,18 +188,6 @@ class _SqliteLifecycleStore:
                 raise ValueError("job or run identity already exists")
             if run.job_id != job.id:
                 raise ValueError("run must belong to job")
-            existing = connection.execute(
-                "SELECT * FROM jobs WHERE project_id=? AND idempotency_key=?",
-                (job.project_id, job.idempotency_key),
-            ).fetchone()
-            if existing is not None:
-                found = _job(existing)
-                if found.request_digest != job.request_digest:
-                    raise IdempotencyConflict(
-                        "idempotency key already exists for different request"
-                    )
-                connection.execute("COMMIT")
-                return found
             connection.execute(
                 "INSERT INTO jobs(job_id,project_id,idempotency_key,request_digest,state,"
                 "failure_code,created_at,updated_at,target,parameters_json) "
