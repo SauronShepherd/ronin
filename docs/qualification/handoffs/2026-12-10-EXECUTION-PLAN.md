@@ -32,11 +32,11 @@ hasta cerrar los gates R-01, R-03, R-04, R-05, R-07 y R-08.
 |---|---|---|---|---|
 | R-01 | Auditoría estricta de receipts | Auditor fail-closed con schema, JSON, referencias y SHA; política de archivo explícita | `python -m tools.qualification_receipt_audit` y tests dedicados | Rojo por corpus histórico; no se puede cerrar sin resolver/archivar formalmente la evidencia |
 | R-02 | Limpieza asyncio/Proactor | Subprocesses Docker terminados y esperados en `finally`; reloj determinista para heartbeat | worker runtime con `PytestUnraisableExceptionWarning` como error | Cerrado localmente |
-| R-03 | Determinismo web | Diagnóstico y repetición aislada del caso Firefox; no se aumentaron timeouts ni se relajaron gates | matriz larga completa y repetición candidate-bound | Abierto: la matriz larga previa fue `780/781`; aislado `30/30` no explica el fallo bajo carga |
+| R-03 | Determinismo web | Diagnóstico y repetición aislada/ampliada del caso Firefox; no se aumentaron timeouts ni se relajaron gates | matriz larga completa y repetición candidate-bound | Abierto: la matriz larga previa fue `780/781`; repetición ampliada del archivo fue `120/120`, pero no sustituye la matriz completa ni identifica aún la causa bajo carga |
 | R-04 | Live frontend↔backend | Preflight fail-closed conservado; no se inventó configuración externa | lane live con API, jobs, token, workspace, Studio, tráfico y PostgreSQL reales | Bloqueado por configuración externa ausente |
 | R-05 | Supply chain y seguridad | Versiones alineadas, ocho paquetes, imágenes runtime/probe, SBOM CycloneDX, provenance local y dos SBOM Trivy bound | identidad, SBOM, provenance, inventario de contenedores y Trivy estricto | Evidencia estructural PASS; gate de vulnerabilidades NO-GO por seis CVE UNKNOWN en cada imagen |
-| R-06 | Performance | Receipt candidate-bound generado en el SHA de trabajo | carga HTTP candidate-bound y presupuestos existentes | PASS en el candidato d5; repetir tras el último commit de congelación |
-| R-07 | Candidato final | Boundary, manifest y archivo de release generados; se detectó contaminación del sandbox por build outputs | checkout limpio, boundary verificado, un SHA y todas las evidencias enlazadas | Abierto; repetir desde sandbox limpio y build sources fuera de él |
+| R-06 | Performance | Receipt candidate-bound generado en `53f3b3a6…` | carga HTTP candidate-bound y presupuestos existentes | PASS; repetir sólo si cambia el SHA final del documento |
+| R-07 | Candidato final | Boundary limpio verificado; paquetes construidos desde copias externas al sandbox y evidencias enlazadas | checkout limpio, boundary verificado, un SHA y todas las evidencias enlazadas | PASS técnico para `53f3b3a6…`; la decisión de release sigue NO-GO por otros gates |
 | R-08 | Governance | Checklist y criterios documentados | firmas/decisiones humanas, legales y de riesgo | Pendiente externo |
 
 ## Implementación aplicada
@@ -86,6 +86,9 @@ hasta cerrar los gates R-01, R-03, R-04, R-05, R-07 y R-08.
 - Repetición aislada del archivo problemático en Firefox, un worker:
   `30/30`; los tres casos se repitieron diez veces. Se obtuvo el mismo PASS
   aislado en la repetición posterior.
+- Repetición ampliada del mismo archivo en Chromium desktop, Chromium mobile,
+  Firefox y WebKit, diez veces por proyecto y un worker: `120/120` en
+  aproximadamente `9.2 min`.
 - El resultado aislado no demuestra determinismo bajo la carga de la matriz
   completa; por eso R-03 sigue abierto. No aumentar timeouts, retries ni
   relajar proyectos como sustituto del análisis causal.
@@ -97,16 +100,16 @@ la invalidez y referencias rotas descritas arriba. En `candidates/` hay `68`
 receipts con schema actual y `28` referencias a evidencias históricas ausentes.
 La salida debe permanecer fail-closed.
 
-### Performance candidate-bound en `d5b6f0db79d192f308d13c47450dea80206f7efa`
+### Performance candidate-bound en `53f3b3a6ff246d0b6861de3b5d472f40c530df1f`
 
-Receipt: `.tmp/release-artifacts-d5b6f0db79d1/http-performance.json`.
+Receipt: `.tmp/release-artifacts-53f3b3a6/http-performance.json`.
 
-- POST `/v1/jobs`: `200` muestras, p50 `3.692 ms`, p95 `27.059 ms`, máximo
-  `59.799 ms`, presupuesto `<100 ms`, throughput `124.435/s`.
-- GET `/v1/jobs/{id}`: `200` muestras, p50 `4.19 ms`, p95 `20.56 ms`, máximo
-  `28.456 ms`, presupuesto `<30 ms`, throughput `146.074/s`.
+- POST `/v1/jobs`: `200` muestras, p50 `6.203 ms`, p95 `19.306 ms`, máximo
+  `53.283 ms`, presupuesto `<100 ms`, throughput `132.077/s`.
+- GET `/v1/jobs/{id}`: `200` muestras, p50 `4.146 ms`, p95 `23.13 ms`, máximo
+  `27.135 ms`, presupuesto `<30 ms`, throughput `153.356/s`.
 
-### Supply chain y packaging del candidato d5
+### Supply chain y packaging del candidato `53f3b3a6ff246d0b6861de3b5d472f40c530df1f`
 
 - Ocho artefactos wheel/sdist, todos en `0.1.0a0`.
 - Identidad de artefactos con paquetes, `ronin-runtime.tar`,
@@ -127,6 +130,10 @@ Receipt: `.tmp/release-artifacts-d5b6f0db79d1/http-performance.json`.
   `1.27.5` o `1.26.12`; no se detectaron secretos. CVE: `CVE-2026-97044`,
   `97047`, `97048`, `97049`, `97050` y `97053`. El comando termina con código
   `1`, por lo que R-05 permanece bloqueado.
+- Boundary final verificado: `7165` archivos, `28,243,233` bytes, archive
+  SHA-256 `0c84d122cdad7d3c502a141b8ea00a8df9c8d68c02802e49d9fc3199292278d2`
+  y manifest SHA-256
+  `d0fb839c713b439709508bbc0fffd8056b8b416c2c55c3ff2b9586e5edb0f5f0`.
 
 ### Live
 
@@ -178,7 +185,8 @@ PostgreSQL o configuración externa.
 
 ### R-06/R-07 — congelación candidate-bound
 
-1. Crear un sandbox nuevo desde el SHA final con `ronin_candidate_boundary`.
+1. Si cambia el commit después de este documento, crear un sandbox nuevo desde
+   el SHA final con `ronin_candidate_boundary`.
 2. Construir paquetes desde copias de sus fuentes fuera de ese sandbox para no
    introducir `build/` ni `*.egg-info` en la manifest.
 3. Construir/smoke-testear imágenes, incluir TAR y SBOM crudo en la identidad,
@@ -195,11 +203,10 @@ Una ausencia no es un PASS.
 ## Estado actual y criterio final
 
 La implementación local ha cerrado varios defectos reales y ha producido
-evidencia reproducible, pero no ha cerrado el release. El candidate d5 usado
-para packaging dejó un sandbox con outputs de build posteriores a su manifest;
-por tanto no se reutilizará como candidato final aunque sus artefactos sirvan
-para el diagnóstico. La siguiente pasada debe generar un sandbox limpio y un
-SHA posterior al commit de este plan.
+evidencia reproducible. El primer candidate d5 dejó un sandbox con outputs de
+build posteriores a su manifest; ese procedimiento se corrigió y el candidato
+`53f3b3a6…` se generó desde un sandbox limpio, construyendo paquetes desde
+copias externas y verificando el boundary al final.
 
 El resultado sigue siendo `NO-GO` mientras exista cualquiera de estos hechos:
 receipts inválidos o no verificables en el alcance, matriz web larga no
