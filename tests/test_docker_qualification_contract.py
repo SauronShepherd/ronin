@@ -629,6 +629,8 @@ def test_runtime_images_pin_current_bases_and_hash_lock_python_dependencies() ->
     assert "https://dl-cdn.alpinelinux.org/alpine/edge/main" in dockerfile
     assert "busybox=1.38.0-r9" in apk_runtime_lock
     assert "busybox-binsh=1.38.0-r9" in apk_runtime_lock
+    assert "busybox=1.38.0-r9" in apk_probe_lock
+    assert "busybox-binsh=1.38.0-r9" in apk_probe_lock
     assert "libcrypto3=3.5.10-r0" in apk_runtime_lock
     assert "libssl3=3.5.10-r0" in apk_runtime_lock
     assert "musl=1.2.6-r7" in apk_runtime_lock
