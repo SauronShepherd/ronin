@@ -235,13 +235,19 @@ class ConnectorRegistry:
         connection: object,
         asset: object,
     ) -> None:
-        """Keep reads inside the connector and connection selected by the caller.
+        """Keep bound reads inside the connector and connection selected by the caller.
 
         Built-in adapters repeat these checks, but the registry is also the execution
-        boundary for injected/custom adapters.  Enforcing the binding here prevents a
-        permissive adapter from reading an asset through another connection's secrets.
+        boundary for injected/custom adapters that expose connection binding metadata.
+        The worker contract also permits an injected adapter to pass an opaque runtime
+        handle; that pair is intentionally left to the injected adapter rather than
+        being reinterpreted as a portable ``ConnectionDefinition``.
         """
-        if getattr(connection, "connector_id", None) != connector_id:
+        missing = object()
+        connector_binding = getattr(connection, "connector_id", missing)
+        if connector_binding is missing:
+            return
+        if connector_binding != connector_id:
             raise ConnectorCapabilityError("connection is bound to a different connector")
         if getattr(asset, "connection_id", None) != getattr(connection, "id", None):
             raise ConnectorCapabilityError("asset is bound to a different connection")
