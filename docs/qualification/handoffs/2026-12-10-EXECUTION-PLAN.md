@@ -32,11 +32,11 @@ hasta cerrar los gates R-01, R-03, R-04, R-05, R-07 y R-08.
 |---|---|---|---|---|
 | R-01 | Auditoría estricta de receipts | Auditor fail-closed con schema, JSON, referencias y SHA; política de archivo explícita; manifiesto derivado de archivo con clasificación y hashes | `python -m tools.qualification_receipt_audit --archive-manifest ...` y tests dedicados | Rojo por corpus histórico; el manifiesto queda `proposed_pending_maintainer_approval` y no promueve ni valida receipts inválidos |
 | R-02 | Limpieza asyncio/Proactor | Subprocesses Docker terminados y esperados en `finally`; reloj determinista para heartbeat | worker runtime con `PytestUnraisableExceptionWarning` como error | Cerrado localmente |
-| R-03 | Determinismo web | Diagnóstico y repetición aislada/ampliada del caso Firefox; no se aumentaron timeouts ni se relajaron gates | matriz larga completa y repetición candidate-bound | Abierto: la matriz larga previa fue `780/781`; repetición ampliada del archivo fue `120/120`, pero no sustituye la matriz completa ni identifica aún la causa bajo carga |
+| R-03 | Determinismo web | Configuración explícita: cobertura/snapshots sólo en Chromium; restauración de foco basada en el trigger real del tutorial | matriz larga candidate-bound completa y repetición WebKit 10x | PASS local: `765/765` en 26,8 min sobre Chromium desktop/móvil, Firefox y WebKit; WebKit dirigido `30/30` |
 | R-04 | Live frontend↔backend | Preflight fail-closed conservado; no se inventó configuración externa; cualificación local Floci/Terraform completada con cleanup verificado | lane live con API, jobs, token, workspace, Studio, tráfico y PostgreSQL reales | Bloqueado por configuración externa ausente; Floci local no sustituye la cualificación live |
 | R-05 | Supply chain y seguridad | Versiones alineadas, ocho paquetes, imágenes runtime/probe, SBOM CycloneDX, provenance local y dos SBOM Trivy bound | identidad, SBOM, provenance, inventario de contenedores y Trivy estricto | Evidencia estructural PASS; gate de vulnerabilidades NO-GO por seis CVE UNKNOWN en cada imagen |
-| R-06 | Performance | Receipt candidate-bound generado en `53f3b3a6…` | carga HTTP candidate-bound y presupuestos existentes | PASS; repetir sólo si cambia el SHA final del documento |
-| R-07 | Candidato final | Boundary limpio verificado para `ac31450d…` (7.165 archivos; archive SHA `438275ce…`; manifest SHA `7a82457f…`) | checkout limpio, boundary verificado, un SHA y todas las evidencias enlazadas | Sólo identidad del candidato PASS; faltan paquetes, imágenes, SBOM, provenance y qualification regenerados para este SHA |
+| R-06 | Performance | Receipt candidate-bound generado para `1391e9de…` | carga HTTP candidate-bound y presupuestos existentes | PASS: 2/2; GET p95 17,218 ms y POST p95 19,693 ms |
+| R-07 | Candidato final | Boundary limpio verificado para `1391e9de…` (7.165 archivos; archive SHA `f040d535…`; manifest SHA `d1b7d126…`) | checkout limpio, boundary verificado, un SHA y todas las evidencias enlazadas | Identidad PASS; faltan regenerar paquetes, imágenes, SBOM, provenance y qualification para este SHA |
 | R-08 | Governance | Checklist y criterios documentados | firmas/decisiones humanas, legales y de riesgo | Pendiente externo |
 
 ## Implementación aplicada
@@ -59,6 +59,10 @@ hasta cerrar los gates R-01, R-03, R-04, R-05, R-07 y R-08.
    BusyBox; el contrato Docker quedó en `27` tests.
 6. Se añadió `docs/qualification/RECEIPT_ARCHIVE_POLICY.md`; archivar no
    convierte evidencia ausente en evidencia válida.
+7. La matriz web candidate-bound quedó cerrada en `765/765`; el presupuesto
+   requiere ratificación explícita de `2174867` a `2175267` bytes por los
+   cambios de foco del tutorial y compatibilidad de la matriz. `studio_web_audit`
+   queda en `72` archivos, `39` módulos y `183` invocaciones, sin fallos.
 
 ## Evidencia ejecutada
 
