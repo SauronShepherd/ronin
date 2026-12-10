@@ -172,6 +172,18 @@ def build_archive_manifest(
 ) -> dict[str, Any]:
     """Build a derived, non-authoritative manifest without changing receipts."""
     repo = repo.resolve()
+    try:
+        source_repository_sha = subprocess.run(
+            ["git", "rev-parse", "--verify", "HEAD"],  # noqa: S607 - fixed Git executable
+            cwd=repo,
+            capture_output=True,
+            check=True,
+            text=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        source_repository_sha = None
+    if not SHA_RE.fullmatch(source_repository_sha or ""):
+        source_repository_sha = None
     qualification_root = repo / "docs" / "qualification"
     result = audit_result or audit(repo)
     invalid_reasons = {item["file"]: item["reason"] for item in result.invalid_files}
@@ -257,6 +269,7 @@ def build_archive_manifest(
         )
     return {
         "schema": ARCHIVE_SCHEMA,
+        "source_repository_sha": source_repository_sha,
         "retention_status": "proposed_pending_maintainer_approval",
         "source_scope": "docs/qualification/**/*.json",
         "audit": {
