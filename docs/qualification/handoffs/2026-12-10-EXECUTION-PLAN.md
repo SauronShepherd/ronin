@@ -36,7 +36,7 @@ hasta cerrar los gates R-01, R-03, R-04, R-05, R-07 y R-08.
 | R-04 | Live frontend↔backend | Preflight fail-closed conservado; no se inventó configuración externa; cualificación local Floci/Terraform completada con cleanup verificado | lane live con API, jobs, token, workspace, Studio, tráfico y PostgreSQL reales | Bloqueado por configuración externa ausente; Floci local no sustituye la cualificación live |
 | R-05 | Supply chain y seguridad | Versiones alineadas, ocho paquetes, imágenes runtime/probe, SBOM CycloneDX, provenance local y dos SBOM Trivy bound | identidad, SBOM, provenance, inventario de contenedores y Trivy estricto | Evidencia estructural PASS; gate de vulnerabilidades NO-GO por seis CVE UNKNOWN en cada imagen |
 | R-06 | Performance | Receipt candidate-bound generado en `53f3b3a6…` | carga HTTP candidate-bound y presupuestos existentes | PASS; repetir sólo si cambia el SHA final del documento |
-| R-07 | Candidato final | Boundary limpio verificado; paquetes construidos desde copias externas al sandbox y evidencias enlazadas | checkout limpio, boundary verificado, un SHA y todas las evidencias enlazadas | PASS técnico para `53f3b3a6…`; la decisión de release sigue NO-GO por otros gates |
+| R-07 | Candidato final | Boundary limpio verificado para `ac31450d…` (7.165 archivos; archive SHA `438275ce…`; manifest SHA `7a82457f…`) | checkout limpio, boundary verificado, un SHA y todas las evidencias enlazadas | Sólo identidad del candidato PASS; faltan paquetes, imágenes, SBOM, provenance y qualification regenerados para este SHA |
 | R-08 | Governance | Checklist y criterios documentados | firmas/decisiones humanas, legales y de riesgo | Pendiente externo |
 
 ## Implementación aplicada
@@ -205,6 +205,12 @@ PostgreSQL o configuración externa.
    generar SBOM/provenance/bound SBOM y validar todo contra el mismo SHA.
 4. Ejecutar performance, artifact qualification, receipts y las gates locales
    desde un checkout limpio; verificar boundary al final.
+
+5. La cancelación PostgreSQL debe probarse extremo a extremo con una sentencia
+   bloqueada (`pg_sleep` o equivalente), cancelación ligada al request,
+   terminación observable en PostgreSQL, descarte de la conexión no recuperable
+   y transición durable del run. Los timeouts de conexión/adquisición y el
+   rollback al devolver conexiones no bastan para cerrar este criterio.
 
 ### R-08 — governance
 
