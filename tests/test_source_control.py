@@ -12,6 +12,11 @@ def test_source_repository_round_trip_payload_is_credential_free() -> None:
     }
 
 
+def test_source_repository_accepts_credential_free_ssh_usernames() -> None:
+    source = SourceRepository("ssh://git@example.test/team/project.git", "main")
+    assert source.uri == "ssh://git@example.test/team/project.git"
+
+
 @pytest.mark.parametrize(
     "uri",
     [

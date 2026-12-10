@@ -15,7 +15,7 @@ from studio_vcs import (
     delete_branch,
     fetch_updates,
 )
-from studio_vcs.git import _normalized_untracked_mode
+from studio_vcs.git import _git_environment, _normalized_untracked_mode
 
 from tests.support.git import run_git as _git
 
@@ -120,6 +120,8 @@ def test_create_branch_validates_name_and_starts_at_requested_commit(tmp_path: P
     assert _git(root, "rev-parse", "refs/heads/feature/one") == commit
     with pytest.raises(GitCaptureError, match="invalid"):
         create_branch(root, "bad name")
+    with pytest.raises(GitCaptureError, match="branch must"):
+        create_branch(root, "--help")
 
 
 def test_delete_branch_is_safe_and_requires_merged_branch(tmp_path: Path) -> None:
@@ -148,3 +150,17 @@ def test_fetch_updates_rejects_unsafe_remote_name(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     with pytest.raises(GitCaptureError, match="remote name"):
         fetch_updates(root, remote="origin/../unsafe")
+    with pytest.raises(GitCaptureError, match="remote name"):
+        fetch_updates(root, remote="--upload-pack=unsafe")
+
+
+def test_vcs_git_environment_disables_ambient_global_and_system_config(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "C:/ambient/global.gitconfig")
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "0")
+
+    environment = _git_environment()
+
+    assert environment["GIT_CONFIG_GLOBAL"] == os.devnull
+    assert environment["GIT_CONFIG_NOSYSTEM"] == "1"

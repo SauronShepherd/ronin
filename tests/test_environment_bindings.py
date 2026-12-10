@@ -74,7 +74,7 @@ def test_binding_targets_require_kind_specific_reference_schemes() -> None:
         DeploymentBinding("endpoint", "service", "endpoint://service/password=cleartext")
 
 
-def test_sqlite_environment_store_requires_registered_project_and_active_environment(
+def test_sqlite_environment_store_requires_active_project_and_environment(
     tmp_path: Path,
 ) -> None:
     database = tmp_path / "ronin.db"
@@ -103,4 +103,8 @@ def test_sqlite_environment_store_requires_registered_project_and_active_environ
         now=NOW,
     )
     with pytest.raises(EnvironmentConflict, match="disabled"):
+        store.put_project_bindings(workspace_id, bindings, now=NOW)
+
+    workspace_store.archive_project(workspace_id, ProjectId("orders"), now=NOW)
+    with pytest.raises(EnvironmentConflict, match="archived project"):
         store.put_project_bindings(workspace_id, bindings, now=NOW)

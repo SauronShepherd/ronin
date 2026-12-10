@@ -183,11 +183,14 @@ class SqliteEnvironmentStore:
             connection.execute("BEGIN IMMEDIATE")
             self._require_active_workspace(connection, workspace_id)
             project = connection.execute(
-                "SELECT 1 FROM workspace_projects WHERE workspace_id=? AND project_id=?",
+                "SELECT archived_at FROM workspace_projects "
+                "WHERE workspace_id=? AND project_id=?",
                 (str(workspace_id), str(bindings.project_id)),
             ).fetchone()
             if project is None:
                 raise KeyError(f"project not registered: {bindings.project_id}")
+            if project["archived_at"] is not None:
+                raise EnvironmentConflict("cannot bind an archived project")
             environment = connection.execute(
                 "SELECT definition_json FROM environments "
                 "WHERE workspace_id=? AND environment_id=?",

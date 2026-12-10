@@ -37,6 +37,7 @@ class _WorkspaceStore:
     def __init__(self) -> None:
         self.workspaces: dict[WorkspaceId, Workspace] = {}
         self.projects: dict[tuple[WorkspaceId, ProjectId], ProjectManifest] = {}
+        self.archived_projects: set[tuple[WorkspaceId, ProjectId]] = set()
 
     def create_workspace(self, workspace, *, now):
         del now
@@ -66,6 +67,12 @@ class _WorkspaceStore:
 
     def get_project(self, workspace_id, project_id):
         return self.projects.get((workspace_id, project_id))
+
+    def is_project_active(self, workspace_id, project_id):
+        return (workspace_id, project_id) in self.projects and (
+            workspace_id,
+            project_id,
+        ) not in self.archived_projects
 
     def list_projects(self, workspace_id):
         return tuple(
@@ -272,6 +279,20 @@ def test_binding_preflights_project_environment_and_disabled_state_before_write(
     )
     with pytest.raises(EnvironmentServiceConflict, match="disabled"):
         service.put(_WS, _bindings(), now=_NOW)
+    assert store.calls.get("put_project_bindings", 0) == 0
+
+
+def test_binding_mutation_rejects_archived_project_before_store_write() -> None:
+    workspaces, store = _stores()
+    EnvironmentService(workspaces, store).create(
+        _WS,
+        EnvironmentDefinition(_ENV, "Production"),
+        now=_NOW,
+    )
+    workspaces.archived_projects.add((_WS, _PROJECT))
+
+    with pytest.raises(EnvironmentServiceConflict, match="archived project"):
+        DeploymentBindingService(workspaces, store).put(_WS, _bindings(), now=_NOW)
     assert store.calls.get("put_project_bindings", 0) == 0
 
 

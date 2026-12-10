@@ -1,8 +1,10 @@
+import os
 from pathlib import Path
 
 import pytest
 from studio_core import SourceRepository
 from studio_execution import GitSourceAdapter, GitSourceError
+from studio_execution.git_source import _git_environment
 
 from tests.support.git import run_git as _git
 
@@ -34,8 +36,23 @@ def test_source_repository_exposes_credential_free_uri_validation() -> None:
     assert SourceRepository.validate_uri("https://git.example/repo.git") == (
         "https://git.example/repo.git"
     )
+    assert SourceRepository.validate_uri("ssh://git@git.example/repo.git") == (
+        "ssh://git@git.example/repo.git"
+    )
     with pytest.raises(ValueError, match="credential"):
         SourceRepository.validate_uri("https://user:secret@git.example/repo.git")
+
+
+def test_git_source_environment_disables_ambient_global_and_system_config(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "C:/ambient/global.gitconfig")
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "0")
+
+    environment = _git_environment()
+
+    assert environment["GIT_CONFIG_GLOBAL"] == os.devnull
+    assert environment["GIT_CONFIG_NOSYSTEM"] == "1"
 
 
 def test_git_checkout_is_detached_and_returns_resolved_subdirectory(

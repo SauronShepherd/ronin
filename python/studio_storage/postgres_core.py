@@ -701,6 +701,19 @@ class PostgresMetadataStore:
         finally:
             connection.close()
 
+    def is_project_active(self, workspace_id: WorkspaceId, project_id: ProjectId) -> bool:
+        connection = self._connect()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT 1 FROM ronin_projects "
+                    "WHERE workspace_id=%s AND project_id=%s AND archived_at IS NULL",
+                    (str(workspace_id), str(project_id)),
+                )
+                return cursor.fetchone() is not None
+        finally:
+            connection.close()
+
     def list_projects(self, workspace_id: WorkspaceId) -> tuple[ProjectManifest, ...]:
         connection = self._connect()
         try:
@@ -861,11 +874,15 @@ class PostgresMetadataStore:
             with connection.cursor() as cursor:
                 self._require_active_workspace(cursor, workspace_id)
                 cursor.execute(
-                    "SELECT 1 FROM ronin_projects WHERE workspace_id=%s AND project_id=%s",
+                    "SELECT archived_at FROM ronin_projects "
+                    "WHERE workspace_id=%s AND project_id=%s",
                     (str(workspace_id), str(bindings.project_id)),
                 )
-                if cursor.fetchone() is None:
+                project = cursor.fetchone()
+                if project is None:
                     raise KeyError(f"project not registered: {bindings.project_id}")
+                if project["archived_at"] is not None:
+                    raise EnvironmentConflict("cannot bind an archived project")
                 cursor.execute(
                     "SELECT definition_json FROM ronin_environments "
                     "WHERE workspace_id=%s AND environment_id=%s",
