@@ -2,13 +2,7 @@ import { post } from './api.js';
 
 let lastCloudAction = null;
 
-function activeWorkspace() {
-  return globalThis.roninStudioContext?.workspace || sessionStorage.getItem('ronin.workspace') || 'default';
-}
-
-function scopedCloudPath(path) {
-  return `${path}?workspace_id=${encodeURIComponent(activeWorkspace())}`;
-}
+const scopedCloudPath = path => `${path}?workspace_id=${encodeURIComponent(globalThis.roninStudioContext?.workspace || sessionStorage.getItem('ronin.workspace') || 'default')}`;
 
 async function runCloudAction(action) {
   const output = document.querySelector('#cloud-result');
