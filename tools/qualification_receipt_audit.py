@@ -167,11 +167,13 @@ def audit(repo: Path) -> AuditResult:
     return result
 
 
-def build_archive_manifest(repo: Path) -> dict[str, Any]:
+def build_archive_manifest(
+    repo: Path, *, audit_result: AuditResult | None = None
+) -> dict[str, Any]:
     """Build a derived, non-authoritative manifest without changing receipts."""
     repo = repo.resolve()
     qualification_root = repo / "docs" / "qualification"
-    result = audit(repo)
+    result = audit_result or audit(repo)
     invalid_reasons = {item["file"]: item["reason"] for item in result.invalid_files}
     broken_by_file: dict[str, list[str]] = {}
     for item in result.broken_references:
@@ -284,7 +286,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.archive_manifest:
         args.archive_manifest.parent.mkdir(parents=True, exist_ok=True)
         args.archive_manifest.write_text(
-            json.dumps(build_archive_manifest(args.repo.resolve()), indent=2, sort_keys=True)
+            json.dumps(
+                build_archive_manifest(args.repo.resolve(), audit_result=result),
+                indent=2,
+                sort_keys=True,
+            )
             + "\n",
             encoding="utf-8",
         )
