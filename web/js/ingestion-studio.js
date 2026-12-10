@@ -53,7 +53,7 @@ export async function ingestionStudio() {
       <form id="ingestion-discover-form">
         <div class="grid three">
           <label>Workspace ID<input class="field" id="ingestion-workspace" name="workspace_id" value="${esc(workspaceId)}" required></label>
-          <label>Connector ID<input class="field" name="connector_id" value="postgres" required></label>
+          <label>Connector ID<input class="field" name="connector_id" value="postgresql" required></label>
           <label>Connection reference<input class="field" name="connection_ref" placeholder="connection ID" required></label>
           <label>Page size<input class="field" name="page_size" type="number" min="1" max="1000" value="100" required></label>
         </div>

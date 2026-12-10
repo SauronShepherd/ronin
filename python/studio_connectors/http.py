@@ -66,6 +66,18 @@ class IngestionHTTPAdapter:
     def capabilities(self) -> dict[str, object]:
         return cast(dict[str, object], self._registry.capability_payload())
 
+    def _resolve_connection(
+        self,
+        workspace_id: str,
+        definition: IngestionSyncDefinition,
+    ) -> ConnectionDefinition:
+        """Resolve a connection and fail closed if its connector binding changed."""
+        connection = self._connection(workspace_id, definition.connection_ref)
+        bound_connector_id = getattr(connection, "connector_id", None)
+        if bound_connector_id is not None and bound_connector_id != definition.connector_id:
+            raise ValueError("connection connector_id does not match connector_id")
+        return connection
+
     def discover(self, body: object, *, workspace_id: str) -> dict[str, object]:
         required = {"connector_id", "connection_ref"}
         optional = {"cursor", "page_size"}
@@ -128,6 +140,13 @@ class IngestionHTTPAdapter:
         )
         if len(page.items) > page_size:
             raise ValueError("connector discovery page exceeded the requested page_size")
+        connection_id = str(connection.id)
+        if any(
+            not hasattr(asset, "handle")
+            or str(asset.handle.connection_id) != connection_id
+            for asset in page.items
+        ):
+            raise ValueError("connector discovery returned an asset for a different connection")
         if provider_cursor is not None and page.next_cursor == provider_cursor:
             raise ValueError("connector discovery cursor did not advance")
         assets = page.items
@@ -253,12 +272,13 @@ class IngestionHTTPAdapter:
 
     def preview(self, body: object, *, workspace_id: str) -> dict[str, object]:
         definition = self._definition(body)
+        connection = self._resolve_connection(workspace_id, definition)
         return cast(
             dict[str, object],
             self._service.preview(
                 definition,
                 workspace_id=workspace_id,
-                connection=self._connection(workspace_id, definition.connection_ref),
+                connection=connection,
                 asset=self._asset(definition.asset_ref),
                 secrets=self._secrets(definition.connection_ref),
             ),
@@ -266,6 +286,7 @@ class IngestionHTTPAdapter:
 
     def plan(self, body: object, *, workspace_id: str) -> dict[str, object]:
         definition = self._definition(body)
+        self._resolve_connection(workspace_id, definition)
         checkpoint = self._checkpoint_health(workspace_id, definition.checkpoint_identity)
         plan = self._registry.plan_sync(definition, checkpoint_present=bool(checkpoint["present"]))
         return {"plan": plan.to_payload(), "checkpoint": checkpoint}

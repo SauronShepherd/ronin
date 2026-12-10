@@ -305,6 +305,33 @@ def test_connector_registry_rejects_boolean_bounds() -> None:
         )
 
 
+def test_connector_registry_rejects_cross_connector_and_cross_connection_reads() -> None:
+    class Reader:
+        descriptor = ConnectorDescriptor("test.reader", 1, ConnectorCapabilities(read=True))
+
+        def discover(self, *_args: object, **_kwargs: object) -> tuple[object, ...]:
+            return ()
+
+        def read(self, *_args: object, **_kwargs: object) -> ConnectorReadResult:
+            return ConnectorReadResult((), ())
+
+    registry = ConnectorRegistry((cast(Connector, Reader()),))
+    connection = ConnectionDefinition(ConnectionId("source"), "Source", "test.reader")
+    other_connector = ConnectionDefinition(ConnectionId("source"), "Source", "other.reader")
+    other_connection = ConnectionDefinition(ConnectionId("other"), "Other", "test.reader")
+    asset = AssetHandle(connection.id, (), "events")
+
+    with pytest.raises(ConnectorCapabilityError, match="different connector"):
+        registry.preview("test.reader", other_connector, asset, EnvironmentSecretResolver({}))
+    with pytest.raises(ConnectorCapabilityError, match="different connection"):
+        registry.read(
+            "test.reader",
+            other_connection,
+            asset,
+            EnvironmentSecretResolver({}),
+        )
+
+
 def test_http_connector_requires_https_by_default() -> None:
     connector = HttpJsonConnector()
     connection = ConnectionDefinition(

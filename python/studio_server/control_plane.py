@@ -3935,6 +3935,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 source_ref = physical_asset_ref
                 job_parameters: dict[str, object] = {
                     "workspace_id": str(connector_workspace_id),
+                    "sync_id": definition["id"],
                     "connector_id": connector_id,
                     "source_ref": source_ref,
                     "destination_ref": definition["destination_ref"],

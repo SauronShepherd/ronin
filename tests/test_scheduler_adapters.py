@@ -157,6 +157,7 @@ def test_connector_sync_scheduler_requires_and_forwards_workspace_scope() -> Non
         _job(
             "connector.sync.v1",
             {
+                "sync_id": "orders-sync",
                 "connector_id": "postgres",
                 "source_ref": "conn-1::public.orders",
                 "destination_ref": "artifact://orders",
@@ -169,6 +170,7 @@ def test_connector_sync_scheduler_requires_and_forwards_workspace_scope() -> Non
     assert result.family == "connector"
     assert seen["workspace_id"] == "workspace-a"
     assert seen["definition"].checkpoint_identity == "orders"
+    assert seen["definition"].id == "orders-sync"
     assert seen["definition"].connection_ref == "conn-1"
     assert seen["definition"].asset_ref == "public.orders"
     assert seen["resolved_workspace"] == "workspace-a"

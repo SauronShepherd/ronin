@@ -273,14 +273,19 @@ def execute_scheduler_job(
         connector_sync_service = cast(Any, connector_sync_service)
         try:
             payload = json.loads(job.parameters_json)
+            if not isinstance(payload, dict):
+                raise ValueError("connector.sync parameters must be an object")
+            sync_id = payload.get("sync_id", payload["connector_id"])
             source_ref = payload["source_ref"]
+            if not isinstance(sync_id, str) or not sync_id.strip():
+                raise ValueError("sync_id must be non-empty text")
             if not isinstance(source_ref, str) or source_ref.count("::") != 1:
                 raise ValueError("source_ref must be connection_id::qualified_asset_name")
             connection_ref, asset_ref = source_ref.split("::", 1)
             if not connection_ref or not asset_ref:
                 raise ValueError("source_ref must contain a connection and an asset")
             definition = IngestionSyncDefinition(
-                id=payload["connector_id"],
+                id=sync_id,
                 connector_id=payload["connector_id"],
                 connection_ref=connection_ref,
                 asset_ref=asset_ref,

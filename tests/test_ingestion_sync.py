@@ -622,6 +622,35 @@ def test_ingestion_http_adapter_scopes_checkpoint_health_by_workspace() -> None:
     assert health["identity"] == "cp/a"
 
 
+def test_ingestion_plan_rejects_a_connection_bound_to_another_connector() -> None:
+    class Checkpoints:
+        def health(self, _identity):
+            raise AssertionError("checkpoint health must not run for an invalid connection")
+
+    adapter = IngestionHTTPAdapter(
+        ConnectorRegistry((_Connector("postgres", False),)),
+        Checkpoints(),
+        lambda _workspace, _reference: type(
+            "Connection", (), {"connector_id": "http.json"}
+        )(),
+        lambda reference: reference,
+        lambda reference: reference,
+        cursor_signing_key=b"t" * 32,
+    )
+    body = {
+        "id": "sync/a",
+        "connector_id": "postgres",
+        "connection_ref": "conn/a",
+        "asset_ref": "conn/a::events",
+        "destination_ref": "artifact/a",
+        "checkpoint_identity": "cp/a",
+        "mode": "snapshot",
+    }
+
+    with pytest.raises(ValueError, match="does not match"):
+        adapter.plan(body, workspace_id="workspace/a")
+
+
 def test_ingestion_preview_scopes_checkpoint_read_and_hides_internal_identity() -> None:
     identities: list[str] = []
 
@@ -751,6 +780,43 @@ def test_sync_holds_reference_barrier_through_artifact_and_checkpoint_commit() -
     assert result["checkpoint"]["identity"] == "cp/a"
     assert events == ["lock", "artifact", "reference", "unlock"]
     assert identities == [IngestionHTTPAdapter._checkpoint_identity("workspace/a", "cp/a")] * 4
+
+
+def test_sync_rejects_a_connector_batch_larger_than_the_requested_limit(tmp_path) -> None:
+    class Registry:
+        def plan_sync(self, definition, *, checkpoint_present):
+            return IngestionSyncPlan(
+                definition.id,
+                definition.connector_id,
+                definition.mode,
+                definition.checkpoint_identity,
+                checkpoint_present,
+            )
+
+        def read(self, *_args, **_kwargs):
+            return ConnectorReadResult(
+                (FieldSchema("id", "integer", False),),
+                ({"id": 1}, {"id": 2}),
+                SourceCheckpoint("snapshot", "next"),
+            )
+
+    class Destination:
+        def write(self, *_args, **_kwargs):
+            raise AssertionError("oversized batches must not reach the destination")
+
+    checkpoints = SqliteConnectorCheckpointStore(tmp_path / "checkpoints.sqlite")
+    identity = IngestionHTTPAdapter._checkpoint_identity("workspace/a", "cp/a")
+    with pytest.raises(ValueError, match="exceeded the requested row limit"):
+        IngestionSyncService(Registry(), checkpoints).execute(
+            IngestionSyncDefinition("sync/a", "connector", "conn/a", "asset/a", "dest/a", "cp/a"),
+            workspace_id="workspace/a",
+            connection=object(),
+            asset=object(),
+            secrets=object(),
+            destination=Destination(),
+            limit=1,
+        )
+    assert checkpoints.get(identity) is None
 
 
 @pytest.mark.parametrize("cancel_stage", ["before_read", "after_read", "during_write"])

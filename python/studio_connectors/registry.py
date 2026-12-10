@@ -229,6 +229,23 @@ class ConnectorRegistry:
             "count": len(self._by_id),
         }
 
+    @staticmethod
+    def _validate_read_binding(
+        connector_id: str,
+        connection: object,
+        asset: object,
+    ) -> None:
+        """Keep reads inside the connector and connection selected by the caller.
+
+        Built-in adapters repeat these checks, but the registry is also the execution
+        boundary for injected/custom adapters.  Enforcing the binding here prevents a
+        permissive adapter from reading an asset through another connection's secrets.
+        """
+        if getattr(connection, "connector_id", None) != connector_id:
+            raise ConnectorCapabilityError("connection is bound to a different connector")
+        if getattr(asset, "connection_id", None) != getattr(connection, "id", None):
+            raise ConnectorCapabilityError("asset is bound to a different connection")
+
     def preview(
         self,
         connector_id: str,
@@ -245,6 +262,7 @@ class ConnectorRegistry:
         connector = self.require(connector_id)
         if not connector.descriptor.capabilities.read:
             raise ValueError(f"connector does not advertise read capability: {connector_id}")
+        self._validate_read_binding(connector_id, connection, asset)
         result = connector.read(
             cast(ConnectionDefinition, connection),
             cast(AssetHandle, asset),
@@ -272,6 +290,7 @@ class ConnectorRegistry:
         connector = self.require(connector_id)
         if not connector.descriptor.capabilities.read:
             raise ValueError(f"connector does not advertise read capability: {connector_id}")
+        self._validate_read_binding(connector_id, connection, asset)
         result = connector.read(
             cast(ConnectionDefinition, connection),
             cast(AssetHandle, asset),

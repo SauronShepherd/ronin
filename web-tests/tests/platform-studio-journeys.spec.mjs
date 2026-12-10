@@ -407,9 +407,9 @@ test('Ingestion Studio pages source discovery and keeps sync preview controls', 
   await expect(page.locator('#ingestion-discovery-status')).toContainText('discovery complete');
   await expect(page.locator('#ingestion-discovery-result')).toContainText('public.users');
   expect(discoveryRequests).toEqual([
-    { connector_id: 'postgres', connection_ref: 'conn-1', page_size: 100 },
-    { connector_id: 'postgres', connection_ref: 'conn-1', page_size: 100 },
-    { connector_id: 'postgres', connection_ref: 'conn-1', page_size: 100, cursor: 'opaque-page-two' },
+    { connector_id: 'postgresql', connection_ref: 'conn-1', page_size: 100 },
+    { connector_id: 'postgresql', connection_ref: 'conn-1', page_size: 100 },
+    { connector_id: 'postgresql', connection_ref: 'conn-1', page_size: 100, cursor: 'opaque-page-two' },
   ]);
   await page.getByRole('button', { name: 'Preview source' }).click();
   await expect(page.locator('#ingestion-preview-result')).toContainText('source preview ok');
