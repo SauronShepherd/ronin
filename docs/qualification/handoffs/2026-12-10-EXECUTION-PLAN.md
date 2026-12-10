@@ -93,6 +93,16 @@ hasta cerrar los gates R-01, R-03, R-04, R-05, R-07 y R-08.
   completa; por eso R-03 sigue abierto. No aumentar timeouts, retries ni
   relajar proyectos como sustituto del análisis causal.
 
+### Budget web
+
+El cambio de aislamiento por workspace de Cloud Studio añadió una superficie
+medida de `2.174.867` bytes (`71` assets, `37` módulos, `15` stylesheets y
+`5.902` bytes HTML). El baseline anterior era `2.174.474`; se ratificó
+explícitamente a `2.174.867` después de que las pruebas de seguridad standalone
+pasaran `2/2` y el auditor web pasara `72/72` archivos. El gate sigue siendo
+fail-closed para cualquier incremento posterior; este ratchet documentado no
+autoriza aumentos futuros ni sustituye la matriz web completa.
+
 ### Receipts
 
 `python -m tools.qualification_receipt_audit` termina con código no cero por
