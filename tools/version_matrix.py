@@ -40,9 +40,7 @@ def collect(root: Path) -> dict[str, str]:
         ),
         "testkit": _toml_version(root / "packages" / "ronin-plugin-testkit" / "pyproject.toml"),
         "helm": _yaml_value(root / "deploy" / "helm" / "ronin" / "Chart.yaml", "version"),
-        "helm_app": _yaml_value(
-            root / "deploy" / "helm" / "ronin" / "Chart.yaml", "appVersion"
-        ),
+        "helm_app": _yaml_value(root / "deploy" / "helm" / "ronin" / "Chart.yaml", "appVersion"),
     }
     mismatches = {name: value for name, value in values.items() if value != canonical}
     if mismatches:

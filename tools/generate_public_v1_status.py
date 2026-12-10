@@ -105,7 +105,7 @@ def check(reference_sha: str | None = None) -> None:
                 main_ref = subprocess.run(
                     ["git", "rev-parse", "--verify", "refs/remotes/origin/main"],  # noqa: S607
                     cwd=ROOT,
-                        env=_git_environment(),
+                    env=_git_environment(),
                     capture_output=True,
                     text=True,
                 )

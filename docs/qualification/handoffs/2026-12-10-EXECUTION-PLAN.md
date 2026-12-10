@@ -285,3 +285,22 @@ La decisión continúa siendo `NO-GO`: siguen abiertos el corpus histórico, la
 lane live externa, el scan Trivy por seis CVE `UNKNOWN` corregibles, la
 regeneración completa de packaging/SBOM/provenance para el SHA final y las
 aprobaciones humanas, legales y de governance.
+
+## Actualización de ejecución — `d9fad60eea39b7e18157e2e1afa75b09b492c129`
+
+- La suite Python completa sobre este checkout pasó `4771` tests, con `90`
+  skips explícitos y cero fallos.
+- Se corrigió el aislamiento de las llamadas Git de `changed_surface` y del
+  generador de status Public v1: ambas usan la raíz del repositorio y eliminan
+  overrides ambientales `GIT_*`, evitando falsos fallos bajo orden completo de
+  pytest. El caso que fallaba en la suite pasó después `10/10` en la prueba
+  dirigida y la repetición completa pasó verde.
+- Los tres ledgers Public v1 se sincronizaron al SHA actual y
+  `python -m tools.generate_public_v1_status --check` pasa.
+- Formato, lint y tipos pasan: Ruff dejó `3969` archivos formateados, Ruff
+  check sin errores y mypy sin problemas en `452` archivos fuente. El cambio
+  de formato de cuatro archivos fue exclusivamente mecánico y sus tests
+  dirigidos pasan `32/32`.
+
+Este commit es una evidencia local adicional; no altera el estado `NO-GO` de
+los gates externos, históricos, de seguridad o governance indicados arriba.

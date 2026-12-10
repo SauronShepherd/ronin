@@ -255,9 +255,7 @@ def test_kafka_source_surfaces_partition_watermark_failure_before_idle_result(
             assert timeout == 0.1
             return SimpleNamespace(
                 topics={
-                    "events": SimpleNamespace(
-                        partitions={0: SimpleNamespace(error=None, leader=1)}
-                    )
+                    "events": SimpleNamespace(partitions={0: SimpleNamespace(error=None, leader=1)})
                 }
             )
 

@@ -80,9 +80,7 @@ def _record_reference(result: AuditResult, path: Path, field: str, value: str, r
     if not candidate.is_absolute():
         candidate = repo / candidate
     if not candidate.is_file():
-        result.broken_references.append(
-            {"file": str(path), "field": field, "reference": value}
-        )
+        result.broken_references.append({"file": str(path), "field": field, "reference": value})
 
 
 def _validate_receipt(path: Path, value: Any, repo: Path, result: AuditResult) -> str | None:
