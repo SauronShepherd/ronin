@@ -46,6 +46,17 @@ evidence that are not portable into this checkout. The corpus may be archived
 only after a maintainer approves the retention manifest and its storage
 location. Until then, `NO-GO` is the authoritative release state.
 
+The derived manifest can be produced with:
+
+```text
+python -m tools.qualification_receipt_audit \
+  --archive-manifest .tmp/qualification-receipt-archive-manifest.json
+```
+
+The manifest records original receipt digests and classifications but is marked
+`proposed_pending_maintainer_approval`; producing it never changes the audit
+exit code and never promotes an invalid receipt.
+
 ## Archive procedure
 
 1. Freeze the corpus and compute a SHA-256 for every original receipt.

@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from tools.qualification_receipt_audit import audit
+from tools.qualification_receipt_audit import audit, build_archive_manifest
 
 
 def test_audit_is_fail_closed_for_invalid_json_and_legacy_receipts(tmp_path: Path) -> None:
@@ -43,3 +43,18 @@ def test_audit_accepts_a_self_contained_daily_receipt(tmp_path: Path) -> None:
 
     assert result.invalid == 1
     assert result.unresolved_shas
+
+
+def test_archive_manifest_is_derived_and_never_promotes_invalid_receipts(tmp_path: Path) -> None:
+    root = tmp_path / "docs" / "qualification" / "candidates"
+    root.mkdir(parents=True)
+    receipt = root / "candidate.json"
+    receipt.write_text('{"schema":"ronin.candidate-receipt/v1"}', encoding="utf-8")
+
+    manifest = build_archive_manifest(tmp_path)
+
+    assert manifest["schema"] == "ronin.qualification-receipt-archive/v1"
+    assert manifest["retention_status"] == "proposed_pending_maintainer_approval"
+    assert manifest["audit"]["invalid"] == 1
+    assert manifest["entries"][0]["classification"] == "candidate_invalid"
+    assert manifest["entries"][0]["receipt_sha256"]

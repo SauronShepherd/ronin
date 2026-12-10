@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -13,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+ARCHIVE_SCHEMA = "ronin.qualification-receipt-archive/v1"
 ACCEPTED_SCHEMAS = {
     "ronin.candidate-receipt/v1",
     "ronin.daily-receipt/v1",
@@ -165,13 +167,127 @@ def audit(repo: Path) -> AuditResult:
     return result
 
 
+def build_archive_manifest(repo: Path) -> dict[str, Any]:
+    """Build a derived, non-authoritative manifest without changing receipts."""
+    repo = repo.resolve()
+    qualification_root = repo / "docs" / "qualification"
+    result = audit(repo)
+    invalid_reasons = {item["file"]: item["reason"] for item in result.invalid_files}
+    broken_by_file: dict[str, list[str]] = {}
+    for item in result.broken_references:
+        broken_by_file.setdefault(item["file"], []).append(
+            f"broken reference {item['field']}: {item['reference']}"
+        )
+    unresolved_by_file: dict[str, list[str]] = {}
+    for item in result.unresolved_shas:
+        unresolved_by_file.setdefault(item["file"], []).append(
+            f"unresolved SHA {item['field']}: {item['sha']}"
+        )
+
+    entries: list[dict[str, Any]] = []
+    candidates_root = qualification_root / "candidates"
+    for path in sorted(qualification_root.rglob("*.json")):
+        raw = path.read_bytes()
+        relative = path.relative_to(repo).as_posix()
+        file_key = str(path)
+        parsed: dict[str, Any] | None = None
+        parse_reason: str | None = None
+        try:
+            value = json.loads(raw.decode("utf-8"))
+            if isinstance(value, dict):
+                parsed = value
+            else:
+                parse_reason = "top-level JSON value must be an object"
+        except (UnicodeError, json.JSONDecodeError) as exc:
+            parse_reason = str(exc)
+
+        schema = parsed.get("schema") if parsed else None
+        candidate_sha = None
+        if parsed:
+            if isinstance(parsed.get("candidate_sha"), str):
+                candidate_sha = parsed["candidate_sha"]
+            elif isinstance(parsed.get("implementation_commit_sha"), str):
+                candidate_sha = parsed["implementation_commit_sha"]
+            elif isinstance(parsed.get("repository"), dict):
+                source_sha = parsed["repository"].get("candidate_source_sha")
+                if isinstance(source_sha, str):
+                    candidate_sha = source_sha
+        date = None
+        if parsed:
+            for key in ("execution_date", "date"):
+                if isinstance(parsed.get(key), str):
+                    date = parsed[key]
+                    break
+
+        reasons = []
+        if parse_reason:
+            reasons.append(parse_reason)
+        if file_key in invalid_reasons:
+            reasons.append(invalid_reasons[file_key])
+        reasons.extend(broken_by_file.get(file_key, []))
+        reasons.extend(unresolved_by_file.get(file_key, []))
+        is_candidate = candidates_root in path.parents
+        if parse_reason:
+            classification = "corrupt_receipt"
+        elif not isinstance(schema, str) or not schema:
+            classification = "legacy_without_schema"
+        elif schema not in ACCEPTED_SCHEMAS:
+            classification = "unsupported_schema"
+        elif is_candidate and reasons:
+            classification = "candidate_invalid"
+        elif is_candidate:
+            classification = "candidate_valid"
+        elif reasons:
+            classification = "historical_unverified"
+        else:
+            classification = "historical_valid"
+        entries.append(
+            {
+                "path": relative,
+                "receipt_sha256": hashlib.sha256(raw).hexdigest(),
+                "size": len(raw),
+                "schema": schema if isinstance(schema, str) else None,
+                "candidate_or_source_sha": candidate_sha,
+                "date": date,
+                "classification": classification,
+                "reason": "; ".join(dict.fromkeys(reasons)) or None,
+            }
+        )
+    return {
+        "schema": ARCHIVE_SCHEMA,
+        "retention_status": "proposed_pending_maintainer_approval",
+        "source_scope": "docs/qualification/**/*.json",
+        "audit": {
+            "analyzed": result.analyzed,
+            "valid": result.valid,
+            "invalid": result.invalid,
+            "counts": dict(sorted(result.counts.items())),
+            "broken_references": len(result.broken_references),
+            "unresolved_shas": len(result.unresolved_shas),
+        },
+        "entries": entries,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--json", action="store_true", dest="as_json")
+    parser.add_argument(
+        "--archive-manifest",
+        type=Path,
+        help="write a derived archive manifest; this never changes audit exit status",
+    )
     args = parser.parse_args(argv)
     result = audit(args.repo.resolve())
     payload = result.as_dict()
+    if args.archive_manifest:
+        args.archive_manifest.parent.mkdir(parents=True, exist_ok=True)
+        args.archive_manifest.write_text(
+            json.dumps(build_archive_manifest(args.repo.resolve()), indent=2, sort_keys=True)
+            + "\n",
+            encoding="utf-8",
+        )
     if args.as_json:
         print(json.dumps(payload, indent=2, sort_keys=True))
     else:
