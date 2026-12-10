@@ -420,6 +420,12 @@ CREATE TABLE IF NOT EXISTS ronin_evidence_refs (
             AND size_bytes IS NOT NULL AND unavailable_reason IS NULL)
     )
 );
+CREATE UNIQUE INDEX IF NOT EXISTS ronin_evidence_refs_identity_idx
+    ON ronin_evidence_refs(run_id, COALESCE(cell_id, ''), role, digest_algorithm, digest)
+    WHERE digest IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS ronin_evidence_refs_unavailable_idx
+    ON ronin_evidence_refs(run_id, COALESCE(cell_id, ''), role, unavailable_reason)
+    WHERE availability = 'unavailable';
 CREATE INDEX IF NOT EXISTS ronin_runs_claimable_idx
     ON ronin_runs(state, not_before, run_id);
 CREATE INDEX IF NOT EXISTS ronin_attempts_expiry_idx

@@ -74,6 +74,8 @@ class InMemoryJobStore:
         return attempt
 
     def create_job(self, job: Job, run: Run) -> Job:
+        if run.job_id != job.id:
+            raise ValueError("run must belong to job")
         with self._lock:
             key = (job.project_id, job.idempotency_key)
             existing_id = self._idempotency.get(key)
@@ -86,8 +88,6 @@ class InMemoryJobStore:
                 return existing
             if job.id in self._jobs or run.id in self._runs:
                 raise ValueError("job or run identity already exists")
-            if run.job_id != job.id:
-                raise ValueError("run must belong to job")
             self._jobs[job.id] = job
             self._runs[run.id] = run
             self._idempotency[key] = job.id

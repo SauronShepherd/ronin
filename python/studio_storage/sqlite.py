@@ -150,6 +150,8 @@ class _SqliteLifecycleStore:
         return open_database(self._path, check_same_thread=False)
 
     def create_job(self, job: Job, run: Run) -> Job:
+        if run.job_id != job.id:
+            raise ValueError("run must belong to job")
         connection = self._connect()
         try:
             connection.execute("BEGIN IMMEDIATE")
@@ -165,8 +167,6 @@ class _SqliteLifecycleStore:
                     )
                 connection.execute("COMMIT")
                 return found
-            if run.job_id != job.id:
-                raise ValueError("run must belong to job")
             connection.execute(
                 "INSERT INTO jobs(job_id,project_id,idempotency_key,request_digest,state,"
                 "failure_code,created_at,updated_at,target,parameters_json) "

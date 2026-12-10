@@ -67,6 +67,27 @@ def _job(row: dict[str, object]) -> Job:
     )
 
 
+def _evidence(row: dict[str, object]) -> StoredEvidenceRef:
+    return StoredEvidenceRef(
+        run_id=RunId(str(row["run_id"])),
+        cell_id=None if row["cell_id"] is None else str(row["cell_id"]),
+        role=str(row["role"]),
+        digest_algorithm=(
+            None if row["digest_algorithm"] is None else str(row["digest_algorithm"])
+        ),
+        digest=None if row["digest"] is None else str(row["digest"]),
+        media_type=None if row["media_type"] is None else str(row["media_type"]),
+        size_bytes=None if row["size_bytes"] is None else int(row["size_bytes"]),
+        storage_ref=None if row["storage_ref"] is None else str(row["storage_ref"]),
+        availability=EvidenceAvailability(str(row["availability"])),
+        unavailable_reason=(
+            None
+            if row["unavailable_reason"] is None
+            else str(row["unavailable_reason"])
+        ),
+    )
+
+
 class PostgresJobReadPort:
     """Transactional job/run create, lookup and filter-bound keyset paging."""
 
@@ -92,23 +113,10 @@ class PostgresJobReadPort:
         try:
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "SELECT * FROM ronin_jobs WHERE project_id=%s "
-                    "AND idempotency_key=%s FOR UPDATE",
-                    (job.project_id, job.idempotency_key),
-                )
-                existing = cursor.fetchone()
-                if existing is not None:
-                    found = _job(existing)
-                    if found.request_digest != job.request_digest:
-                        raise IdempotencyConflict(
-                            "idempotency key already exists for different request"
-                        )
-                    connection.commit()
-                    return found
-                cursor.execute(
                     "INSERT INTO ronin_jobs(job_id,project_id,idempotency_key,request_digest,state,"
                     "failure_code,created_at,updated_at,target,parameters_json) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                    "ON CONFLICT (project_id,idempotency_key) DO NOTHING RETURNING *",
                     (
                         str(job.id),
                         job.project_id,
@@ -122,6 +130,23 @@ class PostgresJobReadPort:
                         job.parameters_json,
                     ),
                 )
+                inserted = cursor.fetchone()
+                if inserted is None:
+                    cursor.execute(
+                        "SELECT * FROM ronin_jobs WHERE project_id=%s "
+                        "AND idempotency_key=%s FOR UPDATE",
+                        (job.project_id, job.idempotency_key),
+                    )
+                    existing = cursor.fetchone()
+                    if existing is None:
+                        raise RuntimeError("idempotent job conflict disappeared")
+                    found = _job(existing)
+                    if found.request_digest != job.request_digest:
+                        raise IdempotencyConflict(
+                            "idempotency key already exists for different request"
+                        )
+                    connection.commit()
+                    return found
                 cursor.execute(
                     "INSERT INTO ronin_runs(run_id,job_id,ordinal,state,not_before,created_at,"
                     "updated_at)"
@@ -215,19 +240,20 @@ class PostgresJobReadPort:
                     "SELECT a.attempt_id FROM ronin_attempts a "
                     "JOIN ronin_runs r ON r.run_id=a.run_id "
                     "WHERE r.job_id=%s AND a.state IN ('leased','running') "
-                    "ORDER BY a.ordinal DESC LIMIT 1 FOR UPDATE OF a",
+                    "ORDER BY a.ordinal DESC FOR UPDATE OF a",
                     (str(job_id),),
                 )
-                active_row = cursor.fetchone()
-                active = active_row is not None
+                active_rows = cursor.fetchall()
+                active = bool(active_rows)
                 fenced = active and fence_active_attempt
                 if fenced:
                     cursor.execute(
-                        "UPDATE ronin_attempts SET state='cancelled',lease_owner=NULL,"
-                        "lease_token=NULL,lease_expires_at=NULL,updated_at=%s,"
-                        "row_version=row_version+1 WHERE attempt_id=%s "
-                        "AND state IN ('leased','running')",
-                        (str(current), str(active_row["attempt_id"])),
+                        "UPDATE ronin_attempts AS a SET state='cancelled',"
+                        "failure_code='cancelled',lease_owner=NULL,lease_token=NULL,"
+                        "lease_expires_at=NULL,updated_at=%s,row_version=a.row_version+1 "
+                        "FROM ronin_runs AS r WHERE r.run_id=a.run_id AND r.job_id=%s "
+                        "AND a.state IN ('leased','running')",
+                        (str(current), str(job_id)),
                     )
                     cursor.execute(
                         "UPDATE ronin_runs SET state='cancelled',updated_at=%s,"
@@ -610,31 +636,82 @@ class PostgresJobReadPort:
                     raise LeaseLost("lease ownership no longer matches")
                 if ref.run_id != RunId(str(attempt["run_id"])):
                     raise ValueError("evidence run does not match attempt")
+                # Serialize the count-and-write operation for all attempts of one
+                # run.  The identity lookup makes retried worker writes idempotent,
+                # matching SQLite's unique evidence identity indexes.
                 cursor.execute(
-                    "SELECT COUNT(*) AS count FROM ronin_evidence_refs WHERE run_id=%s",
+                    "SELECT run_id FROM ronin_runs WHERE run_id=%s FOR UPDATE",
                     (str(ref.run_id),),
                 )
-                if int(cursor.fetchone()["count"]) >= MAX_EVIDENCE_REFS_PER_RUN:
-                    raise ValueError(
-                        f"run evidence must contain at most {MAX_EVIDENCE_REFS_PER_RUN} references"
+                if cursor.fetchone() is None:
+                    raise ValueError("evidence run does not exist")
+                if ref.digest is None:
+                    cursor.execute(
+                        "SELECT evidence_id FROM ronin_evidence_refs WHERE run_id=%s "
+                        "AND cell_id IS NOT DISTINCT FROM %s AND role=%s "
+                        "AND availability='unavailable' AND unavailable_reason=%s "
+                        "FOR UPDATE",
+                        (str(ref.run_id), ref.cell_id, ref.role, ref.unavailable_reason),
                     )
-                cursor.execute(
-                    "INSERT INTO ronin_evidence_refs(run_id,cell_id,role,digest_algorithm,"
-                    "digest,media_type,size_bytes,storage_ref,availability,unavailable_reason) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
-                    (
-                        str(ref.run_id),
-                        ref.cell_id,
-                        ref.role,
-                        ref.digest_algorithm,
-                        ref.digest,
-                        ref.media_type,
-                        ref.size_bytes,
-                        ref.storage_ref,
-                        ref.availability.value,
-                        ref.unavailable_reason,
-                    ),
-                )
+                else:
+                    cursor.execute(
+                        "SELECT evidence_id FROM ronin_evidence_refs WHERE run_id=%s "
+                        "AND cell_id IS NOT DISTINCT FROM %s AND role=%s "
+                        "AND digest_algorithm=%s AND digest=%s FOR UPDATE",
+                        (
+                            str(ref.run_id),
+                            ref.cell_id,
+                            ref.role,
+                            ref.digest_algorithm,
+                            ref.digest,
+                        ),
+                    )
+                existing = cursor.fetchone()
+                if existing is None:
+                    cursor.execute(
+                        "SELECT COUNT(*) AS count FROM ronin_evidence_refs WHERE run_id=%s",
+                        (str(ref.run_id),),
+                    )
+                    if int(cursor.fetchone()["count"]) >= MAX_EVIDENCE_REFS_PER_RUN:
+                        raise ValueError(
+                            f"run evidence must contain at most {MAX_EVIDENCE_REFS_PER_RUN} references"
+                        )
+                    cursor.execute(
+                        "INSERT INTO ronin_evidence_refs(run_id,cell_id,role,digest_algorithm,"
+                        "digest,media_type,size_bytes,storage_ref,availability,unavailable_reason) "
+                        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                        (
+                            str(ref.run_id),
+                            ref.cell_id,
+                            ref.role,
+                            ref.digest_algorithm,
+                            ref.digest,
+                            ref.media_type,
+                            ref.size_bytes,
+                            ref.storage_ref,
+                            ref.availability.value,
+                            ref.unavailable_reason,
+                        ),
+                    )
+                else:
+                    cursor.execute(
+                        "UPDATE ronin_evidence_refs SET cell_id=%s,role=%s,"
+                        "digest_algorithm=%s,digest=%s,media_type=%s,size_bytes=%s,"
+                        "storage_ref=%s,availability=%s,unavailable_reason=%s "
+                        "WHERE evidence_id=%s",
+                        (
+                            ref.cell_id,
+                            ref.role,
+                            ref.digest_algorithm,
+                            ref.digest,
+                            ref.media_type,
+                            ref.size_bytes,
+                            ref.storage_ref,
+                            ref.availability.value,
+                            ref.unavailable_reason,
+                            existing["evidence_id"],
+                        ),
+                    )
                 cursor.execute(
                     "UPDATE ronin_attempts SET updated_at=%s,row_version=row_version+1 "
                     "WHERE attempt_id=%s",
@@ -788,25 +865,7 @@ class PostgresJobReadPort:
                 )
                 rows = cursor.fetchall()
             connection.commit()
-            return tuple(
-                StoredEvidenceRef(
-                    run_id=RunId(str(row["run_id"])),
-                    cell_id=None if row["cell_id"] is None else str(row["cell_id"]),
-                    role=str(row["role"]),
-                    digest_algorithm=str(row["digest_algorithm"]),
-                    digest=str(row["digest"]),
-                    media_type=str(row["media_type"]),
-                    size_bytes=int(row["size_bytes"]),
-                    storage_ref=str(row["storage_ref"]),
-                    availability=EvidenceAvailability(str(row["availability"])),
-                    unavailable_reason=(
-                        None
-                        if row["unavailable_reason"] is None
-                        else str(row["unavailable_reason"])
-                    ),
-                )
-                for row in rows
-            )
+            return tuple(_evidence(row) for row in rows)
         finally:
             connection.close()
 
@@ -823,25 +882,7 @@ class PostgresJobReadPort:
                 )
                 rows = cursor.fetchall()
             connection.commit()
-            return tuple(
-                StoredEvidenceRef(
-                    run_id=RunId(str(row["run_id"])),
-                    cell_id=None if row["cell_id"] is None else str(row["cell_id"]),
-                    role=str(row["role"]),
-                    digest_algorithm=str(row["digest_algorithm"]),
-                    digest=str(row["digest"]),
-                    media_type=str(row["media_type"]),
-                    size_bytes=int(row["size_bytes"]),
-                    storage_ref=str(row["storage_ref"]),
-                    availability=EvidenceAvailability(str(row["availability"])),
-                    unavailable_reason=(
-                        None
-                        if row["unavailable_reason"] is None
-                        else str(row["unavailable_reason"])
-                    ),
-                )
-                for row in rows
-            )
+            return tuple(_evidence(row) for row in rows)
         finally:
             connection.close()
 
