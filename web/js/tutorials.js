@@ -135,6 +135,7 @@ let current = null;
 let stepIndex = 0;
 let overlay;
 let returnFocus = null;
+let returnFocusSelector = null;
 let observer;
 
 function escapeHtml(value) {
@@ -287,13 +288,18 @@ function closeTutorial() {
   overlay.hidden = true; document.body.classList.remove('tutorial-active'); current = null;
   overlay.querySelector('.tutorial-dialog').classList.remove('is-complete');
   overlay.querySelector('#tutorial-recommendations').hidden = true;
-  returnFocus?.focus?.(); returnFocus = null;
+  const focusTarget = returnFocusSelector ? document.querySelector(returnFocusSelector) : returnFocus;
+  focusTarget?.focus?.(); returnFocus = null; returnFocusSelector = null;
 }
 
-function startTutorial(id) {
+function startTutorial(id, trigger = null) {
   const item = tutorialCatalog.find(tutorial => tutorial.id === id);
   if (!item) return;
-  if (!current) returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  if (!current) {
+    returnFocus = trigger instanceof HTMLElement ? trigger : (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    const tutorialId = returnFocus?.dataset?.tutorialStart;
+    returnFocusSelector = tutorialId ? `[data-tutorial-start="${CSS.escape(tutorialId)}"]` : null;
+  }
   current = item; stepIndex = 0; ensureOverlay().hidden = false; document.body.classList.add('tutorial-active'); renderStep();
   overlay.querySelector('.tutorial-close').focus();
 }
@@ -312,7 +318,7 @@ function mount() {
 
 document.addEventListener('click', event => {
   const start = event.target.closest('[data-tutorial-start]');
-  if (start) { event.preventDefault(); startTutorial(start.dataset.tutorialStart); return; }
+  if (start) { event.preventDefault(); startTutorial(start.dataset.tutorialStart, start); return; }
   if (event.target.closest('[data-tutorial-close], [data-tutorial-skip]')) { event.preventDefault(); closeTutorial(); return; }
   if (event.target.closest('[data-tutorial-prev]')) { stepIndex = Math.max(0, stepIndex - 1); renderStep(); return; }
   if (event.target.closest('[data-tutorial-next]')) { if (overlay.querySelector('.tutorial-dialog').classList.contains('is-complete')) { closeTutorial(); return; } if (stepIndex >= current.steps.length - 1) finishTutorial(); else { stepIndex += 1; renderStep(); } }

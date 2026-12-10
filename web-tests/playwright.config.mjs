@@ -6,6 +6,7 @@ const externalBaseURL = process.env.RONIN_STUDIO_E2E_URL;
 const inheritedStaticServerURL = process.env.RONIN_STATIC_SERVER_URL;
 const liveSpecPattern = /(?:product-live|live-runs|ingestion-live)\.spec\.mjs$/;
 const coverageSpecPattern = /coverage-critical\.spec\.mjs$/;
+const visualSnapshotSpecPattern = /visual-snapshots\.spec\.mjs$/;
 const inheritedStaticServerPort = inheritedStaticServerURL
   ? Number(new URL(inheritedStaticServerURL).port)
   : undefined;
@@ -77,8 +78,16 @@ const projects = [
 // this flag explicitly and select the resulting projects in its command.
 if (process.env.RONIN_BROWSER_MATRIX === '1') {
   projects.push(
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    {
+      name: 'firefox',
+      testIgnore: [coverageSpecPattern, visualSnapshotSpecPattern],
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'webkit',
+      testIgnore: [coverageSpecPattern, visualSnapshotSpecPattern],
+      use: { ...devices['Desktop Safari'] },
+    },
   );
 }
 
