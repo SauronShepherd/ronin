@@ -30,10 +30,10 @@ hasta cerrar los gates R-01, R-03, R-04, R-05, R-07 y R-08.
 
 | ID | Trabajo | Implementación realizada | Prueba de salida | Estado |
 |---|---|---|---|---|
-| R-01 | Auditoría estricta de receipts | Auditor fail-closed con schema, JSON, referencias y SHA; política de archivo explícita | `python -m tools.qualification_receipt_audit` y tests dedicados | Rojo por corpus histórico; no se puede cerrar sin resolver/archivar formalmente la evidencia |
+| R-01 | Auditoría estricta de receipts | Auditor fail-closed con schema, JSON, referencias y SHA; política de archivo explícita; manifiesto derivado de archivo con clasificación y hashes | `python -m tools.qualification_receipt_audit --archive-manifest ...` y tests dedicados | Rojo por corpus histórico; el manifiesto queda `proposed_pending_maintainer_approval` y no promueve ni valida receipts inválidos |
 | R-02 | Limpieza asyncio/Proactor | Subprocesses Docker terminados y esperados en `finally`; reloj determinista para heartbeat | worker runtime con `PytestUnraisableExceptionWarning` como error | Cerrado localmente |
 | R-03 | Determinismo web | Diagnóstico y repetición aislada/ampliada del caso Firefox; no se aumentaron timeouts ni se relajaron gates | matriz larga completa y repetición candidate-bound | Abierto: la matriz larga previa fue `780/781`; repetición ampliada del archivo fue `120/120`, pero no sustituye la matriz completa ni identifica aún la causa bajo carga |
-| R-04 | Live frontend↔backend | Preflight fail-closed conservado; no se inventó configuración externa | lane live con API, jobs, token, workspace, Studio, tráfico y PostgreSQL reales | Bloqueado por configuración externa ausente |
+| R-04 | Live frontend↔backend | Preflight fail-closed conservado; no se inventó configuración externa; cualificación local Floci/Terraform completada con cleanup verificado | lane live con API, jobs, token, workspace, Studio, tráfico y PostgreSQL reales | Bloqueado por configuración externa ausente; Floci local no sustituye la cualificación live |
 | R-05 | Supply chain y seguridad | Versiones alineadas, ocho paquetes, imágenes runtime/probe, SBOM CycloneDX, provenance local y dos SBOM Trivy bound | identidad, SBOM, provenance, inventario de contenedores y Trivy estricto | Evidencia estructural PASS; gate de vulnerabilidades NO-GO por seis CVE UNKNOWN en cada imagen |
 | R-06 | Performance | Receipt candidate-bound generado en `53f3b3a6…` | carga HTTP candidate-bound y presupuestos existentes | PASS; repetir sólo si cambia el SHA final del documento |
 | R-07 | Candidato final | Boundary limpio verificado; paquetes construidos desde copias externas al sandbox y evidencias enlazadas | checkout limpio, boundary verificado, un SHA y todas las evidencias enlazadas | PASS técnico para `53f3b3a6…`; la decisión de release sigue NO-GO por otros gates |
@@ -153,7 +153,14 @@ PostgreSQL o configuración externa.
    recuperar evidencia exacta, registrar un manifest de archivo aprobado o
    declarar explícitamente no verificable.
 3. No modificar el JSON histórico ni fabricar schemas, SHAs o referencias.
-4. Ejecutar de nuevo el auditor y adjuntar el manifest/decisión; sólo cerrar
+4. El auditor ya puede emitir un manifiesto derivado con hash, tamaño,
+   clasificación y motivo por cada JSON. La ejecución actual produjo 2.927
+   entradas: 46 candidates válidos, 22 candidates inválidos, 677 legacy sin
+   schema, 1 corrupto, 1 schema no soportado, 2.156 históricos no verificables
+   y 24 históricos válidos. Su estado es
+   `proposed_pending_maintainer_approval`; no cambia el exit code ni convierte
+   evidencia inválida en válida.
+5. Ejecutar de nuevo el auditor y adjuntar el manifest/decisión; sólo cerrar
    si el alcance candidate-bound requerido queda sin inválidos.
 
 ### R-03 — matriz web larga
@@ -169,10 +176,15 @@ PostgreSQL o configuración externa.
 
 ### R-04 — live
 
-1. Proporcionar configuración externa real y aprobada, incluyendo imagen de
+1. La cualificación local aislada con Floci 2.1.0 y Terraform 1.13.5 pasó
+   topology/health, init/validate/plan/apply/refresh/destroy, observación de
+   S3/SQS y residual resources vacío; la evidencia queda en el artefacto
+   ignorado `.tmp/floci-qualification-9541f427/qualification.json`. Esto no
+   cierra el gate live ni sustituye proveedores o servicios reales.
+2. Proporcionar configuración externa real y aprobada, incluyendo imagen de
    worker, proveedores, PostgreSQL y ubicación de tráfico.
-2. Ejecutar el preflight y después todas las suites live con un worker.
-3. Guardar receipts, hashes de imagen/configuración y resultado de autorización.
+3. Ejecutar el preflight y después todas las suites live con un worker.
+4. Guardar receipts, hashes de imagen/configuración y resultado de autorización.
 
 ### R-05 — seguridad y packaging
 
