@@ -13,6 +13,7 @@ SUBSYSTEMS = {
         ".env.example",
         ".gitignore",
         ".ruff-global.txt",
+        "VERSION",
         "Makefile",
         "pyproject.toml",
         "requirements",
