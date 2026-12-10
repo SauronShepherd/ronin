@@ -198,7 +198,9 @@ try {
     Write-Output "Qualification mode: $qualificationMode"
     if ($ImageId) {
         if (-not $TestFilter) { throw "-ImageId is allowed only with -TestFilter; full qualification must build from this checkout." }
-        if ($ImageId -notmatch '^sha256:[0-9a-f]{64}$') { throw "-ImageId must be an immutable sha256 digest." }
+        if ($ImageId -notmatch '^[^@\s]+@sha256:[0-9a-f]{64}$') {
+            throw "-ImageId must be an immutable repository@sha256 image reference."
+        }
         $resolvedImageId = $ImageId
         Write-Output "Filtered diagnostic reuses caller-supplied image $resolvedImageId; the current checkout's Docker image is not qualified."
     } else {
