@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
@@ -20,6 +21,18 @@ from studio_semantic import (
     plan_semantic_bundle_import,
     semantic_project_scope,
 )
+from studio_semantic.bundle import (
+    DASHBOARD_MEDIA_TYPE,
+    INVENTORY_MEDIA_TYPE,
+    MODEL_MEDIA_TYPE,
+)
+from studio_core.bundle_inventory import (
+    BUNDLE_INVENTORY_PATH,
+    BundleInventory,
+    BundleInventoryObject,
+)
+from studio_core.canonical_json import encode as encode_canonical_json
+from studio_storage.bundle import BundleFile, write_bundle
 
 
 def _model(name: str = "Sales") -> SemanticModel:
@@ -190,3 +203,70 @@ def test_concurrent_conflicting_semantic_bundle_imports_have_one_winner(
         _model("First definition"),
         _model("Second definition"),
     }
+
+
+def test_concurrent_conflicting_semantic_model_writes_have_one_winner(
+    tmp_path: Path,
+) -> None:
+    target = SqliteSemanticStore(tmp_path / "target.sqlite")
+    models = (_model("First definition"), _model("Second definition"))
+    barrier = Barrier(2)
+
+    def put_model(model: SemanticModel) -> str:
+        barrier.wait(timeout=10)
+        try:
+            target.put_model("project-a", model)
+        except SemanticModelConflict:
+            return "conflict"
+        return "committed"
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        outcomes = tuple(executor.map(put_model, models))
+
+    assert sorted(outcomes) == ["committed", "conflict"]
+    assert len(target.list_models("project-a")) == 1
+
+
+def test_semantic_bundle_binds_inventory_identity_and_model_dependencies(
+    tmp_path: Path,
+) -> None:
+    model = _model()
+    logical_ref = "semantic-model:source/not-sales"
+    object_path = (
+        "objects/semantic/model/"
+        + hashlib.sha256(logical_ref.encode("utf-8")).hexdigest()
+        + ".json"
+    )
+    inventory = BundleInventory((BundleInventoryObject("model", logical_ref, object_path),))
+    bundle = tmp_path / "identity-mismatch.roninbundle"
+    write_bundle(
+        bundle,
+        (
+            BundleFile(
+                BUNDLE_INVENTORY_PATH,
+                INVENTORY_MEDIA_TYPE,
+                encode_canonical_json(inventory.to_payload()),
+            ),
+            BundleFile(object_path, MODEL_MEDIA_TYPE, model.to_json().encode("utf-8")),
+        ),
+    )
+
+    with pytest.raises(ValueError, match="identity"):
+        plan_semantic_bundle_import(bundle)
+
+    source = SqliteSemanticStore(tmp_path / "source.sqlite")
+    broken_dashboard = DashboardDefinition(
+        "broken_dashboard",
+        "Broken",
+        (
+            DashboardTile(
+                "orders",
+                "Orders",
+                "number",
+                MetricQuery("missing_model", ("orders",)),
+            ),
+        ),
+    )
+    source.put_dashboard("project-a", broken_dashboard)
+    with pytest.raises(ValueError, match="not included"):
+        export_semantic_bundle("project-a", source, tmp_path / "broken.roninbundle")

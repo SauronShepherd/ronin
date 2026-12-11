@@ -17,8 +17,15 @@ ChartKind: TypeAlias = Literal["table", "number", "bar", "line", "area"]
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
-def _text(value: str, name: str) -> str:
-    if not value or value != value.strip() or "\n" in value or "\r" in value or "\x00" in value:
+def _text(value: object, name: str) -> str:
+    if (
+        not isinstance(value, str)
+        or not value
+        or value != value.strip()
+        or "\n" in value
+        or "\r" in value
+        or "\x00" in value
+    ):
         raise ValueError(f"{name} must be non-empty, trimmed, and single-line")
     return value
 
@@ -66,13 +73,24 @@ class SemanticMeasure:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "name", _identifier(self.name, "measure name"))
-        if self.aggregation not in {"sum", "count", "avg", "min", "max", "distinct_count"}:
+        if not isinstance(self.aggregation, str) or self.aggregation not in {
+            "sum",
+            "count",
+            "avg",
+            "min",
+            "max",
+            "distinct_count",
+        }:
             raise ValueError("unsupported semantic aggregation")
         if self.column is not None:
+            if not isinstance(self.column, str):
+                raise ValueError("measure column must be a string or null")
             object.__setattr__(self, "column", _identifier(self.column, "measure column"))
         if self.aggregation != "count" and self.column is None:
             raise ValueError("non-count measure requires a column")
         if self.expression is not None:
+            if not isinstance(self.expression, str):
+                raise ValueError("measure expression must be a string or null")
             _text(self.expression, "measure expression")
             if not re.fullmatch(
                 r"[A-Za-z_][A-Za-z0-9_]*(?:\s*[+\-*/]\s*[A-Za-z_][A-Za-z0-9_]*)*", self.expression
@@ -91,9 +109,10 @@ class SemanticMeasure:
 
     @classmethod
     def from_payload(cls, payload: object) -> SemanticMeasure:
-        if not isinstance(payload, Mapping) or not {"name", "aggregation", "column"}.issubset(
-            payload
-        ):
+        if not isinstance(payload, Mapping) or set(payload) not in {
+            {"name", "aggregation", "column"},
+            {"name", "aggregation", "column", "expression"},
+        }:
             raise ValueError("semantic measure has invalid shape")
         name = payload["name"]
         aggregation = payload["aggregation"]
@@ -122,8 +141,17 @@ class SemanticModel:
         object.__setattr__(self, "id", _identifier(self.id, "semantic model id"))
         _text(self.name, "semantic model name")
         object.__setattr__(self, "source", _identifier(self.source, "semantic source"))
-        dimensions = tuple(sorted(self.dimensions, key=lambda item: item.name))
-        measures = tuple(sorted(self.measures, key=lambda item: item.name))
+        try:
+            dimensions = tuple(self.dimensions)
+            measures = tuple(self.measures)
+        except TypeError as exc:
+            raise ValueError("semantic model dimensions/measures must be iterable") from exc
+        if any(not isinstance(item, SemanticDimension) for item in dimensions):
+            raise ValueError("semantic model dimensions must contain SemanticDimension values")
+        if any(not isinstance(item, SemanticMeasure) for item in measures):
+            raise ValueError("semantic model measures must contain SemanticMeasure values")
+        dimensions = tuple(sorted(dimensions, key=lambda item: item.name))
+        measures = tuple(sorted(measures, key=lambda item: item.name))
         dimension_names = [item.name for item in dimensions]
         measure_names = [item.name for item in measures]
         if len(dimension_names) != len(set(dimension_names)):
@@ -184,9 +212,24 @@ class SemanticFilter:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "dimension", _identifier(self.dimension, "filter dimension"))
-        if self.operator not in {"eq", "ne", "gt", "gte", "lt", "lte", "in"}:
+        if not isinstance(self.operator, str) or self.operator not in {
+            "eq",
+            "ne",
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "in",
+        }:
             raise ValueError("unsupported semantic filter operator")
-        values = tuple(self.values)
+        if isinstance(self.values, (str, bytes)):
+            raise ValueError("semantic filter values must be an iterable of strings")
+        try:
+            values = tuple(self.values)
+        except TypeError as exc:
+            raise ValueError("semantic filter values must be an iterable of strings") from exc
+        if any(not isinstance(value, str) for value in values):
+            raise ValueError("semantic filter values must be strings")
         if not values:
             raise ValueError("semantic filter requires at least one value")
         if self.operator != "in" and len(values) != 1:
@@ -221,19 +264,40 @@ class MetricQuery:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "model_id", _identifier(self.model_id, "metric query model_id"))
-        measures = tuple(sorted(_identifier(value, "metric measure") for value in self.measures))
+        if isinstance(self.measures, (str, bytes)) or isinstance(self.dimensions, (str, bytes)):
+            raise ValueError("metric query measures/dimensions must be iterables of identifiers")
+        try:
+            raw_measures = tuple(self.measures)
+            raw_dimensions = tuple(self.dimensions)
+        except TypeError as exc:
+            raise ValueError(
+                "metric query measures/dimensions must be iterables of identifiers"
+            ) from exc
+        measures = tuple(sorted(_identifier(value, "metric measure") for value in raw_measures))
         dimensions = tuple(
-            sorted(_identifier(value, "metric dimension") for value in self.dimensions)
+            sorted(_identifier(value, "metric dimension") for value in raw_dimensions)
         )
         if not measures:
             raise ValueError("metric query requires at least one measure")
         if len(measures) != len(set(measures)) or len(dimensions) != len(set(dimensions)):
             raise ValueError("metric query fields must be unique")
+        if not isinstance(self.limit, int) or isinstance(self.limit, bool):
+            raise ValueError("metric query limit must be an integer")
         if self.limit < 1 or self.limit > 100_000:
             raise ValueError("metric query limit must be between 1 and 100000")
+        if isinstance(self.filters, (str, bytes)):
+            raise ValueError("metric query filters must be an iterable of SemanticFilter values")
+        try:
+            filters = tuple(self.filters)
+        except TypeError as exc:
+            raise ValueError(
+                "metric query filters must be an iterable of SemanticFilter values"
+            ) from exc
+        if any(not isinstance(item, SemanticFilter) for item in filters):
+            raise ValueError("metric query filters must contain SemanticFilter values")
         object.__setattr__(self, "measures", measures)
         object.__setattr__(self, "dimensions", dimensions)
-        object.__setattr__(self, "filters", tuple(sorted(self.filters)))
+        object.__setattr__(self, "filters", tuple(sorted(filters)))
 
     def to_payload(self) -> dict[str, object]:
         return {
@@ -294,8 +358,16 @@ class DashboardTile:
     def __post_init__(self) -> None:
         object.__setattr__(self, "id", _identifier(self.id, "dashboard tile id"))
         _text(self.title, "dashboard tile title")
-        if self.chart not in {"table", "number", "bar", "line", "area"}:
+        if not isinstance(self.chart, str) or self.chart not in {
+            "table",
+            "number",
+            "bar",
+            "line",
+            "area",
+        }:
             raise ValueError("unsupported dashboard chart kind")
+        if not isinstance(self.query, MetricQuery):
+            raise ValueError("dashboard tile query must be a MetricQuery")
 
     def to_payload(self) -> dict[str, object]:
         return {
@@ -332,7 +404,17 @@ class DashboardDefinition:
     def __post_init__(self) -> None:
         object.__setattr__(self, "id", _identifier(self.id, "dashboard id"))
         _text(self.name, "dashboard name")
-        tiles = tuple(sorted(self.tiles, key=lambda tile: tile.id))
+        if isinstance(self.tiles, (str, bytes)):
+            raise ValueError("dashboard tiles must be an iterable of DashboardTile values")
+        try:
+            raw_tiles = tuple(self.tiles)
+        except TypeError as exc:
+            raise ValueError(
+                "dashboard tiles must be an iterable of DashboardTile values"
+            ) from exc
+        if any(not isinstance(tile, DashboardTile) for tile in raw_tiles):
+            raise ValueError("dashboard tiles must contain DashboardTile values")
+        tiles = tuple(sorted(raw_tiles, key=lambda tile: tile.id))
         ids = [tile.id for tile in tiles]
         if not tiles:
             raise ValueError("dashboard requires at least one tile")

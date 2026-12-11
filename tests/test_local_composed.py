@@ -103,6 +103,22 @@ def _environment(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
     monkeypatch.setenv("RONIN_TOKEN", "job-token")
 
 
+def _register_semantic_project(composition, project_id: str) -> None:
+    manifest = ProjectManifest.from_project(
+        Project(
+            ProjectId(project_id),
+            f"Semantic project {project_id}",
+            (RepositoryBinding("code", "https://example.test/semantic.git", role="primary"),),
+            ExecutionProfile(runtime=RuntimeProfileRef("python", "3.11")),
+        )
+    )
+    composition.control_plane_server.project_service.register(
+        WorkspaceId("workspace-1"),
+        manifest,
+        now=Instant("2026-12-11T00:00:00.000000Z"),
+    )
+
+
 def _unused_port() -> int:
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
@@ -2281,6 +2297,8 @@ def test_local_composed_semantic_dashboard_bundle_and_recover(
         }
     ]
     composition = build_local_composed_from_env()
+    _register_semantic_project(composition, project_id)
+    _register_semantic_project(composition, target_project_id)
     semantic_reader = composition.control_plane_server.semantic_reader
     assert semantic_reader is not None
     semantic_reader.put_model(semantic_scope, model.to_payload())
@@ -2459,6 +2477,7 @@ def test_local_composed_semantic_authoring_filter_and_recover(
             connection.close()
 
     composition = build_local_composed_from_env()
+    _register_semantic_project(composition, project_id)
     semantic_reader = composition.control_plane_server.semantic_reader
     assert semantic_reader is not None
     semantic_reader.put_model(semantic_scope, model.to_payload())

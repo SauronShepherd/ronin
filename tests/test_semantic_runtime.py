@@ -68,6 +68,31 @@ def test_calculated_measure_compiles_only_from_declared_base_measures() -> None:
     assert "COUNT(*)" in compiled.sql
 
 
+def test_calculated_measure_accepts_compact_operator_expressions() -> None:
+    model = SemanticModel(
+        "sales",
+        "Sales",
+        "orders",
+        measures=(
+            SemanticMeasure("revenue", "sum", "amount"),
+            SemanticMeasure("orders", "count"),
+            SemanticMeasure("revenue_per_order", "sum", "amount", "revenue/orders"),
+        ),
+    )
+    compiled = compile_metric_query(model, MetricQuery("sales", ("revenue_per_order",)))
+    assert 'SUM("amount")' in compiled.sql
+    assert "COUNT(*)" in compiled.sql
+
+
+def test_semantic_contract_constructors_reject_invalid_direct_types() -> None:
+    with pytest.raises(ValueError, match="dimension name"):
+        SemanticDimension(1, "country")
+    with pytest.raises(ValueError, match="filter values"):
+        SemanticFilter("country", "eq", (1,))
+    with pytest.raises(ValueError, match="limit must be an integer"):
+        MetricQuery("sales", ("orders",), limit=True)
+
+
 def test_unknown_semantic_field_fails_closed() -> None:
     query = MetricQuery("sales", ("missing",))
     with pytest.raises(SemanticQueryError, match="unknown measures"):
