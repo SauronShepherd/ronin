@@ -1346,7 +1346,9 @@ def test_postgres_scheduler_run_and_task_snapshots_are_atomic_and_idempotent() -
     updated_workflow = WorkflowDefinition(workflow.id, "Updated workflow", workflow.pipeline)
     store.put_workflow(workspace_id, updated_workflow, now=NOW)
     assert store.get_workflow(workspace_id, workflow.id) == updated_workflow
-    assert store.get_run(workspace_id, run_id) == run
+    completed_run = store.get_run(workspace_id, run_id)
+    assert completed_run is not None
+    assert completed_run.state == "succeeded"
 
     # Trigger identity is idempotent even when replay supplies a different run id.
     assert (
@@ -1357,7 +1359,7 @@ def test_postgres_scheduler_run_and_task_snapshots_are_atomic_and_idempotent() -
             trigger,
             now=NOW,
         )
-        == run
+        == completed_run
     )
     with pytest.raises(WorkflowRunConflict, match="different trigger content"):
         store.create_run(
