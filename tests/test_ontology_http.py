@@ -52,9 +52,9 @@ def test_ontology_http_adapter_rejects_invalid_collection_limits(limit: object) 
     adapter = OntologyHTTPAdapter(None, _Graphs(graph))
     workspace = WorkspaceId("workspace-1")
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="object limit"):
         adapter.list_objects(workspace, "graph-1", "Person", limit=limit)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="neighbor limit"):
         adapter.neighbors(
             workspace,
             "graph-1",

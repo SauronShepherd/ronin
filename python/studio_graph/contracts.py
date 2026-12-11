@@ -26,7 +26,7 @@ def _text(value: object, name: str) -> str:
 
 
 def _scalar(value: object, name: str) -> GraphScalar:
-    if value is None or isinstance(value, bool) or isinstance(value, str):
+    if value is None or isinstance(value, (bool, str)):
         return value
     if isinstance(value, int):
         if abs(value) > (2**53) - 1:
