@@ -111,7 +111,8 @@ def translate_python_functions(
         reason = _unsupported_function_reason(function)
         source = function.get("source")
         if reason is None:
-            assert isinstance(source, str)
+            if not isinstance(source, str):
+                raise ValueError("Foundry function source must be a string")
             nodes.append(
                 Node.create(
                     operator=OperatorRef("code.python"),
