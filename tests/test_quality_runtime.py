@@ -98,7 +98,7 @@ def test_quality_service_rechecks_contract_before_recording() -> None:
             self.reads += 1
             return contract if self.reads == 1 else revised
 
-        def record_run(self, _workspace, _run, *, now):
+        def record_run(self, _workspace, _run, *, _now):
             raise AssertionError("stale evidence must not be recorded")
 
     with pytest.raises(QualityContractDigestMismatch, match="changed during evaluation"):

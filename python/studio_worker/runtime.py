@@ -19,8 +19,8 @@ from typing import cast
 from studio_core import RuntimeCapability, RuntimeCatalog, RuntimeProfile
 from studio_core.canonical_json import decode as decode_canonical_json
 from studio_execution import (
-    DurableExecutionService,
     QUALITY_GATE_TARGETS,
+    DurableExecutionService,
     SchedulerWorkloadCancelled,
     UnsupportedSchedulerWorkload,
     WorkerPollResult,
