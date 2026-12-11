@@ -6,7 +6,6 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
-
 MAX_WORKER_PAYLOAD_BYTES = 16 * 1024 * 1024
 MAX_WORKER_HEARTBEAT_SECONDS = 5 * 60
 MAX_WORKER_EXECUTION_TIMEOUT_SECONDS = 24 * 60 * 60

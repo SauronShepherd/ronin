@@ -3,12 +3,12 @@ from __future__ import annotations
 import pytest
 from studio_core.plugins import (
     ContributionRegistry,
+    PermissionRegistry,
     PipelineStageContribution,
     PluginManager,
     PluginManifest,
     PluginRecord,
     PluginValidationError,
-    PermissionRegistry,
     RouterRegistry,
 )
 
