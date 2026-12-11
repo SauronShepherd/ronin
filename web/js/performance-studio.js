@@ -3,20 +3,36 @@ import {post} from './api.js';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const view = () => document.querySelector('#view');
 let lastPerformancePayload = null;
+const number = value => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+};
 
 // Performance is part of routes.json and is rendered by the primary rail.
 // This module only owns the Performance Studio view.
 function addNavigation() {}
 
 function renderReport(report) {
-  const stages = report.series?.stages || [];
-  const max = Math.max(...stages.map(stage => Number(stage.duration_ms || 0)), 1);
-  const bars = stages.slice(0, 100).map((stage, index) => {
-    const width = Math.max(1, 320 * Number(stage.duration_ms || 0) / max);
+  const stages = Array.isArray(report?.series?.stages) ? report.series.stages.slice(0, 100) : [];
+  const max = Math.max(...stages.map(stage => number(stage?.duration_ms)), 1);
+  const bars = stages.map((stage, index) => {
+    const duration = number(stage?.duration_ms);
+    const shuffle = number(stage?.shuffle_bytes);
+    const spill = number(stage?.spill_bytes);
+    const width = Math.max(1, 320 * duration / max);
     const y = 24 + index * 30;
-    return `<text x="0" y="${y + 12}">${esc(stage.id)}</text><rect x="100" y="${y}" width="${width}" height="16" fill="var(--blue)"></rect><text x="${Math.min(440, 106 + width)}" y="${y + 12}">${esc(stage.duration_ms)} ms · shuffle ${esc(stage.shuffle_bytes)} B · spill ${esc(stage.spill_bytes)} B</text>`;
+    return `<text x="0" y="${y + 12}">${esc(stage?.id)}</text><rect x="100" y="${y}" width="${width}" height="16" fill="var(--blue)"></rect><text x="${Math.min(440, 106 + width)}" y="${y + 12}">${esc(duration)} ms · shuffle ${esc(shuffle)} B · spill ${esc(spill)} B</text>`;
   }).join('');
-  return `<div class="panel"><h2>Analysis result</h2><p>Score: <strong>${esc(report.score)}</strong></p><svg viewBox="0 0 720 ${Math.max(64, 24 + stages.length * 30)}" role="img" aria-label="Stage duration, shuffle and spill chart"><title>Stage performance</title>${bars}</svg><details><summary>Findings (${report.issues?.length || 0})</summary><pre class="code">${esc(JSON.stringify(report.issues || [], null, 2))}</pre></details></div>`;
+  const metadata = report.analysis_metadata || {};
+  const warnings = Array.isArray(metadata.warnings) ? metadata.warnings.slice(0, 20) : [];
+  const evidence = metadata.partial || warnings.length
+    ? `<aside class="error" role="status"><strong>Partial evidence</strong>${warnings.length ? `<ul>${warnings.map(warning => `<li>${esc(warning)}</li>`).join('')}</ul>` : ''}</aside>`
+    : '';
+  const practices = Array.isArray(report.best_practices) ? report.best_practices.slice(0, 20) : [];
+  const recommendations = practices.length
+    ? `<details><summary>Recommendations (${practices.length})</summary><ul>${practices.map(item => `<li><strong>${esc(item?.title)}</strong> <span class="muted">(${esc(item?.when)})</span></li>`).join('')}</ul></details>`
+    : '';
+  return `<div class="panel"><h2>Analysis result</h2><p>Score: <strong>${esc(report.score)}</strong></p>${evidence}<svg viewBox="0 0 720 ${Math.max(64, 24 + stages.length * 30)}" role="img" aria-label="Stage duration, shuffle and spill chart"><title>Stage performance</title>${bars}</svg>${recommendations}<details><summary>Findings (${report.issues?.length || 0})</summary><pre class="code">${esc(JSON.stringify(report.issues || [], null, 2))}</pre></details></div>`;
 }
 
 export function renderPerformance() {
@@ -37,6 +53,11 @@ document.addEventListener('submit', async event => {
     const baseline = document.querySelector('#performance-baseline').value.trim();
     if (baseline) payload.baseline = JSON.parse(baseline);
     lastPerformancePayload = payload;
+    const button = event.target.querySelector('button[type="submit"]');
+    if (button) {
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+    }
     result.innerHTML = '<p class="muted">Analyzing…</p>';
     error.textContent = '';
     error.hidden = true;
@@ -45,6 +66,12 @@ document.addEventListener('submit', async event => {
     error.innerHTML = `Analysis failed: ${esc(exception.message)} <button class="button" type="button" data-performance-retry>Retry analysis</button>`;
     error.hidden = false;
     result.innerHTML = '';
+  } finally {
+    const button = event.target.querySelector('button[type="submit"]');
+    if (button) {
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+    }
   }
 });
 
