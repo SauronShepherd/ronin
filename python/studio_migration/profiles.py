@@ -7,6 +7,7 @@ from collections.abc import Mapping, Sequence
 
 from studio_core.portability import MigrationReport
 
+from .dataiku import DATAIKU_ADAPTER_VERSION
 from .inventory import inventory_json_document
 
 
@@ -34,17 +35,23 @@ def _normalize(document: str | bytes, collections: tuple[str, ...]) -> str:
     if not isinstance(payload, Mapping):
         raise ValueError("vendor export root must be an object")
     nested = payload.get("resources")
+    if "resources" in payload and not isinstance(nested, Mapping):
+        raise ValueError("vendor export resources must be an object")
     if isinstance(nested, Mapping):
         payload = {**payload, **nested}
-    if isinstance(payload.get("objects"), Sequence) and not isinstance(
-        payload["objects"], (str, bytes)
-    ):
+    if "objects" in payload:
+        if not isinstance(payload["objects"], Sequence) or isinstance(
+            payload["objects"], (str, bytes)
+        ):
+            raise ValueError("vendor export objects must be an array")
         return json.dumps(payload, separators=(",", ":"))
     objects: list[dict[str, object]] = []
     for collection in collections:
-        values = payload.get(collection, ())
-        if not isinstance(values, Sequence) or isinstance(values, (str, bytes)):
+        if collection not in payload:
             continue
+        values = payload[collection]
+        if not isinstance(values, Sequence) or isinstance(values, (str, bytes)):
+            raise ValueError(f"vendor collection {collection} must be an array")
         for ordinal, value in enumerate(values):
             if not isinstance(value, Mapping):
                 raise ValueError(f"vendor collection {collection} contains a non-object")
@@ -97,7 +104,7 @@ def discover_dataiku(document: str | bytes, *, source_version: str = "unknown") 
         ),
         platform="dataiku-dss",
         source_version=source_version,
-        importer_version="ronin-dataiku-0.1",
+        importer_version=DATAIKU_ADAPTER_VERSION,
     )
 
 

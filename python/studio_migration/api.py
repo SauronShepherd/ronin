@@ -15,7 +15,7 @@ from .adapters.iics import IICS_ADAPTER_VERSION, discover_iics_zip
 from .benchmark import BenchmarkResult, decide_promotion, promotion_evidence
 from .blueprint import extract_blueprint
 from .databricks import translate_notebook_job
-from .dataiku import translate_code_recipes
+from .dataiku import DATAIKU_ADAPTER_VERSION, translate_code_recipes
 from .fabric import translate_notebook_items
 from .foundry import translate_python_functions
 from .model import MigrationUnit, ObjectState, SourceArtifact, SourceInventory
@@ -28,6 +28,7 @@ from .validation import CheckMode, ReportLevel
 MAX_VALIDATION_ROWS = 100_000
 MAX_VALIDATION_COLUMNS = 1_000
 MAX_SOURCE_ARTIFACT_BYTES = 512 * 1024 * 1024
+MAX_PROFILE_DOCUMENT_BYTES = 16 * 1024 * 1024
 
 _PROFILE_DISCOVERERS = {
     "databricks": discover_databricks,
@@ -40,6 +41,9 @@ _PROFILE_TRANSLATORS = {
     "fabric": translate_notebook_items,
     "foundry": translate_python_functions,
     "dataiku": translate_code_recipes,
+}
+_PROFILE_ADAPTER_VERSIONS = {
+    "dataiku": DATAIKU_ADAPTER_VERSION,
 }
 
 
@@ -112,6 +116,23 @@ def _benchmark_from_payload(value: object, label: str) -> BenchmarkResult:
         value["fingerprint"],
         runtime_digest,
     )
+
+
+def _decode_profile_document(value: object) -> bytes:
+    if not isinstance(value, str):
+        raise ValueError("profile document_base64 must be a string")
+    max_encoded_length = 4 * ((MAX_PROFILE_DOCUMENT_BYTES + 2) // 3)
+    if len(value) > max_encoded_length:
+        raise ValueError(
+            f"profile document exceeds {MAX_PROFILE_DOCUMENT_BYTES} bytes"
+        )
+    try:
+        document = base64.b64decode(value, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError("document_base64 is invalid") from exc
+    if len(document) > MAX_PROFILE_DOCUMENT_BYTES:
+        raise ValueError(f"profile document exceeds {MAX_PROFILE_DOCUMENT_BYTES} bytes")
+    return document
 
 
 MIGRATION_ROUTES = frozenset(
@@ -230,8 +251,10 @@ class MigrationAPIRouter:
                         *[
                             {
                                 "adapter_id": profile,
-                                "adapter_version": f"ronin-{profile}-0.1",
-                                "capabilities": ["discover", "inventory"],
+                                "adapter_version": _PROFILE_ADAPTER_VERSIONS.get(
+                                    profile, f"ronin-{profile}-0.1"
+                                ),
+                                "capabilities": ["discover", "inventory", "translate"],
                             }
                             for profile in _PROFILE_DISCOVERERS
                         ],
@@ -380,10 +403,7 @@ class MigrationAPIRouter:
                                 "profile discovery requires profile, document_base64 "
                                 "and source_version"
                             )
-                        try:
-                            document = base64.b64decode(document_base64, validate=True)
-                        except (binascii.Error, ValueError) as exc:
-                            raise ValueError("document_base64 is invalid") from exc
+                        document = _decode_profile_document(document_base64)
                         updated = self.service.discover(
                             session_id,
                             _profile_inventory(profile, document, source_version=source_version),
@@ -434,10 +454,7 @@ class MigrationAPIRouter:
                                 "profile conversion requires profile, document_base64 "
                                 "and source_version"
                             )
-                        try:
-                            document = base64.b64decode(document_base64, validate=True)
-                        except (binascii.Error, ValueError) as exc:
-                            raise ValueError("document_base64 is invalid") from exc
+                        document = _decode_profile_document(document_base64)
                         try:
                             translator = _PROFILE_TRANSLATORS[profile]
                         except KeyError as exc:

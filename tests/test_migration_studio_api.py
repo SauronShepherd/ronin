@@ -103,6 +103,28 @@ def test_migration_api_converts_named_vendor_profile_to_workflow_and_loss_report
     assert len(converted.payload["report_digest"]) == 64
 
 
+def test_migration_api_converts_dataiku_profile_with_versioned_adapter_report() -> None:
+    router = MigrationAPIRouter(MigrationSessionService())
+    base = "/v1/workspaces/ws-1/projects/project-1/migration/sessions"
+    session_id = router.dispatch("POST", base, {}, authorized=True).payload["id"]
+    converted = router.dispatch(
+        "POST",
+        f"{base}/{session_id}/convert",
+        {
+            "profile": "dataiku",
+            "source_version": "14",
+            "document_base64": base64.b64encode(
+                b'{"id":"dataiku-project","recipes":['
+                b'{"id":"sql-1","type":"sql","source":"select 1"}]}'
+            ).decode(),
+        },
+        authorized=True,
+    )
+    assert converted.status == 200
+    assert converted.payload["workflow"]["id"] == "dataiku-project-dataiku-project"
+    assert converted.payload["report"]["importer_version"] == "ronin-dataiku-0.2"
+
+
 def test_migration_api_records_canonical_import_evidence() -> None:
     service = MigrationSessionService()
     router = MigrationAPIRouter(service)

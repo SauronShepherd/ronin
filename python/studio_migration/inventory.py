@@ -107,11 +107,18 @@ def inventory_json_document(
         for raw in raw_bindings:
             if not isinstance(raw, Mapping):
                 raise ValueError("binding declarations must be objects")
+            kind = raw.get("kind")
+            source_ref = raw.get("source_ref")
+            required = raw.get("required", True)
+            if not isinstance(kind, str) or not isinstance(source_ref, str):
+                raise ValueError("binding declarations require string kind and source_ref")
+            if not isinstance(required, bool):
+                raise ValueError("binding declaration required must be boolean")
             bindings.append(
                 BindingRequest(
-                    cast(Any, raw.get("kind")),
-                    str(raw.get("source_ref")),
-                    bool(raw.get("required", True)),
+                    cast(Any, kind),
+                    source_ref,
+                    required,
                 )
             )
         status = item.get("status", "unsupported")

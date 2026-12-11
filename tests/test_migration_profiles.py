@@ -36,3 +36,8 @@ def test_profiles_normalize_common_vendor_collections() -> None:
 def test_profiles_fail_closed_when_source_identity_is_missing() -> None:
     with pytest.raises(ValueError, match="no explicit identity"):
         discover_dataiku('{"datasets":[{"schema":"secret-free metadata"}]}')
+
+
+def test_profiles_fail_closed_when_a_declared_collection_is_malformed() -> None:
+    with pytest.raises(ValueError, match="vendor collection recipes must be an array"):
+        discover_dataiku('{"recipes":{"id":"not-an-array"}}')

@@ -30,6 +30,7 @@ from studio_data_engineering import (
 )
 from studio_execution import DurableExecutionService
 from studio_migration import (
+    DATAIKU_ADAPTER_VERSION,
     IICS_ADAPTER_VERSION,
     BenchmarkResult,
     GeneratedProgram,
@@ -1247,6 +1248,18 @@ def _migration_adapters() -> int:
                 "adapter_version": IICS_ADAPTER_VERSION,
                 "capabilities": ["discover", "scope", "generate"],
             }
+        ]
+        + [
+            {
+                "adapter_id": profile,
+                "adapter_version": (
+                    DATAIKU_ADAPTER_VERSION
+                    if profile == "dataiku"
+                    else f"ronin-{profile}-0.1"
+                ),
+                "capabilities": ["discover", "inventory", "translate"],
+            }
+            for profile in ("databricks", "fabric", "foundry", "dataiku")
         ]
     }
     print(json.dumps(payload, sort_keys=True, separators=(",", ":")))
