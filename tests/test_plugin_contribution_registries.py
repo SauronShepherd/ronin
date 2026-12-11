@@ -8,6 +8,8 @@ from studio_core.plugins import (
     PluginManifest,
     PluginRecord,
     PluginValidationError,
+    PermissionRegistry,
+    RouterRegistry,
 )
 
 
