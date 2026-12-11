@@ -443,15 +443,16 @@ class MigrationAPIRouter:
                         except KeyError as exc:
                             raise ValueError("migration profile is unsupported") from exc
                         translation = cast(Any, translator(document, source_version=source_version))
-                        return APIResponse(
-                            200,
-                            {
-                                "profile": profile,
-                                "workflow": json.loads(translation.workflow.to_json()),
-                                "report": translation.report.to_payload(),
-                                "report_digest": translation.report.digest,
-                            },
-                        )
+                        converted_payload: dict[str, object] = {
+                            "profile": profile,
+                            "workflow": json.loads(translation.workflow.to_json()),
+                            "report": translation.report.to_payload(),
+                            "report_digest": translation.report.digest,
+                        }
+                        schedule = getattr(translation, "schedule", None)
+                        if schedule is not None:
+                            converted_payload["schedule"] = schedule.to_payload()
+                        return APIResponse(200, converted_payload)
                     project = self.service.generate(session_id)
                     return APIResponse(
                         200,

@@ -103,6 +103,33 @@ def test_migration_api_converts_named_vendor_profile_to_workflow_and_loss_report
     assert len(converted.payload["report_digest"]) == 64
 
 
+def test_migration_api_returns_databricks_schedule_with_profile_conversion() -> None:
+    router = MigrationAPIRouter(MigrationSessionService())
+    base = "/v1/workspaces/ws-1/projects/project-1/migration/sessions"
+    session_id = router.dispatch("POST", base, {}, authorized=True).payload["id"]
+    converted = router.dispatch(
+        "POST",
+        f"{base}/{session_id}/convert",
+        {
+            "profile": "databricks",
+            "source_version": "15.4",
+            "document_base64": base64.b64encode(
+                b'{"job_id":"job-1","schedule":{"cron":"0 0 * * *",'
+                '"timezone":"Europe/Madrid","pause_status":"PAUSED"},'
+                '"tasks":[{"task_key":"nb","notebook_task":{"notebook_path":"/nb"}}]}'
+            ).decode(),
+        },
+    )
+    assert converted.status == 200
+    assert converted.payload["schedule"] == {
+        "id": "databricks-schedule-job-1",
+        "workflow_id": "databricks-job-job-1",
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Madrid",
+        "enabled": False,
+    }
+
+
 def test_migration_api_records_canonical_import_evidence() -> None:
     service = MigrationSessionService()
     router = MigrationAPIRouter(service)
