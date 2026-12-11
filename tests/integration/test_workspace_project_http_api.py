@@ -154,7 +154,7 @@ def test_control_plane_rejects_non_loopback_plaintext_by_default(monkeypatch) ->
     monkeypatch.delenv("RONIN_BIND_POLICY", raising=False)
     with pytest.raises(ValueError, match="non-loopback binding"):
         WorkspaceProjectHTTPServer(
-            ("0.0.0.0", 0),
+            ("0.0.0.0", 0),  # noqa: S104 - negative test for non-loopback rejection
             WorkspaceService(_Store()),
             ProjectService(_Store()),
             authenticator=_Authenticator(),

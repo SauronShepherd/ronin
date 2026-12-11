@@ -42,7 +42,6 @@ from studio_core import (
     Pipeline,
     ProjectId,
     ProjectManifest,
-    redact_sensitive_text,
     RqlResult,
     Schedule,
     ScheduleId,
@@ -55,6 +54,7 @@ from studio_core import (
     WorkflowRunId,
     Workspace,
     WorkspaceId,
+    redact_sensitive_text,
 )
 from studio_core.audit import AuditEvent
 from studio_core.canonical_json import decode as decode_canonical_json
@@ -86,7 +86,6 @@ from studio_orchestrator import Instant
 from studio_quality.http import QualityHTTPAdapter
 from studio_quality.service import QualityExecutionBlocked
 from studio_security import Actor, Permission, PolicyDecision, PolicyRequirement
-from studio_server.transport_policy import require_plaintext_bind_allowed
 from studio_sql import (
     SqlExecutionError,
     SqlExplainUnsupportedError,
@@ -100,6 +99,8 @@ from studio_storage.catalog import LineageLimitExceeded
 from studio_storage.scheduler_backfill import BackfillId, BackfillRequest
 from studio_storage.scheduler_events import EventDelivery, SchedulerEventRecord
 from studio_storage.scheduler_schedule import ScheduleFire
+
+from studio_server.transport_policy import require_plaintext_bind_allowed
 
 _MAX_REQUEST_BYTES = 1024 * 1024
 _MAX_LIST_LIMIT = 100

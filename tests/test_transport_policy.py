@@ -25,8 +25,14 @@ def test_binding_policy_defaults_to_loopback_and_has_closed_values() -> None:
 
 def test_plaintext_server_binding_fails_closed_outside_loopback() -> None:
     with pytest.raises(ValueError, match="non-loopback binding"):
-        require_plaintext_bind_allowed("0.0.0.0", "loopback")
-    require_plaintext_bind_allowed("0.0.0.0", "container-internal")
+        require_plaintext_bind_allowed(  # noqa: S104 - negative policy test
+            "0.0.0.0",  # noqa: S104 - negative policy test
+            "loopback",
+        )
+    require_plaintext_bind_allowed(  # noqa: S104 - negative policy test
+        "0.0.0.0",  # noqa: S104 - negative policy test
+        "container-internal",
+    )
 
 
 @pytest.mark.parametrize("value", ["", "remote", "CONTAINER-INTERNAL", " container-internal"])
