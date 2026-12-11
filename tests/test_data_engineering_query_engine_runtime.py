@@ -11,13 +11,13 @@ from studio_query_engine import (
 )
 
 
-def _provider() -> QueryEngineRuntimeProvider:
+def _provider(*, healthy: bool = True) -> QueryEngineRuntimeProvider:
     discovered = DiscoveredEngine(
         EngineHandshake(
             "optional-query-provider",
             "1.0",
             EngineCapabilities((("cancel", True), ("strict_translation", True))),
-            True,
+            healthy,
         ),
         ("duckdb",),
         "ready",
@@ -40,3 +40,8 @@ def test_query_engine_provider_implements_runtime_port_and_authorizes_request() 
 def test_query_engine_provider_fails_closed_for_unauthorized_engine() -> None:
     with pytest.raises(PermissionError, match="not authorized"):
         _provider().authorize(QueryRequest("SELECT 1", "local"), engine="trino")
+
+
+def test_query_engine_provider_fails_closed_when_discovery_is_unhealthy() -> None:
+    with pytest.raises(PermissionError, match="unhealthy"):
+        _provider(healthy=False).authorize(QueryRequest("SELECT 1", "local"), engine="duckdb")

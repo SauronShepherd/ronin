@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import UTC, datetime
 from typing import Any, Literal, cast
 from urllib.parse import parse_qs
 
@@ -41,6 +42,18 @@ def _bounded_queryflux_int(value: object, name: str, *, maximum: int) -> int:
         raise ValueError(f"{name} must be an integer")
     if not 1 <= value <= maximum:
         raise ValueError(f"{name} is outside the configured bound")
+    return value
+
+
+def _bounded_queryflux_text(value: object, name: str, *, maximum: int = 512) -> str:
+    if (
+        not isinstance(value, str)
+        or not value
+        or value != value.strip()
+        or any(char in value for char in "\r\n\x00")
+        or len(value) > maximum
+    ):
+        raise ValueError(f"{name} must be bounded trimmed single-line text")
     return value
 
 
@@ -558,7 +571,24 @@ class DataEnginerringStudioPlugin:
         )
         lifecycle_store = self._queryflux_execution_store
         if lifecycle_store is not None:
-            lifecycle = lifecycle_store.create(lifecycle)
+            create_if_absent = getattr(lifecycle_store, "create_if_absent", None)
+            if callable(create_if_absent):
+                lifecycle, created = create_if_absent(lifecycle)
+            else:
+                existing = lifecycle_store.get(
+                    workspace_id, project_id, lifecycle.run_id, lifecycle.attempt_id
+                )
+                if existing is not None:
+                    return _plugin_error(
+                        "query_execution_conflict",
+                        "QueryFlux execution attempt already exists",
+                    )
+                lifecycle = lifecycle_store.create(lifecycle)
+                created = True
+            if not created:
+                return _plugin_error(
+                    "query_execution_conflict", "QueryFlux execution attempt already exists"
+                )
             lifecycle = lifecycle_store.transition(lifecycle.transition("running"))
         try:
             result = execute_query(
@@ -570,6 +600,7 @@ class DataEnginerringStudioPlugin:
                 project_id=project_id,
                 run_id=cast(str, body["run_id"]),
                 attempt_id=cast(str, body["attempt_id"]),
+                workspace_id=workspace_id,
                 evidence_reference_store=cast(Any, self._queryflux_evidence_reference_store),
                 artifact_reference_barrier=cast(Any, self._artifact_reference_barrier),
                 page_size=page_size,
@@ -658,9 +689,9 @@ class DataEnginerringStudioPlugin:
             )
         if not isinstance(body, dict):
             raise ValueError("queryflux execution body must be an object")
-        required = ("sql", "engine", "run_id", "attempt_id")
-        if any(not isinstance(body.get(key), str) or not body[key].strip() for key in required):
-            raise ValueError("sql, engine, run_id and attempt_id are required strings")
+        _bounded_queryflux_text(body.get("sql"), "sql", maximum=1_000_000)
+        for key in ("engine", "run_id", "attempt_id"):
+            _bounded_queryflux_text(body.get(key), key)
         allowed = {
             "sql",
             "engine",
@@ -678,7 +709,11 @@ class DataEnginerringStudioPlugin:
         if not isinstance(parameters, list):
             raise ValueError("parameters must be an array")
         translation_policy = body.get("translation_policy", "native_only")
-        if translation_policy not in {"native_only", "best_effort", "strict"}:
+        if not isinstance(translation_policy, str) or translation_policy not in {
+            "native_only",
+            "best_effort",
+            "strict",
+        }:
             raise ValueError("translation_policy is unsupported")
         max_rows = _bounded_queryflux_int(
             body.get("max_rows", 1_000), "max_rows", maximum=1_000_000
@@ -703,14 +738,35 @@ class DataEnginerringStudioPlugin:
             page_size=page_size,
             max_result_bytes=max_result_bytes,
             parameters=parameters,
-            now="2026-11-12T00:00:00.000000Z",
+            now=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
         )
-        existing = store.get(workspace_id, project_id, plan.run_id, plan.attempt_id)
-        if existing is None:
-            existing = store.create(
-                QueryFluxExecution(workspace_id, project_id, plan.run_id, plan.attempt_id)
-            )
-            submitter(plan.job, plan.run)
+        candidate = QueryFluxExecution(workspace_id, project_id, plan.run_id, plan.attempt_id)
+        create_if_absent = getattr(store, "create_if_absent", None)
+        if callable(create_if_absent):
+            existing, created = create_if_absent(candidate)
+        else:
+            existing = store.get(workspace_id, project_id, plan.run_id, plan.attempt_id)
+            if existing is None:
+                existing = store.create(candidate)
+                created = True
+            else:
+                created = False
+        if created:
+            try:
+                submitter(plan.job, plan.run)
+            except Exception:
+                try:
+                    current = store.get(workspace_id, project_id, plan.run_id, plan.attempt_id)
+                    if current is not None and not current.terminal:
+                        store.transition(
+                            current.transition("failed", failure_code="dispatch_failed")
+                        )
+                except Exception:
+                    pass
+                return _plugin_error(
+                    "query_execution_dispatch_unavailable",
+                    "durable QueryFlux job dispatch is unavailable",
+                )
         return {
             "id": f"{plan.run_id}/{plan.attempt_id}",
             "workspace_id": workspace_id,
@@ -782,13 +838,14 @@ class DataEnginerringStudioPlugin:
     def queryflux_results(
         self,
         *,
+        workspace_id: str,
         project_id: str,
         run_id: str,
         attempt_id: str,
         query: str | None = None,
         **_kwargs: Any,
     ) -> dict[str, object]:
-        """Read a stable page from the immutable, project-scoped query evidence."""
+        """Read a stable page from immutable, workspace-scoped query evidence."""
 
         self._assert_ready()
         reference_store = self._queryflux_evidence_reference_store
@@ -817,6 +874,7 @@ class DataEnginerringStudioPlugin:
             raise ValueError("page_size must be an integer")
         page_size = int(raw_page_size)
         reference = get_reference(
+            workspace_id=workspace_id,
             project_id=project_id,
             run_id=run_id,
             attempt_id=attempt_id,
@@ -840,6 +898,7 @@ class DataEnginerringStudioPlugin:
         if (
             not isinstance(evidence, dict)
             or evidence.get("version") != "data-engineering.query-engine-evidence.v1"
+            or evidence.get("workspace_id") != workspace_id
             or evidence.get("project_id") != project_id
             or evidence.get("run_id") != run_id
             or evidence.get("attempt_id") != attempt_id

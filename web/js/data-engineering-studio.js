@@ -18,6 +18,10 @@ let sqlHistory = [];
 const SQL_SAVED_KEY = 'ronin.data-engineering.saved-queries.v1';
 let savedSql = [];
 let lastSqlResult = null;
+function dataEngineeringWorkspace() {
+  const formValue = document.querySelector('#de-sql-form [name="workspace"]')?.value;
+  return String(formValue || globalThis.roninStudioContext?.workspace || 'default').trim() || 'default';
+}
 try { const stored = JSON.parse(localStorage.getItem(SQL_HISTORY_KEY) || '[]'); if (Array.isArray(stored)) sqlHistory = stored.filter(entry => entry && typeof entry.sql === 'string' && typeof entry.profile === 'string').slice(0, 10); } catch { sqlHistory = []; }
 try { const stored = JSON.parse(localStorage.getItem(SQL_SAVED_KEY) || '[]'); if (Array.isArray(stored)) savedSql = stored.filter(entry => entry && typeof entry.name === 'string' && typeof entry.sql === 'string' && typeof entry.profile === 'string').slice(0, 20); } catch { savedSql = []; }
 function pipelineDocument() {
@@ -322,7 +326,7 @@ document.addEventListener('click', async event => {
       lastSqlResult = getLoadedQueryFluxResult();
       return;
     }
-    if (action === 'de-health') out.textContent = json(await get(`/v1/data-engineering/health?workspace_id=${encodeURIComponent(workspaceId())}`));
+    if (action === 'de-health') out.textContent = json(await get(`/v1/data-engineering/health?workspace_id=${encodeURIComponent(dataEngineeringWorkspace())}`));
     else if (action === 'de-sql-export') {
       if (getQueryFluxResultState()?.nextCursor) {
         throw new Error('Load every QueryFlux results page before exporting the complete CSV.');
@@ -372,7 +376,7 @@ document.addEventListener('click', async event => {
       localStorage.setItem(SQL_HISTORY_KEY, JSON.stringify(sqlHistory));
       renderSqlHistory();
     }
-    else if (action === 'de-runtimes') out.textContent = json(await get('/v1/data-engineering/runtimes'));
+    else if (action === 'de-runtimes') out.textContent = json(await get(`/v1/data-engineering/runtimes?workspace_id=${encodeURIComponent(dataEngineeringWorkspace())}`));
     else if (action === 'de-run' || action === 'de-run-inspect') { const data = new FormData(document.querySelector('#de-pipeline-form')); const workspace = encodeURIComponent(data.get('workspace')); const project = encodeURIComponent(data.get('project')); const pipeline = encodeURIComponent(data.get('pipeline_id')); if (action === 'de-run') { const parameters = JSON.parse(data.get('pipeline')); const result = await post(`/v1/workspaces/${workspace}/projects/${project}/pipelines/${pipeline}/runs`, { revision_key: data.get('revision_key'), ir_digest: data.get('ir_digest'), runtime: data.get('runtime'), parameters: { pipeline: parameters } }); if (result.id) document.querySelector('[name="run_id"]').value = result.id; out.textContent = json(result); } else { const runId = String(data.get('run_id') || '').trim(); if (!runId) throw new Error('Enter a workflow run ID'); showPipelineRunEvidence(out, runId, await get(`/v1/workspaces/${workspace}/workflow-runs/${encodeURIComponent(runId)}`)); } }
     else if (action === 'de-archive') { const data = new FormData(document.querySelector('#de-pipeline-form')); if (!confirm(`Archive pipeline ${data.get('pipeline_id')}?`)) return; out.textContent = json(await post(`/v1/workspaces/${encodeURIComponent(data.get('workspace'))}/projects/${encodeURIComponent(data.get('project'))}/pipelines/${encodeURIComponent(data.get('pipeline_id'))}/archive`, {})); }
     else if (action === 'de-pipelines' || action === 'de-revisions' || action === 'de-revision' || action === 'de-compare') { const data = new FormData(document.querySelector('#de-pipeline-form')); const projectBase = `/v1/workspaces/${encodeURIComponent(data.get('workspace'))}/projects/${encodeURIComponent(data.get('project'))}/pipelines`; const base = `${projectBase}/${encodeURIComponent(data.get('pipeline_id'))}/revisions`; const revision = String(data.get('revision') || ''); const compareRevision = String(data.get('compare_revision') || ''); if ((action === 'de-revision' && !revision) || (action === 'de-compare' && (!revision || !compareRevision))) throw new Error('Enter both revision numbers'); const compareUrl = `${base}/compare?left_revision=${encodeURIComponent(revision)}&right_revision=${encodeURIComponent(compareRevision)}`; out.textContent = json(await get(action === 'de-pipelines' ? projectBase : action === 'de-revision' ? `${base}/${encodeURIComponent(revision)}` : action === 'de-compare' ? compareUrl : base)); }

@@ -97,16 +97,30 @@ class SqliteQueryFluxExecutionStore:
             execution.run_id,
             execution.attempt_id,
         )
-        if any(not value or value != value.strip() for value in values):
-            raise ValueError("QueryFlux execution identity must be non-empty and trimmed")
+        if any(
+            not isinstance(value, str)
+            or not value
+            or value != value.strip()
+            or any(char in value for char in "\r\n\x00")
+            or len(value) > 512
+            for value in values
+        ):
+            raise ValueError(
+                "QueryFlux execution identity must be bounded single-line trimmed text"
+            )
         return values
 
     def create(self, execution: QueryFluxExecution) -> QueryFluxExecution:
+        return self.create_if_absent(execution)[0]
+
+    def create_if_absent(
+        self, execution: QueryFluxExecution
+    ) -> tuple[QueryFluxExecution, bool]:
         identity = self._identity(execution)
         connection = self._connect()
         try:
             connection.execute("BEGIN IMMEDIATE")
-            connection.execute(
+            inserted = connection.execute(
                 "INSERT OR IGNORE INTO de_queryflux_executions "
                 "(workspace_id,project_id,run_id,attempt_id,state,cancel_requested,failure_code) "
                 "VALUES (?,?,?,?,?,?,?)",
@@ -117,6 +131,7 @@ class SqliteQueryFluxExecutionStore:
                     execution.failure_code,
                 ),
             )
+            created = inserted.rowcount == 1
             connection.commit()
         except Exception:
             connection.rollback()
@@ -126,14 +141,23 @@ class SqliteQueryFluxExecutionStore:
         stored = self.get(*identity)
         if stored is None:
             raise RuntimeError("QueryFlux execution was not persisted")
-        return stored
+        return stored, created
 
     def get(
         self, workspace_id: str, project_id: str, run_id: str, attempt_id: str
     ) -> QueryFluxExecution | None:
         values = (workspace_id, project_id, run_id, attempt_id)
-        if any(not value or value != value.strip() for value in values):
-            raise ValueError("QueryFlux execution identity must be non-empty and trimmed")
+        if any(
+            not isinstance(value, str)
+            or not value
+            or value != value.strip()
+            or any(char in value for char in "\r\n\x00")
+            or len(value) > 512
+            for value in values
+        ):
+            raise ValueError(
+                "QueryFlux execution identity must be bounded single-line trimmed text"
+            )
         connection = self._connect()
         try:
             row = connection.execute(
@@ -248,6 +272,11 @@ class PostgresQueryFluxExecutionStore:
         return SqliteQueryFluxExecutionStore._identity(execution)
 
     def create(self, execution: QueryFluxExecution) -> QueryFluxExecution:
+        return self.create_if_absent(execution)[0]
+
+    def create_if_absent(
+        self, execution: QueryFluxExecution
+    ) -> tuple[QueryFluxExecution, bool]:
         identity = self._identity(execution)
         connection = self._connect()
         try:
@@ -264,6 +293,7 @@ class PostgresQueryFluxExecutionStore:
                         execution.failure_code,
                     ),
                 )
+                created = cursor.rowcount == 1
             connection.commit()
         except Exception:
             connection.rollback()
@@ -273,14 +303,23 @@ class PostgresQueryFluxExecutionStore:
         stored = self.get(*identity)
         if stored is None:
             raise RuntimeError("QueryFlux execution was not persisted")
-        return stored
+        return stored, created
 
     def get(
         self, workspace_id: str, project_id: str, run_id: str, attempt_id: str
     ) -> QueryFluxExecution | None:
         identity = (workspace_id, project_id, run_id, attempt_id)
-        if any(not value or value != value.strip() for value in identity):
-            raise ValueError("QueryFlux execution identity must be non-empty and trimmed")
+        if any(
+            not isinstance(value, str)
+            or not value
+            or value != value.strip()
+            or any(char in value for char in "\r\n\x00")
+            or len(value) > 512
+            for value in identity
+        ):
+            raise ValueError(
+                "QueryFlux execution identity must be bounded single-line trimmed text"
+            )
         connection = self._connect()
         try:
             with connection.cursor() as cursor:

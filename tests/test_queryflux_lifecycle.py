@@ -45,7 +45,11 @@ def test_queryflux_rejects_illegal_transition() -> None:
 
 def test_sqlite_queryflux_store_is_idempotent_and_persists_cancel(tmp_path) -> None:
     store = SqliteQueryFluxExecutionStore(tmp_path / "ronin.db")
-    created = store.create(_execution())
+    created, was_created = store.create_if_absent(_execution())
+    replay, replay_created = store.create_if_absent(_execution())
+    assert was_created is True
+    assert replay_created is False
+    assert replay == created
     assert store.create(_execution()) == created
     cancelling = store.request_cancel(created)
     assert cancelling.state == "cancelling"

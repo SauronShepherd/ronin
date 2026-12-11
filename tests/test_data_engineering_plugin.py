@@ -235,6 +235,7 @@ def test_configured_queryflux_execution_returns_and_persists_evidence(tmp_path) 
     assert transport.submitted_request.max_result_bytes == 2048
     records = references.list_evidence_references()
     assert len(records) == 1
+    assert records[0]["workspace_id"] == "workspace-1"
     assert records[0]["storage_ref"] == result["evidence"]["storage_ref"]
     execution = executions.get("workspace-1", "project-1", "run-1", "attempt-1")
     assert execution is not None
@@ -247,6 +248,20 @@ def test_configured_queryflux_execution_returns_and_persists_evidence(tmp_path) 
     )
     assert status["state"] == "succeeded"
     assert status["cancel_requested"] is False
+    duplicate = plugin.queryflux_execute(
+        workspace_id="workspace-1",
+        project_id="project-1",
+        body={
+            "sql": "SELECT 1",
+            "profile": "queryflux",
+            "engine": "duckdb",
+            "run_id": "run-1",
+            "attempt_id": "attempt-1",
+            "parameters": [{"type": "integer", "value": 7}],
+            "max_result_bytes": 2048,
+        },
+    )
+    assert duplicate["error"]["code"] == "query_execution_conflict"
 
 
 def test_queryflux_cancel_fails_closed_without_durable_worker_coordinator(tmp_path) -> None:
@@ -311,6 +326,47 @@ def test_queryflux_create_persists_before_idempotent_worker_dispatch(tmp_path) -
     assert first["state"] == second["state"] == "queued"
     assert len(submitted) == 1
     assert submitted[0][0].target == "data-engineering.queryflux-execution.v1"
+
+
+def test_queryflux_create_marks_dispatch_failure_terminal(tmp_path) -> None:
+    plugin = DataEnginerringStudioPlugin()
+    registry = ContributionRegistry()
+    for capability in plugin.manifest.capabilities:
+        registry.add_capability(capability, plugin.manifest.id)
+    for permission in plugin.manifest.permissions:
+        registry.add_permission(permission, plugin.manifest.id)
+    executions = SqliteQueryFluxExecutionStore(tmp_path / "ronin.db")
+
+    def fail_dispatch(_job, _run) -> None:
+        raise RuntimeError("broker is unavailable")
+
+    plugin.register(
+        PluginContext(
+            plugin.manifest.id,
+            registry,
+            {
+                "queryflux_execution_store": executions,
+                "queryflux_job_submitter": fail_dispatch,
+            },
+        )
+    )
+    plugin.startup()
+    response = plugin.queryflux_execution_create(
+        workspace_id="workspace-1",
+        project_id="project-1",
+        body={
+            "sql": "SELECT 1",
+            "engine": "trino",
+            "run_id": "run-1",
+            "attempt_id": "attempt-1",
+        },
+    )
+
+    assert response["error"]["code"] == "query_execution_dispatch_unavailable"
+    execution = executions.get("workspace-1", "project-1", "run-1", "attempt-1")
+    assert execution is not None
+    assert execution.state == "failed"
+    assert execution.failure_code == "dispatch_failed"
 
 
 def test_pipeline_compiler_reports_validity_and_runtime() -> None:

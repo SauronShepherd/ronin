@@ -43,6 +43,7 @@ class QueryEvidenceReferenceStore(Protocol):
     def record(
         self,
         *,
+        workspace_id: str,
         project_id: str,
         run_id: str,
         attempt_id: str,
@@ -50,7 +51,7 @@ class QueryEvidenceReferenceStore(Protocol):
     ) -> None: ...
 
     def get_evidence_reference(
-        self, *, project_id: str, run_id: str, attempt_id: str
+        self, *, workspace_id: str, project_id: str, run_id: str, attempt_id: str
     ) -> dict[str, str] | None: ...
 
 
@@ -74,6 +75,7 @@ def execute_query(
     project_id: str,
     run_id: str,
     attempt_id: str,
+    workspace_id: str | None = None,
     evidence_reference_store: QueryEvidenceReferenceStore | None = None,
     artifact_reference_barrier: ArtifactReferenceBarrier | None = None,
     page_size: int = 1_000,
@@ -91,6 +93,15 @@ def execute_query(
         or not 1 <= page_size <= 10_000
     ):
         raise ValueError("page_size must be between 1 and 10000")
+    if evidence_reference_store is not None and (
+        not isinstance(workspace_id, str)
+        or not workspace_id
+        or workspace_id != workspace_id.strip()
+        or any(char in workspace_id for char in "\r\n\x00")
+        or len(workspace_id) > 512
+    ):
+        raise ValueError("workspace_id is required when durable evidence references are enabled")
+    evidence_workspace_id = workspace_id if workspace_id is not None else "__legacy_unscoped__"
     started = clock()
     selected = provider.authorize(request, engine=engine)
     request_digest = hashlib.sha256(request.canonical_json().encode("utf-8")).hexdigest()
@@ -221,6 +232,7 @@ def execute_query(
     with lease:
         artifact = persist_query_engine_evidence(
             store,
+            workspace_id=evidence_workspace_id,
             project_id=project_id,
             run_id=run_id,
             attempt_id=attempt_id,
@@ -234,6 +246,7 @@ def execute_query(
         )
         if evidence_reference_store is not None:
             evidence_reference_store.record(
+                workspace_id=evidence_workspace_id,
                 project_id=project_id,
                 run_id=run_id,
                 attempt_id=attempt_id,
