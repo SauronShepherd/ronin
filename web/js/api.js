@@ -1,6 +1,13 @@
 const sameOrigin = location.origin;
 const apiUrlKey = 'ronin.api';
 const sessionTokenKey = 'ronin.session';
+const maxErrorMessageLength = 512;
+
+function boundedMessage(value) {
+  const message = typeof value === 'string' ? value.trim() : '';
+  if (message.length <= maxErrorMessageLength) return message;
+  return `${message.slice(0, maxErrorMessageLength - 1)}…`;
+}
 
 function isLoopback(hostname) {
   return hostname === 'localhost' || hostname.endsWith('.localhost') || hostname === '[::1]' || /^127(?:\.\d{1,3}){3}$/.test(hostname);
@@ -69,7 +76,7 @@ export async function request(path, options = {}) {
     response = await fetch(`${base}${path}`, { ...options, headers });
   } catch (error) {
     if (options.signal?.aborted || error?.name === 'AbortError') throw error;
-    throw new Error(`Unable to reach the Ronin server. Check its address and your network connection. ${error.message}`);
+    throw new Error(`Unable to reach the Ronin server. Check its address and your network connection. ${boundedMessage(error?.message) || 'The network request failed.'}`);
   }
   const text = await response.text();
   let data = {};
@@ -83,15 +90,17 @@ export async function request(path, options = {}) {
     const isHtml = typeof rawMessage === 'string' && /<(?:!doctype|html|body)\b/i.test(rawMessage);
     const message = isHtml
       ? 'The Ronin server returned an unexpected page. Start the server or check Server connection settings.'
-      : rawMessage || `Request failed (${response.status})`;
+      : boundedMessage(rawMessage) || `Request failed (${response.status})`;
     const error = new Error(message);
     error.status = response.status;
+    error.code = typeof data?.error?.code === 'string' ? data.error.code : undefined;
+    error.retryable = [408, 425, 429, 500, 502, 503, 504].includes(response.status);
     throw error;
   }
   return data;
 }
 
-export const get = (path) => request(path);
+export const get = (path, options = {}) => request(path, options);
 export const post = (path, body, options = {}) => request(path, {
   method: 'POST',
   body: JSON.stringify(body || {}),
