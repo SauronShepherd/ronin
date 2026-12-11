@@ -115,10 +115,11 @@ def test_migration_api_returns_databricks_schedule_with_profile_conversion() -> 
             "source_version": "15.4",
             "document_base64": base64.b64encode(
                 b'{"job_id":"job-1","schedule":{"cron":"0 0 * * *",'
-                '"timezone":"Europe/Madrid","pause_status":"PAUSED"},'
-                '"tasks":[{"task_key":"nb","notebook_task":{"notebook_path":"/nb"}}]}'
+                b'"timezone":"Europe/Madrid","pause_status":"PAUSED"},'
+                b'"tasks":[{"task_key":"nb","notebook_task":{"notebook_path":"/nb"}}]}'
             ).decode(),
         },
+        authorized=True,
     )
     assert converted.status == 200
     assert converted.payload["schedule"] == {
