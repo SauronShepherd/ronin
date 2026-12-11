@@ -1,5 +1,4 @@
 import pytest
-
 from studio_observability import MetricPoint
 from studio_observability.prometheus import prometheus_text
 from studio_orchestrator import Instant

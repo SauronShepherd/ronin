@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import math
 import re
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from threading import Lock
@@ -298,7 +298,7 @@ class LocalObservability:
         try:
             yield trace_id, span_id
         except BaseException:
-            try:
+            with suppress(Exception):
                 self.buffer.trace(
                     trace_id,
                     span_id,
@@ -307,11 +307,9 @@ class LocalObservability:
                     (monotonic() - started) * 1000,
                     attributes,
                 )
-            except Exception:
-                pass
             raise
         else:
-            try:
+            with suppress(Exception):
                 self.buffer.trace(
                     trace_id,
                     span_id,
@@ -320,5 +318,3 @@ class LocalObservability:
                     (monotonic() - started) * 1000,
                     attributes,
                 )
-            except Exception:
-                pass

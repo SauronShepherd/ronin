@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from contextlib import suppress
 from time import monotonic
 from typing import TypeVar
 
@@ -28,10 +29,8 @@ def _safe_error(error: Exception) -> str:
 def _record_safely(callback: Callable[..., object], payload: object) -> None:
     """Keep telemetry failures from changing the operation's control flow."""
 
-    try:
+    with suppress(Exception):
         callback(payload)
-    except Exception:
-        pass
 
 
 def instrument_execution(
