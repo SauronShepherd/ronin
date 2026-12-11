@@ -1410,7 +1410,7 @@ def test_postgres_scheduler_run_and_task_snapshots_are_atomic_and_idempotent() -
         dsn,
         application_name="ronin-scheduler-snapshot-reopen-qualification",
     )
-    assert reopened.get_run(workspace_id, run_id) == run
+    assert reopened.get_run(workspace_id, run_id) == completed_run
     reopened_tasks = reopened.list_task_runs(workspace_id, run_id)
     assert len(reopened_tasks) == len(tasks)
     assert next(item for item in reopened_tasks if item.node_id == branch_node).state == "blocked"
