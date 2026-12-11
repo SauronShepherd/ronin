@@ -8,6 +8,12 @@ from pathlib import Path
 from threading import Barrier
 
 import pytest
+from studio_core.bundle_inventory import (
+    BUNDLE_INVENTORY_PATH,
+    BundleInventory,
+    BundleInventoryObject,
+)
+from studio_core.canonical_json import encode as encode_canonical_json
 from studio_semantic import (
     DashboardDefinition,
     DashboardTile,
@@ -22,16 +28,9 @@ from studio_semantic import (
     semantic_project_scope,
 )
 from studio_semantic.bundle import (
-    DASHBOARD_MEDIA_TYPE,
     INVENTORY_MEDIA_TYPE,
     MODEL_MEDIA_TYPE,
 )
-from studio_core.bundle_inventory import (
-    BUNDLE_INVENTORY_PATH,
-    BundleInventory,
-    BundleInventoryObject,
-)
-from studio_core.canonical_json import encode as encode_canonical_json
 from studio_storage.bundle import BundleFile, write_bundle
 
 
