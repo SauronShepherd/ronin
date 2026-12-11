@@ -119,8 +119,30 @@ def _validate_cardinality(link: LinkType, links: Sequence[GraphLink]) -> None:
 def materialize_graph(
     ontology: OntologyDefinition,
     rows_by_object_type: Mapping[str, Sequence[Mapping[str, object]]],
+    *,
+    max_objects: int = 100_000,
+    max_links: int = 1_000_000,
 ) -> GraphSnapshot:
-    """Materialize a deterministic graph for ontology object types and virtual links."""
+    """Materialize a deterministic, bounded graph for ontology types and links."""
+
+    if (
+        not isinstance(max_objects, int)
+        or isinstance(max_objects, bool)
+        or max_objects < 1
+        or max_objects > 1_000_000
+    ):
+        raise GraphMaterializationError(
+            "ontology max_objects must be an integer between 1 and 1000000"
+        )
+    if (
+        not isinstance(max_links, int)
+        or isinstance(max_links, bool)
+        or max_links < 1
+        or max_links > 10_000_000
+    ):
+        raise GraphMaterializationError(
+            "ontology max_links must be an integer between 1 and 10000000"
+        )
 
     object_definitions = {item.name: item for item in ontology.object_types}
     unexpected = set(rows_by_object_type) - set(object_definitions)
@@ -136,6 +158,10 @@ def materialize_graph(
         materialized: list[tuple[KnowledgeObjectRef, Mapping[str, object]]] = []
         seen: set[KnowledgeObjectRef] = set()
         for row in rows:
+            if len(objects) >= max_objects:
+                raise GraphMaterializationError(
+                    "ontology object materialization exceeds configured limit"
+                )
             if not isinstance(row, Mapping) or not all(isinstance(key, str) for key in row):
                 raise GraphMaterializationError(
                     f"ontology row for {object_type.name} must be an object with string keys"
@@ -184,6 +210,10 @@ def materialize_graph(
             for target_ref in targets_by_key.get(key, ()):
                 if source_ref == target_ref:
                     continue
+                if len(links) + len(materialized_links) >= max_links:
+                    raise GraphMaterializationError(
+                        "ontology link materialization exceeds configured limit"
+                    )
                 materialized_links.append(GraphLink(link.name, source_ref, target_ref))
         materialized_links = sorted(set(materialized_links))
         _validate_cardinality(link, materialized_links)

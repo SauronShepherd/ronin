@@ -21,6 +21,41 @@ def test_rql_select_where_and_limit() -> None:
     assert [item.ref.key for item in result.objects] == [(("id", "1"),)]
 
 
+def test_rql_applies_limit_after_filtering() -> None:
+    graph = KnowledgeGraph(
+        (
+            KnowledgeObject(
+                KnowledgeObjectRef("Customer", (("id", "1"),)), (("region", "US"),)
+            ),
+            KnowledgeObject(
+                KnowledgeObjectRef("Customer", (("id", "2"),)), (("region", "EU"),)
+            ),
+        )
+    )
+
+    result = execute_rql("SELECT Customer WHERE region = 'EU' LIMIT 1", graph)
+
+    assert [item.ref.key for item in result.objects] == [(("id", "2"),)]
+
+
+def test_rql_applies_limit_after_traversal_type_selection() -> None:
+    customer = KnowledgeObjectRef("Customer", (("id", "1"),))
+    store = KnowledgeObjectRef("Store", (("id", "s"),))
+    order = KnowledgeObjectRef("Order", (("id", "10"),))
+    graph = KnowledgeGraph(
+        (
+            KnowledgeObject(customer, ()),
+            KnowledgeObject(store, ()),
+            KnowledgeObject(order, ()),
+        ),
+        ((customer, store), (customer, order)),
+    )
+
+    result = execute_rql("SELECT Customer TRAVERSE Order LIMIT 1", graph)
+
+    assert [item.ref for item in result.objects] == [order]
+
+
 def test_rql_bounded_traversal_returns_unique_target_objects() -> None:
     customer = KnowledgeObjectRef("Customer", (("id", "1"),))
     first = KnowledgeObjectRef("Order", (("id", "10"),))

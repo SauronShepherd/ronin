@@ -19,7 +19,11 @@ from studio_core import (
     Workspace,
     WorkspaceId,
 )
-from studio_core.bundle_inventory import BUNDLE_INVENTORY_PATH
+from studio_core.bundle_inventory import (
+    BUNDLE_INVENTORY_PATH,
+    BundleInventory,
+    BundleInventoryObject,
+)
 from studio_execution.bundle_ontology import export_ontology_bundle, import_ontology_bundle
 from studio_orchestrator import Instant
 from studio_quality import (
@@ -27,7 +31,7 @@ from studio_quality import (
     export_quality_bundle,
     plan_quality_bundle_import,
 )
-from studio_storage.bundle import verify_bundle
+from studio_storage.bundle import BundleFile, verify_bundle, write_bundle
 from studio_storage.catalog import CatalogAssetNotFound, SqliteCatalogStore
 from studio_storage.ontology import OntologyConflict, SqliteOntologyStore
 from studio_storage.workspaces import SqliteWorkspaceStore
@@ -251,4 +255,41 @@ def test_ontology_bundle_rejects_inventory_media_type_drift(tmp_path: Path) -> N
     import pytest
 
     with pytest.raises(ValueError, match="unsupported media type"):
+        import_ontology_bundle(bundle, _WORKSPACE, _OntologyStore(), now=_NOW)
+
+
+def test_ontology_bundle_rejects_inventory_identity_drift(tmp_path: Path) -> None:
+    source = _OntologyStore((_ontology(),))
+    bundle = tmp_path / "ontology.roninbundle"
+    export_ontology_bundle(_WORKSPACE, source, bundle)
+
+    from studio_storage.bundle_payload import read_bundle_payload
+
+    inventory = read_bundle_payload(bundle, BUNDLE_INVENTORY_PATH)
+    original = BundleInventory.from_json(inventory.file.data.decode("utf-8"))
+    item = original.objects[0]
+    replacement = BundleInventory(
+        (
+            BundleInventoryObject(
+                item.kind,
+                "ontology:workspace-bundle/other@1",
+                item.path,
+                item.dependencies,
+                item.binding_requests,
+            ),
+        )
+    )
+    payloads = [
+        BundleFile(
+            BUNDLE_INVENTORY_PATH,
+            inventory.file.media_type,
+            replacement.to_json().encode("utf-8"),
+        )
+    ]
+    for manifest_entry in inventory.manifest.entries:
+        if manifest_entry.path != BUNDLE_INVENTORY_PATH:
+            payloads.append(read_bundle_payload(bundle, manifest_entry.path).file)
+    write_bundle(bundle, tuple(payloads))
+
+    with pytest.raises(ValueError, match="logical identity"):
         import_ontology_bundle(bundle, _WORKSPACE, _OntologyStore(), now=_NOW)

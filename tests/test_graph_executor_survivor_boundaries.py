@@ -18,8 +18,10 @@ def test_graph_executor_rejects_non_ast_queries_with_exact_diagnostic() -> None:
     assert str(error.value) == "graph executor requires an RqlQuery AST"
 
 
-@pytest.mark.parametrize("max_limit", [0, 100_001])
-def test_graph_executor_rejects_each_limit_boundary_with_exact_diagnostic(max_limit: int) -> None:
+@pytest.mark.parametrize("max_limit", [0, 100_001, True, 1.5])
+def test_graph_executor_rejects_each_limit_boundary_with_exact_diagnostic(
+    max_limit: object,
+) -> None:
     executor = LocalGraphQueryExecutor(KnowledgeGraph(()))
     with pytest.raises(ValueError, match=".") as error:
         executor.execute(RqlQuery("Customer"), max_limit=max_limit)

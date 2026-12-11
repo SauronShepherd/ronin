@@ -29,7 +29,12 @@ class LocalGraphQueryExecutor:
     def execute(self, query: RqlQuery, *, max_limit: int = 10_000) -> RqlResult:
         if not isinstance(query, RqlQuery):
             raise TypeError("graph executor requires an RqlQuery AST")
-        if max_limit < 1 or max_limit > 100_000:
+        if (
+            not isinstance(max_limit, int)
+            or isinstance(max_limit, bool)
+            or max_limit < 1
+            or max_limit > 100_000
+        ):
             raise ValueError("graph max_limit must be between 1 and 100000")
         limit = query.limit if query.limit is not None else max_limit
         if limit > max_limit:

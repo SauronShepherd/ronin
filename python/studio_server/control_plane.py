@@ -4928,6 +4928,19 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     or isinstance(limit, bool)
                 ):
                     raise TypeError("neighbor fields have invalid types")
+                if (
+                    not key
+                    or any(
+                        not isinstance(item, list)
+                        or len(item) != 2
+                        or not isinstance(item[0], str)
+                        or not item[0].strip()
+                        or not isinstance(item[1], str)
+                        or not item[1].strip()
+                        for item in key
+                    )
+                ):
+                    raise ValueError("neighbor key must be a non-empty string pair array")
                 ref = KnowledgeObjectRef(object_type, tuple(tuple(item) for item in key))
                 neighbors = graph_query_reader.neighbors(
                     workspace_id, segments[4], ref, limit=limit

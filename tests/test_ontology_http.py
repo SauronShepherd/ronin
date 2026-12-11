@@ -38,6 +38,31 @@ def test_ontology_http_adapter_executes_bounded_rql() -> None:
     assert adapter_objects[0].ref.object_type == "Person"
 
 
+@pytest.mark.parametrize("limit", [True, 1.5, "1", 0, 1001])
+def test_ontology_http_adapter_rejects_invalid_collection_limits(limit: object) -> None:
+    graph = KnowledgeGraph(
+        (
+            KnowledgeObject(
+                KnowledgeObjectRef("Person", (("id", "1"),)),
+                (),
+            ),
+        ),
+        (),
+    )
+    adapter = OntologyHTTPAdapter(None, _Graphs(graph))
+    workspace = WorkspaceId("workspace-1")
+
+    with pytest.raises(ValueError):
+        adapter.list_objects(workspace, "graph-1", "Person", limit=limit)
+    with pytest.raises(ValueError):
+        adapter.neighbors(
+            workspace,
+            "graph-1",
+            KnowledgeObjectRef("Person", (("id", "1"),)),
+            limit=limit,
+        )
+
+
 def test_ontology_http_adapter_dispatches_authorized_replayable_action(tmp_path) -> None:
     store = SqliteKnowledgeGraphStore(tmp_path / "graph.sqlite")
     adapter = OntologyHTTPAdapter(
@@ -98,5 +123,55 @@ def test_ontology_http_rejects_ambiguous_action_target_and_key(tmp_path) -> None
                 "target": {"object_type": "Person", "key": [["id", "1"]]},
                 "inputs": {},
                 "idempotency_key": " ",
+            },
+        )
+
+
+def test_ontology_http_action_requires_graph_membership(tmp_path) -> None:
+    store = SqliteKnowledgeGraphStore(tmp_path / "graph.sqlite")
+    workspace = WorkspaceId("workspace-1")
+    target = KnowledgeObjectRef("Person", (("id", "1"),))
+    store.put(
+        workspace,
+        "graph-1",
+        KnowledgeGraph((KnowledgeObject(target, (("name", "Ada"),)),)),
+    )
+    adapter = OntologyHTTPAdapter(
+        None, store, authorize=lambda _requirement: True, write=lambda *_args: {"ok": True}
+    )
+    action = ActionType("promote", "Person", (), idempotent=True).to_payload()
+
+    result = adapter.execute_action_payload(
+        workspace,
+        "graph-1",
+        {
+            "action": action,
+            "target": {"object_type": "Person", "key": [["id", "1"]]},
+            "inputs": {},
+            "idempotency_key": "action-1",
+        },
+    )
+    assert result["graph_id"] == "graph-1"
+
+    with pytest.raises(KeyError, match="graph target does not exist"):
+        adapter.execute_action_payload(
+            workspace,
+            "graph-1",
+            {
+                "action": action,
+                "target": {"object_type": "Person", "key": [["id", "2"]]},
+                "inputs": {},
+                "idempotency_key": "action-2",
+            },
+        )
+    with pytest.raises(KeyError, match="graph-2"):
+        adapter.execute_action_payload(
+            workspace,
+            "graph-2",
+            {
+                "action": action,
+                "target": {"object_type": "Person", "key": [["id", "1"]]},
+                "inputs": {},
+                "idempotency_key": "action-3",
             },
         )

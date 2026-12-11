@@ -19,8 +19,15 @@ _ONTOLOGY_DATA_TYPES = frozenset({"boolean", "integer", "number", "string"})
 _MAX_EXACT_INTEGER = (2**53) - 1
 
 
-def _require_text(value: str, name: str) -> str:
-    if not value or value != value.strip() or "\n" in value or "\r" in value or "\x00" in value:
+def _require_text(value: object, name: str) -> str:
+    if (
+        not isinstance(value, str)
+        or not value
+        or value != value.strip()
+        or "\n" in value
+        or "\r" in value
+        or "\x00" in value
+    ):
         raise ValueError(f"{name} must be non-empty, trimmed, and single-line")
     return value
 
@@ -243,6 +250,8 @@ class ActionType:
     def __post_init__(self) -> None:
         _require_text(self.name, "ontology action name")
         _require_text(self.target_type, "ontology action target type")
+        if not isinstance(self.idempotent, bool):
+            raise ValueError("ontology action idempotent must be boolean")
         fields = tuple(
             sorted(
                 _require_text(value, "ontology action input field") for value in self.input_fields
@@ -421,12 +430,20 @@ class KnowledgeObjectRef:
 
     def __post_init__(self) -> None:
         _require_text(self.object_type, "knowledge object type")
-        key = tuple(
-            sorted(
-                (_require_text(k, "object key name"), _require_text(v, "object key value"))
-                for k, v in self.key
+        if not isinstance(self.key, (tuple, list)):
+            raise ValueError("knowledge object key must contain name/value pairs")
+        pairs: list[tuple[str, str]] = []
+        for item in self.key:
+            if not isinstance(item, (tuple, list)) or len(item) != 2:
+                raise ValueError("knowledge object key must contain name/value pairs")
+            key_name, key_value = item
+            pairs.append(
+                (
+                    _require_text(key_name, "object key name"),
+                    _require_text(key_value, "object key value"),
+                )
             )
-        )
+        key = tuple(sorted(pairs))
         if not key or len(key) != len({k for k, _ in key}):
             raise ValueError("knowledge object key must be non-empty and unique")
         object.__setattr__(self, "key", key)
@@ -492,6 +509,29 @@ class KnowledgeObject:
     ref: KnowledgeObjectRef
     properties: tuple[tuple[str, object], ...]
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.properties, (tuple, list)):
+            raise ValueError("knowledge object properties must contain name/value pairs")
+        properties: list[tuple[str, OntologyScalar]] = []
+        for item in self.properties:
+            if not isinstance(item, (tuple, list)) or len(item) != 2:
+                raise ValueError("knowledge object properties must contain name/value pairs")
+            name, value = item
+            _require_text(name, "knowledge object property name")
+            try:
+                _typed_value_key(value)
+            except (TypeError, ValueError) as error:
+                raise ValueError(
+                    "knowledge object property values must be finite scalars"
+                ) from error
+            if isinstance(value, float) and value == 0.0:
+                value = 0.0
+            properties.append((name, cast(OntologyScalar, value)))
+        names = [name for name, _ in properties]
+        if len(names) != len(set(names)):
+            raise ValueError("knowledge object property names must be unique")
+        object.__setattr__(self, "properties", tuple(sorted(properties, key=lambda item: item[0])))
+
 
 @dataclass(frozen=True, slots=True)
 class KnowledgeGraph:
@@ -503,14 +543,24 @@ class KnowledgeGraph:
     def objects_of_type(
         self, object_type: str, *, limit: int = 100_000
     ) -> tuple[KnowledgeObject, ...]:
-        if limit < 1 or limit > 1_000_000:
+        if (
+            not isinstance(limit, int)
+            or isinstance(limit, bool)
+            or limit < 1
+            or limit > 1_000_000
+        ):
             raise ValueError("knowledge graph query limit must be between 1 and 1000000")
         return tuple(item for item in self.objects if item.ref.object_type == object_type)[:limit]
 
     def neighbors(
         self, ref: KnowledgeObjectRef, *, limit: int = 100_000
     ) -> tuple[KnowledgeObjectRef, ...]:
-        if limit < 1 or limit > 1_000_000:
+        if (
+            not isinstance(limit, int)
+            or isinstance(limit, bool)
+            or limit < 1
+            or limit > 1_000_000
+        ):
             raise ValueError("knowledge graph query limit must be between 1 and 1000000")
         neighbors = [
             target if source == ref else source
@@ -579,7 +629,12 @@ def materialize_object_type(
 ) -> tuple[KnowledgeObject, ...]:
     """Materialize bounded object instances from rows of an object's backing asset."""
 
-    if max_objects < 1 or max_objects > 1_000_000:
+    if (
+        not isinstance(max_objects, int)
+        or isinstance(max_objects, bool)
+        or max_objects < 1
+        or max_objects > 1_000_000
+    ):
         raise ValueError("ontology max_objects must be between 1 and 1000000")
     result: list[KnowledgeObject] = []
     seen: set[KnowledgeObjectRef] = set()
@@ -643,7 +698,12 @@ def resolve_link_type(
 ) -> tuple[tuple[KnowledgeObjectRef, KnowledgeObjectRef], ...]:
     """Resolve a declared link over materialized objects with bounded cardinality checks."""
 
-    if max_links < 1 or max_links > 10_000_000:
+    if (
+        not isinstance(max_links, int)
+        or isinstance(max_links, bool)
+        or max_links < 1
+        or max_links > 10_000_000
+    ):
         raise ValueError("ontology max_links must be between 1 and 10000000")
     if any(item.ref.object_type != link.source_type for item in source_objects):
         raise ValueError("link source objects do not match link source_type")
@@ -667,9 +727,9 @@ def resolve_link_type(
                 )
                 and source.ref != target.ref
             ):
-                links.append((source.ref, target.ref))
-                if len(links) > max_links:
+                if len(links) >= max_links:
                     raise ValueError("ontology link resolution exceeds configured limit")
+                links.append((source.ref, target.ref))
     source_counts = {ref: sum(pair[0] == ref for pair in links) for ref, _ in links}
     target_counts = {ref: sum(pair[1] == ref for pair in links) for _, ref in links}
     if link.cardinality in {"one-to-one", "many-to-one"} and any(
