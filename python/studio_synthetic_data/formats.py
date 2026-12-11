@@ -64,7 +64,7 @@ class XmlExporter:
         root = ET.Element("table", {"name": table.name})
         for row in table.rows:
             item = ET.SubElement(root, self.row_element)
-            for key in sorted(row):
+            for key, value in sorted(row.items()):
                 if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]*", key):
                     raise ValueError(f"invalid XML column name: {key}")
                 child = ET.SubElement(item, key)

@@ -1,5 +1,4 @@
 import pytest
-
 from studio_synthetic_data import (
     ColumnSpec,
     CsvExporter,

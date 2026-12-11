@@ -110,7 +110,7 @@ class LocalGenerationJobs:
                     plan, idempotency_key=f"recovered-job-{job_id}"
                 )
                 if recovered.run_id != run_id:
-                    raise ValueError("durable job plan does not match its run id")
+                    raise ValueError("durable job plan does not match its run id") from None
             self._service.generate(run_id, plan)
         except Exception as exc:  # surfaced through job polling
             self._set(job_id, "failed", str(exc))
