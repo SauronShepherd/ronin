@@ -15,8 +15,8 @@ from .contracts import (
     QueryResultPage,
     QueryState,
     QueryStatus,
-    sanitize_query_error,
     TranslationPolicy,
+    sanitize_query_error,
 )
 from .discovery import DiscoveredEngine, DiscoveryClient, discover_engine
 from .local import LocalSqlTransport
