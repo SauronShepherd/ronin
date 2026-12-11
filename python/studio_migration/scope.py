@@ -17,17 +17,27 @@ def select_scope(inventory: SourceInventory, requested: Iterable[str]) -> ScopeS
     auto: set[str] = set()
     reasons: dict[str, str] = {}
     visiting: set[str] = set()
+    resolved: set[str] = set()
 
-    def visit(key: str, parent: str | None = None) -> None:
-        if key in visiting:
-            raise ValueError(f"migration dependency cycle includes {key}")
-        if parent is not None and key not in initial:
-            auto.add(key)
-            reasons.setdefault(key, f"required by {parent}")
-        visiting.add(key)
-        for dependency in known[key].dependencies:
-            visit(dependency, key)
-        visiting.remove(key)
+    def visit(root: str) -> None:
+        stack: list[tuple[str, str | None, bool]] = [(root, None, False)]
+        while stack:
+            key, parent, leaving = stack.pop()
+            if leaving:
+                visiting.remove(key)
+                resolved.add(key)
+                continue
+            if key in resolved:
+                continue
+            if key in visiting:
+                raise ValueError(f"migration dependency cycle includes {key}")
+            if parent is not None and key not in initial:
+                auto.add(key)
+                reasons.setdefault(key, f"required by {parent}")
+            visiting.add(key)
+            stack.append((key, parent, True))
+            for dependency in reversed(known[key].dependencies):
+                stack.append((dependency, key, False))
 
     for key in initial:
         visit(key)

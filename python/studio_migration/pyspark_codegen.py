@@ -111,12 +111,18 @@ def generate_project(
     if missing:
         raise ValueError(f"scope references unknown migration units: {sorted(missing)}")
     programs: list[GeneratedProgram] = []
+    used_paths: set[str] = set()
     for key in selection.all_units:
         unit = known[key]
         if unit.state == "unsupported":
             raise ValueError(f"cannot generate unsupported migration unit: {key}")
         safe_name = "".join(char if char.isalnum() else "_" for char in unit.name).strip("_")
         safe_name = safe_name or "migration_unit"
+        path = f"src/{safe_name}.py"
+        if path in used_paths:
+            suffix = hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
+            path = f"src/{safe_name}_{suffix}.py"
+        used_paths.add(path)
         program = generate_pyspark(
             name=safe_name, source_path=f"source://{key}", blueprint=blueprint
         )
@@ -127,7 +133,7 @@ def generate_project(
             f"# inventory_digest={inventory.digest}\n"
             f"# scope_digest={selection.digest}",
         )
-        programs.append(GeneratedProgram(program.path, content, program.blueprint_digest))
+        programs.append(GeneratedProgram(path, content, program.blueprint_digest))
     manifest_payload = {
         "schema": "ronin.migration.generated-project/v1",
         "adapter": inventory.adapter_id,

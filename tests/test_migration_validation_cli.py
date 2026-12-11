@@ -172,7 +172,10 @@ def test_migrate_promote_emits_auditable_evidence(tmp_path) -> None:
     candidate = tmp_path / "candidate.json"
     output = tmp_path / "promotion.json"
     baseline.write_text(json.dumps(benchmark), encoding="utf-8")
-    candidate.write_text(json.dumps({**benchmark, "median_ms": 9}), encoding="utf-8")
+    candidate.write_text(
+        json.dumps({**benchmark, "durations_ms": [9, 8, 10], "median_ms": 9}),
+        encoding="utf-8",
+    )
     assert (
         main(
             [

@@ -107,16 +107,38 @@ def inventory_json_document(
         for raw in raw_bindings:
             if not isinstance(raw, Mapping):
                 raise ValueError("binding declarations must be objects")
+            kind = raw.get("kind")
+            source_ref = raw.get("source_ref")
+            required = raw.get("required", True)
+            suggested_target_ref = raw.get("suggested_target_ref")
+            if (
+                not isinstance(kind, str)
+                or not isinstance(source_ref, str)
+                or not isinstance(required, bool)
+                or (
+                    suggested_target_ref is not None
+                    and not isinstance(suggested_target_ref, str)
+                )
+            ):
+                raise ValueError("binding declarations have invalid field types")
             bindings.append(
                 BindingRequest(
-                    cast(Any, raw.get("kind")),
-                    str(raw.get("source_ref")),
-                    bool(raw.get("required", True)),
+                    cast(Any, kind),
+                    source_ref,
+                    required,
+                    suggested_target_ref,
                 )
             )
         status = item.get("status", "unsupported")
         if not isinstance(status, str):
             raise ValueError("migration status must be a string")
+        target_refs = item.get("target_refs", ())
+        if (
+            not isinstance(target_refs, Sequence)
+            or isinstance(target_refs, (str, bytes))
+            or not all(isinstance(target_ref, str) for target_ref in target_refs)
+        ):
+            raise ValueError("migration target_refs must be a string array")
         notes = item.get("notes", ())
         if (
             not isinstance(notes, Sequence)
@@ -126,7 +148,12 @@ def inventory_json_document(
             raise ValueError("migration notes must be a string array")
         inventory.add(
             SourceObject(
-                str(item["type"]), str(item["id"]), status, (), tuple(notes), tuple(bindings)
+                str(item["type"]),
+                str(item["id"]),
+                status,
+                tuple(target_refs),
+                tuple(notes),
+                tuple(bindings),
             )
         )
     return inventory.report()
