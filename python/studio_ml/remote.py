@@ -26,6 +26,34 @@ from .backends import (
 MAX_REMOTE_PREDICTION_ROWS = 100_000
 MAX_REMOTE_PREDICTION_BYTES = 8 * 1024 * 1024
 MAX_REMOTE_ID_LENGTH = 256
+MAX_REMOTE_HEADER_COUNT = 32
+MAX_REMOTE_HEADER_NAME_LENGTH = 128
+MAX_REMOTE_HEADER_VALUE_LENGTH = 8 * 1024
+
+
+def _normalized_headers(headers: Mapping[str, str] | None) -> dict[str, str]:
+    raw_headers = dict(headers or {})
+    if len(raw_headers) > MAX_REMOTE_HEADER_COUNT:
+        raise ValueError("remote headers exceed the configured count limit")
+    normalized: dict[str, str] = {}
+    allowed_name_punctuation = frozenset("!#$%&'*+-.^_`|~")
+    for name, value in raw_headers.items():
+        if (
+            not isinstance(name, str)
+            or not name
+            or len(name) > MAX_REMOTE_HEADER_NAME_LENGTH
+            or any(
+                not (character.isascii() and character.isalnum())
+                and character not in allowed_name_punctuation
+                for character in name
+            )
+            or not isinstance(value, str)
+            or len(value) > MAX_REMOTE_HEADER_VALUE_LENGTH
+            or any(ord(character) < 0x20 or ord(character) == 0x7F for character in value)
+        ):
+            raise ValueError("remote headers must use bounded HTTP token/text values")
+        normalized[name] = value
+    return normalized
 
 
 class RemoteJsonTransport(Protocol):
@@ -222,7 +250,7 @@ def urllib_json_transport(
     )
     if normalized_hosts is not None and parsed_base.hostname.casefold() not in normalized_hosts:
         raise ValueError("remote base_url host is not allowed")
-    normalized_headers = {str(key): str(value) for key, value in dict(headers or {}).items()}
+    normalized_headers = _normalized_headers(headers)
     if parsed_base.scheme == "http" and any(
         key.casefold() == "authorization" for key in normalized_headers
     ):
@@ -265,9 +293,15 @@ def urllib_json_transport(
             ):
                 raise ValueError("remote deadline timeout must be positive and finite")
             effective_timeout = min(effective_timeout, float(timeout_seconds))
+        try:
+            encoded_payload = json.dumps(
+                dict(payload), separators=(",", ":"), allow_nan=False
+            ).encode("utf-8")
+        except (TypeError, ValueError) as exc:
+            raise ValueError("remote JSON request must contain canonical finite values") from exc
         request = Request(  # noqa: S310
             f"{normalized}/{operation}",
-            data=json.dumps(dict(payload), separators=(",", ":")).encode("utf-8"),
+            data=encoded_payload,
             headers={"Content-Type": "application/json", **normalized_headers},
             method="POST",
         )

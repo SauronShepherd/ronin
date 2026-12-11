@@ -497,16 +497,19 @@ def _restore_checkpoint(kind: NodeKind, value: object) -> object:
         if payload.get("type") == "tabular":
             return _trained_from_payload(payload)
         if payload.get("type") == "kmeans":
+            artifact = {
+                name: payload.get(name)
+                for name in ("schema", "algorithm", "centroids", "iterations")
+            }
+        elif payload.get("schema") == "ronin.ml-kmeans/v1":
             artifact = payload
-            if artifact.get("schema") != "ronin.ml-kmeans/v1":
-                raise ValueError("stored K-Means checkpoint has unsupported schema")
-            centers = artifact.get("centroids")
-            if not isinstance(centers, list):
-                raise ValueError("stored K-Means checkpoint has invalid centroids")
-            return KMeansModel(
-                tuple(tuple(float(item) for item in center) for center in centers),
-                int(artifact["iterations"]),
-            )
+        else:
+            artifact = None
+        if artifact is not None:
+            try:
+                return KMeansModel.from_artifact(artifact)
+            except ValueError as exc:
+                raise ValueError("stored K-Means checkpoint is invalid") from exc
     if kind == "evaluate":
         if isinstance(payload, list):
             return tuple((str(item[0]), float(item[1])) for item in payload)

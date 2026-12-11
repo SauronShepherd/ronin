@@ -611,18 +611,9 @@ def predict_registered_tabular(
     except (UnicodeDecodeError, json.JSONDecodeError):
         payload = None
     if isinstance(payload, dict) and payload.get("schema") == "ronin.ml-kmeans/v1":
-        centroids = payload.get("centroids")
-        if not isinstance(centroids, list) or not centroids:
-            raise ValueError("K-Means artifact has invalid centroids")
         from .clustering import KMeansModel
 
-        try:
-            model_kmeans = KMeansModel(
-                tuple(tuple(float(value) for value in centroid) for centroid in centroids),
-                int(payload.get("iterations", 0)),
-            )
-        except (TypeError, ValueError):
-            raise ValueError("K-Means artifact has invalid centroids") from None
+        model_kmeans = KMeansModel.from_artifact(payload)
         return tuple(model_kmeans.predict(rows, expected_features))
     return predict_tabular(artifact_bytes, rows, expected_features=expected_features)
 

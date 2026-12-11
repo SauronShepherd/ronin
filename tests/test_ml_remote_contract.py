@@ -20,6 +20,23 @@ def test_remote_training_contract_validates_limits_and_identity() -> None:
 
 
 @pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"max_attempts": 0},
+        {"max_attempts": 17},
+        {"max_attempts": True},
+        {"initial_delay_seconds": float("nan")},
+        {"max_delay_seconds": float("inf")},
+    ],
+)
+def test_remote_retry_policy_rejects_unbounded_or_non_finite_limits(
+    kwargs: dict[str, object],
+) -> None:
+    with pytest.raises(ValueError, match="retry policy"):
+        RemoteRetryPolicy(**kwargs)
+
+
+@pytest.mark.parametrize(
     "digest",
     ["sha256:x", "sha256:" + "g" * 64, "sha256:" + "A" * 64, "sha256:" + "a" * 63],
 )
