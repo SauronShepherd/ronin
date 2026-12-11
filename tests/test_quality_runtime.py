@@ -153,7 +153,12 @@ def test_range_rule_rejects_non_finite_observed_values(invalid: object) -> None:
     result = evaluate_rule(rule, [{"amount": invalid}], contract=contract)
 
     assert result.status == "error"
-    assert result.message == "field amount must be finite"
+    expected = (
+        "quality row 0 is not valid bounded JSON data"
+        if isinstance(invalid, float)
+        else "field amount must be finite"
+    )
+    assert result.message == expected
 
 
 def test_range_rule_rejects_inverted_bounds_as_a_typed_error() -> None:

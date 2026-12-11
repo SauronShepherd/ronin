@@ -50,7 +50,8 @@ class Store:
 
 
 def test_quality_http_runs_and_lists_evidence() -> None:
-    adapter = QualityHTTPAdapter(Store())
+    store = Store()
+    adapter = QualityHTTPAdapter(store)
     body = {
         "asset": {"asset_id": "customers", "version": "v1"},
         "rows": [{"id": 1}],

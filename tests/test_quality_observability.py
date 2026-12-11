@@ -3,7 +3,9 @@ from pathlib import Path
 
 import pytest
 from studio_core import (
+    AssetId,
     AssetRef,
+    AssetVersion,
     DataContract,
     QualityRule,
     QualityRuleId,
@@ -22,7 +24,7 @@ from studio_quality import execute_quality
 
 def test_quality_run_is_consumable_by_common_alert_engine(tmp_path):
     workspace = WorkspaceId("ws")
-    asset = AssetRef("orders", "v1")
+    asset = AssetRef(AssetId("orders"), AssetVersion("v1"))
     quality_store = _QualityStore(
         DataContract(
             asset,
@@ -59,7 +61,7 @@ def test_quality_run_is_consumable_by_common_alert_engine(tmp_path):
 
 def test_quality_alert_adapter_returns_matching_transition_and_resolves(tmp_path):
     workspace = WorkspaceId("ws")
-    asset = AssetRef("orders", "v1")
+    asset = AssetRef(AssetId("orders"), AssetVersion("v1"))
     quality_store = _QualityStore(
         DataContract(
             asset,
@@ -108,7 +110,7 @@ def test_quality_alert_adapter_returns_matching_transition_and_resolves(tmp_path
 
 def test_quality_metric_batches_are_idempotent_and_workspace_scoped(tmp_path):
     workspace = WorkspaceId("workspace-a")
-    asset = AssetRef("orders", "v1")
+    asset = AssetRef(AssetId("orders"), AssetVersion("v1"))
     quality_store = _QualityStore(
         DataContract(
             asset,
