@@ -83,7 +83,13 @@ from studio_server import (
     WorkspaceProjectHTTPServer,
 )
 from studio_server.http import DurableHTTPApplication
-from studio_storage import BundleFile, LocalArtifactStore, SqliteJobStore, verify_bundle, write_bundle
+from studio_storage import (
+    BundleFile,
+    LocalArtifactStore,
+    SqliteJobStore,
+    verify_bundle,
+    write_bundle,
+)
 from studio_storage.catalog import LineageLimitExceeded, SqliteCatalogStore
 from studio_storage.scheduler_schedule import ScheduleFire
 from studio_storage.workspaces import SqliteWorkspaceStore

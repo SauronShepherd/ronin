@@ -22,6 +22,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from uuid import uuid4
 
 from studio_core import (
+    PROJECT_MANIFEST_PATH,
     AssetId,
     AssetRef,
     AssetRevision,
@@ -39,7 +40,6 @@ from studio_core import (
     OntologyId,
     OwnershipMetadata,
     Pipeline,
-    PROJECT_MANIFEST_PATH,
     ProjectId,
     ProjectManifest,
     RqlResult,
@@ -56,8 +56,8 @@ from studio_core import (
     WorkspaceId,
 )
 from studio_core.audit import AuditEvent
-from studio_core.canonical_json import decode as decode_canonical_json
 from studio_core.bundle_inventory import BUNDLE_INVENTORY_PATH
+from studio_core.canonical_json import decode as decode_canonical_json
 from studio_core.environments import (
     EnvironmentDefinition,
     EnvironmentId,
@@ -5231,7 +5231,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                         if verified.file.media_type != "application/json":
                             raise ValueError(
                                 "legacy project Bundle payload has unsupported media type"
-                            )
+                            ) from None
                         imported = ProjectManifest.from_json(verified.file.data.decode("utf-8"))
                 if imported.project.id != project_ref:
                     raise ValueError("Bundle project id must match the request path")

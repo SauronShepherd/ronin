@@ -13,8 +13,11 @@ from studio_storage.bundle import DEFAULT_BUNDLE_READ_LIMITS, BundleIntegrityErr
 from studio_storage.bundle_payload import BundlePayloadReader
 from studio_storage.ports import WorkspaceStore
 
-from .bundle_inventory import INVENTORY_MEDIA_TYPE, PROJECT_BUNDLE_MEDIA_TYPE
-from .bundle_inventory import project_bundle_binding_requests
+from .bundle_inventory import (
+    INVENTORY_MEDIA_TYPE,
+    PROJECT_BUNDLE_MEDIA_TYPE,
+    project_bundle_binding_requests,
+)
 
 ImportDisposition: TypeAlias = Literal["create", "noop", "collision"]
 _IMPORT_DISPOSITIONS = frozenset({"create", "noop", "collision"})
