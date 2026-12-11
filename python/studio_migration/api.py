@@ -549,7 +549,9 @@ class MigrationAPIRouter:
                         raise ValueError("validate key_columns must be trimmed")
                     if (
                         not modes
-                        or not all(isinstance(mode, str) and mode in _VALIDATION_MODES for mode in modes)
+                        or not all(
+                            isinstance(mode, str) and mode in _VALIDATION_MODES for mode in modes
+                        )
                         or len(set(modes)) != len(modes)
                     ):
                         raise ValueError("validate modes must be unique supported strings")

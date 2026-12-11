@@ -1661,7 +1661,9 @@ def _load_generated_programs(
             raise CliError(f"generated migration manifest contains duplicate path: {path}")
         seen.add(path)
         programs.append(
-            GeneratedProgram(path, _read_text(target, "generated migration program"), blueprint_digest)
+            GeneratedProgram(
+                path, _read_text(target, "generated migration program"), blueprint_digest
+            )
         )
     return tuple(programs)
 
