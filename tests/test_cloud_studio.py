@@ -44,6 +44,14 @@ def test_hcl_import_rejects_expressions() -> None:
         import_terraform('resource "aws_s3_bucket" "x" { bucket = var.name }')
 
 
+def test_hcl_import_rejects_unsupported_content_after_a_valid_block() -> None:
+    with pytest.raises(ValueError, match="only Cloud Studio resource blocks"):
+        import_terraform(
+            'resource "aws_s3_bucket" "x" {}\n'
+            'terraform { required_version = ">= 1.0" }'
+        )
+
+
 @pytest.mark.parametrize(
     "resource",
     [
@@ -92,7 +100,10 @@ def test_hcl_import_rejects_nested_provisioner_block() -> None:
 def test_emulator_applies_and_snapshots_state() -> None:
     emulator = CloudEmulator()
     assert emulator.apply(topology())["resources"][0]["name"] == "assets"
-    assert emulator.plan(topology())["update"] == ["bucket"]
+    assert emulator.plan(topology())["update"] == []
+    assert emulator.plan(
+        CloudTopology((CloudResource("bucket", "aws.s3.bucket", "renamed"),))
+    )["update"] == ["bucket"]
     assert emulator.destroy()["destroyed"] == ["bucket"]
 
 
@@ -474,6 +485,16 @@ def test_plugin_api_lifecycle_is_operational() -> None:
     assert plugin.destroy()["destroyed"] == ["bucket"]
 
 
+def test_plugin_import_accepts_its_provider_prefixed_export() -> None:
+    plugin = CloudStudioPlugin()
+    payload = {
+        "resources": [{"id": "bucket", "type": "aws.s3.bucket", "name": "assets"}],
+        "edges": [],
+    }
+    exported = plugin.terraform(payload)["content"]
+    assert plugin.import_hcl({"hcl": exported})["resources"][0]["name"] == "assets"
+
+
 def test_cloud_api_route_passes_http_body_to_plugin_handler() -> None:
     plugin = CloudStudioPlugin()
     workspaces = WorkspacesPlugin()
@@ -492,6 +513,7 @@ def test_cloud_api_route_passes_http_body_to_plugin_handler() -> None:
         response = host.invoke_route(
             "POST",
             "/v1/cloud-studio/validate",
+            query="workspace_id=default",
             body={"resources": [], "edges": []},
         )
         assert response == {"valid": True, "errors": []}
@@ -660,8 +682,8 @@ def test_plugin_derives_isolated_terraform_workspace_directories(tmp_path) -> No
     assert isinstance(alpha, TerraformEmulatorBackend)
     assert isinstance(beta, TerraformEmulatorBackend)
     assert alpha.workspace_dir != beta.workspace_dir
-    assert alpha.workspace_dir.endswith("alpha")
-    assert beta.workspace_dir.endswith("beta")
+    assert Path(alpha.workspace_dir).parent == tmp_path / "terraform"
+    assert Path(beta.workspace_dir).parent == tmp_path / "terraform"
     assert Path(alpha.workspace_dir).is_dir()
     assert Path(beta.workspace_dir).is_dir()
     with pytest.raises(ValueError, match="unsafe"):
@@ -675,9 +697,14 @@ def test_terraform_backend_passes_runtime_endpoint_to_mutating_commands(
 
     def run(command, **_kwargs):
         calls.append(list(command))
-        return SimpleNamespace(returncode=0, stdout="", stderr="")
+        return SimpleNamespace(
+            pid=123,
+            returncode=0,
+            wait=lambda **_wait_kwargs: 0,
+            kill=lambda: None,
+        )
 
-    monkeypatch.setattr(cloud_backends.subprocess, "run", run)
+    monkeypatch.setattr(cloud_backends.subprocess, "Popen", run)
     backend = TerraformEmulatorBackend(
         "floci",
         "http://127.0.0.1:52399",
@@ -710,7 +737,7 @@ def test_snapshot_store_replaces_only_after_writing_complete_json(tmp_path) -> N
     store = SnapshotStore(tmp_path)
     expected = {"resources": [{"id": "bucket"}], "edges": []}
     assert store.save("durable", expected) == expected
-    assert (tmp_path / "durable.json").read_text(encoding="utf-8") == (
+    assert store._path("durable").read_text(encoding="utf-8") == (
         '{"edges": [], "resources": [{"id": "bucket"}]}'
     )
     assert not (tmp_path / "durable.tmp").exists()

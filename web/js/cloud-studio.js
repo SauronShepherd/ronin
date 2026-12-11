@@ -6,13 +6,17 @@ const scopedCloudPath = path => `${path}?workspace_id=${encodeURIComponent(globa
 
 async function runCloudAction(action) {
   const output = document.querySelector('#cloud-result');
-  const target = JSON.parse(document.querySelector('#cloud-target').value);
   lastCloudAction = action;
   try {
+    const target = JSON.parse(document.querySelector('#cloud-target').value);
+    if (!target || typeof target !== 'object' || Array.isArray(target)) {
+      throw new Error('Cloud topology must be a JSON object.');
+    }
     const path = scopedCloudPath(action === 'validate' ? '/v1/cloud-studio/validate' : '/v1/cloud-studio/plan');
     output.textContent = JSON.stringify(await post(path, target), null, 2);
   } catch (error) {
-    output.innerHTML = `<div class="error"><strong>Cloud operation failed.</strong><p>${String(error.message).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</p><button class="button" type="button" data-cloud-retry>Retry ${action === 'validate' ? 'validation' : 'plan'}</button></div>`;
+    const message = error instanceof Error ? error.message : String(error);
+    output.innerHTML = `<div class="error"><strong>Cloud operation failed.</strong><p>${message.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</p><button class="button" type="button" data-cloud-retry>Retry ${action === 'validate' ? 'validation' : 'plan'}</button></div>`;
   }
 }
 

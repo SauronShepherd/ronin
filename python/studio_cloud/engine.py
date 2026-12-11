@@ -7,6 +7,7 @@ stable topology contract.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -15,7 +16,7 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from threading import Lock
+from threading import Lock, RLock
 from typing import Any
 
 CATALOG: dict[str, dict[str, Any]] = {
@@ -55,14 +56,32 @@ CATALOG: dict[str, dict[str, Any]] = {
 }
 
 MAX_TOPOLOGY_RESOURCES = 256
+MAX_TOPOLOGY_EDGES = 4096
 MAX_RESOURCE_PROPERTIES = 64
 MAX_IDENTIFIER_LENGTH = 128
+MAX_PROPERTY_STRING_LENGTH = 4096
+MAX_HCL_LENGTH = 1_048_576
+MAX_SNAPSHOT_BYTES = 8 * 1024 * 1024
 _SAFE_IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 _SAFE_PROPERTY_KEY = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 # Cloud Studio deliberately exports a closed scalar subset.  In particular,
 # interpolation, quotes, braces, comments, escapes and control characters are
 # not part of that subset and must be rejected before Terraform sees the file.
 _SAFE_HCL_STRING = re.compile(r"[A-Za-z0-9 ._:/=@,+-]*")
+
+
+def validate_workspace(workspace: object) -> str:
+    """Validate the external workspace identity before it reaches a path or URL."""
+
+    if not isinstance(workspace, str) or not workspace or workspace != workspace.strip():
+        raise ValueError("workspace must be a non-empty trimmed string")
+    if len(workspace) > MAX_IDENTIFIER_LENGTH * 2:
+        raise ValueError("workspace exceeds the maximum length")
+    if workspace in {".", ".."} or any(
+        ord(char) < 32 or char in '<>:"/\\|?*' for char in workspace
+    ):
+        raise ValueError("workspace contains unsafe characters")
+    return workspace
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,12 +99,26 @@ class CloudTopology:
 
     def validate(self) -> list[str]:
         errors: list[str] = []
+        if not isinstance(self.resources, (tuple, list)):
+            return ["topology resources must be a sequence"]
+        if not isinstance(self.edges, (tuple, list)):
+            return ["topology edges must be a sequence"]
         if len(self.resources) > MAX_TOPOLOGY_RESOURCES:
             errors.append(f"topology exceeds resource limit ({MAX_TOPOLOGY_RESOURCES})")
-        ids = {item.id for item in self.resources if isinstance(item.id, str)}
+        if len(self.edges) > MAX_TOPOLOGY_EDGES:
+            errors.append(f"topology exceeds edge limit ({MAX_TOPOLOGY_EDGES})")
+        ids = {
+            item.id
+            for item in self.resources
+            if isinstance(item, CloudResource) and isinstance(item.id, str)
+        }
         if len(ids) != len(self.resources):
             errors.append("resource ids must be unique")
+        addresses: set[tuple[str, str]] = set()
         for resource in self.resources:
+            if not isinstance(resource, CloudResource):
+                errors.append("topology resources must be CloudResource values")
+                continue
             if not isinstance(resource.type, str) or resource.type not in CATALOG:
                 errors.append(f"unsupported resource type: {resource.type}")
             if not isinstance(resource.id, str) or not isinstance(resource.name, str):
@@ -104,6 +137,13 @@ class CloudTopology:
                 errors.append(f"resource id is not a safe Terraform identifier: {resource.id}")
             if not _SAFE_IDENTIFIER.fullmatch(resource.name):
                 errors.append(f"resource name is not a safe Terraform identifier: {resource.name}")
+            if isinstance(resource.type, str):
+                address = (resource.type, resource.name)
+                if resource.type in CATALOG and address in addresses:
+                    errors.append(
+                        f"duplicate Terraform resource address: {resource.type}.{resource.name}"
+                    )
+                addresses.add(address)
             if not isinstance(resource.properties, dict):
                 errors.append(f"resource properties must be an object: {resource.id}")
                 continue
@@ -132,9 +172,27 @@ class CloudTopology:
                     errors.append(f"property {key} on {resource.id} must be boolean")
                 if isinstance(value, str) and not _SAFE_HCL_STRING.fullmatch(value):
                     errors.append(f"property {key} on {resource.id} contains unsafe HCL characters")
-        for source, target in self.edges:
+                if isinstance(value, str) and len(value) > MAX_PROPERTY_STRING_LENGTH:
+                    errors.append(
+                        f"property {key} on {resource.id} exceeds "
+                        f"{MAX_PROPERTY_STRING_LENGTH} characters"
+                    )
+        edge_set: set[tuple[str, str]] = set()
+        for edge in self.edges:
+            if (
+                not isinstance(edge, (tuple, list))
+                or len(edge) != 2
+                or not all(isinstance(value, str) for value in edge)
+            ):
+                errors.append("edges must be pairs of resource id strings")
+                continue
+            source, target = edge
             if source not in ids or target not in ids:
                 errors.append(f"edge references an unknown resource: {source}->{target}")
+            normalized_edge = (source, target)
+            if normalized_edge in edge_set:
+                errors.append(f"duplicate edge: {source}->{target}")
+            edge_set.add(normalized_edge)
         return errors
 
 
@@ -144,48 +202,69 @@ class CloudEmulator:
     def __init__(self) -> None:
         self._state: dict[str, dict[str, Any]] = {}
         self._edges: tuple[tuple[str, str], ...] = ()
+        self._lock = RLock()
 
     def apply(self, topology: CloudTopology) -> dict[str, Any]:
         errors = topology.validate()
         if errors:
             raise ValueError("invalid topology: " + "; ".join(errors))
-        self._state = {
-            r.id: {"id": r.id, "type": r.type, "name": r.name, **r.properties}
-            for r in topology.resources
-        }
-        self._edges = topology.edges
-        return self.snapshot()
+        with self._lock:
+            self._state = {
+                r.id: {"id": r.id, "type": r.type, "name": r.name, **r.properties}
+                for r in sorted(topology.resources, key=lambda item: item.id)
+            }
+            self._edges = tuple(sorted(topology.edges))
+            return self.snapshot()
 
     def snapshot(self) -> dict[str, Any]:
-        return {
-            "resources": [dict(value) for value in self._state.values()],
-            "edges": [list(edge) for edge in self._edges],
-        }
+        with self._lock:
+            return {
+                "resources": [dict(self._state[key]) for key in sorted(self._state)],
+                "edges": [list(edge) for edge in sorted(self._edges)],
+            }
 
     def plan(self, topology: CloudTopology) -> dict[str, Any]:
         errors = topology.validate()
         if errors:
-            return {"valid": False, "errors": errors, "create": []}
-        desired = {resource.id for resource in topology.resources}
-        current = set(self._state)
-        return {
-            "valid": True,
-            "errors": [],
-            "create": sorted(desired - current),
-            "destroy": sorted(current - desired),
-            "update": sorted(desired & current),
-        }
+            return {"valid": False, "errors": errors, "create": [], "destroy": [], "update": []}
+        with self._lock:
+            desired_state = {
+                resource.id: {
+                    "id": resource.id,
+                    "type": resource.type,
+                    "name": resource.name,
+                    **resource.properties,
+                }
+                for resource in topology.resources
+            }
+            desired = set(desired_state)
+            current = set(self._state)
+            return {
+                "valid": True,
+                "errors": [],
+                "create": sorted(desired - current),
+                "destroy": sorted(current - desired),
+                "update": sorted(
+                    resource_id
+                    for resource_id in desired & current
+                    if self._state[resource_id] != desired_state[resource_id]
+                ),
+                "edges_changed": tuple(sorted(self._edges)) != tuple(sorted(topology.edges)),
+            }
 
     def refresh(self) -> dict[str, Any]:
         return self.snapshot()
 
     def destroy(self) -> dict[str, Any]:
-        removed = sorted(self._state)
-        self._state.clear()
-        self._edges = ()
-        return {"destroyed": removed, **self.snapshot()}
+        with self._lock:
+            removed = sorted(self._state)
+            self._state.clear()
+            self._edges = ()
+            return {"destroyed": removed, **self.snapshot()}
 
     def import_snapshot(self, snapshot: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(snapshot, dict):
+            raise ValueError("snapshot must be a JSON object")
         resources = snapshot.get("resources", [])
         if not isinstance(resources, list):
             raise ValueError("snapshot.resources must be a list")
@@ -204,8 +283,10 @@ class CloudEmulator:
             required = {"id", "type", "name"}
             if not required.issubset(item):
                 raise ValueError("snapshot resource is missing id, type, or name")
+            if not all(isinstance(item[key], str) for key in required):
+                raise ValueError("snapshot resource id, type, and name must be strings")
             properties = item.get("properties")
-            if properties is None:
+            if "properties" not in item:
                 properties = {
                     key: value for key, value in item.items() if key not in {"id", "type", "name"}
                 }
@@ -213,9 +294,9 @@ class CloudEmulator:
                 raise ValueError("snapshot resource properties must be an object")
             restored.append(
                 CloudResource(
-                    id=str(item["id"]),
-                    type=str(item["type"]),
-                    name=str(item["name"]),
+                    id=item["id"],
+                    type=item["type"],
+                    name=item["name"],
                     properties=dict(properties),
                 )
             )
@@ -223,17 +304,18 @@ class CloudEmulator:
         errors = topology.validate()
         if errors:
             raise ValueError("invalid snapshot: " + "; ".join(errors))
-        self._state = {
-            resource.id: {
-                "id": resource.id,
-                "type": resource.type,
-                "name": resource.name,
-                **resource.properties,
+        with self._lock:
+            self._state = {
+                resource.id: {
+                    "id": resource.id,
+                    "type": resource.type,
+                    "name": resource.name,
+                    **resource.properties,
+                }
+                for resource in sorted(restored, key=lambda item: item.id)
             }
-            for resource in restored
-        }
-        self._edges = topology.edges
-        return self.snapshot()
+            self._edges = tuple(sorted(topology.edges))
+            return self.snapshot()
 
 
 def export_terraform(topology: CloudTopology) -> str:
@@ -241,7 +323,7 @@ def export_terraform(topology: CloudTopology) -> str:
     if errors:
         raise ValueError("invalid topology: " + "; ".join(errors))
     blocks: list[str] = []
-    for resource in topology.resources:
+    for resource in sorted(topology.resources, key=lambda item: (item.type, item.name, item.id)):
         tf_type = CATALOG[resource.type]["terraform"]
         properties = dict(resource.properties)
         if resource.type == "aws.s3.bucket":
@@ -270,13 +352,23 @@ def import_terraform(hcl: str) -> CloudTopology:
     This parser intentionally rejects interpolation, nested blocks, expressions,
     and unknown resource types. It never evaluates HCL or executes Terraform.
     """
+    if not isinstance(hcl, str) or len(hcl.encode("utf-8")) > MAX_HCL_LENGTH:
+        raise ValueError(f"HCL input must be a string of at most {MAX_HCL_LENGTH} bytes")
     resources: list[CloudResource] = []
     block_pattern = re.compile(
         r'resource\s+"(?P<type>[A-Za-z0-9_.-]+)"\s+'
         r'"(?P<name>[A-Za-z0-9][A-Za-z0-9_-]*)"\s*\{(?P<body>.*?)\}',
         re.DOTALL,
     )
-    for match in block_pattern.finditer(hcl):
+    cursor = 0
+    while True:
+        while cursor < len(hcl) and hcl[cursor].isspace():
+            cursor += 1
+        if cursor == len(hcl):
+            break
+        match = block_pattern.match(hcl, cursor)
+        if match is None:
+            raise ValueError("only Cloud Studio resource blocks are supported")
         terraform_type = match.group("type")
         catalog_entry = next(
             (key for key, value in CATALOG.items() if value["terraform"] == terraform_type), None
@@ -292,6 +384,8 @@ def import_terraform(hcl: str) -> CloudTopology:
             if property_match is None:
                 raise ValueError("only scalar property assignments are supported")
             key, raw_value = property_match.groups()
+            if key in properties:
+                raise ValueError(f"duplicate property assignment: {key}")
             if (
                 raw_value.startswith('"')
                 and raw_value.endswith('"')
@@ -312,6 +406,7 @@ def import_terraform(hcl: str) -> CloudTopology:
                 properties=properties,
             )
         )
+        cursor = match.end()
     if not resources and hcl.strip():
         raise ValueError("no supported Cloud Studio resources found")
     topology = CloudTopology(tuple(resources))
@@ -335,17 +430,26 @@ class SnapshotStore:
             return self._locks.setdefault(workspace, Lock())
 
     def _path(self, workspace: str) -> Path:
-        safe = "".join(char for char in workspace if char.isalnum() or char in "-_ ").strip()
-        if not safe:
-            raise ValueError("workspace must contain at least one safe character")
-        if safe != workspace.strip():
-            raise ValueError("workspace contains unsafe characters")
-        return self.root / f"{safe}.json"
+        workspace = validate_workspace(workspace)
+        slug = re.sub(r"[^A-Za-z0-9_-]+", "-", workspace).strip("-_") or "workspace"
+        digest = hashlib.sha256(workspace.encode("utf-8")).hexdigest()[:16]
+        return self.root / f"{slug[:64]}-{digest}.json"
+
+    def _legacy_path(self, workspace: str) -> Path | None:
+        workspace = validate_workspace(workspace)
+        if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _-]*", workspace):
+            return self.root / f"{workspace}.json"
+        return None
 
     def save(self, workspace: str, snapshot: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(snapshot, dict):
+            raise ValueError("snapshot must be a JSON object")
         target = self._path(workspace)
+        serialized = json.dumps(snapshot, sort_keys=True, allow_nan=False)
+        if len(serialized.encode("utf-8")) > MAX_SNAPSHOT_BYTES:
+            raise ValueError(f"snapshot exceeds {MAX_SNAPSHOT_BYTES} bytes")
         temporary: Path | None = None
-        with self._lock_for(workspace):
+        with self._lock_for(validate_workspace(workspace)):
             try:
                 with tempfile.NamedTemporaryFile(
                     mode="w",
@@ -356,7 +460,7 @@ class SnapshotStore:
                     delete=False,
                 ) as handle:
                     temporary = Path(handle.name)
-                    handle.write(json.dumps(snapshot, sort_keys=True))
+                    handle.write(serialized)
                     handle.flush()
                     os.fsync(handle.fileno())
                 for attempt in range(4):
@@ -375,8 +479,14 @@ class SnapshotStore:
     def load(self, workspace: str) -> dict[str, Any] | None:
         target = self._path(workspace)
         if not target.exists():
-            return None
-        value = json.loads(target.read_text(encoding="utf-8"))
+            legacy = self._legacy_path(workspace)
+            if legacy is None or not legacy.exists():
+                return None
+            target = legacy
+        raw = target.read_bytes()
+        if len(raw) > MAX_SNAPSHOT_BYTES:
+            raise ValueError(f"snapshot exceeds {MAX_SNAPSHOT_BYTES} bytes")
+        value = json.loads(raw.decode("utf-8"))
         if not isinstance(value, dict):
             raise ValueError("snapshot must be a JSON object")
         return value

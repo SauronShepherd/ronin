@@ -9,13 +9,17 @@ from __future__ import annotations
 import http.client
 import ipaddress
 import json
+import math
 import os
+import re
 import socket
 import ssl
 import subprocess
+import tempfile
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from threading import RLock
 from typing import Protocol, cast
 from urllib.error import HTTPError, URLError
 from urllib.parse import SplitResult, urlencode, urlsplit
@@ -29,11 +33,87 @@ from urllib.request import (
     build_opener,
 )
 
-from .engine import CloudEmulator, CloudTopology, export_terraform
+from .engine import CloudEmulator, CloudTopology, export_terraform, validate_workspace
 
 DEFAULT_MAX_RESPONSE_BYTES = 1_048_576
 DEFAULT_MAX_ERROR_BYTES = 65_536
 MAX_CONFIGURED_RESPONSE_BYTES = 100 * 1024 * 1024
+MAX_COMMAND_OUTPUT_BYTES = 64 * 1024
+MAX_TIMEOUT_SECONDS = 300.0
+_SENSITIVE_FIELD = re.compile(
+    r"(?:secret|token|password|credential|access[_-]?key|session[_-]?key)", re.IGNORECASE
+)
+_SENSITIVE_ASSIGNMENT = re.compile(
+    r"(?i)(\b(?:aws_secret_access_key|aws_access_key_id|aws_session_token|"
+    r"localstack_auth_token|password|token|secret_key|access_key)\b\s*[:=]\s*)([^\s,;]+)"
+)
+_CLOUD_CREDENTIAL_ENVIRONMENT = frozenset(
+    {
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY",
+        "AWS_SESSION_TOKEN",
+        "AWS_SECURITY_TOKEN",
+        "AWS_PROFILE",
+        "AWS_CONFIG_FILE",
+        "AWS_SHARED_CREDENTIALS_FILE",
+    }
+)
+
+
+def _redact_text(value: str) -> str:
+    """Remove configured credential values and common credential assignments."""
+
+    for key, secret in sorted(os.environ.items(), key=lambda item: len(item[1]), reverse=True):
+        if secret and len(secret) >= 4 and _SENSITIVE_FIELD.search(key):
+            value = value.replace(secret, "[REDACTED]")
+    return _SENSITIVE_ASSIGNMENT.sub(r"\1[REDACTED]", value)
+
+
+def _redact_payload(value: object) -> object:
+    if isinstance(value, dict):
+        return {
+            key: "[REDACTED]"
+            if _SENSITIVE_FIELD.search(str(key))
+            else _redact_payload(item)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [_redact_payload(item) for item in value]
+    if isinstance(value, str):
+        return _redact_text(value)
+    return value
+
+
+def _validated_timeout(value: object, label: str) -> float:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        or value <= 0
+        or value > MAX_TIMEOUT_SECONDS
+    ):
+        raise ValueError(
+            f"{label} must be a finite number between 0 and {MAX_TIMEOUT_SECONDS} seconds"
+        )
+    return float(value)
+
+
+def _tail_text(handle: object) -> str:
+    handle = cast(object, handle)
+    flush = getattr(handle, "flush", None)
+    if callable(flush):
+        flush()
+    seek = getattr(handle, "seek")
+    tell = getattr(handle, "tell")
+    read = getattr(handle, "read")
+    seek(0, os.SEEK_END)
+    size = int(tell())
+    seek(max(0, size - MAX_COMMAND_OUTPUT_BYTES))
+    raw = read(MAX_COMMAND_OUTPUT_BYTES)
+    if not isinstance(raw, bytes):
+        raise ValueError("Terraform output stream returned non-bytes")
+    prefix = b"[...output truncated...]\n" if size > MAX_COMMAND_OUTPUT_BYTES else b""
+    return _redact_text((prefix + raw).decode("utf-8", errors="replace"))
 
 
 class _RejectRedirects(HTTPRedirectHandler):
@@ -299,6 +379,8 @@ class HttpEmulatorBackend:
     max_error_bytes: int = DEFAULT_MAX_ERROR_BYTES
 
     def __post_init__(self) -> None:
+        self.timeout_seconds = _validated_timeout(self.timeout_seconds, "HTTP timeout_seconds")
+        validate_workspace(self.workspace_id)
         _validate_byte_limit(self.max_response_bytes, "HTTP max_response_bytes")
         _validate_byte_limit(self.max_error_bytes, "HTTP max_error_bytes")
 
@@ -343,7 +425,10 @@ class HttpEmulatorBackend:
                     max_bytes=self.max_response_bytes,
                     timeout_seconds=self.timeout_seconds,
                 ).decode("utf-8")
-                return json.loads(body) if body else {}
+                result = json.loads(body) if body else {}
+                if not isinstance(result, dict):
+                    raise ValueError("HTTP backend response must be a JSON object")
+                return cast(dict[str, object], _redact_payload(result))
         except HTTPError as exc:
             try:
                 body = _read_bounded_response(
@@ -361,6 +446,7 @@ class HttpEmulatorBackend:
                 exc.close()
             if not isinstance(problem, dict):
                 problem = {}
+            problem = cast(dict[str, object], _redact_payload(problem))
             problem.setdefault("status", exc.code)
             problem.setdefault("title", "HTTP backend request failed")
             raise HttpBackendError(exc.code, problem) from exc
@@ -443,6 +529,13 @@ class TerraformEmulatorBackend(HttpEmulatorBackend):
     command_timeout_seconds: float = 120.0
     plugin_cache_dir: str | None = None
     initialized: bool = False
+    _operation_lock: RLock = field(default_factory=RLock, init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        self.command_timeout_seconds = _validated_timeout(
+            self.command_timeout_seconds, "Terraform command_timeout_seconds"
+        )
 
     def _run(self, *arguments: str) -> dict[str, object]:
         if self.endpoint is not None:
@@ -451,6 +544,8 @@ class TerraformEmulatorBackend(HttpEmulatorBackend):
                 allow_private_network=self.allow_private_network,
             )
         environment = os.environ.copy()
+        for key in _CLOUD_CREDENTIAL_ENVIRONMENT:
+            environment.pop(key, None)
         if self.plugin_cache_dir:
             Path(self.plugin_cache_dir).mkdir(parents=True, exist_ok=True)
             environment["TF_PLUGIN_CACHE_DIR"] = self.plugin_cache_dir
@@ -467,27 +562,49 @@ class TerraformEmulatorBackend(HttpEmulatorBackend):
             }
         ):
             command_arguments.extend(("-var", f"endpoint={self.endpoint}"))
-        try:
-            completed = subprocess.run(  # noqa: S603 - executable is a configured local Terraform binary
-                [self.terraform_executable, f"-chdir={self.workspace_dir}", *command_arguments],
-                capture_output=True,
-                text=True,
-                timeout=self.command_timeout_seconds,
-                check=False,
-                env=environment,
-            )
-        except subprocess.TimeoutExpired as exc:
-            raise TimeoutError(
-                f"Terraform command timed out after {self.command_timeout_seconds}s: {arguments}"
-            ) from exc
-        result: dict[str, object] = {
-            "command": list(arguments),
-            "returncode": completed.returncode,
-            "stdout": completed.stdout[-12000:],
-            "stderr": completed.stderr[-12000:],
-        }
-        if completed.returncode:
-            raise RuntimeError(json.dumps(result))
+        command = [self.terraform_executable, f"-chdir={self.workspace_dir}", *command_arguments]
+        with (
+            tempfile.TemporaryFile(mode="w+b") as stdout,
+            tempfile.TemporaryFile(mode="w+b") as stderr,
+        ):
+            process_kwargs: dict[str, object] = {
+                "stdin": subprocess.DEVNULL,
+                "stdout": stdout,
+                "stderr": stderr,
+                "env": environment,
+            }
+            if os.name == "nt":
+                process_kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+            else:
+                process_kwargs["start_new_session"] = True
+            try:
+                process = subprocess.Popen(  # noqa: S603 - configured local Terraform binary
+                    command,
+                    **process_kwargs,
+                )
+                returncode = process.wait(timeout=self.command_timeout_seconds)
+            except subprocess.TimeoutExpired as exc:
+                process.kill()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    pass
+                raise TimeoutError(
+                    f"Terraform command timed out after {self.command_timeout_seconds}s: "
+                    f"{arguments}"
+                ) from exc
+            except OSError as exc:
+                raise RuntimeError(
+                    f"Terraform command could not start: {_redact_text(str(exc))}"
+                ) from exc
+            result: dict[str, object] = {
+                "command": list(arguments),
+                "returncode": returncode,
+                "stdout": _tail_text(stdout),
+                "stderr": _tail_text(stderr),
+            }
+        if returncode:
+            raise RuntimeError(json.dumps(_redact_payload(result)))
         return result
 
     def _write_config(self, topology: CloudTopology) -> None:
@@ -522,34 +639,40 @@ class TerraformEmulatorBackend(HttpEmulatorBackend):
 
     def _ensure_initialized(self) -> None:
         if not self.initialized:
-            self._run("init", "-upgrade", "-backend=false", "-input=false")
+            self._run("init", "-backend=false", "-input=false", "-lockfile=readonly")
             self.initialized = True
 
     def plan(self, topology: CloudTopology) -> dict[str, object]:
-        self._write_config(topology)
-        self._ensure_initialized()
-        return self._run("plan", "-input=false", "-no-color")
+        with self._operation_lock:
+            self._write_config(topology)
+            self._ensure_initialized()
+            return self._run("plan", "-input=false", "-no-color")
 
     def validate(self) -> dict[str, object]:
-        self._ensure_initialized()
-        return self._run("validate", "-no-color")
+        with self._operation_lock:
+            self._ensure_initialized()
+            return self._run("validate", "-no-color")
 
     def apply(self, topology: CloudTopology) -> dict[str, object]:
-        self._write_config(topology)
-        self._ensure_initialized()
-        return self._run("apply", "-auto-approve", "-input=false", "-no-color")
+        with self._operation_lock:
+            self._write_config(topology)
+            self._ensure_initialized()
+            return self._run("apply", "-auto-approve", "-input=false", "-no-color")
 
     def refresh(self) -> dict[str, object]:
-        self._ensure_initialized()
-        return self._run("refresh", "-input=false", "-no-color")
+        with self._operation_lock:
+            self._ensure_initialized()
+            return self._run("refresh", "-input=false", "-no-color")
 
     def destroy(self) -> dict[str, object]:
-        self._ensure_initialized()
-        return self._run("destroy", "-auto-approve", "-input=false", "-no-color")
+        with self._operation_lock:
+            self._ensure_initialized()
+            return self._run("destroy", "-auto-approve", "-input=false", "-no-color")
 
     def state_list(self) -> dict[str, object]:
-        self._ensure_initialized()
-        return self._run("state", "list", "-no-color")
+        with self._operation_lock:
+            self._ensure_initialized()
+            return self._run("state", "list", "-no-color")
 
 
 def terraform_provider_config(
