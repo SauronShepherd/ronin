@@ -9,11 +9,28 @@ from typing import Protocol
 from studio_query_engine import QueryEvidence, QueryStatus
 from studio_storage import ArtifactRef
 
+_MAX_EVIDENCE_BYTES = 8 * 1024 * 1024
+
 
 class EvidenceStore(Protocol):
     def put_bytes(
         self, *, role: str, data: bytes, media_type: str | None = None
     ) -> ArtifactRef: ...
+
+
+def _encode_bounded_evidence(payload: Mapping[str, object]) -> bytes:
+    encoded = json.dumps(
+        payload,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    ).encode("utf-8")
+    if len(encoded) > _MAX_EVIDENCE_BYTES:
+        raise ValueError(
+            f"evidence payload exceeds the {_MAX_EVIDENCE_BYTES}-byte limit"
+        )
+    return encoded
 
 
 def persist_pipeline_evidence(
@@ -33,13 +50,7 @@ def persist_pipeline_evidence(
         "output": dict(output),
         "evidence": dict(evidence),
     }
-    encoded = json.dumps(
-        payload,
-        sort_keys=True,
-        separators=(",", ":"),
-        ensure_ascii=False,
-        allow_nan=False,
-    ).encode("utf-8")
+    encoded = _encode_bounded_evidence(payload)
     return store.put_bytes(
         role=f"data-engineering/{project_id}/{run_id}/preview-evidence.json",
         data=encoded,
@@ -75,13 +86,7 @@ def persist_query_engine_evidence(
         "query_evidence": query_evidence.to_payload(),
         "output": dict(output or {}),
     }
-    encoded = json.dumps(
-        payload,
-        sort_keys=True,
-        separators=(",", ":"),
-        ensure_ascii=False,
-        allow_nan=False,
-    ).encode("utf-8")
+    encoded = _encode_bounded_evidence(payload)
     return store.put_bytes(
         role=f"data-engineering/{project_id}/{run_id}/{attempt_id}/query-evidence.json",
         data=encoded,

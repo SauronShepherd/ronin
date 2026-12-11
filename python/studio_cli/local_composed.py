@@ -248,6 +248,7 @@ def _catalog_reader_for_backend(catalog_store: Any) -> Any | None:
         "replace_asset",
         "list_revisions",
         "get_revision",
+        "get_latest_revision",
         "upstream",
         "downstream",
         "list_lineage",

@@ -79,6 +79,7 @@ def test_postgres_catalog_assets_governance_revisions_and_lineage() -> None:
         assert store.put_revision(workspace.id, source_revision, now=_NOW) == source_revision
         assert store.put_revision(workspace.id, target_revision, now=_NOW) == target_revision
         assert store.get_revision(workspace.id, target_revision.ref) == target_revision
+        assert store.get_latest_revision(workspace.id, target.id) == target_revision
         assert store.list_revisions(workspace.id, target.id) == (target_revision,)
 
         sensitivity_v1 = SensitivityMetadata(1, explicit=("internal",))

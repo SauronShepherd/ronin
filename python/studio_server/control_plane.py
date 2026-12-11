@@ -475,10 +475,14 @@ class CatalogReader(Protocol):
     ) -> CatalogAsset: ...
 
     def list_revisions(
-        self, workspace_id: WorkspaceId, asset_id: AssetId
+        self, workspace_id: WorkspaceId, asset_id: AssetId, *, limit: int | None = None
     ) -> tuple[AssetRevision, ...]: ...
 
     def get_revision(self, workspace_id: WorkspaceId, ref: AssetRef) -> AssetRevision | None: ...
+
+    def get_latest_revision(
+        self, workspace_id: WorkspaceId, asset_id: AssetId
+    ) -> AssetRevision | None: ...
 
     def upstream(
         self, workspace_id: WorkspaceId, ref: AssetRef, *, limit: int = 100
@@ -2520,10 +2524,19 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                                 None if ownership_value is None else ownership_value.to_payload()
                             )
                     if include_quality:
-                        quality_revisions = catalog_reader.list_revisions(
+                        latest_revision_reader = getattr(
+                            catalog_reader, "get_latest_revision", None
+                        )
+                        if not callable(latest_revision_reader):
+                            self._error(
+                                HTTPStatus.SERVICE_UNAVAILABLE,
+                                "catalog_unavailable",
+                                "catalog latest-revision reader is not configured",
+                            )
+                            return
+                        latest_revision = latest_revision_reader(
                             workspace_id, AssetId(str(catalog_asset.id))
                         )
-                        latest_revision = quality_revisions[-1] if quality_revisions else None
                         catalog_asset_payload["quality"] = (
                             None
                             if latest_revision is None
@@ -2558,14 +2571,38 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                         "catalog revision reader is not configured",
                     )
                     return
-                if query:
-                    raise ValueError("catalog revision listing does not accept query parameters")
+                params = parse_qs(query or "", keep_blank_values=True)
+                if set(params) - {"limit"} or any(len(values) != 1 for values in params.values()):
+                    raise ValueError("catalog revision query parameters are invalid")
+                try:
+                    limit = int(params.get("limit", [str(_DEFAULT_LIST_LIMIT)])[0])
+                except ValueError as exc:
+                    raise ValueError("catalog revision limit must be an integer") from exc
+                if not 1 <= limit <= _MAX_LIST_LIMIT:
+                    raise ValueError("catalog revision limit must be between 1 and 100")
                 workspace_id = WorkspaceId(segments[2])
                 if not self._authorize(actor, workspace_id, "workspace.read"):
                     return
-                catalog_revisions = catalog_reader.list_revisions(
-                    workspace_id, AssetId(unquote(segments[5]))
-                )
+                try:
+                    catalog_revisions = catalog_reader.list_revisions(
+                        workspace_id, AssetId(unquote(segments[5])), limit=limit
+                    )
+                except ValueError as exc:
+                    if str(exc) != "catalog revision inventory exceeded its bound":
+                        raise
+                    self._error(
+                        HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                        "catalog_revision_limit_exceeded",
+                        str(exc),
+                    )
+                    return
+                if len(catalog_revisions) > limit:
+                    self._error(
+                        HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                        "catalog_revision_limit_exceeded",
+                        "catalog revision reader returned more than the requested bound",
+                    )
+                    return
                 self._write_json(
                     HTTPStatus.OK,
                     {"items": [revision.to_payload() for revision in catalog_revisions]},
