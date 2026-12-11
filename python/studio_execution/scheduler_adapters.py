@@ -27,6 +27,7 @@ class SchedulerWorkloadCancelled(RuntimeError):
 
 
 SchedulerWorkloadState = Literal["succeeded", "failed", "cancelled"]
+QUALITY_GATE_TARGETS = frozenset({"quality.gate", "quality.gate.v1"})
 
 
 def _failure_code(value: object, default: str) -> str:
@@ -209,7 +210,7 @@ def execute_scheduler_job(
                 timeout_seconds=timeout_seconds,
             ),
         )
-    if job.target == "quality.gate":
+    if job.target in QUALITY_GATE_TARGETS:
         if (
             quality_adapter is None
             or artifact_store is None
@@ -579,4 +580,9 @@ def execute_scheduler_job(
     raise UnsupportedSchedulerWorkload(f"no qualified scheduler adapter for {job.target}")
 
 
-__all__ = ("SchedulerWorkloadResult", "UnsupportedSchedulerWorkload", "execute_scheduler_job")
+__all__ = (
+    "QUALITY_GATE_TARGETS",
+    "SchedulerWorkloadResult",
+    "UnsupportedSchedulerWorkload",
+    "execute_scheduler_job",
+)

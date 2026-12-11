@@ -203,6 +203,8 @@ class SqliteQualityStore:
     def record_run(
         self, workspace_id: WorkspaceId, run: QualityRun, *, now: Instant | str
     ) -> QualityRun:
+        if run.contract_digest is None:
+            raise ValueError("quality run must include a contract digest before persistence")
         now = Instant(now)
         payload = run.to_json()
         connection = self._connect()
@@ -210,6 +212,19 @@ class SqliteQualityStore:
             connection.execute("BEGIN IMMEDIATE")
             self._require_active_workspace(connection, workspace_id)
             self._require_revision(connection, workspace_id, run.asset)
+            contract_row = connection.execute(
+                "SELECT contract_json FROM data_contracts "
+                "WHERE workspace_id=? AND asset_id=? AND asset_version=?",
+                (
+                    str(workspace_id),
+                    str(run.asset.asset_id),
+                    str(run.asset.version),
+                ),
+            ).fetchone()
+            if contract_row is None:
+                raise DataContractNotFound(f"{run.asset.asset_id}@{run.asset.version}")
+            if DataContract.from_json(contract_row["contract_json"]).digest != run.contract_digest:
+                raise ValueError("quality run contract digest does not match stored contract")
             existing = connection.execute(
                 "SELECT run_json FROM quality_runs WHERE workspace_id=? AND quality_run_id=?",
                 (str(workspace_id), str(run.id)),

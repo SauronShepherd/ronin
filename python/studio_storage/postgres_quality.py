@@ -9,7 +9,7 @@ from studio_core import AssetRef, DataContract, QualityRun, QualityRunId, Worksp
 from studio_orchestrator import Instant
 
 from .catalog import CatalogAssetNotFound
-from .quality import QualityRunConflict
+from .quality import DataContractNotFound, QualityRunConflict
 
 _SCHEMA_VERSION = 1
 _SCHEMA = """
@@ -186,6 +186,8 @@ class PostgresQualityStore:
     def record_run(
         self, workspace_id: WorkspaceId, run: QualityRun, *, now: Instant | str
     ) -> QualityRun:
+        if run.contract_digest is None:
+            raise ValueError("quality run must include a contract digest before persistence")
         current = Instant(now)
         payload = run.to_json()
         connection = self._connect()
@@ -193,6 +195,23 @@ class PostgresQualityStore:
             with connection.cursor() as cursor:
                 self._require_active_workspace(cursor, workspace_id)
                 self._require_revision(cursor, workspace_id, run.asset)
+                cursor.execute(
+                    "SELECT contract_json FROM ronin_data_contracts "
+                    "WHERE workspace_id=%s AND asset_id=%s AND asset_version=%s FOR SHARE",
+                    (
+                        str(workspace_id),
+                        str(run.asset.asset_id),
+                        str(run.asset.version),
+                    ),
+                )
+                contract_row = cursor.fetchone()
+                if contract_row is None:
+                    raise DataContractNotFound(f"{run.asset.asset_id}@{run.asset.version}")
+                if (
+                    DataContract.from_json(contract_row["contract_json"]).digest
+                    != run.contract_digest
+                ):
+                    raise ValueError("quality run contract digest does not match stored contract")
                 cursor.execute(
                     "INSERT INTO ronin_quality_runs("
                     "workspace_id,quality_run_id,asset_id,asset_version,status,"

@@ -73,7 +73,7 @@ from studio_notebook import (
 from studio_orchestrator import AttemptId, Instant, LeaseToken
 from studio_plugin_observability import LocalObservabilityBuffer, LoggingPlugin, MonitoringPlugin
 from studio_plugin_workspaces import WorkspacesPlugin
-from studio_quality.service import QualityExecutionBlocked
+from studio_quality.service import QualityContractDigestMismatch, QualityExecutionBlocked
 from studio_runtime import PluginHost
 from studio_security import Actor, PolicyDecision, Principal, PrincipalId
 from studio_server import (
@@ -1772,6 +1772,39 @@ def test_blocked_quality_run_is_a_domain_conflict_not_an_internal_error() -> Non
         "error": {
             "code": "quality_gate_blocked",
             "message": "blocking quality rules failed",
+        }
+    }
+
+
+def test_stale_quality_contract_digest_is_a_domain_conflict_not_an_internal_error() -> None:
+    class StaleQualityReader:
+        def run(self, _workspace_id, _payload, *, now):
+            assert now
+            raise QualityContractDigestMismatch("quality contract changed during evaluation")
+
+    with _server(
+        _Store(),
+        _Authorizer(),
+        quality_reader=StaleQualityReader(),
+    ) as address:
+        status, payload = _request(
+            address,
+            "POST",
+            f"/v1/workspaces/{_WS_A}/quality/runs",
+            body=_json_body(
+                {
+                    "asset": {"asset_id": "live-quality", "version": "v1"},
+                    "rows": [{"id": 1}],
+                    "run_id": "run-stale-contract",
+                }
+            ),
+        )
+
+    assert status == 409
+    assert payload == {
+        "error": {
+            "code": "quality_contract_changed",
+            "message": "quality contract digest does not match the current contract",
         }
     }
 

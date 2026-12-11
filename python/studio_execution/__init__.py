@@ -63,6 +63,7 @@ from .git_source import GitCheckoutResult, GitSourceAdapter, GitSourceError
 from .kubernetes import KubernetesExecutionAdapter, KubernetesManifestError, render_job
 from .ontology_http import GraphStore, OntologyHTTPAdapter, OntologyStore
 from .scheduler_adapters import (
+    QUALITY_GATE_TARGETS,
     SchedulerWorkloadCancelled,
     SchedulerWorkloadResult,
     UnsupportedSchedulerWorkload,
@@ -387,5 +388,6 @@ __all__ = (
     "SchedulerWorkloadResult",
     "SchedulerWorkloadCancelled",
     "UnsupportedSchedulerWorkload",
+    "QUALITY_GATE_TARGETS",
     "execute_scheduler_job",
 )

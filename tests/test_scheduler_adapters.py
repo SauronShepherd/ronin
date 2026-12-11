@@ -639,7 +639,8 @@ def test_scheduler_dispatch_rejects_graph_adapter_result_over_limit() -> None:
         )
 
 
-def test_scheduler_dispatch_routes_quality_gate_through_rows_artifact(tmp_path) -> None:
+@pytest.mark.parametrize("target", ("quality.gate", "quality.gate.v1"))
+def test_scheduler_dispatch_routes_quality_gate_through_rows_artifact(tmp_path, target) -> None:
     store = LocalArtifactStore(tmp_path)
     rows_ref = store.put_bytes(role="quality-rows", data=b'[{"id": 1}]').storage_ref
     seen: dict[str, object] = {}
@@ -651,7 +652,7 @@ def test_scheduler_dispatch_routes_quality_gate_through_rows_artifact(tmp_path) 
 
     result = execute_scheduler_job(
         _job(
-            "quality.gate",
+            target,
             {
                 "asset_id": "orders",
                 "version": "v1",

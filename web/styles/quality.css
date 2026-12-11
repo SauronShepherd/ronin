@@ -22,6 +22,7 @@
 .quality-subheading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .55rem; }
 .quality-subheading h3 { margin: 0 0 .15rem; color: var(--cocoa); }
 .quality-subheading p { margin: 0; font-size: .78rem; }
+.quality-digest { overflow-wrap: anywhere; font: .72rem ui-monospace, SFMono-Regular, Consolas, monospace; }
 .quality-posture { display: flex; flex-direction: column; background: linear-gradient(160deg, var(--surface-raised), var(--surface)); }
 .quality-posture h2 { max-width: 15ch; margin: .15rem 0 .45rem; color: var(--cocoa); font-size: 1.35rem; line-height: 1.1; }
 .quality-posture > p:not(.eyebrow) { margin: 0; font-size: .84rem; line-height: 1.5; }
