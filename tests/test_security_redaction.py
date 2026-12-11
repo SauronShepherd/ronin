@@ -57,7 +57,7 @@ def test_redaction_scrubs_credentials_embedded_in_scalar_strings():
     )
 
     assert result == {
-        "message": "database password=[REDACTED]; Authorization: Basic [REDACTED]",
+        "message": "database password=[REDACTED]; Authorization: [REDACTED]",
     }
     assert "inline-secret" not in repr(result)
     assert "abc123" not in repr(result)
