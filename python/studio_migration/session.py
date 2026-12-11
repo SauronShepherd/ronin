@@ -268,11 +268,26 @@ class MigrationSessionService:
         session = self.get(session_id)
         self._require(session, {"draft", "artifacts_ready", "discovering"})
         existing = session.inventory.artifacts if session.inventory is not None else ()
-        known = {item.name for item in inventory.artifacts}
+        if session.inventory is not None and session.inventory.units and (
+            session.inventory.adapter_id != inventory.adapter_id
+            or session.inventory.adapter_version != inventory.adapter_version
+        ):
+            raise ValueError("migration session cannot combine different adapter versions")
+        existing_by_name = {item.name: item for item in existing}
+        conflicting = [
+            item.name
+            for item in inventory.artifacts
+            if item.name in existing_by_name and existing_by_name[item.name] != item
+        ]
+        if conflicting:
+            raise ValueError(f"discovery changes an existing artifact: {sorted(conflicting)}")
         merged_inventory = SourceInventory(
             inventory.adapter_id,
             inventory.adapter_version,
-            (*existing, *(item for item in inventory.artifacts if item.name not in known)),
+            (
+                *existing,
+                *(item for item in inventory.artifacts if item.name not in existing_by_name),
+            ),
             inventory.units,
         )
         self._check_artifact_budget(merged_inventory.artifacts)

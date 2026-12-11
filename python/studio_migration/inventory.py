@@ -7,11 +7,11 @@ requests for references that must be resolved by an operator.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, cast
 
+from studio_core.canonical_json import decode as decode_canonical_json
 from studio_core.portability import BindingRequest, MigrationObjectReport, MigrationReport
 
 
@@ -83,9 +83,9 @@ def inventory_json_document(
     """
 
     try:
-        payload: Any = json.loads(document)
-    except (TypeError, ValueError) as exc:
-        raise ValueError("migration source document is not valid JSON") from exc
+        payload: Any = decode_canonical_json(document)
+    except (TypeError, UnicodeDecodeError, ValueError) as exc:
+        raise ValueError("migration source document is not valid canonical JSON") from exc
     if (
         not isinstance(payload, Mapping)
         or not isinstance(payload.get("objects"), Sequence)
@@ -107,13 +107,35 @@ def inventory_json_document(
         for raw in raw_bindings:
             if not isinstance(raw, Mapping):
                 raise ValueError("binding declarations must be objects")
+            kind = raw.get("kind")
+            source_ref = raw.get("source_ref")
+            required = raw.get("required", True)
+            suggested_target_ref = raw.get("suggested_target_ref")
+            if (
+                not isinstance(kind, str)
+                or not isinstance(source_ref, str)
+                or not isinstance(required, bool)
+                or (
+                    suggested_target_ref is not None
+                    and not isinstance(suggested_target_ref, str)
+                )
+            ):
+                raise ValueError("binding declarations have invalid field types")
             bindings.append(
                 BindingRequest(
-                    cast(Any, raw.get("kind")),
-                    str(raw.get("source_ref")),
-                    bool(raw.get("required", True)),
+                    cast(Any, kind),
+                    source_ref,
+                    required,
+                    suggested_target_ref,
                 )
             )
+        raw_target_refs = item.get("target_refs", ())
+        if not isinstance(raw_target_refs, Sequence) or isinstance(
+            raw_target_refs, (str, bytes)
+        ):
+            raise ValueError("migration target_refs must be an array")
+        if not all(isinstance(target_ref, str) for target_ref in raw_target_refs):
+            raise ValueError("migration target_refs must be a string array")
         status = item.get("status", "unsupported")
         if not isinstance(status, str):
             raise ValueError("migration status must be a string")
@@ -126,7 +148,12 @@ def inventory_json_document(
             raise ValueError("migration notes must be a string array")
         inventory.add(
             SourceObject(
-                str(item["type"]), str(item["id"]), status, (), tuple(notes), tuple(bindings)
+                str(item["type"]),
+                str(item["id"]),
+                status,
+                tuple(cast(Sequence[str], raw_target_refs)),
+                tuple(notes),
+                tuple(bindings),
             )
         )
     return inventory.report()

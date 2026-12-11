@@ -17,7 +17,10 @@ from .blueprint import extract_blueprint
 from .databricks import translate_notebook_job
 from .dataiku import translate_code_recipes
 from .fabric import translate_notebook_items
-from .foundry import translate_python_functions
+from .foundry import (
+    MAX_FOUNDRY_DOCUMENT_BYTES,
+    translate_python_functions,
+)
 from .model import MigrationUnit, ObjectState, SourceArtifact, SourceInventory
 from .profiles import discover_databricks, discover_dataiku, discover_fabric, discover_foundry
 from .pyspark_codegen import export_migration_script
@@ -28,6 +31,7 @@ from .validation import CheckMode, ReportLevel
 MAX_VALIDATION_ROWS = 100_000
 MAX_VALIDATION_COLUMNS = 1_000
 MAX_SOURCE_ARTIFACT_BYTES = 512 * 1024 * 1024
+MAX_PROFILE_DOCUMENT_BYTES = MAX_FOUNDRY_DOCUMENT_BYTES
 
 _PROFILE_DISCOVERERS = {
     "databricks": discover_databricks,
@@ -55,17 +59,34 @@ def _profile_inventory(profile: str, document: bytes, *, source_version: str) ->
         "partial": "review_required",
         "manual_decision": "review_required",
     }
-    units = tuple(
-        MigrationUnit(
-            key=f"{item.source_type}:{item.source_id}",
-            kind=item.source_type,
-            name=item.source_id,
-            state=states.get(item.status, "ready"),
-            source_refs=(item.source_id,),
-            notes=item.notes,
+    units = []
+    for item in report.objects:
+        notes = list(item.notes)
+        notes.extend(f"target-ref:{target_ref}" for target_ref in item.target_refs)
+        notes.extend(
+            "binding:"
+            f"{binding.kind}:{binding.source_ref}:"
+            f"{'required' if binding.required else 'optional'}"
+            + (
+                f":suggested={binding.suggested_target_ref}"
+                if binding.suggested_target_ref is not None
+                else ""
+            )
+            for binding in item.binding_requests
         )
-        for item in report.objects
-    )
+        state = states.get(item.status, "ready")
+        if any(binding.required for binding in item.binding_requests):
+            state = "review_required"
+        units.append(
+            MigrationUnit(
+                key=f"{item.source_type}:{item.source_id}",
+                kind=item.source_type,
+                name=item.source_id,
+                state=state,
+                source_refs=(item.source_id,),
+                notes=tuple(sorted(set(notes))),
+            )
+        )
     return SourceInventory(
         adapter_id=profile,
         adapter_version=report.importer_version,
@@ -79,6 +100,19 @@ def _profile_inventory(profile: str, document: bytes, *, source_version: str) ->
         ),
         units=units,
     )
+
+
+def _decode_profile_document(document_base64: str) -> bytes:
+    max_encoded_bytes = ((MAX_PROFILE_DOCUMENT_BYTES + 2) // 3) * 4
+    if len(document_base64) > max_encoded_bytes:
+        raise ValueError(f"profile document exceeds {MAX_PROFILE_DOCUMENT_BYTES} bytes")
+    try:
+        document = base64.b64decode(document_base64, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError("document_base64 is invalid") from exc
+    if len(document) > MAX_PROFILE_DOCUMENT_BYTES:
+        raise ValueError(f"profile document exceeds {MAX_PROFILE_DOCUMENT_BYTES} bytes")
+    return document
 
 
 def _benchmark_from_payload(value: object, label: str) -> BenchmarkResult:
@@ -380,10 +414,7 @@ class MigrationAPIRouter:
                                 "profile discovery requires profile, document_base64 "
                                 "and source_version"
                             )
-                        try:
-                            document = base64.b64decode(document_base64, validate=True)
-                        except (binascii.Error, ValueError) as exc:
-                            raise ValueError("document_base64 is invalid") from exc
+                        document = _decode_profile_document(document_base64)
                         updated = self.service.discover(
                             session_id,
                             _profile_inventory(profile, document, source_version=source_version),
@@ -434,10 +465,7 @@ class MigrationAPIRouter:
                                 "profile conversion requires profile, document_base64 "
                                 "and source_version"
                             )
-                        try:
-                            document = base64.b64decode(document_base64, validate=True)
-                        except (binascii.Error, ValueError) as exc:
-                            raise ValueError("document_base64 is invalid") from exc
+                        document = _decode_profile_document(document_base64)
                         try:
                             translator = _PROFILE_TRANSLATORS[profile]
                         except KeyError as exc:
