@@ -20,7 +20,6 @@ from studio_core import (
 from studio_core.portability import MigrationObjectReport, MigrationReport
 from studio_core.redaction import redact_sensitive_text
 
-
 DATAIKU_ADAPTER_VERSION = "ronin-dataiku-0.2"
 
 
