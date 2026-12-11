@@ -57,7 +57,7 @@ class KMeansModel:
         object.__setattr__(self, "centroids", centroids)
 
     @classmethod
-    def from_artifact(cls, payload: Mapping[str, object]) -> "KMeansModel":
+    def from_artifact(cls, payload: Mapping[str, object]) -> KMeansModel:
         """Restore a K-Means model only from the exact bounded artifact shape."""
 
         if set(payload) != {"schema", "algorithm", "centroids", "iterations"}:
@@ -82,7 +82,7 @@ class KMeansModel:
             raise ValueError("K-Means artifact has invalid model data") from exc
 
     @classmethod
-    def from_artifact_bytes(cls, artifact_bytes: bytes) -> "KMeansModel":
+    def from_artifact_bytes(cls, artifact_bytes: bytes) -> KMeansModel:
         """Decode a K-Means artifact without accepting non-finite JSON constants."""
 
         import json
