@@ -305,6 +305,22 @@ def test_workspace_and_project_pages_forward_and_validate_cursor() -> None:
 
     with pytest.raises(ValueError, match="cursor"):
         client.list_workspaces_page(cursor=" ")
+    with pytest.raises(ValueError, match="cursor"):
+        client.list_workspaces_page(cursor="x" * 4097)
+
+    for operation in (
+        lambda value: value.list_workspaces_page(),
+        lambda value: value.list_projects_page("ws-1"),
+        lambda value: value.list_migration_sessions("ws-1", "p-1"),
+    ):
+        with pytest.raises(ProtocolError, match="next_cursor"):
+            operation(
+                Ronin(
+                    transport=FakeTransport(
+                        [{"items": [], "next_cursor": " invalid cursor "}]
+                    )
+                )
+            )
 
 
 def test_environment_binding_lifecycle_is_typed_and_scoped() -> None:

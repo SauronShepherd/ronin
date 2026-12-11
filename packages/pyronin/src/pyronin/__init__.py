@@ -695,7 +695,10 @@ def _request_is_retry_safe(method: str, headers: Mapping[str, str]) -> bool:
 
 def _validate_cursor(value: str | None, *, name: str) -> None:
     if value is not None and (
-        not value or value != value.strip() or len(value.encode("utf-8")) > _MAX_CURSOR_BYTES
+        not isinstance(value, str)
+        or not value
+        or value != value.strip()
+        or len(value.encode("utf-8")) > _MAX_CURSOR_BYTES
     ):
         raise ValueError(f"{name} must be non-empty, trimmed, and within the byte limit")
 
@@ -847,17 +850,14 @@ class Ronin:
     def list_workspaces_page(self, *, limit: int = 100, cursor: str | None = None) -> WorkspacePage:
         if not 1 <= limit <= 100:
             raise ValueError("limit must be between 1 and 100")
-        if cursor is not None and not cursor.strip():
-            raise ValueError("cursor must be non-empty when provided")
+        _validate_cursor(cursor, name="cursor")
         query = {"limit": str(limit)}
         if cursor is not None:
             query["cursor"] = cursor
         payload = self._transport.request("GET", "/v1/workspaces", query=query)
         if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
             raise ProtocolError("workspaces response must contain an items array")
-        next_cursor = payload.get("next_cursor")
-        if next_cursor is not None and not isinstance(next_cursor, str):
-            raise ProtocolError("workspaces response has invalid next_cursor")
+        next_cursor = _parse_cursor(payload.get("next_cursor"), name="next_cursor", nullable=True)
         return WorkspacePage(
             tuple(_parse_workspace(item) for item in payload["items"]), next_cursor
         )
@@ -899,8 +899,7 @@ class Ronin:
             raise ValueError("workspace_id must be non-empty")
         if not 1 <= limit <= 100:
             raise ValueError("limit must be between 1 and 100")
-        if cursor is not None and not cursor.strip():
-            raise ValueError("cursor must be non-empty when provided")
+        _validate_cursor(cursor, name="cursor")
         query = {"limit": str(limit)}
         if cursor is not None:
             query["cursor"] = cursor
@@ -911,9 +910,7 @@ class Ronin:
         )
         if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
             raise ProtocolError("projects response must contain an items array")
-        next_cursor = payload.get("next_cursor")
-        if next_cursor is not None and not isinstance(next_cursor, str):
-            raise ProtocolError("projects response has invalid next_cursor")
+        next_cursor = _parse_cursor(payload.get("next_cursor"), name="next_cursor", nullable=True)
         return ProjectPage(tuple(_parse_project(item) for item in payload["items"]), next_cursor)
 
     def get_project(self, workspace_id: str, project_id: str) -> Project:
@@ -1074,8 +1071,7 @@ class Ronin:
             raise ValueError("workspace_id and project_id must be non-empty")
         if not 1 <= limit <= 100:
             raise ValueError("limit must be between 1 and 100")
-        if cursor is not None and not cursor.strip():
-            raise ValueError("cursor must be non-empty when provided")
+        _validate_cursor(cursor, name="cursor")
         query = {"limit": str(limit)}
         if cursor is not None:
             query["cursor"] = cursor
@@ -1087,9 +1083,7 @@ class Ronin:
         )
         if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
             raise ProtocolError("migration sessions response must contain an items array")
-        next_cursor = payload.get("next_cursor")
-        if next_cursor is not None and not isinstance(next_cursor, str):
-            raise ProtocolError("migration sessions response has invalid next_cursor")
+        next_cursor = _parse_cursor(payload.get("next_cursor"), name="next_cursor", nullable=True)
         sessions = tuple(_parse_migration_session(item) for item in payload["items"])
         return MigrationSessionPage(sessions, next_cursor)
 
