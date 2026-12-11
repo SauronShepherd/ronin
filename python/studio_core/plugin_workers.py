@@ -7,6 +7,11 @@ from enum import StrEnum
 from typing import Any
 
 
+MAX_WORKER_PAYLOAD_BYTES = 16 * 1024 * 1024
+MAX_WORKER_HEARTBEAT_SECONDS = 5 * 60
+MAX_WORKER_EXECUTION_TIMEOUT_SECONDS = 24 * 60 * 60
+
+
 class WorkerProtocolError(ValueError):
     """Invalid worker handshake or message."""
 
@@ -40,6 +45,12 @@ class WorkerLimits:
             raise WorkerProtocolError("worker execution timeout must be positive")
         if self.execution_timeout_seconds < self.heartbeat_seconds:
             raise WorkerProtocolError("execution timeout must cover heartbeat interval")
+        if self.max_payload_bytes > MAX_WORKER_PAYLOAD_BYTES:
+            raise WorkerProtocolError("worker payload limit exceeds host maximum")
+        if self.heartbeat_seconds > MAX_WORKER_HEARTBEAT_SECONDS:
+            raise WorkerProtocolError("worker heartbeat interval exceeds host maximum")
+        if self.execution_timeout_seconds > MAX_WORKER_EXECUTION_TIMEOUT_SECONDS:
+            raise WorkerProtocolError("worker execution timeout exceeds host maximum")
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,8 +66,20 @@ class WorkerHandshake:
             raise WorkerProtocolError(
                 f"unsupported worker protocol {self.protocol}; expected {expected_protocol}"
             )
-        if not self.plugin_id or not self.plugin_version:
+        if (
+            not isinstance(self.plugin_id, str)
+            or not self.plugin_id.strip()
+            or not isinstance(self.plugin_version, str)
+            or not self.plugin_version.strip()
+        ):
             raise WorkerProtocolError("worker handshake requires plugin identity")
+        if any(
+            not isinstance(capability, str)
+            or not capability.strip()
+            or capability != capability.strip()
+            for capability in self.capabilities
+        ):
+            raise WorkerProtocolError("worker handshake has invalid capabilities")
         if len(set(self.capabilities)) != len(self.capabilities):
             raise WorkerProtocolError("worker handshake has duplicate capabilities")
         self.limits.validate()
@@ -69,13 +92,21 @@ class WorkerMessage:
     payload: dict[str, Any] = field(default_factory=dict)
 
     def validate(self, *, limits: WorkerLimits) -> None:
+        limits.validate()
         if self.kind not in {"execute", "heartbeat", "cancel", "result", "error"}:
             raise WorkerProtocolError(f"unsupported worker message kind: {self.kind}")
-        if not self.request_id or self.payload is None:
+        if (
+            not isinstance(self.request_id, str)
+            or not self.request_id.strip()
+            or not isinstance(self.payload, dict)
+        ):
             raise WorkerProtocolError("worker message requires request_id and payload")
         import json
 
-        encoded = json.dumps(self.payload, separators=(",", ":")).encode("utf-8")
+        try:
+            encoded = json.dumps(self.payload, separators=(",", ":")).encode("utf-8")
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise WorkerProtocolError("worker message payload must be JSON serializable") from exc
         if len(encoded) > limits.max_payload_bytes:
             raise WorkerProtocolError("worker message exceeds payload limit")
 
@@ -100,4 +131,7 @@ __all__ = (
     "WorkerLimits",
     "WorkerMessage",
     "WorkerProtocolError",
+    "MAX_WORKER_EXECUTION_TIMEOUT_SECONDS",
+    "MAX_WORKER_HEARTBEAT_SECONDS",
+    "MAX_WORKER_PAYLOAD_BYTES",
 )

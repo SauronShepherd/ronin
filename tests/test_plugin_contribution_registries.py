@@ -102,6 +102,17 @@ def test_contribution_registries_detect_event_and_surface_collisions() -> None:
         registry.add_surface(SurfaceContribution(**contribution))
 
 
+def test_router_rejects_overlapping_literal_and_parameter_routes() -> None:
+    permissions = PermissionRegistry()
+    permissions.add("example:read", "plugin-a")
+    router = RouterRegistry(permissions)
+    handler = object()
+
+    router.add("GET", "/v1/items/{item_id}", "plugin-a", handler, permission="example:read")
+    with pytest.raises(PluginValidationError, match="route ambiguity"):
+        router.add("GET", "/v1/items/special", "plugin-a", handler, permission="example:read")
+
+
 def test_all_contribution_registries_are_frozen_together() -> None:
     registry = ContributionRegistry()
 

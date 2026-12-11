@@ -37,6 +37,86 @@ class PluginLoadError(PluginError):
     """An entry point could not be loaded safely."""
 
 
+_PLUGIN_ID_RE = re.compile(r"[a-z0-9](?:[a-z0-9._-]{0,126}[a-z0-9])?")
+_VERSION_RE = re.compile(
+    r"^(?P<release>\d+(?:\.\d+)*)(?:(?P<pre>a|b|rc)(?P<pre_num>\d+))?"
+    r"(?:\.post(?P<post>\d+))?(?:\+(?P<local>[0-9A-Za-z.-]+))?$",
+    re.IGNORECASE,
+)
+_SPECIFIER_RE = re.compile(r"^(?P<operator>>=|<=|==|>|<)\s*(?P<version>\S+)$")
+
+
+def _version_key(value: str, *, label: str) -> tuple[tuple[int, ...], tuple[int, int, int]]:
+    if not isinstance(value, str) or not value or len(value) > 128:
+        raise PluginCompatibilityError(f"invalid {label}: {value!r}")
+    match = _VERSION_RE.fullmatch(value)
+    if match is None:
+        raise PluginCompatibilityError(f"invalid {label}: {value!r}")
+    release = tuple(int(part) for part in match.group("release").split("."))
+    while len(release) > 1 and release[-1] == 0:
+        release = release[:-1]
+    pre = match.group("pre")
+    if pre is not None:
+        phase = {"a": 0, "b": 1, "rc": 2}[pre.lower()]
+        return release, (0, phase, int(match.group("pre_num")))
+    post = match.group("post")
+    return release, (2 if post is not None else 1, 0, int(post or 0))
+
+
+def _validate_specifier(specifier: object, *, label: str) -> None:
+    if not isinstance(specifier, str) or specifier != specifier.strip():
+        raise PluginValidationError(f"invalid {label} requirement: {specifier!r}")
+    if specifier in {"", "*"}:
+        return
+    parts = [part.strip() for part in specifier.split(",")]
+    if not parts or any(not part for part in parts):
+        raise PluginValidationError(f"invalid {label} requirement: {specifier!r}")
+    for part in parts:
+        match = _SPECIFIER_RE.fullmatch(part)
+        if match is None:
+            raise PluginValidationError(f"invalid {label} requirement: {specifier!r}")
+        try:
+            _version_key(match.group("version"), label=f"{label} requirement")
+        except PluginCompatibilityError as exc:
+            raise PluginValidationError(str(exc)) from exc
+
+
+def _satisfies_version(specifier: str, version: str, *, label: str) -> bool:
+    try:
+        actual = _version_key(version, label=f"{label} version")
+    except PluginCompatibilityError:
+        raise
+    if not isinstance(specifier, str):
+        raise PluginCompatibilityError(f"unsupported {label} requirement: {specifier}")
+    if specifier in {"", "*"}:
+        return True
+    parts = [part.strip() for part in specifier.split(",")]
+    if not parts or any(not part for part in parts):
+        raise PluginCompatibilityError(f"unsupported {label} requirement: {specifier}")
+    for part in parts:
+        match = _SPECIFIER_RE.fullmatch(part)
+        if match is None:
+            raise PluginCompatibilityError(f"unsupported {label} requirement: {specifier}")
+        try:
+            expected = _version_key(
+                match.group("version"), label=f"{label} requirement"
+            )
+        except PluginCompatibilityError as exc:
+            raise PluginCompatibilityError(f"unsupported {label} requirement: {specifier}") from exc
+        operator = match.group("operator")
+        if operator == ">=" and not actual >= expected:
+            return False
+        if operator == "<=" and not actual <= expected:
+            return False
+        if operator == "==" and actual != expected:
+            return False
+        if operator == ">" and not actual > expected:
+            return False
+        if operator == "<" and not actual < expected:
+            return False
+    return True
+
+
 class PluginState(StrEnum):
     DISCOVERED = "discovered"
     VALIDATED = "validated"
@@ -77,24 +157,86 @@ class PluginManifest:
     config_schema: str | None = None
 
     def validate(self) -> None:
-        if not self.id or self.id != self.id.lower() or "/" in self.id or ".." in self.id:
+        if (
+            not isinstance(self.id, str)
+            or len(self.id) > 128
+            or _PLUGIN_ID_RE.fullmatch(self.id) is None
+            or ".." in self.id
+        ):
             raise PluginValidationError(f"invalid plugin id: {self.id!r}")
-        if not self.name or not self.version or not self.plugin_api:
+        if (
+            not isinstance(self.name, str)
+            or not self.name.strip()
+            or self.name != self.name.strip()
+            or not isinstance(self.version, str)
+            or not self.version.strip()
+            or self.version != self.version.strip()
+            or not isinstance(self.plugin_api, str)
+            or not self.plugin_api.strip()
+            or self.plugin_api != self.plugin_api.strip()
+        ):
             raise PluginValidationError(f"incomplete manifest: {self.id}")
-        if self.config_schema is not None and not self.config_schema.strip():
+        try:
+            _version_key(self.version, label="plugin version")
+        except PluginCompatibilityError as exc:
+            raise PluginValidationError(str(exc)) from exc
+        if re.fullmatch(r"\d+\.\d+", self.plugin_api) is None:
+            raise PluginValidationError(f"invalid plugin API: {self.plugin_api}")
+        _validate_specifier(self.host_requires, label="host")
+        if self.config_schema is not None and (
+            not isinstance(self.config_schema, str) or not self.config_schema.strip()
+        ):
             raise PluginValidationError(f"invalid config schema for {self.id}")
-        if self.edition not in {"community", "pro", "third-party"}:
+        if not isinstance(self.edition, str) or self.edition not in {
+            "community",
+            "pro",
+            "third-party",
+        }:
             raise PluginValidationError(f"invalid edition for {self.id}: {self.edition}")
-        if self.isolation not in {"in_process", "worker"}:
+        if not isinstance(self.isolation, str) or self.isolation not in {"in_process", "worker"}:
             raise PluginValidationError(f"invalid isolation for {self.id}: {self.isolation}")
+        if not isinstance(self.critical, bool):
+            raise PluginValidationError(f"critical must be boolean in {self.id}")
+        for values, label in (
+            (self.capabilities, "capability"),
+            (self.permissions, "permission"),
+            (self.dependencies, "dependency"),
+            (self.job_types, "job type"),
+            (self.event_types, "event type"),
+            (self.migration_ids, "migration id"),
+            (self.surface_ids, "surface id"),
+            (self.pipeline_stage_ids, "pipeline stage id"),
+        ):
+            if not isinstance(values, (tuple, list)):
+                raise PluginValidationError(f"invalid {label} collection in {self.id}")
+        if any(
+            not isinstance(item, str) or not item or item != item.strip() or any(c.isspace() for c in item)
+            for item in self.capabilities
+        ):
+            raise PluginValidationError(f"invalid capability in {self.id}")
+        if any(
+            not isinstance(item, str)
+            or not item
+            or item != item.strip()
+            or item.count(":") != 1
+            or any(c.isspace() for c in item)
+            for item in self.permissions
+        ):
+            raise PluginValidationError(f"permissions must use namespace:name in {self.id}")
         if len(set(self.capabilities)) != len(self.capabilities):
             raise PluginValidationError(f"duplicate capability in {self.id}")
         if len(set(self.permissions)) != len(self.permissions):
             raise PluginValidationError(f"duplicate permission in {self.id}")
-        if any(not item or ":" not in item for item in self.permissions):
-            raise PluginValidationError(f"permissions must use namespace:name in {self.id}")
+        if any(
+            not isinstance(item, PluginDependency)
+            or _PLUGIN_ID_RE.fullmatch(item.plugin_id) is None
+            for item in self.dependencies
+        ):
+            raise PluginValidationError(f"invalid dependency in {self.id}")
         if len({item.plugin_id for item in self.dependencies}) != len(self.dependencies):
             raise PluginValidationError(f"duplicate dependency in {self.id}")
+        for dependency in self.dependencies:
+            _validate_specifier(dependency.version, label=f"dependency {dependency.plugin_id}")
         for values, label in (
             (self.job_types, "job type"),
             (self.event_types, "event type"),
@@ -102,7 +244,13 @@ class PluginManifest:
             (self.surface_ids, "surface id"),
             (self.pipeline_stage_ids, "pipeline stage id"),
         ):
-            if any(not value or value != value.strip() for value in values):
+            if any(
+                not isinstance(value, str)
+                or not value
+                or value != value.strip()
+                or any(c.isspace() for c in value)
+                for value in values
+            ):
                 raise PluginValidationError(f"invalid {label} in {self.id}")
             if len(set(values)) != len(values):
                 raise PluginValidationError(f"duplicate {label} in {self.id}")
@@ -116,6 +264,13 @@ class PluginContext:
     contributions: ContributionRegistry
     services: Mapping[str, object]
     settings: Mapping[str, object] = field(default_factory=lambda: MappingProxyType({}))
+
+    def __post_init__(self) -> None:
+        # A frozen dataclass does not freeze mappings supplied by callers.  Copy
+        # the two host views so a plugin cannot rewrite the composition surface
+        # or another plugin's settings during registration.
+        object.__setattr__(self, "services", MappingProxyType(dict(self.services)))
+        object.__setattr__(self, "settings", MappingProxyType(dict(self.settings)))
 
 
 @runtime_checkable
@@ -556,13 +711,42 @@ class RouterRegistry(_FrozenRegistry):
         permission: str,
     ) -> None:
         self._assert_mutable()
+        normalized_method = method.upper() if isinstance(method, str) else ""
+        if normalized_method not in {"GET", "POST", "PUT", "PATCH", "DELETE"}:
+            raise PluginValidationError(f"invalid route method: {method!r}")
+        if (
+            not isinstance(path, str)
+            or not (path.startswith("/v1/") or path.startswith("/api/v1/"))
+            or path.endswith("/")
+            or any(character.isspace() for character in path)
+            or "?" in path
+            or "#" in path
+            or "//" in path
+        ):
+            raise PluginValidationError(f"invalid versioned plugin route: {path!r}")
         if not self._permissions.owns(permission, plugin_id):
             raise PluginValidationError(
                 f"route permission {permission!r} is not declared by {plugin_id}"
             )
-        key = (method.upper(), path)
+        key = (normalized_method, path)
         if any((item.method, item.path) == key for item in self._items):
             raise PluginValidationError(f"route collision: {key[0]} {key[1]}")
+        candidate_segments = tuple(path.strip("/").split("/"))
+        for item in self._items:
+            if item.method != normalized_method:
+                continue
+            existing_segments = tuple(item.path.strip("/").split("/"))
+            if len(existing_segments) != len(candidate_segments):
+                continue
+            if all(
+                left == right
+                or (left.startswith("{") and left.endswith("}"))
+                or (right.startswith("{") and right.endswith("}"))
+                for left, right in zip(existing_segments, candidate_segments, strict=True)
+            ):
+                raise PluginValidationError(
+                    f"route ambiguity: {normalized_method} {item.path} overlaps {path}"
+                )
         self._items.append(RouteContribution(key[0], key[1], plugin_id, handler, permission))
 
     @property
@@ -790,29 +974,8 @@ class CompositionPlan:
 
 
 def _satisfies_host(specifier: str, host_version: str) -> bool:
-    """Support the small, explicit subset needed by the bootstrap contract."""
-    if specifier in {"", "*"}:
-        return True
-    # PEP 440 is intentionally not reimplemented here.  This conservative
-    # check handles the common >=major,<major+1 form and rejects unknown forms.
-    parts = [part.strip() for part in specifier.split(",") if part.strip()]
-    try:
-        host_major = int(host_version.split(".", 1)[0])
-    except ValueError as exc:
-        raise PluginCompatibilityError(f"invalid host version: {host_version}") from exc
-    for part in parts:
-        try:
-            if part.startswith(">=") and int(part[2:].split(".", 1)[0]) > host_major:
-                return False
-            if part.startswith("<") and int(part[1:].split(".", 1)[0]) <= host_major:
-                return False
-        except ValueError as exc:
-            raise PluginCompatibilityError(f"unsupported host requirement: {specifier}") from exc
-        if part.startswith("==") and part[2:] != host_version:
-            return False
-        if not part.startswith((">=", "<", "==")):
-            raise PluginCompatibilityError(f"unsupported host requirement: {specifier}")
-    return True
+    """Evaluate the versioned host requirement without major-only comparisons."""
+    return _satisfies_version(specifier, host_version, label="host")
 
 
 class PluginManager:
@@ -823,6 +986,7 @@ class PluginManager:
         self.plugin_api = plugin_api
         self._records: dict[str, PluginRecord] = {}
         self._started = False
+        self._started_ids: tuple[str, ...] = ()
 
     def compose(
         self,
@@ -862,6 +1026,18 @@ class PluginManager:
         )
         if missing:
             raise PluginValidationError(f"missing plugin dependencies: {', '.join(missing)}")
+        for plugin_id, record in records.items():
+            for dependency in record.manifest.dependencies:
+                dependency_record = records[dependency.plugin_id]
+                if not _satisfies_version(
+                    dependency.version,
+                    dependency_record.manifest.version,
+                    label=f"dependency {dependency.plugin_id}",
+                ):
+                    raise PluginCompatibilityError(
+                        f"{plugin_id} requires {dependency.plugin_id} {dependency.version}; "
+                        f"installed {dependency_record.manifest.version}"
+                    )
         order: list[str] = []
         visiting: set[str] = set()
         visited: set[str] = set()
@@ -928,33 +1104,52 @@ class PluginManager:
         if self._started:
             raise PluginValidationError("plugin manager is already started")
         started: list[PluginRecord] = []
+        active: list[PluginRecord] = []
         for record in plan.records:
             try:
                 record.plugin.startup()
             except Exception as exc:
+                cleanup_error: Exception | None = None
+                try:
+                    # Startup may have allocated a partial resource before
+                    # failing.  Give the plugin one deterministic cleanup hook
+                    # even when it is optional.
+                    record.plugin.shutdown()
+                except Exception as cleanup_exc:  # noqa: BLE001 - preserve startup failure
+                    cleanup_error = cleanup_exc
                 if record.manifest.critical:
-                    for previous in reversed(started):
+                    for previous in reversed(active):
                         try:
                             previous.plugin.shutdown()
                         except Exception:  # noqa: S112
                             continue
+                    self._started_ids = ()
                     self._started = False
-                    raise PluginLoadError(
+                    failure = PluginLoadError(
                         f"critical plugin failed to start: {record.manifest.id}"
-                    ) from exc
+                    )
+                    if cleanup_error is not None:
+                        failure.add_note(
+                            f"startup cleanup failed for {record.manifest.id}: {cleanup_error}"
+                        )
+                    raise failure from exc
+                error = str(exc)
+                if cleanup_error is not None:
+                    error = f"{error}; startup cleanup failed: {cleanup_error}"
                 started.append(
                     PluginRecord(
                         record.manifest,
                         record.plugin,
                         record.source,
                         PluginState.DEGRADED,
-                        str(exc),
+                        error,
                         record.distribution,
                         record.distribution_version,
                         record.artifact_hash,
                     )
                 )
             else:
+                active.append(record)
                 started.append(
                     PluginRecord(
                         record.manifest,
@@ -967,16 +1162,22 @@ class PluginManager:
                         record.artifact_hash,
                     )
                 )
+        self._started_ids = tuple(record.manifest.id for record in active)
         self._started = True
         return tuple(started)
 
     def stop(self, plan: CompositionPlan) -> None:
+        if not self._started:
+            return
+        records = {record.manifest.id: record for record in plan.records}
         failures: list[tuple[str, Exception]] = []
-        for record in reversed(plan.records):
+        for plugin_id in reversed(self._started_ids):
+            record = records[plugin_id]
             try:
                 record.plugin.shutdown()
             except Exception as exc:  # noqa: BLE001 - cleanup must continue for every plugin
                 failures.append((record.manifest.id, exc))
+        self._started_ids = ()
         self._started = False
         if failures:
             plugin_id, failure = failures[0]
