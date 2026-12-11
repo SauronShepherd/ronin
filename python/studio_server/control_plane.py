@@ -39,6 +39,7 @@ from studio_core import (
     OntologyId,
     OwnershipMetadata,
     Pipeline,
+    PROJECT_MANIFEST_PATH,
     ProjectId,
     ProjectManifest,
     RqlResult,
@@ -56,6 +57,7 @@ from studio_core import (
 )
 from studio_core.audit import AuditEvent
 from studio_core.canonical_json import decode as decode_canonical_json
+from studio_core.bundle_inventory import BUNDLE_INVENTORY_PATH
 from studio_core.environments import (
     EnvironmentDefinition,
     EnvironmentId,
@@ -79,6 +81,8 @@ from studio_execution import (
     WorkspaceServiceNotFound,
     diff_environments,
 )
+from studio_execution.bundle_import import read_project_bundle
+from studio_execution.bundle_inventory import build_project_bundle_inventory_from_manifest
 from studio_orchestrator import Instant
 from studio_quality.http import QualityHTTPAdapter
 from studio_quality.service import QualityExecutionBlocked
@@ -90,7 +94,7 @@ from studio_sql import (
     SqlResultLimitError,
     SqlTimeoutError,
 )
-from studio_storage.bundle import BundleFile, write_bundle
+from studio_storage.bundle import verify_bundle, write_bundle
 from studio_storage.bundle_payload import read_bundle_payload
 from studio_storage.catalog import LineageLimitExceeded
 from studio_storage.scheduler_backfill import BackfillId, BackfillRequest
@@ -2066,16 +2070,15 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 ):
                     return
                 manifest = self._server().project_service.get(workspace_id, project_ref)
-                archive_payload = manifest.to_json().encode("utf-8")
-                if len(archive_payload) > 8 * 1024 * 1024:
-                    raise ValueError("project manifest exceeds Bundle export limit")
+                built = build_project_bundle_inventory_from_manifest(manifest)
+                if sum(len(item.data) for item in built.files) > 8 * 1024 * 1024:
+                    raise ValueError("project Bundle payload exceeds export limit")
                 with tempfile.TemporaryDirectory(prefix="ronin-bundle-") as directory:
                     archive_path = Path(directory) / "project.roninbundle"
-                    write_bundle(
-                        archive_path,
-                        (BundleFile(".ronin/project.json", "application/json", archive_payload),),
-                    )
+                    write_bundle(archive_path, built.files)
                     archive = archive_path.read_bytes()
+                if len(archive) > 8 * 1024 * 1024:
+                    raise ValueError("project Bundle archive exceeds export limit")
                 digest = hashlib.sha256(archive).hexdigest()
                 self._write_json(
                     HTTPStatus.OK,
@@ -5212,8 +5215,24 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 with tempfile.TemporaryDirectory(prefix="ronin-bundle-import-") as directory:
                     archive_path = Path(directory) / "import.roninbundle"
                     archive_path.write_bytes(archive)
-                    verified = read_bundle_payload(archive_path, ".ronin/project.json")
-                imported = ProjectManifest.from_json(verified.file.data.decode("utf-8"))
+                    try:
+                        imported = read_project_bundle(archive_path).project
+                    except ValueError as canonical_error:
+                        # Keep pre-inventory project Bundles importable during the
+                        # format migration, but never downgrade a Bundle that
+                        # declares the canonical inventory path.
+                        bundle_manifest = verify_bundle(archive_path)
+                        if any(
+                            entry.path == BUNDLE_INVENTORY_PATH
+                            for entry in bundle_manifest.entries
+                        ):
+                            raise canonical_error
+                        verified = read_bundle_payload(archive_path, PROJECT_MANIFEST_PATH)
+                        if verified.file.media_type != "application/json":
+                            raise ValueError(
+                                "legacy project Bundle payload has unsupported media type"
+                            )
+                        imported = ProjectManifest.from_json(verified.file.data.decode("utf-8"))
                 if imported.project.id != project_ref:
                     raise ValueError("Bundle project id must match the request path")
                 if not self._audit_mutation(

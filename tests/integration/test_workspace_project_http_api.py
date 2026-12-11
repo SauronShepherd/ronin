@@ -60,6 +60,7 @@ from studio_core import (
     WorkspaceId,
 )
 from studio_core.audit import AuditActor, AuditEvent, AuditEventId, AuditResource
+from studio_core.bundle_inventory import BUNDLE_INVENTORY_PATH
 from studio_core.plugins import PluginManager, PluginRecord
 from studio_execution import DurableExecutionService, ProjectService, WorkspaceService
 from studio_notebook import (
@@ -82,7 +83,7 @@ from studio_server import (
     WorkspaceProjectHTTPServer,
 )
 from studio_server.http import DurableHTTPApplication
-from studio_storage import BundleFile, LocalArtifactStore, SqliteJobStore, write_bundle
+from studio_storage import BundleFile, LocalArtifactStore, SqliteJobStore, verify_bundle, write_bundle
 from studio_storage.catalog import LineageLimitExceeded, SqliteCatalogStore
 from studio_storage.scheduler_schedule import ScheduleFire
 from studio_storage.workspaces import SqliteWorkspaceStore
@@ -716,6 +717,8 @@ def test_operator_cli_runs_workspace_project_and_bundle_journey_over_real_http(
         )
         capsys.readouterr()
         assert archive_file.is_file()
+        archive_manifest = verify_bundle(archive_file)
+        assert BUNDLE_INVENTORY_PATH in {entry.path for entry in archive_manifest.entries}
 
         assert (
             main(

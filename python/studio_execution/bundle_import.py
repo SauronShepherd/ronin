@@ -14,6 +14,7 @@ from studio_storage.bundle_payload import BundlePayloadReader
 from studio_storage.ports import WorkspaceStore
 
 from .bundle_inventory import INVENTORY_MEDIA_TYPE, PROJECT_BUNDLE_MEDIA_TYPE
+from .bundle_inventory import project_bundle_binding_requests
 
 ImportDisposition: TypeAlias = Literal["create", "noop", "collision"]
 _IMPORT_DISPOSITIONS = frozenset({"create", "noop", "collision"})
@@ -25,6 +26,16 @@ class BundleImportTargetError(ValueError):
 
 class UnsupportedBundleInventory(ValueError):
     """Raised when this native importer cannot interpret every semantic object."""
+
+
+@dataclass(frozen=True, slots=True)
+class ProjectBundlePayload:
+    """Verified canonical project Bundle content independent of target state."""
+
+    bundle_manifest: RoninBundleManifest
+    inventory: BundleInventory
+    project_payload_digest: str
+    project: ProjectManifest
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,14 +105,29 @@ def plan_project_bundle_import(
         )
 
 
-def _plan_project_bundle_import_from_reader(
+def read_project_bundle(
+    bundle_path: Path,
+    *,
+    limits: BundleReadLimits = DEFAULT_BUNDLE_READ_LIMITS,
+    max_inventory_bytes: int = 8 * 1024 * 1024,
+    max_project_bytes: int = 8 * 1024 * 1024,
+) -> ProjectBundlePayload:
+    """Read and validate canonical project Bundle content without target mutation."""
+
+    with BundlePayloadReader(bundle_path, limits=limits) as reader:
+        return _read_project_bundle_from_reader(
+            reader,
+            max_inventory_bytes=max_inventory_bytes,
+            max_project_bytes=max_project_bytes,
+        )
+
+
+def _read_project_bundle_from_reader(
     reader: BundlePayloadReader,
-    store: WorkspaceStore,
-    workspace_id: WorkspaceId,
     *,
     max_inventory_bytes: int,
     max_project_bytes: int,
-) -> ProjectBundleImportPlan:
+) -> ProjectBundlePayload:
     inventory_payload = reader.read_payload(
         BUNDLE_INVENTORY_PATH,
         max_bytes=max_inventory_bytes,
@@ -118,6 +144,10 @@ def _plan_project_bundle_import_from_reader(
             "native project importer requires exactly one supported project object"
         )
     item = inventory.objects[0]
+    if item.dependencies:
+        raise UnsupportedBundleInventory(
+            "native project importer does not support semantic object dependencies"
+        )
 
     project_payload = reader.read_payload(item.path, max_bytes=max_project_bytes)
     if project_payload.manifest != inventory_payload.manifest:
@@ -134,13 +164,39 @@ def _plan_project_bundle_import_from_reader(
         raise UnsupportedBundleInventory(
             "project inventory logical identity does not match project payload"
         )
+    if tuple(item.binding_requests) != project_bundle_binding_requests(project):
+        raise UnsupportedBundleInventory(
+            "project inventory binding requests do not match project payload"
+        )
 
-    existing = store.get_project(workspace_id, project.project.id)
+    return ProjectBundlePayload(
+        bundle_manifest=inventory_payload.manifest,
+        inventory=inventory,
+        project_payload_digest=_manifest_entry_digest(inventory_payload.manifest, item.path),
+        project=project,
+    )
+
+
+def _plan_project_bundle_import_from_reader(
+    reader: BundlePayloadReader,
+    store: WorkspaceStore,
+    workspace_id: WorkspaceId,
+    *,
+    max_inventory_bytes: int,
+    max_project_bytes: int,
+) -> ProjectBundleImportPlan:
+    payload = _read_project_bundle_from_reader(
+        reader,
+        max_inventory_bytes=max_inventory_bytes,
+        max_project_bytes=max_project_bytes,
+    )
+
+    existing = store.get_project(workspace_id, payload.project.project.id)
     collision_reason: str | None
     if existing is None:
         disposition: ImportDisposition = "create"
         collision_reason = None
-    elif existing == project:
+    elif existing == payload.project:
         disposition = "noop"
         collision_reason = None
     else:
@@ -148,15 +204,12 @@ def _plan_project_bundle_import_from_reader(
         collision_reason = "project id already exists with different portable content"
 
     return ProjectBundleImportPlan(
-        bundle_manifest_digest=inventory_payload.manifest.digest,
-        inventory_digest=inventory.digest,
-        project_payload_digest=_manifest_entry_digest(
-            inventory_payload.manifest,
-            item.path,
-        ),
-        project=project,
+        bundle_manifest_digest=payload.bundle_manifest.digest,
+        inventory_digest=payload.inventory.digest,
+        project_payload_digest=payload.project_payload_digest,
+        project=payload.project,
         disposition=disposition,
-        unresolved_bindings=inventory.unresolved_bindings,
+        unresolved_bindings=payload.inventory.unresolved_bindings,
         collision_reason=collision_reason,
     )
 
@@ -164,7 +217,9 @@ def _plan_project_bundle_import_from_reader(
 __all__ = (
     "BundleImportTargetError",
     "ImportDisposition",
+    "ProjectBundlePayload",
     "ProjectBundleImportPlan",
     "UnsupportedBundleInventory",
     "plan_project_bundle_import",
+    "read_project_bundle",
 )

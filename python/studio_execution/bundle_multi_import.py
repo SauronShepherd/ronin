@@ -20,7 +20,11 @@ from studio_storage.ports import ConnectionStore, WorkspaceStore
 
 from .bundle_connection import CONNECTION_BUNDLE_MEDIA_TYPE
 from .bundle_import import BundleImportTargetError
-from .bundle_inventory import INVENTORY_MEDIA_TYPE, PROJECT_BUNDLE_MEDIA_TYPE
+from .bundle_inventory import (
+    INVENTORY_MEDIA_TYPE,
+    PROJECT_BUNDLE_MEDIA_TYPE,
+    project_bundle_binding_requests,
+)
 
 StagedDisposition: TypeAlias = Literal["create", "noop", "existing", "collision"]
 StagedPayload: TypeAlias = ProjectManifest | ConnectionDefinition
@@ -105,19 +109,6 @@ def _manifest_entry_digest(manifest: RoninBundleManifest, path: str) -> str:
     raise BundleIntegrityError("semantic inventory references a payload absent from manifest")
 
 
-def _project_binding_requests(manifest: ProjectManifest) -> tuple[BindingRequest, ...]:
-    runtime = manifest.project.execution.runtime
-    if runtime is None:
-        return ()
-    return (
-        BindingRequest(
-            "runtime",
-            f"runtime-profile:{runtime.adapter_id}/{runtime.profile_id}",
-            required=True,
-        ),
-    )
-
-
 def _connection_binding_requests(
     definition: ConnectionDefinition,
 ) -> tuple[BindingRequest, ...]:
@@ -150,7 +141,7 @@ def _stage_project(
         raise UnsupportedMultiObjectBundle(
             "project inventory logical identity does not match project payload"
         )
-    expected_bindings = _project_binding_requests(manifest)
+    expected_bindings = project_bundle_binding_requests(manifest)
     if tuple(item.binding_requests) != expected_bindings:
         raise UnsupportedMultiObjectBundle(
             "project inventory binding requests do not match project payload"
