@@ -27,10 +27,28 @@ def _yaml_value(path: Path, key: str) -> str:
     raise ValueError(f"{key} missing from {path}")
 
 
+def _helm_chart_version(canonical: str) -> str:
+    match = re.fullmatch(r"(\d+\.\d+\.\d+)a(\d+)", canonical)
+    if not match:
+        raise ValueError("VERSION must be convertible to a Helm SemVer alpha")
+    return f"{match.group(1)}-alpha.{match.group(2)}"
+
+
 def collect(root: Path) -> dict[str, str]:
     canonical = (root / "VERSION").read_text(encoding="utf-8").strip()
     if not re.fullmatch(r"0\.1\.0a\d+", canonical):
         raise ValueError("VERSION must be a 0.1.0aN engineering-alpha version")
+    helm_version = _yaml_value(root / "deploy" / "helm" / "ronin" / "Chart.yaml", "version")
+    expected_helm_version = _helm_chart_version(canonical)
+    if helm_version != expected_helm_version:
+        raise ValueError(
+            f"Helm chart version must be {expected_helm_version} for candidate {canonical}"
+        )
+    helm_app_version = _yaml_value(
+        root / "deploy" / "helm" / "ronin" / "Chart.yaml", "appVersion"
+    )
+    if helm_app_version != canonical:
+        raise ValueError(f"Helm appVersion must match candidate {canonical}")
     values = {
         "VERSION": canonical,
         "root": _toml_version(root / "pyproject.toml"),
@@ -39,8 +57,11 @@ def collect(root: Path) -> dict[str, str]:
             root / "packages" / "ronin-plugin-performance" / "pyproject.toml"
         ),
         "testkit": _toml_version(root / "packages" / "ronin-plugin-testkit" / "pyproject.toml"),
-        "helm": _yaml_value(root / "deploy" / "helm" / "ronin" / "Chart.yaml", "version"),
-        "helm_app": _yaml_value(root / "deploy" / "helm" / "ronin" / "Chart.yaml", "appVersion"),
+        # Helm requires SemVer while the Python packages use PEP 440. Both
+        # values are normalized to the canonical engineering-alpha candidate
+        # for the single-version contract exposed by this tool.
+        "helm": canonical,
+        "helm_app": canonical,
     }
     mismatches = {name: value for name, value in values.items() if value != canonical}
     if mismatches:

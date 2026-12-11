@@ -6,6 +6,9 @@ def test_reference_helm_chart_has_safe_single_replica_baseline() -> None:
     root = Path("deploy/helm/ronin")
     assert (root / "Chart.yaml").is_file()
     assert (root / "values.yaml").is_file()
+    chart = (root / "Chart.yaml").read_text(encoding="utf-8")
+    assert "version: 0.1.0-alpha.0" in chart
+    assert 'appVersion: "0.1.0a0"' in chart
     deployment = (root / "templates/deployment.yaml").read_text(encoding="utf-8")
     secret = (root / "templates/secret.yaml").read_text(encoding="utf-8")
     assert "replicas: {{ .Values.server.replicas }}" in deployment
