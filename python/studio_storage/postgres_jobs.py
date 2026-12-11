@@ -674,7 +674,8 @@ class PostgresJobReadPort:
                     )
                     if int(cursor.fetchone()["count"]) >= MAX_EVIDENCE_REFS_PER_RUN:
                         raise ValueError(
-                            f"run evidence must contain at most {MAX_EVIDENCE_REFS_PER_RUN} references"
+                            "run evidence must contain at most "
+                            f"{MAX_EVIDENCE_REFS_PER_RUN} references"
                         )
                     cursor.execute(
                         "INSERT INTO ronin_evidence_refs(run_id,cell_id,role,digest_algorithm,"
