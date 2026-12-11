@@ -38,7 +38,7 @@ def test_ownership_metadata_rejects_boolean_version() -> None:
         OwnershipMetadata(True, "group/data")
 
 
-@pytest.mark.parametrize("value", ("group/data\nops", "group/data\x00ops"))
+@pytest.mark.parametrize("value", ["group/data\nops", "group/data\x00ops"])
 def test_ownership_metadata_rejects_control_characters(value: str) -> None:
     with pytest.raises(ValueError, match="owner_ref"):
         OwnershipMetadata(1, value)
