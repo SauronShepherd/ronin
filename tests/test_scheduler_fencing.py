@@ -234,3 +234,34 @@ def test_workflow_succeeds_only_after_all_tasks_commit(tmp_path: Path) -> None:
         now=_T10,
     )
     assert store.get_run(_WS, WorkflowRunId("wr-1")).state == "succeeded"  # type: ignore[union-attr]
+
+
+def test_skipped_branch_descendants_are_terminal_and_workflow_succeeds(tmp_path: Path) -> None:
+    store, source, sink = _store(tmp_path)
+    decision = store.apply_branch_decision(
+        _WS,
+        WorkflowRunId("wr-1"),
+        source.id,
+        {"op": "equals", "field": "environment", "value": "prod"},
+        {"environment": "dev"},
+        now=_T0,
+    )
+    assert not decision.should_run
+
+    assert (
+        store.claim_next_task(
+            owner="worker-1",
+            lease_token=LeaseToken("lease-1"),
+            attempt_id=TaskAttemptId("attempt-1"),
+            lease_seconds=30,
+            now=_T10,
+            workspace_id=_WS,
+        )
+        is None
+    )
+    states = {
+        task.node_id: task.state
+        for task in store.list_task_runs(_WS, WorkflowRunId("wr-1"))
+    }
+    assert states == {source.id: "blocked", sink.id: "blocked"}
+    assert store.get_run(_WS, WorkflowRunId("wr-1")).state == "succeeded"  # type: ignore[union-attr]

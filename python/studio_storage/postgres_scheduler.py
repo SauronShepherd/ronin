@@ -1344,6 +1344,30 @@ class PostgresSchedulerSnapshotStore(
         )
 
     @staticmethod
+    def _finish_workflow_if_all_tasks_terminal_success(
+        cursor: Any,
+        workspace_id: WorkspaceId,
+        run_id: WorkflowRunId,
+        *,
+        now: Instant,
+    ) -> None:
+        """Treat durably skipped (blocked) tasks as successful completion work."""
+
+        run = PostgresSchedulerSnapshotStore._workflow_state(cursor, workspace_id, run_id)
+        if run.state not in {"pending", "running"}:
+            return
+        cursor.execute(
+            "SELECT COUNT(*) AS count FROM ronin_task_runs WHERE workspace_id=%s "
+            "AND workflow_run_id=%s AND state NOT IN ('succeeded','blocked')",
+            (str(workspace_id), str(run_id)),
+        )
+        if int(cursor.fetchone()["count"]) != 0:
+            return
+        PostgresSchedulerSnapshotStore._write_workflow_state(
+            cursor, workspace_id, run, "succeeded", now
+        )
+
+    @staticmethod
     def _mark_failure_or_retry(
         cursor: Any,
         workspace_id: WorkspaceId,
@@ -1472,6 +1496,7 @@ class PostgresSchedulerSnapshotStore(
                 query += " ORDER BY w.created_at,w.workflow_run_id,t.created_at,t.task_run_id"
                 cursor.execute(query, tuple(params))
                 candidates = cursor.fetchall()
+                blocked_workflows: set[tuple[WorkspaceId, WorkflowRunId]] = set()
                 for candidate in candidates:
                     task_workspace = WorkspaceId(candidate["workspace_id"])
                     cursor.execute(
@@ -1514,6 +1539,7 @@ class PostgresSchedulerSnapshotStore(
                                 "WHERE workspace_id=%s AND task_run_id=%s",
                                 (str(current), str(task_workspace), candidate["task_run_id"]),
                             )
+                            blocked_workflows.add((task_workspace, run.id))
                             continue
                         if any(state != "succeeded" for state in predecessor_states):
                             continue
@@ -1581,6 +1607,13 @@ class PostgresSchedulerSnapshotStore(
                     )
                     if run.state == "pending":
                         self._write_workflow_state(cursor, task_workspace, run, "running", current)
+                    for blocked_workspace, blocked_run_id in blocked_workflows:
+                        self._finish_workflow_if_all_tasks_terminal_success(
+                            cursor,
+                            blocked_workspace,
+                            blocked_run_id,
+                            now=current,
+                        )
                     connection.commit()
                     return ClaimedTask(
                         task_workspace,
@@ -1593,6 +1626,13 @@ class PostgresSchedulerSnapshotStore(
                         lease_token,
                         expiry,
                         pool_name,
+                    )
+                for blocked_workspace, blocked_run_id in blocked_workflows:
+                    self._finish_workflow_if_all_tasks_terminal_success(
+                        cursor,
+                        blocked_workspace,
+                        blocked_run_id,
+                        now=current,
                     )
             connection.commit()
             return None
@@ -1716,7 +1756,7 @@ class PostgresSchedulerSnapshotStore(
                     )
                     cursor.execute(
                         "SELECT COUNT(*) AS count FROM ronin_task_runs WHERE workspace_id=%s "
-                        "AND workflow_run_id=%s AND state!='succeeded'",
+                        "AND workflow_run_id=%s AND state NOT IN ('succeeded','blocked')",
                         (str(workspace_id), str(run.id)),
                     )
                     if int(cursor.fetchone()["count"]) == 0:
@@ -1929,6 +1969,35 @@ class PostgresSchedulerSnapshotStore(
         finally:
             connection.close()
 
+    def list_active_execution_intents(
+        self, *, limit: int = 100
+    ) -> tuple[TaskExecutionIntent, ...]:
+        """List only intents whose task attempt is still actionable.
+
+        Terminal intents remain durable for evidence, so controller scans must
+        not let those retained rows consume the bounded dispatch window.
+        """
+
+        if not 1 <= limit <= 1000:
+            raise ValueError("execution intent limit must be between 1 and 1000")
+        connection = self._connect()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT i.* FROM ronin_task_execution_intents i "
+                    "JOIN ronin_task_attempts a ON a.workspace_id=i.workspace_id "
+                    "AND a.task_attempt_id=i.task_attempt_id AND a.state='running' "
+                    "JOIN ronin_task_runs t ON t.workspace_id=a.workspace_id "
+                    "AND t.task_run_id=a.task_run_id AND t.state='running' "
+                    "ORDER BY i.created_at,i.task_attempt_id LIMIT %s",
+                    (limit,),
+                )
+                rows = cursor.fetchall()
+            connection.commit()
+            return tuple(_intent_from_row(row) for row in rows)
+        finally:
+            connection.close()
+
     def reconcile_execution(
         self,
         workspace_id: WorkspaceId,
@@ -1991,7 +2060,8 @@ class PostgresSchedulerSnapshotStore(
                     )
                     cursor.execute(
                         "SELECT COUNT(*) AS count FROM ronin_task_runs "
-                        "WHERE workspace_id=%s AND workflow_run_id=%s AND state!='succeeded'",
+                        "WHERE workspace_id=%s AND workflow_run_id=%s "
+                        "AND state NOT IN ('succeeded','blocked')",
                         (str(workspace_id), workflow.id.value),
                     )
                     if int(cursor.fetchone()["count"]) == 0:
@@ -2649,6 +2719,13 @@ class PostgresSchedulerSnapshotStore(
                             str(workspace_id),
                             str(task_id),
                         ),
+                    )
+                if not decision.should_run:
+                    self._finish_workflow_if_all_tasks_terminal_success(
+                        cursor,
+                        workspace_id,
+                        run_id,
+                        now=current,
                     )
             connection.commit()
             return decision

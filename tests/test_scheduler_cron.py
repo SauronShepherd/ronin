@@ -192,6 +192,11 @@ def test_schedule_service_fires_once_and_catches_up_missed_minutes(tmp_path: Pat
             "2026-09-12T10:03:00.000000Z",
         ]
         assert len(store.list_schedule_fires(workspace_id, schedule.id)) == 4
+        recent = store.list_recent_schedule_fires(workspace_id, schedule.id, limit=2)
+        assert [str(fire.scheduled_for) for fire in recent] == [
+            "2026-09-12T10:02:00.000000Z",
+            "2026-09-12T10:03:00.000000Z",
+        ]
 
     asyncio.run(scenario())
 

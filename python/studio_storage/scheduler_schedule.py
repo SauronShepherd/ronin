@@ -263,6 +263,37 @@ class SchedulerScheduleStore(SchedulerControllerStore):
         finally:
             connection.close()
 
+    def list_recent_schedule_fires(
+        self,
+        workspace_id: WorkspaceId,
+        schedule_id: ScheduleId,
+        *,
+        limit: int = 100,
+    ) -> tuple[ScheduleFire, ...]:
+        """Read only the newest fire records, returned in chronological order."""
+
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 1000:
+            raise ValueError("schedule fire limit must be between 1 and 1000")
+        connection = self._connect()
+        try:
+            rows = connection.execute(
+                "SELECT scheduled_for,workflow_run_id FROM schedule_fires "
+                "WHERE workspace_id=? AND schedule_id=? "
+                "ORDER BY scheduled_for DESC LIMIT ?",
+                (str(workspace_id), str(schedule_id), limit),
+            ).fetchall()
+            return tuple(
+                ScheduleFire(
+                    workspace_id,
+                    schedule_id,
+                    Instant(row["scheduled_for"]),
+                    WorkflowRunId(row["workflow_run_id"]),
+                )
+                for row in reversed(rows)
+            )
+        finally:
+            connection.close()
+
 
 __all__ = (
     "ScheduleFire",

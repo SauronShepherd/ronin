@@ -61,6 +61,14 @@ class WorkflowStore(Protocol):
         self, workspace_id: WorkspaceId, schedule_id: ScheduleId
     ) -> tuple[ScheduleFire, ...]: ...
 
+    def list_recent_schedule_fires(
+        self,
+        workspace_id: WorkspaceId,
+        schedule_id: ScheduleId,
+        *,
+        limit: int = 100,
+    ) -> tuple[ScheduleFire, ...]: ...
+
     def get_event(
         self, workspace_id: WorkspaceId, event_id: SchedulerEventId
     ) -> SchedulerEventRecord | None: ...
@@ -164,6 +172,20 @@ class SqliteWorkflowHTTPAdapter:
         self, workspace_id: WorkspaceId, schedule_id: ScheduleId
     ) -> tuple[ScheduleFire, ...]:
         return self._store.list_schedule_fires(workspace_id, schedule_id)
+
+    def list_recent_schedule_fires(
+        self,
+        workspace_id: WorkspaceId,
+        schedule_id: ScheduleId,
+        *,
+        limit: int = 100,
+    ) -> tuple[ScheduleFire, ...]:
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 1000:
+            raise ValueError("schedule fire limit must be between 1 and 1000")
+        bounded_reader = getattr(self._store, "list_recent_schedule_fires", None)
+        if callable(bounded_reader):
+            return tuple(bounded_reader(workspace_id, schedule_id, limit=limit))
+        return self._store.list_schedule_fires(workspace_id, schedule_id)[-limit:]
 
     def get_event(
         self, workspace_id: WorkspaceId, event_id: SchedulerEventId

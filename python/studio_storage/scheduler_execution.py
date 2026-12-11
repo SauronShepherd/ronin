@@ -358,6 +358,32 @@ class SchedulerExecutionLinkStore(FencedSqliteSchedulerStore):
         finally:
             connection.close()
 
+    def list_active_execution_intents(
+        self, *, limit: int = 100
+    ) -> tuple[TaskExecutionIntent, ...]:
+        """List only intents whose task attempt is still actionable.
+
+        Terminal intents remain durable for evidence, so controller scans must
+        not let those retained rows consume the bounded dispatch window.
+        """
+
+        if not 1 <= limit <= 1000:
+            raise ValueError("execution intent limit must be between 1 and 1000")
+        connection = self._connect()
+        try:
+            rows = connection.execute(
+                "SELECT i.* FROM task_execution_intents i "
+                "JOIN task_attempts a ON a.workspace_id=i.workspace_id "
+                "AND a.task_attempt_id=i.task_attempt_id AND a.state='running' "
+                "JOIN task_runs t ON t.workspace_id=a.workspace_id "
+                "AND t.task_run_id=a.task_run_id AND t.state='running' "
+                "ORDER BY i.created_at,i.task_attempt_id LIMIT ?",
+                (limit,),
+            ).fetchall()
+            return tuple(_intent_from_row(row) for row in rows)
+        finally:
+            connection.close()
+
     def _reclaim_expired_in_transaction(
         self,
         connection: sqlite3.Connection,
@@ -471,7 +497,7 @@ class SchedulerExecutionLinkStore(FencedSqliteSchedulerStore):
                 )
                 remaining = connection.execute(
                     "SELECT COUNT(*) AS count FROM task_runs WHERE workspace_id=? "
-                    "AND workflow_run_id=? AND state!='succeeded'",
+                    "AND workflow_run_id=? AND state NOT IN ('succeeded','blocked')",
                     (str(workspace_id), str(workflow.id)),
                 ).fetchone()
                 if remaining is None:

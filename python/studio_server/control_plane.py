@@ -356,6 +356,14 @@ class WorkflowReader(Protocol):
         self, workspace_id: WorkspaceId, schedule_id: ScheduleId
     ) -> tuple[ScheduleFire, ...]: ...
 
+    def list_recent_schedule_fires(
+        self,
+        workspace_id: WorkspaceId,
+        schedule_id: ScheduleId,
+        *,
+        limit: int = 100,
+    ) -> tuple[ScheduleFire, ...]: ...
+
     def list_pending_deliveries(
         self, workspace_id: WorkspaceId, *, limit: int = 100
     ) -> tuple[EventDelivery, ...]: ...
@@ -2280,7 +2288,14 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 workspace_id = WorkspaceId(segments[2])
                 if not self._authorize(actor, workspace_id, "scheduler.read"):
                     return
-                fires = workflow_reader.list_schedule_fires(workspace_id, ScheduleId(segments[4]))
+                schedule_id = ScheduleId(segments[4])
+                bounded_reader = getattr(workflow_reader, "list_recent_schedule_fires", None)
+                if callable(bounded_reader):
+                    fires = bounded_reader(workspace_id, schedule_id, limit=limit)
+                else:
+                    # Preserve compatibility with older readers while keeping the
+                    # bounded storage path available to production adapters.
+                    fires = workflow_reader.list_schedule_fires(workspace_id, schedule_id)[-limit:]
                 self._write_json(
                     HTTPStatus.OK,
                     {
@@ -2289,7 +2304,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                                 "scheduled_for": str(fire.scheduled_for),
                                 "workflow_run_id": str(fire.workflow_run_id),
                             }
-                            for fire in fires[-limit:]
+                            for fire in fires
                         ]
                     },
                 )

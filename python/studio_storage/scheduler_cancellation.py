@@ -277,6 +277,7 @@ def reconcile_cancelled_execution(
             (str(workspace_id), str(attempt_id)),
         ).fetchone()
         if intent is None:
+            connection.execute("COMMIT")
             return False
         if intent["job_id"] != str(job.id) or intent["request_digest"] != job.request_digest:
             raise TaskExecutionLinkConflict("cancelled job does not match execution intent")
