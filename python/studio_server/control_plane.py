@@ -887,6 +887,26 @@ def _segments(path: str) -> tuple[str, ...]:
     return tuple(unquote(segment) for segment in raw if segment)
 
 
+def _graph_ref(object_type: object, key: object) -> KnowledgeObjectRef:
+    """Decode the strict JSON shape used by graph object references."""
+    if not isinstance(object_type, str) or not object_type.strip():
+        raise ValueError("graph object_type must be non-empty text")
+    if (
+        not isinstance(key, list)
+        or not key
+        or any(
+            not isinstance(pair, (list, tuple))
+            or len(pair) != 2
+            or not isinstance(pair[0], str)
+            or not pair[0].strip()
+            or not isinstance(pair[1], str)
+            for pair in key
+        )
+    ):
+        raise ValueError("graph key must be a non-empty array of [name, value] string pairs")
+    return KnowledgeObjectRef(object_type, tuple((pair[0], pair[1]) for pair in key))
+
+
 def _semantic_project_scope(workspace_id: WorkspaceId, project_id: str) -> str:
     """Build an unambiguous storage key for a workspace/project pair."""
     from studio_semantic import semantic_project_scope
@@ -1381,6 +1401,24 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
             ),
         ):
             self._error(HTTPStatus.NOT_FOUND, "not_found", "requested resource does not exist")
+        # Keep the HTTP package independent from the optional graph provider
+        # package while still normalizing its stable resource-budget error.
+        elif (
+            exc.__class__.__module__ == "studio_graph.provider"
+            and exc.__class__.__name__ == "GraphResourceBudgetExceeded"
+        ):
+            if getattr(exc, "budget", None) == "deadline":
+                self._error(
+                    HTTPStatus.REQUEST_TIMEOUT,
+                    "graph_timeout",
+                    "graph query exceeded its execution time limit",
+                )
+            else:
+                self._error(
+                    HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                    "graph_budget_exceeded",
+                    "graph query exceeded its configured resource budget",
+                )
         elif isinstance(
             exc,
             (
@@ -4928,7 +4966,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     or isinstance(limit, bool)
                 ):
                     raise TypeError("neighbor fields have invalid types")
-                ref = KnowledgeObjectRef(object_type, tuple(tuple(item) for item in key))
+                ref = _graph_ref(object_type, key)
                 neighbors = graph_query_reader.neighbors(
                     workspace_id, segments[4], ref, limit=limit
                 )

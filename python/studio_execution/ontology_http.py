@@ -168,11 +168,13 @@ class OntologyHTTPAdapter:
                 or len(item) != 2
                 or not isinstance(item[0], str)
                 or not item[0].strip()
-                or not isinstance(item[1], (str, int, float, bool))
+                or not isinstance(item[1], str)
                 for item in raw_key
             )
         ):
-            raise ValueError("graph action target key must be a non-empty key pair array")
+            raise ValueError(
+                "graph action target key pair array must contain [name, value] string pairs"
+            )
         target = KnowledgeObjectRef(object_type, tuple((item[0], item[1]) for item in raw_key))
         inputs = payload["inputs"]
         if not isinstance(inputs, dict):
@@ -180,6 +182,11 @@ class OntologyHTTPAdapter:
         key = payload.get("idempotency_key")
         if key is not None and (not isinstance(key, str) or not key.strip()):
             raise ValueError("graph action idempotency_key must be non-empty string or null")
+        graph = self._graphs.get(workspace_id, graph_id)
+        if graph is None:
+            raise KeyError(graph_id)
+        if not any(item.ref == target for item in graph.objects):
+            raise KeyError(target)
         result = self.execute_action(
             workspace_id,
             action,

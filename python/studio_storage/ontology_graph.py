@@ -107,6 +107,7 @@ class SqliteKnowledgeGraphStore:
             raise ValueError("graph_id must be non-empty and trimmed")
         payload = self._payload(graph)
         with closing(sqlite3.connect(self._path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
             existing = connection.execute(
                 "SELECT graph_json FROM knowledge_graphs_scoped "
                 "WHERE workspace_id=? AND graph_id=?",
@@ -167,6 +168,7 @@ class SqliteKnowledgeGraphStore:
             separators=(",", ":"),
         )
         with closing(sqlite3.connect(self._path)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
             existing = connection.execute(
                 "SELECT action_name,target_json,execution_json "
                 "FROM ontology_action_replays_scoped "

@@ -109,6 +109,16 @@ def test_graph_contracts_reject_noncanonical_objects_and_dangling_links() -> Non
         )
 
 
+def test_graph_contracts_reject_malformed_provider_values_before_execution() -> None:
+    ref = KnowledgeObjectRef("Customer", (("id", "1"),))
+    with pytest.raises(TypeError, match="scalar"):
+        GraphObject(ref, (("value", object()),))  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match="GraphFilter"):
+        GraphQueryIR("Customer", filters=(object(),))  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="name/value pairs"):
+        GraphQueryResult((("name",),))  # type: ignore[arg-type]
+
+
 def test_materialization_uses_governed_keys_and_rejects_missing_required_fields() -> None:
     ontology = OntologyDefinition(
         OntologyId("sales"),

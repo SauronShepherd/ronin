@@ -89,6 +89,16 @@ def test_ontology_http_rejects_ambiguous_action_target_and_key(tmp_path) -> None
                 "inputs": {},
             },
         )
+    with pytest.raises(ValueError, match="string pairs"):
+        adapter.execute_action_payload(
+            WorkspaceId("workspace-1"),
+            "graph-1",
+            {
+                "action": action,
+                "target": {"object_type": "Person", "key": [["id", 1]]},
+                "inputs": {},
+            },
+        )
     with pytest.raises(ValueError, match="idempotency_key"):
         adapter.execute_action_payload(
             WorkspaceId("workspace-1"),
@@ -100,3 +110,26 @@ def test_ontology_http_rejects_ambiguous_action_target_and_key(tmp_path) -> None
                 "idempotency_key": " ",
             },
         )
+
+
+def test_ontology_http_actions_require_a_scoped_graph_object(tmp_path) -> None:
+    store = SqliteKnowledgeGraphStore(tmp_path / "graph.sqlite")
+    adapter = OntologyHTTPAdapter(
+        None, store, authorize=lambda _requirement: True, write=lambda *_args: {"ok": True}
+    )
+    action = ActionType("promote", "Person", (), idempotent=False).to_payload()
+    payload = {
+        "action": action,
+        "target": {"object_type": "Person", "key": [["id", "1"]]},
+        "inputs": {},
+    }
+
+    with pytest.raises(KeyError):
+        adapter.execute_action_payload(WorkspaceId("workspace-1"), "missing", payload)
+
+    graph = KnowledgeGraph(
+        (KnowledgeObject(KnowledgeObjectRef("Person", (("id", "2"),)), ()),)
+    )
+    store.put(WorkspaceId("workspace-1"), "graph-1", graph)
+    with pytest.raises(KeyError):
+        adapter.execute_action_payload(WorkspaceId("workspace-1"), "graph-1", payload)
