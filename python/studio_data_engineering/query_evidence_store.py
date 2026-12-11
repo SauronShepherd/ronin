@@ -10,8 +10,6 @@ from studio_storage import ArtifactRef
 from studio_storage.postgres_core import _psycopg
 from studio_storage.sqlite import open_database
 
-_SQLITE_TABLE = "de_query_evidence_refs_v2"
-_POSTGRES_TABLE = "ronin_de_query_evidence_refs_v2"
 _LEGACY_WORKSPACE = "__legacy_unscoped__"
 
 
@@ -32,7 +30,7 @@ class SqliteQueryEvidenceReferenceStore:
     @staticmethod
     def _migrate(connection: sqlite3.Connection) -> None:
         connection.execute(
-            f"CREATE TABLE IF NOT EXISTS {_SQLITE_TABLE} ("
+            "CREATE TABLE IF NOT EXISTS de_query_evidence_refs_v2 ("
             "workspace_id TEXT NOT NULL, project_id TEXT NOT NULL,"
             "run_id TEXT NOT NULL, attempt_id TEXT NOT NULL,"
             "storage_ref TEXT NOT NULL, digest TEXT NOT NULL,"
@@ -50,7 +48,7 @@ class SqliteQueryEvidenceReferenceStore:
         }
         if "workspace_id" in columns:
             connection.execute(
-                f"INSERT OR IGNORE INTO {_SQLITE_TABLE} "
+                "INSERT OR IGNORE INTO de_query_evidence_refs_v2 "
                 "(workspace_id,project_id,run_id,attempt_id,storage_ref,digest) "
                 "SELECT workspace_id,project_id,run_id,attempt_id,storage_ref,digest "
                 "FROM de_query_evidence_refs"
@@ -60,7 +58,7 @@ class SqliteQueryEvidenceReferenceStore:
             # Keep them discoverable for retention, but make them unavailable to
             # workspace-scoped result reads until a new scoped reference exists.
             connection.execute(
-                f"INSERT OR IGNORE INTO {_SQLITE_TABLE} "
+                "INSERT OR IGNORE INTO de_query_evidence_refs_v2 "
                 "(workspace_id,project_id,run_id,attempt_id,storage_ref,digest) "
                 "SELECT ?,project_id,run_id,attempt_id,storage_ref,digest "
                 "FROM de_query_evidence_refs",
@@ -81,7 +79,7 @@ class SqliteQueryEvidenceReferenceStore:
         try:
             connection.execute("BEGIN IMMEDIATE")
             connection.execute(
-                f"INSERT OR IGNORE INTO {_SQLITE_TABLE} "
+                "INSERT OR IGNORE INTO de_query_evidence_refs_v2 "
                 "(workspace_id,project_id,run_id,attempt_id,storage_ref,digest) "
                 "VALUES (?,?,?,?,?,?)",
                 (
@@ -94,7 +92,7 @@ class SqliteQueryEvidenceReferenceStore:
                 ),
             )
             row = connection.execute(
-                f"SELECT storage_ref,digest FROM {_SQLITE_TABLE} "
+                "SELECT storage_ref,digest FROM de_query_evidence_refs_v2 "
                 "WHERE workspace_id=? AND project_id=? AND run_id=? AND attempt_id=?",
                 (workspace_id, project_id, run_id, attempt_id),
             ).fetchone()
@@ -118,7 +116,7 @@ class SqliteQueryEvidenceReferenceStore:
         connection = self._connect()
         try:
             row = connection.execute(
-                f"SELECT storage_ref,digest FROM {_SQLITE_TABLE} "
+                "SELECT storage_ref,digest FROM de_query_evidence_refs_v2 "
                 "WHERE workspace_id=? AND project_id=? AND run_id=? AND attempt_id=?",
                 (workspace_id, project_id, run_id, attempt_id),
             ).fetchone()
@@ -148,8 +146,8 @@ class SqliteQueryEvidenceReferenceStore:
         connection = self._connect()
         try:
             rows = connection.execute(
-                f"SELECT workspace_id,project_id,run_id,attempt_id,storage_ref,digest "
-                f"FROM {_SQLITE_TABLE} "
+                "SELECT workspace_id,project_id,run_id,attempt_id,storage_ref,digest "
+                "FROM de_query_evidence_refs_v2 "
                 "ORDER BY workspace_id,project_id,run_id,attempt_id LIMIT ?",
                 (max_references + 1,),
             ).fetchall()
@@ -179,7 +177,7 @@ class PostgresQueryEvidenceReferenceStore:
         try:
             with connection.cursor() as cursor:
                 cursor.execute(
-                    f"CREATE TABLE IF NOT EXISTS {_POSTGRES_TABLE} ("
+                    "CREATE TABLE IF NOT EXISTS ronin_de_query_evidence_refs_v2 ("
                     "workspace_id TEXT NOT NULL, project_id TEXT NOT NULL,"
                     "run_id TEXT NOT NULL, attempt_id TEXT NOT NULL,"
                     "storage_ref TEXT NOT NULL, digest TEXT NOT NULL,"
@@ -194,7 +192,7 @@ class PostgresQueryEvidenceReferenceStore:
                 if legacy_columns:
                     if "workspace_id" in legacy_columns:
                         cursor.execute(
-                            f"INSERT INTO {_POSTGRES_TABLE} "
+                            "INSERT INTO ronin_de_query_evidence_refs_v2 "
                             "(workspace_id,project_id,run_id,attempt_id,storage_ref,digest) "
                             "SELECT workspace_id,project_id,run_id,attempt_id,storage_ref,digest "
                             "FROM ronin_de_query_evidence_refs "
@@ -202,7 +200,7 @@ class PostgresQueryEvidenceReferenceStore:
                         )
                     else:
                         cursor.execute(
-                            f"INSERT INTO {_POSTGRES_TABLE} "
+                            "INSERT INTO ronin_de_query_evidence_refs_v2 "
                             "(workspace_id,project_id,run_id,attempt_id,storage_ref,digest) "
                             "SELECT %s,project_id,run_id,attempt_id,storage_ref,digest "
                             "FROM ronin_de_query_evidence_refs "
@@ -230,7 +228,7 @@ class PostgresQueryEvidenceReferenceStore:
         try:
             with connection.cursor() as cursor:
                 cursor.execute(
-                    f"INSERT INTO {_POSTGRES_TABLE} "
+                    "INSERT INTO ronin_de_query_evidence_refs_v2 "
                     "(workspace_id,project_id,run_id,attempt_id,storage_ref,digest) "
                     "VALUES (%s,%s,%s,%s,%s,%s) "
                     "ON CONFLICT (workspace_id,project_id,run_id,attempt_id) DO NOTHING",
@@ -244,7 +242,7 @@ class PostgresQueryEvidenceReferenceStore:
                     ),
                 )
                 cursor.execute(
-                    f"SELECT storage_ref,digest FROM {_POSTGRES_TABLE} "
+                    "SELECT storage_ref,digest FROM ronin_de_query_evidence_refs_v2 "
                     "WHERE workspace_id=%s AND project_id=%s AND run_id=%s AND attempt_id=%s",
                     (workspace_id, project_id, run_id, attempt_id),
                 )
@@ -266,7 +264,7 @@ class PostgresQueryEvidenceReferenceStore:
         try:
             with connection.cursor() as cursor:
                 cursor.execute(
-                    f"SELECT storage_ref,digest FROM {_POSTGRES_TABLE} "
+                    "SELECT storage_ref,digest FROM ronin_de_query_evidence_refs_v2 "
                     "WHERE workspace_id=%s AND project_id=%s AND run_id=%s AND attempt_id=%s",
                     (workspace_id, project_id, run_id, attempt_id),
                 )
@@ -299,8 +297,8 @@ class PostgresQueryEvidenceReferenceStore:
         try:
             with connection.cursor() as cursor:
                 cursor.execute(
-                    f"SELECT workspace_id,project_id,run_id,attempt_id,storage_ref,digest "
-                    f"FROM {_POSTGRES_TABLE} "
+                    "SELECT workspace_id,project_id,run_id,attempt_id,storage_ref,digest "
+                    "FROM ronin_de_query_evidence_refs_v2 "
                     "ORDER BY workspace_id,project_id,run_id,attempt_id LIMIT %s",
                     (max_references + 1,),
                 )

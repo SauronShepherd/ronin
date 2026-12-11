@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 from datetime import UTC, datetime
 from typing import Any, Literal, cast
 from urllib.parse import parse_qs
@@ -31,6 +32,8 @@ from .revisions import RevisionApplication, RevisionArtifactStore, RevisionRecor
 from .runtimes import QueryEngineRuntimeProvider
 from .sdp_adapter import SdpProjectSource
 from .worker import PipelineExecutionError, execute_pipeline_job
+
+_LOGGER = logging.getLogger(__name__)
 
 
 def _plugin_error(code: str, message: str) -> dict[str, object]:
@@ -762,7 +765,10 @@ class DataEnginerringStudioPlugin:
                             current.transition("failed", failure_code="dispatch_failed")
                         )
                 except Exception:
-                    pass
+                    _LOGGER.warning(
+                        "unable to mark failed QueryFlux dispatch as terminal",
+                        exc_info=True,
+                    )
                 return _plugin_error(
                     "query_execution_dispatch_unavailable",
                     "durable QueryFlux job dispatch is unavailable",
