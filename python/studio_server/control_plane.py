@@ -3693,7 +3693,9 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 ):
                     return
                 try:
-                    if "max_batches" in payload or "max_records" in payload:
+                    if any(
+                        name in payload for name in ("max_batches", "max_records", "idle_polls")
+                    ):
                         result = streaming_runner.run_until_idle(
                             workspace_id,
                             segments[4],

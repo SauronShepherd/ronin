@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from collections.abc import Iterator, Mapping
 from contextlib import closing, contextmanager
 from hashlib import sha256
@@ -333,7 +334,10 @@ class PostgresStreamCheckpointStore(SqliteStreamCheckpointStore):
         if not dsn or not dsn.strip():
             raise ValueError("PostgreSQL stream checkpoint DSN must be non-empty")
         self._dsn = dsn
-        self._session_connection: object | None = None
+        # The HTTP control plane is threaded.  Keep the connection reuse
+        # optimization scoped to the current worker thread so concurrent
+        # stream supervisors never share a psycopg connection or transaction.
+        self._session_state = threading.local()
         psycopg = self._psycopg()
         with closing(self._connect()) as connection:
             connection.execute(
@@ -362,8 +366,9 @@ class PostgresStreamCheckpointStore(SqliteStreamCheckpointStore):
         return psycopg
 
     def _connect(self) -> _PostgresConnectionAdapter:  # type: ignore[override]
-        if self._session_connection is not None:
-            return _PostgresSessionConnectionAdapter(self._session_connection)
+        session_connection = getattr(self._session_state, "connection", None)
+        if session_connection is not None:
+            return _PostgresSessionConnectionAdapter(session_connection)
         psycopg = self._psycopg()
         return _PostgresConnectionAdapter(
             psycopg.connect(  # type: ignore[attr-defined]
@@ -375,18 +380,19 @@ class PostgresStreamCheckpointStore(SqliteStreamCheckpointStore):
     @contextmanager
     def stream_session(self) -> Iterator[object]:
         """Reuse one PostgreSQL connection across independently committed CAS calls."""
-        if self._session_connection is not None:
-            yield self._session_connection
+        session_connection = getattr(self._session_state, "connection", None)
+        if session_connection is not None:
+            yield session_connection
             return
         connection = self._psycopg().connect(  # type: ignore[attr-defined]
             self._dsn,
             connect_timeout=POSTGRES_CONNECT_TIMEOUT_SECONDS,
         )
-        self._session_connection = connection
+        self._session_state.connection = connection
         try:
             yield connection
         finally:
-            self._session_connection = None
+            self._session_state.connection = None
             connection.close()
 
 

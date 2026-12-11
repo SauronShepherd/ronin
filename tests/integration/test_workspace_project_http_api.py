@@ -1269,6 +1269,52 @@ def test_stream_run_accepts_a_bounded_supervised_drain() -> None:
     assert [item.permission for item in authorizer.requirements] == ["workspace.write"]
 
 
+def test_stream_run_routes_idle_poll_only_requests_to_the_supervisor() -> None:
+    class _Runner:
+        def __init__(self):
+            self.calls = []
+
+        def run_until_idle(
+            self,
+            workspace_id,
+            stream_id,
+            *,
+            limit=None,
+            timeout_seconds=None,
+            max_batches=100,
+            max_records=None,
+            idle_polls=3,
+        ):
+            self.calls.append(
+                (
+                    workspace_id,
+                    stream_id,
+                    limit,
+                    timeout_seconds,
+                    max_batches,
+                    max_records,
+                    idle_polls,
+                )
+            )
+            return {"stream_id": stream_id, "status": "idle", "stop_reason": "idle"}
+
+    store = _Store()
+    store.workspaces[_WS_A] = Workspace(_WS_A, "A")
+    runner = _Runner()
+    authorizer = _Authorizer({(str(_WS_A), "workspace.write")})
+    with _server(store, authorizer, streaming_runner=runner) as address:
+        status, body = _request(
+            address,
+            "POST",
+            f"/v1/workspaces/{_WS_A}/streams/events%2Fmain/run",
+            body=_json_body({"idle_polls": 2}),
+        )
+
+    assert status == 200
+    assert body["stop_reason"] == "idle"
+    assert runner.calls == [(_WS_A, "events/main", None, None, 100, None, 2)]
+
+
 def test_stream_run_rejects_unrecognized_request_fields() -> None:
     class _Runner:
         def run_once(self, *_args, **_kwargs):
