@@ -109,10 +109,10 @@ class SemanticMeasure:
 
     @classmethod
     def from_payload(cls, payload: object) -> SemanticMeasure:
-        if not isinstance(payload, Mapping) or set(payload) not in {
+        if not isinstance(payload, Mapping) or set(payload) not in (
             {"name", "aggregation", "column"},
             {"name", "aggregation", "column", "expression"},
-        }:
+        ):
             raise ValueError("semantic measure has invalid shape")
         name = payload["name"]
         aggregation = payload["aggregation"]
