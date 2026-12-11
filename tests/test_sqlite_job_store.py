@@ -104,6 +104,23 @@ def test_newer_schema_fails_closed(tmp_path: Path) -> None:
         SqliteJobStore(path, migration_now=NOW)
 
 
+def test_incomplete_migration_history_fails_closed(tmp_path: Path) -> None:
+    path = tmp_path / "ronin.db"
+    connection = sqlite3.connect(path)
+    connection.execute(
+        "CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)"
+    )
+    connection.executemany(
+        "INSERT INTO schema_migrations VALUES (?, ?)",
+        [(1, NOW), (3, NOW)],
+    )
+    connection.commit()
+    connection.close()
+
+    with pytest.raises(RuntimeError, match="migration history"):
+        SqliteJobStore(path, migration_now=NOW)
+
+
 def test_twenty_concurrent_claimers_have_one_winner(tmp_path: Path) -> None:
     store = SqliteJobStore(tmp_path / "ronin.db", migration_now=NOW)
     store.create_job(_job(), _run())

@@ -14,7 +14,12 @@ def test_reference_helm_chart_has_safe_single_replica_baseline() -> None:
     assert "secretKeyRef:" in deployment
     assert "readinessProbe:" in deployment
     assert "livenessProbe:" in deployment
+    assert "tcpSocket:" in deployment
     assert "runAsNonRoot: true" in deployment
+    assert "runAsUser: 65532" in deployment
+    assert "runAsGroup: 65532" in deployment
+    assert "fsGroup: 65532" in deployment
+    assert "fsGroupChangePolicy: OnRootMismatch" in deployment
     assert "type: RuntimeDefault" in deployment
     assert "allowPrivilegeEscalation: false" in deployment
     assert "readOnlyRootFilesystem: true" in deployment

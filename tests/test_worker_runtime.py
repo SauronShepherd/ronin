@@ -26,7 +26,7 @@ from studio_orchestrator import (
     RunId,
     RunState,
 )
-from studio_runners import CommandOutcome
+from studio_runners import BrokerExecutorConfig, CommandOutcome
 from studio_server import WorkerPollResult
 from studio_storage import (
     LocalArtifactStore,
@@ -35,6 +35,7 @@ from studio_storage import (
     SqliteWorkspaceStore,
 )
 from studio_worker import (
+    BrokerWorkerRuntime,
     LocalWorkerRuntime,
     LocalWorkerRuntimeConfig,
     WorkerPaths,
@@ -871,3 +872,51 @@ def test_artifact_backend_selection_fails_closed(
     monkeypatch.setenv("RONIN_ARTIFACT_BACKEND", "unsupported")
     with pytest.raises(ValueError, match="must be local or s3"):
         artifact_store_from_environment(config)
+
+
+def test_broker_worker_reuses_configured_artifact_store(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    selected = object()
+    monkeypatch.setattr(
+        "studio_worker.runtime.artifact_store_from_environment",
+        lambda _config: selected,
+    )
+    monkeypatch.setattr(
+        "studio_worker.broker_runtime.BrokerContainerKernelExecutor",
+        lambda *_args: object(),
+    )
+    captured: dict[str, object] = {}
+
+    class FakeDurableWorkerExecution:
+        def __init__(self, _service, artifact_store, *_args, **_kwargs) -> None:
+            captured["artifact_store"] = artifact_store
+
+        async def run(self, *_args, **_kwargs) -> object:
+            return object()
+
+    monkeypatch.setattr(
+        "studio_worker.broker_runtime.DurableWorkerExecution",
+        FakeDurableWorkerExecution,
+    )
+
+    config = _config(tmp_path)
+    broker = BrokerExecutorConfig(
+        "http://runner-broker:8090",
+        "broker-token",
+        config.image,
+        allow_insecure_http=True,
+    )
+
+    async def scenario() -> None:
+        async with BrokerWorkerRuntime(config, broker, migration_now=START) as runtime:
+            monkeypatch.setattr(runtime, "_prepare", lambda *_args: (object(), ()))
+            claim = SimpleNamespace(
+                attempt_id=AttemptId("attempt-broker"),
+                run=SimpleNamespace(id=RunId("run-broker")),
+                job=object(),
+            )
+            await runtime._execute_claim(claim)
+
+    asyncio.run(scenario())
+    assert captured["artifact_store"] is selected

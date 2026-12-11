@@ -7,8 +7,6 @@ import asyncio
 from studio_kernel import ExecutionAttemptId
 from studio_orchestrator import ClaimedRun, Instant
 from studio_runners import BrokerContainerKernelExecutor, BrokerExecutorConfig
-from studio_storage import LocalArtifactStore
-
 from .execution import DurableWorkerExecution, WorkerExecutionOutcome
 from .runtime import LocalWorkerRuntime, LocalWorkerRuntimeConfig
 
@@ -47,7 +45,7 @@ class BrokerWorkerRuntime(LocalWorkerRuntime):
         )
         worker = DurableWorkerExecution(
             self._service,
-            LocalArtifactStore(self.config.artifact_root),
+            self._artifact_store,
             executor,
             self._policy,
             self.config.owner,

@@ -80,3 +80,21 @@ def test_backup_manifest_schema_and_artifact_tree_hash_are_deterministic(tmp_pat
     first = artifact_tree_sha256(artifacts)
     (artifacts / "a.txt").rename(artifacts / "b.txt")
     assert artifact_tree_sha256(artifacts) != first
+
+
+def test_deployment_backup_rejects_symlinked_artifacts(tmp_path) -> None:
+    source = tmp_path / "source.sqlite"
+    artifacts = tmp_path / "artifacts"
+    artifacts.mkdir()
+    with closing(sqlite3.connect(source)) as connection, connection:
+        connection.execute("CREATE TABLE values_table (value TEXT NOT NULL)")
+        connection.commit()
+    outside = tmp_path / "outside.txt"
+    outside.write_text("outside", encoding="utf-8")
+    try:
+        (artifacts / "linked.txt").symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks are unavailable on this platform")
+
+    with pytest.raises(ValueError, match="symlink"):
+        backup_deployment(source, artifacts, tmp_path / "bundle")

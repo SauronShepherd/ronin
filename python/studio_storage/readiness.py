@@ -17,14 +17,16 @@ def sqlite_ready(path: Path) -> bool:
     except (OSError, sqlite3.Error, ValueError):
         return False
     try:
-        row = connection.execute("SELECT MAX(version) FROM schema_migrations").fetchone()
-        if row is None or row[0] != _SCHEMA_VERSION:
+        rows = connection.execute(
+            "SELECT version FROM schema_migrations ORDER BY version"
+        ).fetchall()
+        if tuple(int(row[0]) for row in rows) != tuple(range(1, _SCHEMA_VERSION + 1)):
             return False
         probe = connection.execute("SELECT 1 FROM jobs LIMIT 1").fetchone()
         if probe is None:
             probe = connection.execute("SELECT 1").fetchone()
         return bool(probe == (1,))
-    except sqlite3.Error:
+    except (sqlite3.Error, TypeError, ValueError):
         return False
     finally:
         connection.close()
