@@ -72,7 +72,7 @@ def test_local_observability_rejects_non_finite_values_and_redacts_text_secrets(
     buffer = LocalObservabilityBuffer()
     with pytest.raises(ValueError, match="metric value"):
         buffer.metric("ronin.example", math.inf, "example")
-    with pytest.raises(ValueError, match="trace span"):
+    with pytest.raises(ValueError, match="trace duration must be finite"):
         buffer.trace("trace-1", "span-1", "example.operation", "example", math.nan)
 
     buffer.log("error", "request token=secret", "example", {"api-key": "secret"})
