@@ -62,7 +62,7 @@
       "pytest.log": "693fcf7e7c2c614b70ecbdcc3545721e63eb3033b0370c7aa5b0d01bc1a5d256",
       "pytest.xml": "03dd9631d149cb75be656c877b3385d77d38bc353eb4a3d29fc7240737d190af"
     }
-  },
+  ],
   "progress_before": {
     "families": "1/13",
     "gates": "0/10",
