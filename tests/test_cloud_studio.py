@@ -767,7 +767,7 @@ def test_snapshot_store_concurrent_writes_leave_valid_last_writer_snapshot(tmp_p
     stored = store.load("concurrent")
     assert stored in snapshots
     assert not list(tmp_path.glob("*.tmp"))
-    assert (tmp_path / "concurrent.json").read_text(encoding="utf-8").startswith("{")
+    assert store._path("concurrent").read_text(encoding="utf-8").startswith("{")
 
 
 def test_external_health_reports_unreachable_without_raising() -> None:
