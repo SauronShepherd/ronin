@@ -11,9 +11,10 @@ import csv
 import hashlib
 import io
 import json
+import math
 import random
 import re
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
 
@@ -37,14 +38,39 @@ class ColumnSpec:
     maximum: int = 100
 
     def __post_init__(self) -> None:
-        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", self.name):
+        if not isinstance(self.name, str) or not re.fullmatch(
+            r"[A-Za-z_][A-Za-z0-9_]*", self.name
+        ):
             raise ValueError(f"invalid column name: {self.name}")
-        if self.kind not in {"string", "integer", "number", "boolean", "date", "email", "uuid"}:
+        if not isinstance(self.kind, str) or self.kind not in {
+            "string",
+            "integer",
+            "number",
+            "boolean",
+            "date",
+            "email",
+            "uuid",
+        }:
             raise ValueError(f"unsupported column kind: {self.kind}")
+        if not isinstance(self.nullable, bool):
+            raise ValueError("nullable must be a boolean")
+        if any(not isinstance(value, str) for value in self.values):
+            raise ValueError("column values must be strings")
+        if isinstance(self.null_rate, bool) or not isinstance(self.null_rate, (int, float)):
+            raise ValueError("null_rate must be a number")
+        if not math.isfinite(self.null_rate):
+            raise ValueError("null_rate must be finite")
         if not 0 <= self.null_rate <= 1:
             raise ValueError("null_rate must be between 0 and 1")
         if not self.nullable and self.null_rate:
             raise ValueError("non-nullable columns cannot have a null rate")
+        if any(
+            isinstance(value, bool) or not isinstance(value, int)
+            for value in (self.minimum, self.maximum)
+        ):
+            raise ValueError("minimum and maximum must be integers")
+        if self.minimum > self.maximum:
+            raise ValueError("minimum must not exceed maximum")
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,6 +79,18 @@ class ForeignKey:
     child_column: str
     parent_table: str
     parent_column: str
+
+    def __post_init__(self) -> None:
+        if any(
+            not isinstance(value, str) or not value
+            for value in (
+                self.child_table,
+                self.child_column,
+                self.parent_table,
+                self.parent_column,
+            )
+        ):
+            raise ValueError("foreign-key references must be non-empty strings")
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,12 +101,16 @@ class TableSpec:
     rows: int = 100
 
     def __post_init__(self) -> None:
+        if not isinstance(self.name, str) or not re.fullmatch(
+            r"[A-Za-z_][A-Za-z0-9_]*", self.name
+        ):
+            raise ValueError(f"invalid table name: {self.name}")
         names = [column.name for column in self.columns]
         if not self.name or len(set(names)) != len(names):
             raise ValueError("table and column names must be non-empty and unique")
         if self.primary_key is not None and self.primary_key not in names:
             raise ValueError(f"primary key is not a column: {self.primary_key}")
-        if self.rows < 0:
+        if isinstance(self.rows, bool) or not isinstance(self.rows, int) or self.rows < 0:
             raise ValueError("rows must be non-negative")
 
 
@@ -79,12 +121,23 @@ class GenerationPlan:
     seed: int = 0
 
     def __post_init__(self) -> None:
+        if isinstance(self.seed, bool) or not isinstance(self.seed, int):
+            raise ValueError("seed must be an integer")
         names = {table.name for table in self.tables}
         if len(names) != len(self.tables):
             raise ValueError("table names must be unique")
+        tables = {table.name: table for table in self.tables}
         for relation in self.relationships:
             if relation.parent_table not in names or relation.child_table not in names:
                 raise ValueError("relationship references an unknown table")
+            child_columns = {column.name: column for column in tables[relation.child_table].columns}
+            parent_columns = {column.name: column for column in tables[relation.parent_table].columns}
+            child = child_columns.get(relation.child_column)
+            parent = parent_columns.get(relation.parent_column)
+            if child is None or parent is None:
+                raise ValueError("relationship references an unknown column")
+            if child.kind != parent.kind:
+                raise ValueError("foreign-key column kinds must match")
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,6 +198,62 @@ class TableProfile:
     columns: tuple[ColumnProfile, ...]
 
 
+def canonical_plan_payload(plan: GenerationPlan) -> dict[str, object]:
+    """Return every authored plan field in a stable, JSON-compatible shape."""
+
+    return {
+        "seed": plan.seed,
+        "tables": [
+            {
+                "name": table.name,
+                "rows": table.rows,
+                "primary_key": table.primary_key,
+                "columns": [
+                    {
+                        "name": column.name,
+                        "kind": column.kind,
+                        "nullable": column.nullable,
+                        "null_rate": column.null_rate,
+                        "values": list(column.values),
+                        "minimum": column.minimum,
+                        "maximum": column.maximum,
+                    }
+                    for column in table.columns
+                ],
+            }
+            for table in plan.tables
+        ],
+        "relationships": [
+            {
+                "child_table": relation.child_table,
+                "child_column": relation.child_column,
+                "parent_table": relation.parent_table,
+                "parent_column": relation.parent_column,
+            }
+            for relation in plan.relationships
+        ],
+    }
+
+
+def plan_fingerprint(plan: GenerationPlan) -> str:
+    """Hash the complete authored plan, not only table names and the seed."""
+
+    payload = json.dumps(
+        canonical_plan_payload(plan), sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()[:16]
+
+
+def _legacy_result_fingerprint(plan: GenerationPlan) -> str:
+    """Recognize results written by the pre-schema-aware local engine."""
+
+    payload = json.dumps(
+        {"tables": [table.name for table in plan.tables], "seed": plan.seed},
+        sort_keys=True,
+    ).encode("utf-8")
+    return "synthetic-plan-" + hashlib.sha256(payload).hexdigest()[:16]
+
+
 class Exporter(Protocol):
     format_id: str
 
@@ -182,7 +291,7 @@ class CsvExporter:
     format_id = "csv"
 
     def export(self, table: SyntheticTable) -> str:
-        columns = list(table.rows[0]) if table.rows else []
+        columns = sorted({key for row in table.rows for key in row})
         stream = io.StringIO()
         writer = csv.DictWriter(stream, fieldnames=columns, lineterminator="\n")
         writer.writeheader()
@@ -244,27 +353,12 @@ def profile(sample: dict[str, tuple[dict[str, object], ...]]) -> tuple[TableProf
 def generate(
     plan: GenerationPlan, sample: dict[str, tuple[dict[str, object], ...]] | None = None
 ) -> GenerationResult:
-    """Generate parent tables first, then resolve declared foreign keys."""
+    """Generate deterministic tables without copying values from a source sample."""
     rng = random.Random(plan.seed)  # noqa: S311 - reproducibility, never cryptographic
     generated: dict[str, list[dict[str, object]]] = {}
     warnings: list[str] = []
     for table in plan.tables:
-        source_rows = (sample or {}).get(table.name, ())
-        columns = tuple(
-            replace(
-                column,
-                values=tuple(
-                    dict.fromkeys(
-                        str(row[column.name])
-                        for row in source_rows
-                        if row.get(column.name) is not None
-                    )
-                )
-                if not column.values and column.kind == "string"
-                else column.values,
-            )
-            for column in table.columns
-        )
+        columns = table.columns
         generated[table.name] = [
             {column.name: _value(column, row_index, rng) for column in columns}
             for row_index in range(table.rows)
@@ -277,7 +371,9 @@ def generate(
                         row_index if key.kind == "integer" else f"{plan.seed:08x}-{row_index:024x}"
                     )
         if sample and table.name in sample:
-            warnings.append(f"sample provided for {table.name}; schema-aware generation is active")
+            warnings.append(
+                f"sample provided for {table.name}; sample values are not copied into output"
+            )
     for relation in plan.relationships:
         parents = generated[relation.parent_table]
         if not parents:
@@ -286,10 +382,7 @@ def generate(
         values = [row[relation.parent_column] for row in parents]
         for row in generated[relation.child_table]:
             row[relation.child_column] = rng.choice(values)
-    payload = json.dumps(
-        {"tables": [table.name for table in plan.tables], "seed": plan.seed}, sort_keys=True
-    )
-    fingerprint = "synthetic-plan-" + hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+    fingerprint = plan_fingerprint(plan)
     return GenerationResult(
         tuple(SyntheticTable(name, tuple(rows)) for name, rows in generated.items()),
         fingerprint,
@@ -308,10 +401,19 @@ def validate(plan: GenerationPlan, result: GenerationResult) -> ValidationReport
         "privacy_disclaimer",
     ]
     by_name = {table.name: table for table in result.tables}
+    expected_names = {table.name for table in plan.tables}
+    if set(by_name) != expected_names:
+        missing = sorted(expected_names - set(by_name))
+        extra = sorted(set(by_name) - expected_names)
+        if missing:
+            errors.extend(f"missing table: {name}" for name in missing)
+        if extra:
+            errors.extend(f"unexpected table: {name}" for name in extra)
+    if result.plan_fingerprint not in {plan_fingerprint(plan), _legacy_result_fingerprint(plan)}:
+        errors.append("plan fingerprint mismatch")
     for spec in plan.tables:
         table = by_name.get(spec.name)
         if table is None:
-            errors.append(f"missing table: {spec.name}")
             continue
         expected = {column.name for column in spec.columns}
         if any(set(row) != expected for row in table.rows):
@@ -322,14 +424,26 @@ def validate(plan: GenerationPlan, result: GenerationResult) -> ValidationReport
             if not column.nullable and any(row.get(column.name) is None for row in table.rows):
                 errors.append(f"nullability violation: {spec.name}.{column.name}")
         if spec.primary_key:
-            keys = [row[spec.primary_key] for row in table.rows]
-            if len(keys) != len(set(keys)):
+            keys = [row.get(spec.primary_key) for row in table.rows]
+            if any(value is None for value in keys):
+                errors.append(f"null primary key: {spec.name}.{spec.primary_key}")
+            if len(keys) != len({json.dumps(value, sort_keys=True, default=str) for value in keys}):
                 errors.append(f"duplicate primary key: {spec.name}.{spec.primary_key}")
     for relation in plan.relationships:
-        parent = {row[relation.parent_column] for row in by_name[relation.parent_table].rows}
+        parent_table = by_name.get(relation.parent_table)
+        child_table = by_name.get(relation.child_table)
+        if parent_table is None or child_table is None:
+            continue
+        parent = {
+            row.get(relation.parent_column)
+            for row in parent_table.rows
+            if relation.parent_column in row
+        }
         if any(
-            row[relation.child_column] not in parent for row in by_name[relation.child_table].rows
-        ):
+            row.get(relation.child_column) not in parent
+            for row in child_table.rows
+            if relation.child_column in row
+        ) or any(relation.child_column not in row for row in child_table.rows):
             errors.append(f"broken foreign key: {relation.child_table}.{relation.child_column}")
     evidence = (
         "validation-"
@@ -350,7 +464,10 @@ def assess_privacy(
             "not_assessed",
             len(generated),
             0,
-            ("no source sample supplied; synthetic output is not proven anonymous",),
+            (
+                "no source sample supplied; synthetic output is not proven anonymous",
+                "linkage, inference and distributional disclosure risks are not assessed",
+            ),
         )
     source_rows = {
         json.dumps(row, sort_keys=True, default=str, separators=(",", ":"))
@@ -365,7 +482,12 @@ def assess_privacy(
         "review_required" if matches else "no_exact_matches_observed",
         len(generated),
         matches,
-        ("exact generated rows match source sample",) if matches else (),
+        (
+            ("exact generated rows match source sample",)
+            if matches
+            else ("no exact row matches observed",)
+        )
+        + ("linkage, inference and distributional disclosure risks are not assessed",),
     )
 
 
@@ -385,7 +507,9 @@ __all__ = [
     "TableProfile",
     "ValidationReport",
     "PrivacyAssessment",
+    "canonical_plan_payload",
     "generate",
+    "plan_fingerprint",
     "profile",
     "validate",
     "assess_privacy",

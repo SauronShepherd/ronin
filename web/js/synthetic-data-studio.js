@@ -4,7 +4,7 @@ import {esc, page} from './dom.js';
 const workspace = () => sessionStorage.getItem('ronin.workspace') || 'workspace-1';
 const scoped = (path) => path.includes('workspace_id=') ? path : `${path}${path.includes('?') ? '&' : '?'}workspace_id=${encodeURIComponent(workspace())}`;
 const get = (path) => apiGet(scoped(path));
-const post = (path, body) => apiPost(scoped(path), body);
+const post = (path, body, options = {}) => apiPost(scoped(path), body, options);
 let lastGeneration = null;
 let renderRevision = 0;
 let catalogRequestRevision = 0;
@@ -12,6 +12,7 @@ let catalogRequestRevision = 0;
 async function renderSyntheticDataStudio() {
   const revision = ++renderRevision;
   if (location.hash !== '#synthetic') return;
+  lastGeneration = null;
   const view = document.querySelector('#view');
   if (!view) return;
   view.innerHTML = `${page('Synthetic Data Studio', 'DATA GOVERNANCE')}
@@ -51,7 +52,10 @@ async function renderSyntheticDataStudio() {
     const output = view.querySelector('#synthetic-studio-result');
     try {
       const plan = JSON.parse(view.querySelector('#synthetic-studio-plan').value);
-      const generation = await post('/v1/synthetic-data-studio/generate', {plan});
+      const requestId = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
+      const generation = await post('/v1/synthetic-data-studio/generate', {plan}, {
+        headers: {'Idempotency-Key': `synthetic-generate-${requestId}`},
+      });
       if (!isCurrent() || !output.isConnected) return;
       lastGeneration = generation;
       output.textContent = JSON.stringify(lastGeneration, null, 2);
@@ -153,10 +157,17 @@ document.addEventListener('click', async (event) => {
   const output = document.querySelector('#synthetic-studio-result');
   try {
     const assetId = button?.dataset.sdsLineage || revisions.dataset.sdsRevisions;
-    const endpoint = button
-      ? `/v1/synthetic-data-studio/catalog/assets/${encodeURIComponent(assetId)}/lineage?workspace_id=${encodeURIComponent(workspace())}&version=1`
-      : `/v1/synthetic-data-studio/catalog/assets/${encodeURIComponent(assetId)}/revisions?workspace_id=${encodeURIComponent(workspace())}`;
-    const data = await get(endpoint);
+    let data;
+    if (button) {
+      const revisions = await get(`/v1/synthetic-data-studio/catalog/assets/${encodeURIComponent(assetId)}/revisions`);
+      const revisionItems = revisions.items || [];
+      const latest = revisionItems[revisionItems.length - 1];
+      const version = latest?.ref?.version;
+      if (!version) throw new Error('No catalog revision is available for lineage.');
+      data = await get(`/v1/synthetic-data-studio/catalog/assets/${encodeURIComponent(assetId)}/lineage?version=${encodeURIComponent(version)}`);
+    } else {
+      data = await get(`/v1/synthetic-data-studio/catalog/assets/${encodeURIComponent(assetId)}/revisions`);
+    }
     if (!output?.isConnected || location.hash !== '#synthetic') return;
     output.textContent = JSON.stringify(data, null, 2);
   } catch (error) {

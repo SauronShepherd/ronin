@@ -48,6 +48,8 @@ class SyntheticOutputPublisher:
     ) -> PublishedSyntheticOutput:
         if not run_id.strip():
             raise ValueError("run_id is required for synthetic output lineage")
+        if output_asset_id.strip() == str(source.asset_id):
+            raise ValueError("synthetic output asset must differ from its source asset")
         asset = CatalogAsset(
             id=AssetId(output_asset_id),
             kind="dataset",

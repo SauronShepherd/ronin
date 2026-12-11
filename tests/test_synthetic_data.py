@@ -1,3 +1,5 @@
+import pytest
+
 from studio_synthetic_data import (
     ColumnSpec,
     CsvExporter,
@@ -67,6 +69,26 @@ def test_null_rates_and_sample_are_visible_as_warnings() -> None:
     result = generate(plan, {"events": ({"kind": "a"},)})
     assert any(value is None for value in (row["kind"] for row in result.tables[0].rows))
     assert result.warnings
+
+
+def test_source_sample_values_are_not_copied_into_generated_strings() -> None:
+    plan = GenerationPlan(
+        (TableSpec("events", (ColumnSpec("label"),), rows=2),),
+        seed=3,
+    )
+    result = generate(plan, {"events": ({"label": "real-secret"},)})
+    assert all(row["label"] != "real-secret" for row in result.tables[0].rows)
+
+
+def test_relationship_columns_and_primary_keys_fail_closed() -> None:
+    with pytest.raises(ValueError, match="unknown column"):
+        GenerationPlan(
+            (
+                TableSpec("parent", (ColumnSpec("id", "integer"),), rows=1),
+                TableSpec("child", (ColumnSpec("parent_id", "integer"),), rows=1),
+            ),
+            (ForeignKey("child", "missing", "parent", "id"),),
+        )
 
 
 def test_privacy_assessment_is_explicit_and_detects_exact_reuse() -> None:

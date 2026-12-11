@@ -133,6 +133,32 @@ def test_local_generation_route_executes_deterministic_slice() -> None:
     assert len(response["tables"][0]["rows"]) == 3
 
 
+def test_plan_route_reports_created_and_rejects_silent_type_coercion() -> None:
+    plugin = _plugin()
+    created = plugin.create_plan(
+        body={
+            "plan": {
+                "tables": [{"name": "events", "rows": 0}],
+                "seed": 2,
+            }
+        }
+    )
+    assert created["status"] == "created"
+    with pytest.raises(ValueError, match="nullable must be a boolean"):
+        plugin.generate(
+            body={
+                "plan": {
+                    "tables": [
+                        {
+                            "name": "events",
+                            "columns": [{"name": "id", "nullable": "false"}],
+                        }
+                    ]
+                }
+            }
+        )
+
+
 def test_generation_route_reports_privacy_review_for_source_sample() -> None:
     response = _plugin().generate(
         body={
