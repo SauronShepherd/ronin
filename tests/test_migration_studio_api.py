@@ -2,6 +2,7 @@ import base64
 import io
 import zipfile
 
+import studio_migration.api as migration_api
 from studio_migration import (
     MigrationAPIRouter,
     MigrationSessionService,
@@ -101,6 +102,26 @@ def test_migration_api_converts_named_vendor_profile_to_workflow_and_loss_report
     assert converted.payload["workflow"]["id"] == "fabric-project-fabric-project"
     assert converted.payload["report"]["objects"][0]["status"] == "translated"
     assert len(converted.payload["report_digest"]) == 64
+
+
+def test_migration_api_rejects_oversized_named_profile_document(monkeypatch) -> None:
+    monkeypatch.setattr(migration_api, "MAX_PROFILE_DOCUMENT_BYTES", 2)
+    router = MigrationAPIRouter(MigrationSessionService())
+    base = "/v1/workspaces/ws-1/projects/project-1/migration/sessions"
+    session_id = router.dispatch("POST", base, {}, authorized=True).payload["id"]
+
+    response = router.dispatch(
+        "POST",
+        f"{base}/{session_id}/convert",
+        {
+            "profile": "fabric",
+            "document_base64": base64.b64encode(b"123").decode(),
+        },
+        authorized=True,
+    )
+
+    assert response.status == 400
+    assert "exceeds" in response.payload["error"]["message"]
 
 
 def test_migration_api_records_canonical_import_evidence() -> None:

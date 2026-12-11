@@ -28,6 +28,21 @@ from .validation import CheckMode, ReportLevel
 MAX_VALIDATION_ROWS = 100_000
 MAX_VALIDATION_COLUMNS = 1_000
 MAX_SOURCE_ARTIFACT_BYTES = 512 * 1024 * 1024
+MAX_PROFILE_DOCUMENT_BYTES = MAX_SOURCE_ARTIFACT_BYTES
+
+
+def _decode_bounded_base64(value: str, *, label: str) -> bytes:
+    max_encoded_length = ((MAX_PROFILE_DOCUMENT_BYTES + 2) // 3) * 4
+    if len(value) > max_encoded_length:
+        raise ValueError(f"{label} exceeds {MAX_PROFILE_DOCUMENT_BYTES} bytes")
+    try:
+        document = base64.b64decode(value, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError(f"{label} is invalid") from exc
+    if len(document) > MAX_PROFILE_DOCUMENT_BYTES:
+        raise ValueError(f"{label} exceeds {MAX_PROFILE_DOCUMENT_BYTES} bytes")
+    return document
+
 
 _PROFILE_DISCOVERERS = {
     "databricks": discover_databricks,
@@ -380,10 +395,9 @@ class MigrationAPIRouter:
                                 "profile discovery requires profile, document_base64 "
                                 "and source_version"
                             )
-                        try:
-                            document = base64.b64decode(document_base64, validate=True)
-                        except (binascii.Error, ValueError) as exc:
-                            raise ValueError("document_base64 is invalid") from exc
+                        document = _decode_bounded_base64(
+                            document_base64, label="document_base64"
+                        )
                         updated = self.service.discover(
                             session_id,
                             _profile_inventory(profile, document, source_version=source_version),
@@ -434,10 +448,9 @@ class MigrationAPIRouter:
                                 "profile conversion requires profile, document_base64 "
                                 "and source_version"
                             )
-                        try:
-                            document = base64.b64decode(document_base64, validate=True)
-                        except (binascii.Error, ValueError) as exc:
-                            raise ValueError("document_base64 is invalid") from exc
+                        document = _decode_bounded_base64(
+                            document_base64, label="document_base64"
+                        )
                         try:
                             translator = _PROFILE_TRANSLATORS[profile]
                         except KeyError as exc:
