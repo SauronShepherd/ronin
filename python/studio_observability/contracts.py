@@ -7,6 +7,8 @@ from typing import Literal, TypeAlias
 
 from studio_orchestrator import Instant
 
+from .redaction import redact_sensitive_text
+
 MetricKind: TypeAlias = Literal["gauge", "counter"]
 Severity: TypeAlias = Literal["debug", "info", "warning", "error", "critical"]
 AlertOperator: TypeAlias = Literal["gt", "gte", "lt", "lte", "eq", "ne"]
@@ -14,21 +16,55 @@ AlertStatus: TypeAlias = Literal["pending", "firing", "open", "resolved"]
 
 
 def _text(value: str, name: str) -> str:
-    if not value or value != value.strip() or "\n" in value or "\r" in value or "\x00" in value:
+    if (
+        not isinstance(value, str)
+        or not value
+        or value != value.strip()
+        or "\n" in value
+        or "\r" in value
+        or "\x00" in value
+    ):
         raise ValueError(f"{name} must be non-empty, trimmed, and single-line")
+    if len(value.encode("utf-8")) > 16_384:
+        raise ValueError(f"{name} exceeds the 16384-byte limit")
     return value
 
 
 def _attributes(values: tuple[tuple[str, str], ...]) -> tuple[tuple[str, str], ...]:
-    normalized = tuple(
-        sorted(
-            (_text(key, "telemetry attribute key"), _text(value, "telemetry attribute value"))
-            for key, value in values
-        )
-    )
+    if len(values) > 64:
+        raise ValueError("telemetry attributes exceed the 64-item limit")
+    normalized_values: list[tuple[str, str]] = []
+    for key, value in values:
+        normalized_key = _text(key, "telemetry attribute key")
+        normalized_value = _text(value, "telemetry attribute value")
+        key_parts = normalized_key.casefold().replace("-", "_").split("_")
+        if any(
+            term in key_parts or term == normalized_key.casefold().replace("-", "_")
+            for term in (
+                "authorization",
+                "password",
+                "passwd",
+                "secret",
+                "token",
+                "credential",
+                "api_key",
+                "apikey",
+                "private_key",
+            )
+        ):
+            normalized_value = "[REDACTED]"
+        else:
+            normalized_value = redact_sensitive_text(normalized_value)
+        normalized_values.append((normalized_key, normalized_value))
+    normalized = tuple(sorted(normalized_values))
     keys = [key for key, _ in normalized]
     if len(keys) != len(set(keys)):
         raise ValueError("telemetry attribute keys must be unique")
+    if (
+        sum(len(key.encode("utf-8")) + len(value.encode("utf-8")) for key, value in normalized)
+        > 65_536
+    ):
+        raise ValueError("telemetry attributes exceed the 65536-byte limit")
     return normalized
 
 
@@ -46,7 +82,12 @@ class MetricPoint:
         _text(self.unit, "metric unit")
         if self.kind not in {"gauge", "counter"}:
             raise ValueError("unsupported metric kind")
-        if self.value != self.value or self.value in (float("inf"), float("-inf")):
+        if (
+            not isinstance(self.value, (int, float))
+            or isinstance(self.value, bool)
+            or self.value != self.value
+            or self.value in (float("inf"), float("-inf"))
+        ):
             raise ValueError("metric value must be finite")
         object.__setattr__(self, "observed_at", Instant(self.observed_at))
         object.__setattr__(self, "attributes", _attributes(self.attributes))
@@ -76,9 +117,12 @@ class TelemetryEvent:
         _text(self.name, "event name")
         if self.severity not in {"debug", "info", "warning", "error", "critical"}:
             raise ValueError("unsupported telemetry severity")
-        if not self.message or "\x00" in self.message:
+        if not isinstance(self.message, str) or not self.message or "\x00" in self.message:
             raise ValueError("telemetry event message must be non-empty")
+        if len(self.message.encode("utf-8")) > 65_536:
+            raise ValueError("telemetry event message exceeds the 65536-byte limit")
         object.__setattr__(self, "occurred_at", Instant(self.occurred_at))
+        object.__setattr__(self, "message", redact_sensitive_text(self.message))
         object.__setattr__(self, "attributes", _attributes(self.attributes))
         if self.trace_id is not None:
             _text(self.trace_id, "trace_id")

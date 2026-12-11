@@ -73,6 +73,16 @@ def test_postgres_finops_write_idempotency_pricing_and_budget_persistence() -> N
     with pytest.raises(FinOpsConflict):
         store.record_usage(conflicting)
     assert store.put_rate_card(rate) == rate
+    conflicting_rate = RateCard(
+        rate.id,
+        rate.resource_type,
+        rate.unit,
+        rate.currency,
+        Decimal("9.99"),
+        rate.effective_from,
+    )
+    with pytest.raises(FinOpsConflict):
+        store.put_rate_card(conflicting_rate)
     assert price_usage(store, usage).amount == Decimal("8.00")
     with pytest.raises(FinOpsConflict):
         store.record_cost(

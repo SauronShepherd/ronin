@@ -3417,7 +3417,14 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 if not self._authorize(actor, workspace_id, "workspace.read"):
                     return
                 alert_params = parse_qs(query or "", keep_blank_values=True)
-                limit = int(alert_params.get("limit", ["100"])[0]) if query else 100
+                if set(alert_params) - {"limit"} or any(
+                    len(values) != 1 for values in alert_params.values()
+                ):
+                    raise ValueError("alert instances accept only one limit parameter")
+                try:
+                    limit = int(alert_params.get("limit", ["100"])[0])
+                except ValueError as exc:
+                    raise ValueError("alert instances limit must be an integer") from exc
                 self._write_json(
                     HTTPStatus.OK,
                     alert_reader.list_instances(workspace_id=str(workspace_id), limit=limit),
@@ -3443,16 +3450,28 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 params = parse_qs(query or "", keep_blank_values=True)
                 kind = segments[4]
                 if kind in {"usage", "costs"}:
+                    if set(params) != {"period_start", "period_end"} or any(
+                        len(values) != 1 for values in params.values()
+                    ):
+                        raise ValueError(
+                            "finops usage and costs accept exactly one period_start and period_end"
+                        )
                     period_start = params.get("period_start", [None])[0]
                     period_end = params.get("period_end", [None])[0]
                     if not period_start or not period_end:
                         raise ValueError(
                             "finops usage and costs require period_start and period_end"
                         )
+                    start = Instant(period_start)
+                    end = Instant(period_end)
+                    if end <= start:
+                        raise ValueError("finops period_end must be after period_start")
                     finops_entries = getattr(finops_reader, f"list_{kind}")(
-                        workspace_id, period_start=period_start, period_end=period_end
+                        workspace_id, period_start=start, period_end=end
                     )
                 else:
+                    if params:
+                        raise ValueError("finops budgets do not accept query parameters")
                     finops_entries = finops_reader.list_budgets(workspace_id)
                 payload = {"items": [_finops_payload(item) for item in finops_entries]}
                 self._write_json(HTTPStatus.OK, payload, etag=_etag(payload))

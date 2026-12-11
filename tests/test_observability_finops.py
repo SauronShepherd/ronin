@@ -6,6 +6,8 @@ import pytest
 from studio_core import WorkspaceId
 from studio_finops import (
     BudgetPolicy,
+    CostRecord,
+    FinOpsConflict,
     RateCard,
     RateCardNotFound,
     SqliteFinOpsStore,
@@ -318,6 +320,35 @@ def test_missing_rate_card_does_not_persist_unpriced_usage(tmp_path: Path) -> No
     with pytest.raises(RateCardNotFound):
         price_usage(store, usage)
     assert store.list_usage(usage.workspace_id, period_start=_T0, period_end=_T1) == ()
+
+
+def test_cost_provenance_cannot_be_reclassified_after_usage_is_recorded(tmp_path: Path) -> None:
+    store = SqliteFinOpsStore(tmp_path / "finops.sqlite")
+    workspace = WorkspaceId("workspace")
+    usage = UsageRecord(
+        "estimated-usage",
+        workspace,
+        "cpu_second",
+        Decimal("2"),
+        "seconds",
+        _T0,
+        _T1,
+        "planner:estimate",
+        "estimated",
+    )
+    store.record_usage(usage)
+    with pytest.raises(FinOpsConflict, match="provenance"):
+        store.record_cost(
+            CostRecord(
+                usage.id,
+                workspace,
+                Decimal("1"),
+                "USD",
+                "actual",
+                "untrusted-rate",
+            )
+        )
+    assert store.list_costs(workspace, period_start=_T0, period_end=_T1) == ()
 
 
 def test_alert_cooldown_rejects_clock_rollback() -> None:

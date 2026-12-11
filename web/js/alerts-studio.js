@@ -18,7 +18,7 @@ function renderAlertItems(result, items, instances) {
   if (!items.length) { result.innerHTML = '<div class="empty">No alert states found.</div>'; return; }
   const columns = instances
     ? [['rule_id', 'Rule'], ['status', 'State'], ['value', 'Value'], ['fingerprint', 'Fingerprint'], ['acknowledged_at', 'Acknowledged']]
-    : [['id', 'Rule'], ['state', 'State'], ['severity', 'Severity'], ['metric', 'Metric']];
+    : [['id', 'Rule'], ['name', 'Name'], ['metric_name', 'Metric'], ['operator', 'Operator'], ['threshold', 'Threshold'], ['enabled', 'Enabled']];
   const cell = (item, key) => (item[key] ?? (key === 'rule_id' ? item.id : key === 'status' ? item.state : key === 'metric' ? item.name : '')) || '—';
   result.innerHTML = `<div class="table-wrap"><table><caption class="sr-only">${instances ? 'Alert instances' : 'Alert rules'}</caption><thead><tr>${columns.map(([, label]) => `<th>${label}</th>`).join('')}</tr></thead><tbody>${items.map(item => `<tr>${columns.map(([key]) => `<td>${esc(cell(item, key))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
