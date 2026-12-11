@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import pytest
-
 from studio_migration import translate_notebook_job
 
 
@@ -84,7 +83,7 @@ def test_databricks_duplicate_task_keys_fail_closed() -> None:
     ],
 )
 def test_databricks_credential_or_malformed_parameters_are_not_emitted(parameters: str) -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Databricks notebook task"):
         translate_notebook_job(
             '{"job_id":"12","tasks":[{"task_key":"a",'
             '"notebook_task":{"notebook_path":"/a","base_parameters":'
