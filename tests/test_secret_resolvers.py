@@ -98,6 +98,17 @@ def test_secret_material_rejects_empty_values() -> None:
         SecretMaterial(b"")
 
 
+def test_secret_material_rejects_non_bytes_values() -> None:
+    with pytest.raises(SecretResolutionError, match="must be bytes"):
+        SecretMaterial("plain-text")  # type: ignore[arg-type]
+
+
+def test_secret_reference_rejects_invalid_percent_encoding(tmp_path: Path) -> None:
+    resolver = MountedFileSecretResolver(tmp_path)
+    with pytest.raises(SecretResolutionError, match="percent encoding"):
+        resolver.resolve(SecretRef("secret://file/%ZZ"))
+
+
 def test_secret_material_redacts_invalid_text_and_enforces_size() -> None:
     with pytest.raises(SecretResolutionError, match="valid text"):
         SecretMaterial(b"\xff").reveal_text()

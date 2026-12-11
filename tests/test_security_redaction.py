@@ -47,3 +47,17 @@ def test_redaction_truncates_nested_tuples_without_mutating_input():
     result = redact(value, max_depth=3, max_items=2)
     assert result == {"items": ["safe", {"token": "[REDACTED]"}]}
     assert value["items"][1]["token"] == "hidden"  # noqa: S105
+
+
+def test_redaction_scrubs_credentials_embedded_in_scalar_strings():
+    result = redact(
+        {
+            "message": "database password=inline-secret; Authorization: Basic abc123",
+        }
+    )
+
+    assert result == {
+        "message": "database password=[REDACTED]; Authorization: Basic [REDACTED]",
+    }
+    assert "inline-secret" not in repr(result)
+    assert "abc123" not in repr(result)

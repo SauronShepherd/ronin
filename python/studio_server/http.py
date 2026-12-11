@@ -19,7 +19,7 @@ from typing import Any, cast
 from urllib.parse import parse_qs, unquote, urlsplit
 from uuid import uuid4
 
-from studio_core import Action, GrantSet, Requirement, ResourceScope
+from studio_core import Action, GrantSet, Requirement, ResourceScope, redact_sensitive_text
 from studio_core.canonical_json import decode as decode_canonical_json
 from studio_core.canonical_json import encode as encode_canonical_json
 from studio_execution import DurableExecutionService
@@ -55,6 +55,7 @@ _MAX_MIGRATION_ARTIFACT_BYTES = 512 * 1024 * 1024
 _MAX_CURSOR_BYTES = 4096
 _MAX_LIST_LIMIT = 100
 _DEFAULT_LIST_LIMIT = 50
+_MAX_ERROR_MESSAGE_LENGTH = 512
 _DEFAULT_SERVICE_TIMEOUT_SECONDS = 30.0
 _REQUEST_READ_TIMEOUT_SECONDS = 30.0
 _ACCESS_LOGGER = logging.getLogger("studio_server.http.access")
@@ -151,6 +152,21 @@ class RequestReadTimeoutError(TimeoutError):
 
 def _now() -> Instant:
     return Instant(datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ"))
+
+
+def _safe_error_message(message: object) -> str:
+    detail = (
+        redact_sensitive_text(message)
+        .replace("\x00", " ")
+        .replace("\r", " ")
+        .replace("\n", " ")
+        .strip()
+    )
+    if not detail:
+        return "request failed"
+    if len(detail) > _MAX_ERROR_MESSAGE_LENGTH:
+        return detail[: _MAX_ERROR_MESSAGE_LENGTH - 3] + "..."
+    return detail
 
 
 def _request_identity(
@@ -770,7 +786,10 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
 
     def _error(self, status: HTTPStatus, code: str, message: str) -> None:
-        self._write_json(status, {"error": {"code": code, "message": message}})
+        self._write_json(
+            status,
+            {"error": {"code": code, "message": _safe_error_message(message)}},
+        )
 
     def _require_auth(self) -> bool:
         if self._ronin_server().authorized(self.headers.get("Authorization")):
@@ -833,6 +852,8 @@ class _Handler(BaseHTTPRequestHandler):
         return None
 
     def _read_json(self) -> object:
+        if self.headers.get("Transfer-Encoding") is not None:
+            raise ValueError("Transfer-Encoding request bodies are not supported")
         length_header = self.headers.get("Content-Length")
         if length_header is None:
             raise ValueError("Content-Length is required")
@@ -852,6 +873,8 @@ class _Handler(BaseHTTPRequestHandler):
             raise ValueError("request body must be valid canonical UTF-8 JSON") from exc
 
     def _read_bytes(self, *, max_bytes: int) -> bytes:
+        if self.headers.get("Transfer-Encoding") is not None:
+            raise ValueError("Transfer-Encoding request bodies are not supported")
         length_header = self.headers.get("Content-Length")
         if length_header is None:
             raise ValueError("Content-Length is required")

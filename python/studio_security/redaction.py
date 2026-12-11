@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from studio_core.redaction import redact_sensitive_text
+
 _SECRET_TERMS = (
     "authorization",
     "cookie",
@@ -28,6 +30,8 @@ def redact(value: object, *, max_depth: int = 8, max_items: int = 1000) -> objec
 
 def _redact(value: object, *, depth: int, max_items: int) -> object:
     if depth == 0:
+        if isinstance(value, str):
+            return redact_sensitive_text(value)
         return "[TRUNCATED]" if isinstance(value, (Mapping, list, tuple)) else value
     if isinstance(value, Mapping):
         result: dict[str, object] = {}
@@ -44,6 +48,8 @@ def _redact(value: object, *, depth: int, max_items: int) -> object:
         return result
     if isinstance(value, (list, tuple)):
         return [_redact(item, depth=depth - 1, max_items=max_items) for item in value[:max_items]]
+    if isinstance(value, str):
+        return redact_sensitive_text(value)
     return value
 
 

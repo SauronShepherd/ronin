@@ -7,6 +7,7 @@ from studio_server.transport_policy import (
     allows_plaintext_non_loopback,
     is_loopback_host,
     parse_bind_policy,
+    require_plaintext_bind_allowed,
 )
 
 
@@ -20,6 +21,12 @@ def test_binding_policy_defaults_to_loopback_and_has_closed_values() -> None:
     assert not allows_plaintext_non_loopback("loopback")
     assert allows_plaintext_non_loopback("container-internal")
     assert allows_plaintext_non_loopback("insecure-plaintext-network")
+
+
+def test_plaintext_server_binding_fails_closed_outside_loopback() -> None:
+    with pytest.raises(ValueError, match="non-loopback binding"):
+        require_plaintext_bind_allowed("0.0.0.0", "loopback")
+    require_plaintext_bind_allowed("0.0.0.0", "container-internal")
 
 
 @pytest.mark.parametrize("value", ["", "remote", "CONTAINER-INTERNAL", " container-internal"])

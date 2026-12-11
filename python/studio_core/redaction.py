@@ -4,8 +4,14 @@ from __future__ import annotations
 
 import re
 
+_SENSITIVE_HEADER_PATTERN = re.compile(
+    r"(?i)(\b(?:authorization|proxy-authorization|cookie|set-cookie)\s*:\s*)"
+    r"(?!(?:bearer)\s+)([^\r\n,;]+)"
+)
 _NAMED_SECRET_PATTERN = re.compile(
-    r"(?ix)([\"']?[\w.-]*(?:token|secret|password|passwd|api[_-]?key)[\w.-]*[\"']?\s*[:=]\s*[\"']?)"
+    r"(?ix)([\"']?[\w.-]*(?:token|secret|password|passwd|api[_-]?key|"
+    r"credential|private[_-]?key|client[_-]?secret|access[_-]?token)"
+    r"[\w.-]*[\"']?\s*[:=]\s*[\"']?)"
     r"([^\s,\"';}]+)"
 )
 _BEARER_PATTERN = re.compile(r"(?i)(\bbearer\s+)([^\s,;]+)")
@@ -25,6 +31,7 @@ def redact_sensitive_text(value: object) -> str:
 
     text = str(value)
     text = _PEM_PATTERN.sub("[REDACTED PRIVATE KEY]", text)
+    text = _SENSITIVE_HEADER_PATTERN.sub(lambda match: f"{match.group(1)}[REDACTED]", text)
     text = _NAMED_SECRET_PATTERN.sub(lambda match: f"{match.group(1)}[REDACTED]", text)
     text = _BEARER_PATTERN.sub(lambda match: f"{match.group(1)}[REDACTED]", text)
     text = _URI_CREDENTIAL_PATTERN.sub(

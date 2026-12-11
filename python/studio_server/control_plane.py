@@ -7,6 +7,7 @@ import hashlib
 import json
 import logging
 import mimetypes
+import os
 import re
 import sys
 import tempfile
@@ -41,6 +42,7 @@ from studio_core import (
     Pipeline,
     ProjectId,
     ProjectManifest,
+    redact_sensitive_text,
     RqlResult,
     Schedule,
     ScheduleId,
@@ -64,6 +66,7 @@ from studio_core.environments import (
 from studio_core.ontology import KnowledgeObjectRef
 from studio_core.plugins import PluginRouteConflict
 from studio_core.scheduler_events import EventTriggerDefinition, SchedulerEventId
+from studio_core.transport_policy import parse_bind_policy
 from studio_data_engineering import PipelineRevisionRecord, SdpProjectSource
 from studio_execution import (
     ConnectionService,
@@ -83,6 +86,7 @@ from studio_orchestrator import Instant
 from studio_quality.http import QualityHTTPAdapter
 from studio_quality.service import QualityExecutionBlocked
 from studio_security import Actor, Permission, PolicyDecision, PolicyRequirement
+from studio_server.transport_policy import require_plaintext_bind_allowed
 from studio_sql import (
     SqlExecutionError,
     SqlExplainUnsupportedError,
@@ -100,8 +104,11 @@ from studio_storage.scheduler_schedule import ScheduleFire
 _MAX_REQUEST_BYTES = 1024 * 1024
 _MAX_LIST_LIMIT = 100
 _DEFAULT_LIST_LIMIT = 50
+_MAX_ALERT_LIST_LIMIT = 1000
+_DEFAULT_ALERT_LIST_LIMIT = 100
 _MAX_CURSOR_BYTES = 256
 _MAX_CATALOG_CURSOR_BYTES = 1024
+_MAX_ERROR_MESSAGE_LENGTH = 512
 _ACCESS_LOGGER = logging.getLogger("studio_server.http.access")
 
 CONTROL_PLANE_ROUTES = frozenset(
@@ -880,6 +887,41 @@ def _list_query(query: str) -> tuple[int, int]:
     return limit, _decode_cursor(values.get("cursor"))
 
 
+def _alert_instances_limit(query: str) -> int:
+    """Parse the alert list limit without allowing duplicate or unbounded input."""
+    if not query:
+        return _DEFAULT_ALERT_LIST_LIMIT
+    try:
+        params = parse_qs(query, keep_blank_values=True, max_num_fields=2)
+    except ValueError as exc:
+        raise ValueError("alert instance query parameters are invalid") from exc
+    values = params.get("limit", [])
+    if set(params) != {"limit"} or len(values) != 1:
+        raise ValueError("alert instance query parameters are invalid")
+    try:
+        limit = int(values[0])
+    except ValueError as exc:
+        raise ValueError("alert instance limit must be an integer") from exc
+    if not 1 <= limit <= _MAX_ALERT_LIST_LIMIT:
+        raise ValueError(f"alert instance limit must be between 1 and {_MAX_ALERT_LIST_LIMIT}")
+    return limit
+
+
+def _safe_error_message(message: object) -> str:
+    detail = (
+        redact_sensitive_text(message)
+        .replace("\x00", " ")
+        .replace("\r", " ")
+        .replace("\n", " ")
+        .strip()
+    )
+    if not detail:
+        return "request failed"
+    if len(detail) > _MAX_ERROR_MESSAGE_LENGTH:
+        return detail[: _MAX_ERROR_MESSAGE_LENGTH - 3] + "..."
+    return detail
+
+
 def _segments(path: str) -> tuple[str, ...]:
     raw = path.split("/")
     if any(segment == "" for segment in raw[1:-1]):
@@ -976,6 +1018,8 @@ class WorkspaceProjectHTTPServer(ThreadingHTTPServer):
     ) -> None:
         if request_timeout_seconds <= 0:
             raise ValueError("request_timeout_seconds must be positive")
+        policy = parse_bind_policy(os.environ.get("RONIN_BIND_POLICY"))
+        require_plaintext_bind_allowed(server_address[0], policy)
         self.workspace_service = workspace_service
         self.project_service = project_service
         self.authenticator = authenticator
@@ -1102,6 +1146,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
         body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         self._response_bytes = len(body)
         self.send_response(status)
+        self._send_security_headers(api=True)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         if etag is not None:
@@ -1110,7 +1155,22 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _error(self, status: HTTPStatus, code: str, message: str) -> None:
-        self._write_json(status, {"error": {"code": code, "message": message}})
+        self._write_json(
+            status,
+            {"error": {"code": code, "message": _safe_error_message(message)}},
+        )
+
+    def _send_security_headers(self, *, api: bool) -> None:
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+            "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+        )
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Frame-Options", "DENY")
+        if api:
+            self.send_header("Cache-Control", "no-store")
 
     def _write_plugin_result(
         self, payload: object, *, success_status: HTTPStatus = HTTPStatus.OK
@@ -1321,17 +1381,19 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
         relative = split.path.removeprefix("/studio/") or "index.html"
         candidate = (root / relative).resolve()
         if root not in candidate.parents and candidate != root:
-            self.send_error(HTTPStatus.NOT_FOUND)
+            self._error(HTTPStatus.NOT_FOUND, "not_found", "Studio asset not found")
             return True
         if not candidate.is_file():
-            self.send_error(HTTPStatus.NOT_FOUND)
+            self._error(HTTPStatus.NOT_FOUND, "not_found", "Studio asset not found")
             return True
         body = candidate.read_bytes()
         self._response_bytes = len(body)
         self.send_response(HTTPStatus.OK)
+        self._send_security_headers(api=False)
         content_type = mimetypes.guess_type(candidate.name)[0] or "application/octet-stream"
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-cache")
         self.end_headers()
         self.wfile.write(body)
         return True
@@ -3416,8 +3478,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 workspace_id = WorkspaceId(segments[2])
                 if not self._authorize(actor, workspace_id, "workspace.read"):
                     return
-                alert_params = parse_qs(query or "", keep_blank_values=True)
-                limit = int(alert_params.get("limit", ["100"])[0]) if query else 100
+                limit = _alert_instances_limit(query)
                 self._write_json(
                     HTTPStatus.OK,
                     alert_reader.list_instances(workspace_id=str(workspace_id), limit=limit),

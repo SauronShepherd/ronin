@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import stat
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -26,6 +27,8 @@ class SecretMaterial:
     _value: bytes
 
     def __post_init__(self) -> None:
+        if not isinstance(self._value, bytes):
+            raise SecretResolutionError("resolved secret must be bytes")
         if not self._value:
             raise SecretResolutionError("resolved secret is empty")
         if len(self._value) > _MAX_SECRET_BYTES:
@@ -64,6 +67,8 @@ def _reference_parts(reference: SecretRef, *, backend: str) -> tuple[str, ...]:
     raw = parsed.path.lstrip("/")
     if not raw:
         raise SecretResolutionError("secret reference is missing its backend key")
+    if re.search(r"%(?![0-9A-Fa-f]{2})", raw):
+        raise SecretResolutionError("secret backend key contains invalid percent encoding")
     decoded = unquote(raw)
     if decoded != decoded.strip() or "\x00" in decoded or "\\" in decoded:
         raise SecretResolutionError("secret backend key is invalid")
