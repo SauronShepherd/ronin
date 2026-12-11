@@ -17,10 +17,11 @@ import ssl
 import subprocess
 import tempfile
 import time
+from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 from threading import RLock
-from typing import Protocol, cast
+from typing import BinaryIO, Protocol, cast
 from urllib.error import HTTPError, URLError
 from urllib.parse import SplitResult, urlencode, urlsplit
 from urllib.request import (
@@ -98,18 +99,12 @@ def _validated_timeout(value: object, label: str) -> float:
     return float(value)
 
 
-def _tail_text(handle: object) -> str:
-    handle = cast(object, handle)
-    flush = getattr(handle, "flush", None)
-    if callable(flush):
-        flush()
-    seek = getattr(handle, "seek")
-    tell = getattr(handle, "tell")
-    read = getattr(handle, "read")
-    seek(0, os.SEEK_END)
-    size = int(tell())
-    seek(max(0, size - MAX_COMMAND_OUTPUT_BYTES))
-    raw = read(MAX_COMMAND_OUTPUT_BYTES)
+def _tail_text(handle: BinaryIO) -> str:
+    handle.flush()
+    handle.seek(0, os.SEEK_END)
+    size = int(handle.tell())
+    handle.seek(max(0, size - MAX_COMMAND_OUTPUT_BYTES))
+    raw = handle.read(MAX_COMMAND_OUTPUT_BYTES)
     if not isinstance(raw, bytes):
         raise ValueError("Terraform output stream returned non-bytes")
     prefix = b"[...output truncated...]\n" if size > MAX_COMMAND_OUTPUT_BYTES else b""
@@ -585,10 +580,8 @@ class TerraformEmulatorBackend(HttpEmulatorBackend):
                 returncode = process.wait(timeout=self.command_timeout_seconds)
             except subprocess.TimeoutExpired as exc:
                 process.kill()
-                try:
+                with suppress(subprocess.TimeoutExpired):
                     process.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    pass
                 raise TimeoutError(
                     f"Terraform command timed out after {self.command_timeout_seconds}s: "
                     f"{arguments}"

@@ -19,11 +19,11 @@ from .backends import (
 )
 from .engine import (
     CATALOG,
+    MAX_TOPOLOGY_EDGES,
+    MAX_TOPOLOGY_RESOURCES,
     CloudEmulator,
     CloudResource,
     CloudTopology,
-    MAX_TOPOLOGY_EDGES,
-    MAX_TOPOLOGY_RESOURCES,
     SnapshotStore,
     export_terraform,
     import_terraform,
