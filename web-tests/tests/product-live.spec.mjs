@@ -497,7 +497,8 @@ for (const route of routes) {
       expect([200, 201], await generated.text()).toContain(generated.status());
       const generation = await generated.json();
       expect(generation.status).toBe('generated');
-      expect(generation.run_id).toBeTruthy();
+      expect(generation.run_id).toEqual(expect.any(String));
+      expect(generation.run_id).not.toBe('');
       expect(generation.tables).toHaveLength(1);
       expect(generation.tables[0].name).toBe('customers');
       expect(generation.tables[0].rows).toHaveLength(10);
@@ -586,7 +587,8 @@ for (const route of routes) {
       expect(bundleExport.size_bytes).toBeGreaterThan(0);
       const bundleDownload = await bundleDownloadPromise;
       const bundlePath = await bundleDownload.path();
-      expect(bundlePath).toBeTruthy();
+      expect(bundlePath).toEqual(expect.any(String));
+      expect(bundlePath).not.toBe('');
       await page.locator('#stream-bundle-import-form [name="workspace"]').fill(workspace);
       await page.locator('#stream-bundle-import-form [name="bundle"]').setInputFiles(bundlePath);
       const bundlePlanResponse = waitForStreamResponse('POST', `/v1/workspaces/${encodeURIComponent(workspace)}/streams/bundle/plan`);
@@ -2995,7 +2997,8 @@ test('live Notebook Studio creates, versions and executes a notebook on a Docker
   const submitted = await jobResponse;
   expect(submitted.status(), await submitted.text()).toBe(201);
   const job = await submitted.json();
-  expect(job.id).toBeTruthy();
+  expect(job.id).toEqual(expect.any(String));
+  expect(job.id).not.toBe('');
   const runPanel = page.locator('#notebook-run');
   await expect.poll(async () => {
     try {
