@@ -167,4 +167,7 @@ def test_critical_plugin_start_failure_rolls_back_previous_plugins() -> None:
     )
     with pytest.raises(PluginLoadError, match="critical plugin failed to start"):
         manager.start(plan)
-    assert events == ["healthy-start", "broken-start", "healthy-stop"]
+    # A failed startup gets one cleanup hook for resources acquired before the
+    # exception; previously started plugins are then rolled back in reverse
+    # order.
+    assert events == ["healthy-start", "broken-start", "broken-stop", "healthy-stop"]
