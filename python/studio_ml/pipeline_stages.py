@@ -211,7 +211,7 @@ def validate_stage_configuration(kind: str, version: int, config: Mapping[str, o
     if set(config) - allowed:
         raise ValueError(f"PipelineIR v3 {kind} config has unsupported fields")
     if kind == "quality_gate" and "suite" in config:
-        from .quality import QualitySuite
+        from .quality_contracts import QualitySuite
 
         QualitySuite.from_payload(config["suite"])
     if kind == "prepare":
