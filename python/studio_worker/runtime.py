@@ -822,11 +822,26 @@ class LocalWorkerRuntime:
         while not shutdown.is_set():
             attempt_id = AttemptId(f"attempt-{uuid.uuid4()}")
             lease_token = LeaseToken(f"lease-{uuid.uuid4()}")
+            poll_task = asyncio.create_task(
+                self._poll(attempt_id=attempt_id, lease_token=lease_token)
+            )
+            shutdown_wait = asyncio.create_task(shutdown.wait())
             try:
-                polled = await self._poll(attempt_id=attempt_id, lease_token=lease_token)
+                done, _pending = await asyncio.wait(
+                    {poll_task, shutdown_wait},
+                    return_when=asyncio.FIRST_COMPLETED,
+                )
+                if shutdown_wait in done and shutdown.is_set() and not poll_task.done():
+                    poll_task.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await poll_task
+                    return
+                polled = await poll_task
             except AttemptLimitExceeded:
                 await self._wait_for_shutdown_or_poll(shutdown)
                 continue
+            finally:
+                shutdown_wait.cancel()
 
             claim = polled.claim
             if claim is None:
