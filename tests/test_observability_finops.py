@@ -92,8 +92,8 @@ def test_latest_metric_applies_attribute_filter_before_selecting_latest(tmp_path
 
 def test_latest_metric_filters_before_bounded_candidate_window(tmp_path: Path) -> None:
     store = SqliteTelemetryStore(tmp_path / "telemetry.sqlite")
-    for index in range(10_001):
-        store.record_metric(
+    store.record_metrics(
+        tuple(
             MetricPoint(
                 "jobs",
                 float(index),
@@ -106,7 +106,9 @@ def test_latest_metric_filters_before_bounded_candidate_window(tmp_path: Path) -
                 ),
                 (("workspace", "other"),),
             )
+            for index in range(10_001)
         )
+    )
     target = MetricPoint("jobs", 42.0, "count", "gauge", _T0, (("workspace", "target"),))
     store.record_metric(target)
     result = store.latest_metric("jobs", attribute_filters=(("workspace", "target"),))

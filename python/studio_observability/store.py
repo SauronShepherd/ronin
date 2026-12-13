@@ -7,6 +7,7 @@ import json
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import RLock
 from typing import cast
 
 from studio_orchestrator import Instant
@@ -24,6 +25,8 @@ class SqliteTelemetryStore:
 
     def __init__(self, path: Path) -> None:
         self._path = path
+        self._metric_writer_lock = RLock()
+        self._metric_writer_connection: sqlite3.Connection | None = None
         path.parent.mkdir(parents=True, exist_ok=True)
         connection = self._connect()
         try:
@@ -96,6 +99,14 @@ class SqliteTelemetryStore:
 
     def _connect(self) -> sqlite3.Connection:
         return sqlite3.connect(self._path)
+
+    def close(self) -> None:
+        """Close the reusable metric writer connection, if it was opened."""
+        with self._metric_writer_lock:
+            connection = self._metric_writer_connection
+            self._metric_writer_connection = None
+            if connection is not None:
+                connection.close()
 
     def put_notification_intent(self, intent: NotificationIntent) -> NotificationIntent:
         payload = json.dumps(
@@ -248,27 +259,43 @@ class SqliteTelemetryStore:
         ).hexdigest()
         return f"event-{digest}"
 
+    def record_metrics(self, points: tuple[MetricPoint, ...]) -> tuple[MetricPoint, ...]:
+        """Persist a metric batch atomically through the reusable writer connection."""
+        if not points:
+            return ()
+        with self._metric_writer_lock:
+            connection = self._metric_writer_connection
+            if connection is None:
+                connection = sqlite3.connect(self._path, check_same_thread=False)
+                self._metric_writer_connection = connection
+            try:
+                connection.executemany(
+                    "INSERT OR IGNORE INTO telemetry_metrics("
+                    "metric_id,name,value,unit,kind,observed_at,attributes_json) "
+                    "VALUES (?,?,?,?,?,?,?)",
+                    (
+                        (
+                            self._metric_id(point),
+                            point.name,
+                            point.value,
+                            point.unit,
+                            point.kind,
+                            str(point.observed_at),
+                            self._attributes_json(point.attributes),
+                        )
+                        for point in points
+                    ),
+                )
+                connection.commit()
+            except Exception:
+                if connection.in_transaction:
+                    connection.rollback()
+                raise
+            return points
+
     def record_metric(self, point: MetricPoint) -> MetricPoint:
-        connection = self._connect()
-        try:
-            connection.execute(
-                "INSERT OR IGNORE INTO telemetry_metrics("
-                "metric_id,name,value,unit,kind,observed_at,attributes_json) "
-                "VALUES (?,?,?,?,?,?,?)",
-                (
-                    self._metric_id(point),
-                    point.name,
-                    point.value,
-                    point.unit,
-                    point.kind,
-                    str(point.observed_at),
-                    self._attributes_json(point.attributes),
-                ),
-            )
-            connection.commit()
-            return point
-        finally:
-            connection.close()
+        self.record_metrics((point,))
+        return point
 
     def record_quality_metrics_once(
         self,
