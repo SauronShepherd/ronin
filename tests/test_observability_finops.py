@@ -115,6 +115,33 @@ def test_latest_metric_filters_before_bounded_candidate_window(tmp_path: Path) -
     assert result == target
 
 
+def test_metric_batch_rolls_back_on_identity_failure(tmp_path: Path, monkeypatch) -> None:
+    store = SqliteTelemetryStore(tmp_path / "telemetry.sqlite")
+    first = MetricPoint("jobs", 1.0, "count", "gauge", _T0)
+    second = MetricPoint("jobs", 2.0, "count", "gauge", _T1)
+    original_metric_id = store._metric_id
+
+    def fail_for_second(point: MetricPoint) -> str:
+        if point == second:
+            raise RuntimeError("injected metric identity failure")
+        return original_metric_id(point)
+
+    monkeypatch.setattr(store, "_metric_id", fail_for_second)
+    with pytest.raises(RuntimeError, match="injected metric identity failure"):
+        store.record_metrics((first, second))
+    assert store.list_metrics() == ()
+
+
+def test_metric_writer_can_close_and_reopen(tmp_path: Path) -> None:
+    store = SqliteTelemetryStore(tmp_path / "telemetry.sqlite")
+    first = MetricPoint("jobs", 1.0, "count", "gauge", _T0)
+    second = MetricPoint("jobs", 2.0, "count", "gauge", _T1)
+    store.record_metric(first)
+    store.close()
+    store.record_metric(second)
+    assert store.list_metrics() == (first, second)
+
+
 def test_alert_acknowledgement_is_durable_and_idempotent(tmp_path: Path) -> None:
     store = SqliteTelemetryStore(tmp_path / "telemetry.sqlite")
     rule = store.put_alert_rule(AlertRule("ack", "Ack", "metric", "gt", 1.0))
