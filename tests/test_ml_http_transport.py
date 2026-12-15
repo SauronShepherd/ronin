@@ -14,6 +14,24 @@ def test_http_transport_rejects_unsafe_base_urls() -> None:
         urllib_json_transport("file:///tmp/provider")
 
 
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"X-Provider": "ok\r\nInjected: yes"},
+        {"X\n-Provider": "ok"},
+    ],
+)
+def test_http_transport_rejects_control_characters_in_headers(headers: dict[str, str]) -> None:
+    with pytest.raises(ValueError, match="headers"):
+        urllib_json_transport("https://ml.example.test", headers=headers)
+
+
+def test_http_transport_rejects_non_finite_request_payloads() -> None:
+    transport = urllib_json_transport("https://ml.example.test")
+    with pytest.raises(ValueError, match="canonical finite"):
+        transport("submit", {"value": float("nan")})
+
+
 def test_http_transport_caps_io_timeout_at_the_controller_deadline(monkeypatch) -> None:
     observed_timeouts: list[float] = []
 

@@ -6,6 +6,10 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from math import isfinite
 
+MAX_KMEANS_CLUSTERS = 32
+MAX_KMEANS_FEATURES = 256
+MAX_KMEANS_ITERATIONS = 10_000
+
 
 def _number(value: object) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -24,9 +28,85 @@ class KMeansModel:
     centroids: tuple[tuple[float, ...], ...]
     iterations: int
 
+    def __post_init__(self) -> None:
+        try:
+            centroids = tuple(
+                tuple(_number(value) for value in centroid) for centroid in self.centroids
+            )
+        except (TypeError, ValueError) as exc:
+            raise ValueError("K-Means centroids must be finite numeric vectors") from exc
+        if not 2 <= len(centroids) <= MAX_KMEANS_CLUSTERS:
+            raise ValueError(
+                f"K-Means centroids must contain 2 to {MAX_KMEANS_CLUSTERS} clusters"
+            )
+        dimension = len(centroids[0])
+        if not 1 <= dimension <= MAX_KMEANS_FEATURES:
+            raise ValueError(
+                f"K-Means centroids must contain 1 to {MAX_KMEANS_FEATURES} features"
+            )
+        if any(len(centroid) != dimension for centroid in centroids):
+            raise ValueError("K-Means centroids must have a rectangular shape")
+        if (
+            not isinstance(self.iterations, int)
+            or isinstance(self.iterations, bool)
+            or not 1 <= self.iterations <= MAX_KMEANS_ITERATIONS
+        ):
+            raise ValueError(
+                f"K-Means iterations must be between 1 and {MAX_KMEANS_ITERATIONS}"
+            )
+        object.__setattr__(self, "centroids", centroids)
+
+    @classmethod
+    def from_artifact(cls, payload: Mapping[str, object]) -> KMeansModel:
+        """Restore a K-Means model only from the exact bounded artifact shape."""
+
+        if set(payload) != {"schema", "algorithm", "centroids", "iterations"}:
+            raise ValueError("K-Means artifact fields are invalid")
+        if payload.get("schema") != "ronin.ml-kmeans/v1" or payload.get("algorithm") != "kmeans":
+            raise ValueError("K-Means artifact schema is invalid")
+        centroids = payload.get("centroids")
+        iterations = payload.get("iterations")
+        if (
+            not isinstance(centroids, list)
+            or not all(isinstance(centroid, list) for centroid in centroids)
+            or not isinstance(iterations, int)
+            or isinstance(iterations, bool)
+        ):
+            raise ValueError("K-Means artifact has invalid model data")
+        try:
+            return cls(
+                tuple(tuple(_number(value) for value in centroid) for centroid in centroids),
+                iterations,
+            )
+        except (TypeError, ValueError) as exc:
+            raise ValueError("K-Means artifact has invalid model data") from exc
+
+    @classmethod
+    def from_artifact_bytes(cls, artifact_bytes: bytes) -> KMeansModel:
+        """Decode a K-Means artifact without accepting non-finite JSON constants."""
+
+        import json
+
+        def reject_constant(value: str) -> None:
+            raise ValueError(f"non-finite JSON constant {value!r} is not permitted")
+
+        try:
+            payload = json.loads(
+                artifact_bytes.decode("utf-8"), parse_constant=reject_constant
+            )
+        except (UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError) as exc:
+            raise ValueError("K-Means artifact is not valid JSON") from exc
+        if not isinstance(payload, dict):
+            raise ValueError("K-Means artifact must be a JSON object")
+        return cls.from_artifact(payload)
+
     def predict(
         self, rows: Sequence[Mapping[str, object]], features: tuple[str, ...]
     ) -> tuple[int, ...]:
+        if not 1 <= len(features) <= MAX_KMEANS_FEATURES:
+            raise ValueError("K-Means prediction features are outside the configured limit")
+        if len(features) != len(self.centroids[0]):
+            raise ValueError("K-Means prediction features do not match centroid dimensions")
         matrix = [[_number(row[name]) for name in features] for row in rows]
         return tuple(_nearest(vector, self.centroids) for vector in matrix)
 
@@ -56,10 +136,31 @@ def fit_kmeans(
     *,
     max_iterations: int = 100,
 ) -> KMeansModel:
-    if clusters < 2 or clusters > len(rows):
-        raise ValueError("K-Means clusters must be between 2 and row count")
-    if not features:
-        raise ValueError("K-Means requires at least one feature")
+    if (
+        not isinstance(clusters, int)
+        or isinstance(clusters, bool)
+        or clusters < 2
+        or clusters > min(len(rows), MAX_KMEANS_CLUSTERS)
+    ):
+        raise ValueError(
+            f"K-Means clusters must be between 2 and {MAX_KMEANS_CLUSTERS} "
+            "and no more than row count"
+        )
+    if (
+        not features
+        or len(features) > MAX_KMEANS_FEATURES
+        or len(features) != len(set(features))
+        or any(not isinstance(feature, str) or not feature.strip() for feature in features)
+    ):
+        raise ValueError("K-Means requires unique bounded feature names")
+    if (
+        not isinstance(max_iterations, int)
+        or isinstance(max_iterations, bool)
+        or not 1 <= max_iterations <= MAX_KMEANS_ITERATIONS
+    ):
+        raise ValueError(
+            f"K-Means iterations must be between 1 and {MAX_KMEANS_ITERATIONS}"
+        )
     matrix = [[_number(row[name]) for name in features] for row in rows]
     centroids = [tuple(vector) for vector in matrix[:clusters]]
     for iteration in range(1, max_iterations + 1):

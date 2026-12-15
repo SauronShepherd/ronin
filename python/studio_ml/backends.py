@@ -14,6 +14,8 @@ MAX_REMOTE_TIMEOUT_SECONDS = 86_400
 MAX_REMOTE_TRIALS = 10_000
 MAX_BACKEND_TEXT = 256
 MAX_REMOTE_ARTIFACT_REF = 512
+MAX_REMOTE_RETRY_ATTEMPTS = 16
+MAX_REMOTE_RETRY_DELAY_SECONDS = 3_600.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -249,16 +251,32 @@ class RemoteRetryPolicy:
     max_delay_seconds: float = 60.0
 
     def __post_init__(self) -> None:
-        if self.max_attempts < 1 or self.initial_delay_seconds < 0:
+        if (
+            not isinstance(self.max_attempts, int)
+            or isinstance(self.max_attempts, bool)
+            or not 1 <= self.max_attempts <= MAX_REMOTE_RETRY_ATTEMPTS
+            or isinstance(self.initial_delay_seconds, bool)
+            or not isinstance(self.initial_delay_seconds, (int, float))
+            or not math.isfinite(float(self.initial_delay_seconds))
+            or self.initial_delay_seconds < 0
+            or isinstance(self.max_delay_seconds, bool)
+            or not isinstance(self.max_delay_seconds, (int, float))
+            or not math.isfinite(float(self.max_delay_seconds))
+            or not 0 <= self.max_delay_seconds <= MAX_REMOTE_RETRY_DELAY_SECONDS
+        ):
             raise ValueError("remote retry policy values must be valid")
         if self.max_delay_seconds < self.initial_delay_seconds:
             raise ValueError("max retry delay must not be below initial delay")
 
     def delay_for(self, attempt: int) -> float:
-        if attempt < 1:
+        if not isinstance(attempt, int) or isinstance(attempt, bool) or attempt < 1:
             raise ValueError("retry attempt must be positive")
-        delay: float = self.initial_delay_seconds * (2.0 ** (attempt - 1))
-        return min(self.max_delay_seconds, delay)
+        delay = float(self.initial_delay_seconds)
+        for _ in range(min(attempt - 1, 64)):
+            if delay >= self.max_delay_seconds:
+                return float(self.max_delay_seconds)
+            delay = min(float(self.max_delay_seconds), delay * 2.0)
+        return min(float(self.max_delay_seconds), delay)
 
 
 @runtime_checkable
@@ -357,6 +375,8 @@ def default_backends() -> tuple[MLBackend, ...]:
 __all__ = [
     "MAX_REMOTE_TIMEOUT_SECONDS",
     "MAX_REMOTE_TRIALS",
+    "MAX_REMOTE_RETRY_ATTEMPTS",
+    "MAX_REMOTE_RETRY_DELAY_SECONDS",
     "BackendCapabilities",
     "BackendRegistry",
     "TrainingContext",
