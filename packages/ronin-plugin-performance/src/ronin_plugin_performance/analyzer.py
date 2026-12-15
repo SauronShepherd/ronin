@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from typing import Any
 
+from .guardrails import safe_identifier
 from .policy import PerformancePolicy
 
 SCHEMA = "ronin.performance-run/v1"
@@ -22,6 +24,21 @@ def _issue(
     }
 
 
+def _number(value: Any, default: float = 0.0) -> float:
+    if value is None or isinstance(value, bool):
+        return default
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+    return number if math.isfinite(number) and number >= 0 else default
+
+
+def _count(value: Any, default: int = 0) -> int:
+    number = _number(value, float(default))
+    return int(number) if number.is_integer() else default
+
+
 def analyze_run(run: Mapping[str, Any], policy: PerformancePolicy | None = None) -> dict[str, Any]:
     """Return deterministic findings, score and chart-ready series.
 
@@ -30,22 +47,29 @@ def analyze_run(run: Mapping[str, Any], policy: PerformancePolicy | None = None)
     evidence actually available.
     """
     policy = policy or PerformancePolicy()
-    stages = list(run.get("stages", []))
-    assets = list(run.get("assets", []))
+    raw_stages = run.get("stages", [])
+    raw_assets = run.get("assets", [])
+    stages = list(raw_stages) if isinstance(raw_stages, (list, tuple)) else []
+    assets = list(raw_assets) if isinstance(raw_assets, (list, tuple)) else []
     issues: list[dict[str, Any]] = []
     for stage in stages:
-        sid = stage.get("id", "unknown")
-        duration = float(stage.get("duration_ms", 0) or 0)
-        tasks = list(stage.get("tasks", []))
+        if not isinstance(stage, Mapping):
+            continue
+        sid = safe_identifier(stage.get("id"))
+        raw_tasks = stage.get("tasks", [])
+        tasks = list(raw_tasks) if isinstance(raw_tasks, (list, tuple)) else []
         durations = [
-            float(t.get("duration_ms", 0) or 0) for t in tasks if t.get("duration_ms") is not None
+            _number(t.get("duration_ms"))
+            for t in tasks
+            if isinstance(t, Mapping) and t.get("duration_ms") is not None
         ]
-        shuffle_write = float(stage.get("shuffle_write_bytes", 0) or 0)
-        shuffle_read = float(stage.get("shuffle_read_bytes", 0) or 0)
-        spill_disk = float(stage.get("spill_disk_bytes", 0) or 0)
-        spill_memory = float(stage.get("spill_memory_bytes", 0) or 0)
-        gc_ms = float(stage.get("gc_time_ms", 0) or 0)
-        task_count = len(tasks) or int(stage.get("task_count", 0) or 0)
+        duration = _number(stage.get("duration_ms"))
+        shuffle_write = _number(stage.get("shuffle_write_bytes"))
+        shuffle_read = _number(stage.get("shuffle_read_bytes"))
+        spill_disk = _number(stage.get("spill_disk_bytes"))
+        spill_memory = _number(stage.get("spill_memory_bytes"))
+        gc_ms = _number(stage.get("gc_time_ms"))
+        task_count = len(tasks) or _count(stage.get("task_count"))
         if durations and max(durations) >= max(
             policy.min_skew_task_ms, policy.skew_ratio * (sum(durations) / len(durations))
         ):
@@ -91,7 +115,7 @@ def analyze_run(run: Mapping[str, Any], policy: PerformancePolicy | None = None)
                     "Review object churn, serialization and executor heap sizing; prefer bounded aggregation and efficient encoders.",  # noqa: E501
                 )
             )  # noqa: E501
-        if task_count == 1 and duration >= policy.min_skew_task_ms:
+        if 0 < task_count < policy.min_tasks_per_stage and duration >= policy.min_skew_task_ms:
             issues.append(
                 _issue(
                     "low-parallelism",
@@ -120,8 +144,10 @@ def analyze_run(run: Mapping[str, Any], policy: PerformancePolicy | None = None)
                 )
             )
     for asset in assets:
-        count = int(asset.get("file_count", 0) or 0)
-        total = int(asset.get("bytes", 0) or 0)
+        if not isinstance(asset, Mapping):
+            continue
+        count = _count(asset.get("file_count"))
+        total = _count(asset.get("bytes"))
         avg = total / count if count else 0
         if count >= policy.small_file_count and avg and avg < policy.small_file_average_bytes:
             issues.append(
@@ -140,7 +166,7 @@ def analyze_run(run: Mapping[str, Any], policy: PerformancePolicy | None = None)
     score = max(0, 100 - sum({"high": 25, "medium": 12, "low": 5}[i["severity"]] for i in issues))
     return {
         "schema": SCHEMA,
-        "run_id": run.get("run_id"),
+        "run_id": safe_identifier(run["run_id"]) if run.get("run_id") is not None else None,
         "policy": policy.to_mapping(),
         "score": score,
         "issues": issues,
