@@ -1276,7 +1276,7 @@ test('live streaming broker restart resumes from the durable checkpoint', async 
   for (let attempt = 0; attempt < 30; attempt += 1) {
     recoveredHealth = await request('GET', healthPath);
     if (recoveredHealth.status() === 200) break;
-    await page.waitForTimeout(1_000);
+    await page.waitForTimeout(250);
   }
   expect(recoveredHealth.status(), await recoveredHealth.text()).toBe(200);
    const recoveredHealthPayload = await recoveredHealth.json();
@@ -1399,7 +1399,9 @@ test('live streaming multi-broker failover resumes from the durable checkpoint',
       await page.waitForTimeout(500);
     }
     expect(brokerHealth).toBe('healthy');
-    await page.waitForTimeout(1_000);
+    // Two brokers restarting together can require the full bounded replica
+    // election window before a new consumer can fetch the backlog.
+    await page.waitForTimeout(6_000);
 
     const finalHealth = await request('GET', healthPath);
     expect(finalHealth.status(), await finalHealth.text()).toBe(200);
@@ -1516,7 +1518,9 @@ test('live streaming multi-broker quorum loss recovers after two broker restart'
       }
       expect(brokerHealth).toBe('healthy');
     }
-    await page.waitForTimeout(1_000);
+    // Two brokers restarting together can require the full bounded replica
+    // election window before a new consumer can fetch the backlog.
+    await page.waitForTimeout(6_000);
 
     const resumed = await request('POST', runPath, { limit: 4, timeout_seconds: 5 });
     expect(resumed.status(), await resumed.text()).toBe(200);
