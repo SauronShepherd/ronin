@@ -723,7 +723,9 @@ try {
     }
     $skippedCases = @($junit.SelectNodes("//testcase[skipped]"))
     $expectedSingleBrokerStreamingSkip = @(
-        "live streaming multi-broker failover resumes from the durable checkpoint"
+        "live streaming multi-broker failover resumes from the durable checkpoint",
+        "live streaming multi-broker quorum loss recovers after two broker restart",
+        "live streaming multi-broker quorum loss drains a two-partition backlog after broker restart"
     )
     $unexpectedSkippedCases = @($skippedCases | Where-Object {
         $caseName = [string]$_.GetAttribute("name")
