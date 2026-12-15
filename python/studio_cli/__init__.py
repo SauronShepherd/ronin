@@ -1234,8 +1234,10 @@ def _migration_inventory(namespace: argparse.Namespace) -> int:
     if namespace.output is None:
         print(output, end="")
     else:
-        namespace.output.resolve().write_text(output, encoding="utf-8", newline="\n")
-        print(f"migration report written: {namespace.output.resolve()}")
+        target = namespace.output.resolve()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(output, encoding="utf-8", newline="\n")
+        print(f"migration report written: {target}")
     return 0
 
 
@@ -1624,6 +1626,48 @@ def _load_migration_inventory(path: Path) -> SourceInventory:
         raise CliError(f"invalid migration inventory: {exc}") from exc
 
 
+def _migration_program_path(project_dir: Path, raw_path: object) -> tuple[str, Path]:
+    if not isinstance(raw_path, str) or not raw_path or raw_path != raw_path.strip():
+        raise CliError("generated migration manifest contains an invalid program path")
+    if (
+        raw_path.startswith("/")
+        or raw_path.startswith("\\")
+        or "\\" in raw_path
+        or ":" in raw_path
+    ):
+        raise CliError("generated migration program path must be relative and use forward slashes")
+    parts = raw_path.split("/")
+    if any(part in {"", ".", ".."} for part in parts) or not raw_path.endswith(".py"):
+        raise CliError("generated migration program path is unsafe")
+    candidate = (project_dir / Path(*parts)).resolve(strict=False)
+    if not candidate.is_relative_to(project_dir):
+        raise CliError("generated migration program path escapes the project directory")
+    return raw_path, candidate
+
+
+def _load_generated_programs(
+    project_dir: Path, manifest: object
+) -> tuple[GeneratedProgram, ...]:
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("files"), list):
+        raise CliError("generated migration manifest must contain a files array")
+    blueprint_digest = manifest.get("blueprint_digest")
+    if blueprint_digest is not None and not isinstance(blueprint_digest, str):
+        raise CliError("generated migration manifest has an invalid blueprint digest")
+    programs: list[GeneratedProgram] = []
+    seen: set[str] = set()
+    for raw_path in manifest["files"]:
+        path, target = _migration_program_path(project_dir, raw_path)
+        if path in seen:
+            raise CliError(f"generated migration manifest contains duplicate path: {path}")
+        seen.add(path)
+        programs.append(
+            GeneratedProgram(
+                path, _read_text(target, "generated migration program"), blueprint_digest
+            )
+        )
+    return tuple(programs)
+
+
 def _migration_generate(namespace: argparse.Namespace) -> int:
     inventory = _load_migration_inventory(cast(Path, namespace.inventory))
     requested = tuple(cast(Sequence[str], namespace.select))
@@ -1639,15 +1683,19 @@ def _migration_generate(namespace: argparse.Namespace) -> int:
         raise CliError(f"cannot generate migration project: {exc}") from exc
     output_dir = cast(Path, namespace.output).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
+    targets = tuple(
+        (output_dir / Path(*program.path.split("/"))).resolve(strict=False)
+        for program in project.files
+    )
+    if any(not target.is_relative_to(output_dir) for target in targets):
+        raise CliError("generated migration output path escapes the output directory")
+    manifest = output_dir / "manifest.json"
+    if manifest.exists() or any(target.exists() for target in targets):
+        raise CliError(f"refusing to overwrite generated migration output: {output_dir}")
     for program in project.files:
         target = output_dir / program.path
         target.parent.mkdir(parents=True, exist_ok=True)
-        if target.exists():
-            raise CliError(f"refusing to overwrite generated file: {target}")
         target.write_text(program.content, encoding="utf-8", newline="\n")
-    manifest = output_dir / "manifest.json"
-    if manifest.exists():
-        raise CliError(f"refusing to overwrite generated manifest: {manifest}")
     manifest.write_text(project.manifest + "\n", encoding="utf-8", newline="\n")
     print(f"migration project written: {output_dir}")
     return 0
@@ -1658,14 +1706,9 @@ def _migration_export(namespace: argparse.Namespace) -> int:
     manifest_path = project_dir / "manifest.json"
     try:
         manifest = json.loads(_read_text(manifest_path, "generated migration manifest"))
-        programs = tuple(
-            GeneratedProgram(
-                str(path),
-                _read_text(project_dir / str(path), "generated migration program"),
-                cast(str | None, manifest.get("blueprint_digest")),
-            )
-            for path in cast(list[object], manifest["files"])
-        )
+        programs = _load_generated_programs(project_dir, manifest)
+        if not isinstance(manifest, dict):
+            raise CliError("generated migration manifest must be an object")
         project = GeneratedProject(
             programs,
             json.dumps(manifest, sort_keys=True, separators=(",", ":")),
@@ -1983,10 +2026,8 @@ def _migration_import(namespace: argparse.Namespace) -> int:
         manifest = json.loads(
             _read_text(project_dir / "manifest.json", "generated migration manifest")
         )
-        files = tuple(
-            (str(path), _read_text(project_dir / str(path), "generated migration program"))
-            for path in cast(list[object], manifest["files"])
-        )
+        programs = _load_generated_programs(project_dir, manifest)
+        files = tuple((program.path, program.content) for program in programs)
         manifest_json = json.dumps(manifest, sort_keys=True, separators=(",", ":"))
         project_digest = hashlib.sha256(
             (manifest_json + "\n" + "\n".join(content for _, content in files)).encode()

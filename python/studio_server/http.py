@@ -802,7 +802,7 @@ class _Handler(BaseHTTPRequestHandler):
         if (
             router is None
             or not path.startswith("/v1/workspaces/")
-            or "/migration/sessions" not in path
+            or "/migration/" not in path
         ):
             return False
         segments = tuple(unquote(part) for part in path.split("/") if part)

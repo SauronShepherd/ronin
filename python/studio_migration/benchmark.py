@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import platform
 import statistics
 import time
@@ -50,6 +51,52 @@ class BenchmarkResult:
     median_ms: float
     fingerprint: str
     runtime_build_fingerprint: str | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.name, str) or not self.name or self.name != self.name.strip():
+            raise ValueError("benchmark name must be non-empty and trimmed")
+        if (
+            not isinstance(self.warmup_runs, int)
+            or isinstance(self.warmup_runs, bool)
+            or self.warmup_runs < 0
+        ):
+            raise ValueError("benchmark warmup_runs must be a non-negative integer")
+        if (
+            not isinstance(self.measured_runs, int)
+            or isinstance(self.measured_runs, bool)
+            or self.measured_runs < 1
+        ):
+            raise ValueError("benchmark measured_runs must be a positive integer")
+        if len(self.durations_ms) != self.measured_runs:
+            raise ValueError("benchmark durations must match measured_runs")
+        if any(
+            not isinstance(duration, (int, float))
+            or isinstance(duration, bool)
+            or not math.isfinite(float(duration))
+            or duration < 0
+            for duration in self.durations_ms
+        ):
+            raise ValueError("benchmark durations must be finite non-negative numbers")
+        if (
+            not isinstance(self.median_ms, (int, float))
+            or isinstance(self.median_ms, bool)
+            or not math.isfinite(float(self.median_ms))
+            or self.median_ms < 0
+            or not math.isclose(
+                float(self.median_ms),
+                float(statistics.median(self.durations_ms)),
+                rel_tol=1e-9,
+                abs_tol=1e-9,
+            )
+        ):
+            raise ValueError("benchmark median_ms must match finite durations")
+        if not isinstance(self.fingerprint, str) or not self.fingerprint.strip():
+            raise ValueError("benchmark fingerprint must be non-empty and trimmed")
+        if self.runtime_build_fingerprint is not None and (
+            not isinstance(self.runtime_build_fingerprint, str)
+            or not self.runtime_build_fingerprint.strip()
+        ):
+            raise ValueError("runtime build fingerprint must be non-empty and trimmed")
 
     def to_payload(self) -> dict[str, object]:
         return {
@@ -154,8 +201,13 @@ def decide_promotion(
 ) -> OptimizationDecision:
     if not candidate_id or candidate_id != candidate_id.strip():
         raise ValueError("candidate_id must be non-empty and trimmed")
-    if max_regression_ratio < 0:
-        raise ValueError("max_regression_ratio must be non-negative")
+    if (
+        not isinstance(max_regression_ratio, (int, float))
+        or isinstance(max_regression_ratio, bool)
+        or not math.isfinite(float(max_regression_ratio))
+        or max_regression_ratio < 0
+    ):
+        raise ValueError("max_regression_ratio must be finite and non-negative")
     if baseline.runtime_build_fingerprint != candidate.runtime_build_fingerprint:
         return OptimizationDecision(
             candidate_id,
