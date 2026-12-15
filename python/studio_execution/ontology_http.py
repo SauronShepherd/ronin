@@ -68,6 +68,14 @@ class OntologyHTTPAdapter:
         self._authorize = authorize
         self._write = write
 
+    def _graph(self, workspace_id: WorkspaceId, graph_id: str) -> KnowledgeGraph:
+        if not isinstance(graph_id, str) or not graph_id.strip():
+            raise ValueError("graph_id must be a non-empty string")
+        graph = self._graphs.get(workspace_id, graph_id)
+        if graph is None:
+            raise KeyError(graph_id)
+        return graph
+
     def put_schema(
         self, workspace_id: WorkspaceId, ontology: OntologyDefinition, *, now: object
     ) -> OntologyDefinition:
@@ -86,9 +94,7 @@ class OntologyHTTPAdapter:
     def query(
         self, workspace_id: WorkspaceId, graph_id: str, query: str, *, max_limit: int = 1000
     ) -> RqlResult:
-        graph = self._graphs.get(workspace_id, graph_id)
-        if graph is None:
-            raise KeyError(graph_id)
+        graph = self._graph(workspace_id, graph_id)
         parsed = parse_rql(query)
         executor: GraphQueryExecutor = LocalGraphQueryExecutor(graph)
         return executor.execute(parsed, max_limit=max_limit)
@@ -96,9 +102,9 @@ class OntologyHTTPAdapter:
     def list_objects(
         self, workspace_id: WorkspaceId, graph_id: str, object_type: str, *, limit: int = 100
     ) -> tuple[KnowledgeObject, ...]:
-        graph = self._graphs.get(workspace_id, graph_id)
-        if graph is None:
-            raise KeyError(graph_id)
+        graph = self._graph(workspace_id, graph_id)
+        if not isinstance(limit, int) or isinstance(limit, bool):
+            raise ValueError("object limit must be an integer")
         if not 1 <= limit <= 1000:
             raise ValueError("object limit must be between 1 and 1000")
         return graph.objects_of_type(object_type, limit=limit)
@@ -106,9 +112,9 @@ class OntologyHTTPAdapter:
     def neighbors(
         self, workspace_id: WorkspaceId, graph_id: str, ref: KnowledgeObjectRef, *, limit: int = 100
     ) -> tuple[KnowledgeObjectRef, ...]:
-        graph = self._graphs.get(workspace_id, graph_id)
-        if graph is None:
-            raise KeyError(graph_id)
+        graph = self._graph(workspace_id, graph_id)
+        if not isinstance(limit, int) or isinstance(limit, bool):
+            raise ValueError("neighbor limit must be an integer")
         if not 1 <= limit <= 1000:
             raise ValueError("neighbor limit must be between 1 and 1000")
         return graph.neighbors(ref, limit=limit)
@@ -134,11 +140,7 @@ class OntologyHTTPAdapter:
             write=write,
             idempotency_key=idempotency_key,
             load_idempotent=(
-                lambda key: (
-                    self._graphs.get_action_replay(workspace_id, key)
-                    if idempotency_key is not None
-                    else None
-                )
+                lambda key: self._graphs.get_action_replay(workspace_id, key)
             ),
             record_idempotent=lambda execution: self._graphs.record_action_replay(
                 workspace_id, execution
@@ -150,6 +152,12 @@ class OntologyHTTPAdapter:
     ) -> dict[str, object]:
         if self._authorize is None or self._write is None:
             raise RuntimeError("graph action callbacks are not configured")
+        if (
+            not isinstance(payload, dict)
+            or set(payload) - {"action", "target", "inputs", "idempotency_key"}
+            or not {"action", "target", "inputs"}.issubset(payload)
+        ):
+            raise ValueError("graph action body has invalid fields")
         action = ActionType.from_payload(payload["action"])
         target_value = payload["target"]
         if not isinstance(target_value, Mapping):
@@ -168,7 +176,8 @@ class OntologyHTTPAdapter:
                 or len(item) != 2
                 or not isinstance(item[0], str)
                 or not item[0].strip()
-                or not isinstance(item[1], (str, int, float, bool))
+                or not isinstance(item[1], str)
+                or not item[1].strip()
                 for item in raw_key
             )
         ):
@@ -180,6 +189,9 @@ class OntologyHTTPAdapter:
         key = payload.get("idempotency_key")
         if key is not None and (not isinstance(key, str) or not key.strip()):
             raise ValueError("graph action idempotency_key must be non-empty string or null")
+        graph = self._graph(workspace_id, graph_id)
+        if not any(item.ref == target for item in graph.objects):
+            raise KeyError(f"graph target does not exist: {target}")
         result = self.execute_action(
             workspace_id,
             action,

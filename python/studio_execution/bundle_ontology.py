@@ -82,7 +82,17 @@ def import_ontology_bundle(
                 or payload.file.media_type != ONTOLOGY_MEDIA_TYPE
             ):
                 raise ValueError("ontology Bundle integrity or media type mismatch")
-            values.append(OntologyDefinition.from_json(payload.file.data.decode("utf-8")))
+            ontology = OntologyDefinition.from_json(payload.file.data.decode("utf-8"))
+            expected_suffix = f"/{ontology.id}@{ontology.version}"
+            if not item.logical_ref.startswith("ontology:") or not item.logical_ref.endswith(
+                expected_suffix
+            ):
+                raise ValueError(
+                    "ontology Bundle inventory logical identity does not match payload"
+                )
+            if item.path != _path(item.logical_ref):
+                raise ValueError("ontology Bundle inventory path does not match logical identity")
+            values.append(ontology)
     return store.put_many(workspace_id, tuple(values), now=now)
 
 

@@ -122,8 +122,8 @@ def _as_mapping(value: object, name: str) -> Mapping[str, object]:
 
 
 def _as_text(value: object, name: str) -> str:
-    if not isinstance(value, str) or not value or value != value.strip():
-        raise ValueError(f"{name} must be non-empty trimmed text")
+    if not isinstance(value, str) or value != value.strip():
+        raise ValueError(f"{name} must be trimmed text")
     return value
 
 
@@ -178,7 +178,10 @@ def execute_rql(query: str, graph: KnowledgeGraph, *, max_limit: int = 10_000) -
         raise ValueError("RQL limit is outside the configured bound")
     field, value = parsed.where_field, parsed.where_value
     source_type = parsed.source_type
-    objects = graph.objects_of_type(source_type, limit=limit)
+    # LIMIT bounds the result, not the candidate set.  Applying it before
+    # WHERE/TRAVERSE/JOIN can hide a valid match after the first page of source
+    # objects or neighbors.
+    objects = graph.objects_of_type(source_type, limit=max_limit)
     if field is not None:
         objects = tuple(item for item in objects if dict(item.properties).get(field) == value)
     target_path = None if parsed.traverse_type is None else parsed.traverse_type.split("->")
@@ -188,7 +191,7 @@ def execute_rql(query: str, graph: KnowledgeGraph, *, max_limit: int = 10_000) -
             refs = {
                 neighbor
                 for ref in current_refs
-                for neighbor in graph.neighbors(ref, limit=limit)
+                for neighbor in graph.neighbors(ref, limit=max_limit)
                 if neighbor.object_type == target_type
             }
             current_refs = refs

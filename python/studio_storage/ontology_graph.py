@@ -74,21 +74,40 @@ class SqliteKnowledgeGraphStore:
         value = json.loads(payload)
         if not isinstance(value, dict) or set(value) != {"objects", "links"}:
             raise ValueError("knowledge graph payload has invalid shape")
+        if not isinstance(value["objects"], list) or not isinstance(value["links"], list):
+            raise ValueError("knowledge graph objects and links must be arrays")
 
         def ref(raw: object) -> KnowledgeObjectRef:
             if not isinstance(raw, dict) or set(raw) != {"object_type", "key"}:
                 raise ValueError("knowledge graph reference has invalid shape")
-            return KnowledgeObjectRef(
-                str(raw["object_type"]), tuple(tuple(item) for item in raw["key"])
-            )
+            object_type = raw["object_type"]
+            key = raw["key"]
+            if not isinstance(object_type, str) or not isinstance(key, list):
+                raise ValueError("knowledge graph reference fields are invalid")
+            if any(
+                not isinstance(item, list)
+                or len(item) != 2
+                or not isinstance(item[0], str)
+                or not isinstance(item[1], str)
+                for item in key
+            ):
+                raise ValueError("knowledge graph reference key must be string pairs")
+            return KnowledgeObjectRef(object_type, tuple((item[0], item[1]) for item in key))
 
         objects = []
         for raw in value["objects"]:
             if not isinstance(raw, dict) or set(raw) != {"ref", "properties"}:
                 raise ValueError("knowledge graph object has invalid shape")
+            if not isinstance(raw["properties"], list) or any(
+                not isinstance(item, list) or len(item) != 2 or not isinstance(item[0], str)
+                for item in raw["properties"]
+            ):
+                raise ValueError("knowledge graph object properties have invalid shape")
             objects.append(
                 KnowledgeObject(ref(raw["ref"]), tuple(tuple(item) for item in raw["properties"]))
             )
+        if any(not isinstance(pair, list) or len(pair) != 2 for pair in value["links"]):
+            raise ValueError("knowledge graph links must contain reference pairs")
         links = tuple((ref(pair[0]), ref(pair[1])) for pair in value["links"])
         return KnowledgeGraph(tuple(objects), links)
 

@@ -119,6 +119,21 @@ def test_ontology_identifiers_reject_non_canonical_text(value: str) -> None:
         OntologyId(value)
 
 
+@pytest.mark.parametrize("key", [("id", 1), ("id", None), ("id", "")])
+def test_knowledge_object_refs_reject_non_text_key_values(key: tuple[object, object]) -> None:
+    with pytest.raises(ValueError, match="object key value|unique"):
+        KnowledgeObjectRef("Customer", (key,))  # type: ignore[arg-type]
+
+
+def test_knowledge_objects_reject_duplicate_or_non_scalar_properties() -> None:
+    ref = KnowledgeObjectRef("Customer", (("id", "1"),))
+    assert KnowledgeObject(ref, (("score", -0.0),)).properties == (("score", 0.0),)
+    with pytest.raises(ValueError, match="property names must be unique"):
+        KnowledgeObject(ref, (("name", "Ada"), ("name", "Grace")))
+    with pytest.raises(ValueError, match="finite scalars"):
+        KnowledgeObject(ref, (("name", object()),))
+
+
 def test_link_type_rejects_unsupported_cardinality_and_unaligned_fields() -> None:
     with pytest.raises(ValueError, match="unsupported link cardinality"):
         LinkType("link", "Customer", "Order", "invalid", ("id",), ("id",))  # type: ignore[arg-type]
@@ -335,6 +350,10 @@ def test_knowledge_graph_limits_apply_to_object_and_neighbor_queries() -> None:
             query(argument, limit=0)
         with pytest.raises(ValueError, match="between 1 and"):
             query(argument, limit=1_000_001)
+        with pytest.raises(ValueError, match="between 1 and"):
+            query(argument, limit=True)
+        with pytest.raises(ValueError, match="between 1 and"):
+            query(argument, limit=1.5)
 
 
 def test_ontology_materialization_and_link_limits_have_exact_contracts() -> None:
@@ -342,6 +361,8 @@ def test_ontology_materialization_and_link_limits_have_exact_contracts() -> None
     with pytest.raises(ValueError, match=".") as error:
         materialize_object_type(object_type, (), max_objects=0)
     assert str(error.value) == "ontology max_objects must be between 1 and 1000000"
+    with pytest.raises(ValueError, match="between 1 and 1000000"):
+        materialize_object_type(object_type, (), max_objects=True)
 
     with pytest.raises(ValueError, match=".") as error:
         materialize_object_type(object_type, ({"name": "Ada"},))
@@ -369,6 +390,8 @@ def test_ontology_materialization_and_link_limits_have_exact_contracts() -> None
     with pytest.raises(ValueError, match=".") as error:
         resolve_link_type(link, source, targets, max_links=0)
     assert str(error.value) == "ontology max_links must be between 1 and 10000000"
+    with pytest.raises(ValueError, match="between 1 and 10000000"):
+        resolve_link_type(link, source, targets, max_links=1.5)
 
 
 def test_ontology_link_resolution_returns_no_match() -> None:

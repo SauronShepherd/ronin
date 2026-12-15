@@ -12,10 +12,31 @@ FilterOperator: TypeAlias = Literal["eq", "ne", "gt", "gte", "lt", "lte"]
 TraverseDirection: TypeAlias = Literal["out", "in"]
 
 
-def _text(value: str, name: str) -> str:
-    if not value or value != value.strip() or "\n" in value or "\r" in value or "\x00" in value:
+def _text(value: object, name: str) -> str:
+    if (
+        not isinstance(value, str)
+        or not value
+        or value != value.strip()
+        or "\n" in value
+        or "\r" in value
+        or "\x00" in value
+    ):
         raise ValueError(f"{name} must be non-empty, trimmed, and single-line")
     return value
+
+
+def _scalar(value: object, name: str) -> GraphScalar:
+    if value is None or isinstance(value, (bool, str)):
+        return value
+    if isinstance(value, int):
+        if abs(value) > (2**53) - 1:
+            raise ValueError(f"{name} integer exceeds the exact JSON range")
+        return value
+    if isinstance(value, float):
+        if value != value or value in (float("inf"), float("-inf")):
+            raise ValueError(f"{name} must be finite")
+        return 0.0 if value == 0.0 else value
+    raise TypeError(f"{name} must be a scalar")
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,18 +45,20 @@ class GraphObject:
     properties: tuple[tuple[str, GraphScalar], ...]
 
     def __post_init__(self) -> None:
-        properties = tuple(sorted(self.properties, key=lambda item: item[0]))
+        if not isinstance(self.properties, (tuple, list)):
+            raise ValueError("graph object properties must contain name/value pairs")
+        validated: list[tuple[str, GraphScalar]] = []
+        for item in self.properties:
+            if not isinstance(item, (tuple, list)) or len(item) != 2:
+                raise ValueError("graph object properties must contain name/value pairs")
+            name, value = item
+            validated.append(
+                (_text(name, "graph property name"), _scalar(value, "graph property"))
+            )
+        properties = tuple(sorted(validated, key=lambda item: item[0]))
         names = [name for name, _ in properties]
         if len(names) != len(set(names)):
             raise ValueError("graph object property names must be unique")
-        for name, value in properties:
-            _text(name, "graph property name")
-            if isinstance(value, float) and (
-                value != value or value in (float("inf"), float("-inf"))
-            ):
-                raise ValueError("graph property floats must be finite")
-            if value is not None and not isinstance(value, (bool, int, float, str)):
-                raise TypeError("graph property values must be scalar")
         object.__setattr__(self, "properties", properties)
 
     def property(self, name: str) -> GraphScalar:
@@ -90,6 +113,7 @@ class GraphFilter:
         _text(self.property_name, "graph filter property")
         if self.operator not in {"eq", "ne", "gt", "gte", "lt", "lte"}:
             raise ValueError("unsupported graph filter operator")
+        _scalar(self.value, "graph filter value")
 
 
 @dataclass(frozen=True, slots=True)
@@ -157,7 +181,15 @@ class GraphQueryResult:
     def __post_init__(self) -> None:
         canonical: list[tuple[tuple[str, GraphScalar], ...]] = []
         for row in self.rows:
-            pairs = tuple(sorted(row, key=lambda item: item[0]))
+            validated: list[tuple[str, GraphScalar]] = []
+            for item in row:
+                if not isinstance(item, (tuple, list)) or len(item) != 2:
+                    raise ValueError("graph result row fields must contain name/value pairs")
+                name, value = item
+                validated.append(
+                    (_text(name, "graph result field"), _scalar(value, "graph result"))
+                )
+            pairs = tuple(sorted(validated, key=lambda item: item[0]))
             names = [name for name, _ in pairs]
             if len(names) != len(set(names)):
                 raise ValueError("graph result row fields must be unique")

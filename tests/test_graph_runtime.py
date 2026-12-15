@@ -60,6 +60,9 @@ def test_rql_parser_builds_bounded_query_and_rejects_unsupported_input() -> None
     ):
         with pytest.raises(RqlSyntaxError):
             parse_rql(text)
+    for value in (None, 1, [], {}):
+        with pytest.raises(RqlSyntaxError, match="non-empty"):
+            parse_rql(value)  # type: ignore[arg-type]
 
 
 def test_rql_parser_preserves_quoted_scalar_types_and_rejects_joined_fields() -> None:
@@ -84,6 +87,8 @@ def test_rql_parser_preserves_quoted_scalar_types_and_rejects_joined_fields() ->
         parse_rql("MATCH Customer RETURN name _key")
     with pytest.raises(RqlSyntaxError, match="quoted RQL string is invalid"):
         parse_rql('MATCH Customer WHERE name = "bad\\q" RETURN name')
+    with pytest.raises(RqlSyntaxError, match="exact JSON range"):
+        parse_rql("MATCH Customer WHERE score = 9007199254740992 RETURN name")
 
 
 def test_rql_parser_rejects_oversized_text_and_token_count() -> None:
@@ -171,6 +176,10 @@ def test_materialization_builds_virtual_links_and_checks_cardinality() -> None:
     )
     with pytest.raises(GraphMaterializationError, match="one-to-one cardinality"):
         materialize_graph(invalid_ontology, rows)
+    with pytest.raises(GraphMaterializationError, match="object materialization exceeds"):
+        materialize_graph(ontology, rows, max_objects=2)
+    with pytest.raises(GraphMaterializationError, match="link materialization exceeds"):
+        materialize_graph(ontology, rows, max_links=1)
 
 
 def test_sqlite_store_round_trips_snapshot_and_replaces_atomically(tmp_path: Path) -> None:

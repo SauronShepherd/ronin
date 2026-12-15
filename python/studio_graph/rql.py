@@ -25,6 +25,7 @@ from .contracts import GraphFilter, GraphQueryIR, GraphScalar, GraphTraverse
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]*$")
 _MAX_QUERY_BYTES = 64 * 1024
 _MAX_QUERY_TOKENS = 4096
+_MAX_EXACT_INTEGER = (2**53) - 1
 _OPERATORS = {
     "=": "eq",
     "!=": "ne",
@@ -90,6 +91,12 @@ def _literal(token: str) -> GraphScalar:
     if token.startswith("'"):
         value = token[1:-1]
     if value is None or isinstance(value, (bool, int, float, str)):
+        if (
+            isinstance(value, int)
+            and not isinstance(value, bool)
+            and abs(value) > _MAX_EXACT_INTEGER
+        ):
+            raise RqlSyntaxError("RQL integer literal exceeds the exact JSON range")
         if isinstance(value, float) and (value != value or value in (float("inf"), float("-inf"))):
             raise RqlSyntaxError("RQL numeric literal must be finite")
         return value
@@ -97,7 +104,7 @@ def _literal(token: str) -> GraphScalar:
 
 
 def parse_rql(text: str) -> GraphQueryIR:
-    if not text or not text.strip():
+    if not isinstance(text, str) or not text or not text.strip():
         raise RqlSyntaxError("RQL query must be non-empty")
     if len(text) > _MAX_QUERY_BYTES:
         raise RqlSyntaxError(f"RQL query exceeds {_MAX_QUERY_BYTES}-byte limit")
