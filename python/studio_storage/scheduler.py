@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import sqlite3
 from collections.abc import Mapping
+from dataclasses import replace
 from pathlib import Path
 from typing import cast
 
@@ -362,6 +363,48 @@ class SqliteSchedulerStore:
         finally:
             connection.close()
 
+    @staticmethod
+    def _finish_workflow_if_all_tasks_terminal_success(
+        connection: sqlite3.Connection,
+        workspace_id: WorkspaceId,
+        run_id: WorkflowRunId,
+        *,
+        now: Instant,
+    ) -> None:
+        """Treat durably skipped (blocked) tasks as successful completion work."""
+
+        run_row = connection.execute(
+            "SELECT run_json FROM workflow_runs WHERE workspace_id=? AND workflow_run_id=?",
+            (str(workspace_id), str(run_id)),
+        ).fetchone()
+        if run_row is None:
+            raise KeyError(str(run_id))
+        run = WorkflowRun.from_json(run_row["run_json"])
+        if run.state not in {"pending", "running"}:
+            return
+        remaining = connection.execute(
+            "SELECT COUNT(*) AS count FROM task_runs WHERE workspace_id=? "
+            "AND workflow_run_id=? AND state NOT IN ('succeeded','blocked')",
+            (str(workspace_id), str(run_id)),
+        ).fetchone()
+        if remaining is None:
+            raise AssertionError("workflow completion query returned no row")
+        if int(remaining["count"]) != 0:
+            return
+        updated = replace(run, state="succeeded")
+        connection.execute(
+            "UPDATE workflow_runs SET state=?,run_json=?,updated_at=?,"
+            "row_version=row_version+1 "
+            "WHERE workspace_id=? AND workflow_run_id=?",
+            (
+                "succeeded",
+                updated.to_json(),
+                now,
+                str(workspace_id),
+                str(run_id),
+            ),
+        )
+
     def apply_branch_decision(
         self,
         workspace_id: WorkspaceId,
@@ -406,6 +449,13 @@ class SqliteSchedulerStore:
                         str(workspace_id),
                         str(task_id),
                     ),
+                )
+            if not decision.should_run:
+                self._finish_workflow_if_all_tasks_terminal_success(
+                    connection,
+                    workspace_id,
+                    run_id,
+                    now=now,
                 )
             connection.execute("COMMIT")
             return decision

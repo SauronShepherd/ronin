@@ -2806,6 +2806,7 @@ def test_scheduler_routes_list_start_read_and_cancel() -> None:
 
 def test_schedule_history_and_next_runs_routes_match_their_declared_paths() -> None:
     schedule = Schedule(ScheduleId("daily"), WorkflowId("workflow-1"), "0 0 * * *")
+    bounded_history_limits: list[int] = []
 
     class ScheduleReader:
         def list_schedules(self, workspace_id):
@@ -2835,6 +2836,10 @@ def test_schedule_history_and_next_runs_routes_match_their_declared_paths() -> N
                 ),
             )
 
+        def list_recent_schedule_fires(self, workspace_id, schedule_id, *, limit=100):
+            bounded_history_limits.append(limit)
+            return self.list_schedule_fires(workspace_id, schedule_id)
+
     with _server(_Store(), _Authorizer(), ScheduleReader()) as address:
         status, payload = _request(
             address,
@@ -2859,6 +2864,7 @@ def test_schedule_history_and_next_runs_routes_match_their_declared_paths() -> N
                 }
             ]
         }
+        assert bounded_history_limits == [10]
 
 
 def test_scheduler_route_with_unsupported_method_is_not_method_not_found() -> None:

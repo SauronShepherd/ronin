@@ -429,6 +429,7 @@ class FencedSqliteSchedulerStore(SqliteSchedulerStore):
                 + " ORDER BY w.created_at,w.workflow_run_id,t.created_at,t.task_run_id",
                 tuple(values),
             ).fetchall()
+            blocked_workflows: set[tuple[WorkspaceId, WorkflowRunId]] = set()
             for task in rows:
                 task_workspace = WorkspaceId(task["workspace_id"])
                 run = self._workflow_state(
@@ -459,6 +460,7 @@ class FencedSqliteSchedulerStore(SqliteSchedulerStore):
                             "row_version=row_version+1 WHERE workspace_id=? AND task_run_id=?",
                             (current, str(task_workspace), task["task_run_id"]),
                         )
+                        blocked_workflows.add((task_workspace, run.id))
                         continue
                     if any(states.get(predecessor) != "succeeded" for predecessor in predecessors):
                         continue
@@ -548,6 +550,13 @@ class FencedSqliteSchedulerStore(SqliteSchedulerStore):
                         state="running",
                         now=current,
                     )
+                for blocked_workspace, blocked_run_id in blocked_workflows:
+                    self._finish_workflow_if_all_tasks_terminal_success(
+                        connection,
+                        blocked_workspace,
+                        blocked_run_id,
+                        now=current,
+                    )
                 connection.execute("COMMIT")
                 return ClaimedTask(
                     workspace_id=task_workspace,
@@ -560,6 +569,13 @@ class FencedSqliteSchedulerStore(SqliteSchedulerStore):
                     lease_token=lease_token,
                     lease_expires_at=expiry,
                     pool_name=pool_name,
+                )
+            for blocked_workspace, blocked_run_id in blocked_workflows:
+                self._finish_workflow_if_all_tasks_terminal_success(
+                    connection,
+                    blocked_workspace,
+                    blocked_run_id,
+                    now=current,
                 )
             connection.execute("COMMIT")
             return None
@@ -667,7 +683,7 @@ class FencedSqliteSchedulerStore(SqliteSchedulerStore):
                 )
                 remaining = connection.execute(
                     "SELECT COUNT(*) AS count FROM task_runs WHERE workspace_id=? "
-                    "AND workflow_run_id=? AND state!='succeeded'",
+                    "AND workflow_run_id=? AND state NOT IN ('succeeded','blocked')",
                     (str(workspace_id), str(run.id)),
                 ).fetchone()
                 if remaining is None:

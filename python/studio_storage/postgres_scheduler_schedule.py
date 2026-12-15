@@ -223,3 +223,37 @@ class PostgresSchedulerScheduleMixin:
             )
         finally:
             connection.close()
+
+    def list_recent_schedule_fires(
+        self,
+        workspace_id: WorkspaceId,
+        schedule_id: ScheduleId,
+        *,
+        limit: int = 100,
+    ) -> tuple[ScheduleFire, ...]:
+        """Read only the newest fire records, returned in chronological order."""
+
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 1000:
+            raise ValueError("schedule fire limit must be between 1 and 1000")
+        connection = self._connect()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT scheduled_for,workflow_run_id FROM "
+                    "ronin_scheduler_schedule_fires "
+                    "WHERE workspace_id=%s AND schedule_id=%s "
+                    "ORDER BY scheduled_for DESC LIMIT %s",
+                    (str(workspace_id), str(schedule_id), limit),
+                )
+                rows = cursor.fetchall()
+            return tuple(
+                ScheduleFire(
+                    workspace_id,
+                    schedule_id,
+                    Instant(row["scheduled_for"]),
+                    WorkflowRunId(row["workflow_run_id"]),
+                )
+                for row in reversed(rows)
+            )
+        finally:
+            connection.close()

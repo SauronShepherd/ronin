@@ -45,6 +45,16 @@ class SchedulerController:
         self._service = service
         self._release_policy = release_policy
 
+    async def _list_active_execution_intents(
+        self,
+        *,
+        limit: int,
+    ) -> tuple[TaskExecutionIntent, ...]:
+        reader = getattr(self._store, "list_active_execution_intents", None)
+        if callable(reader):
+            return await asyncio.to_thread(reader, limit=limit)
+        return await asyncio.to_thread(self._store.list_execution_intents, limit=limit)
+
     async def claim_and_publish(
         self,
         *,
@@ -163,7 +173,7 @@ class SchedulerController:
     ) -> int:
         """Dispatch only execution intents that still have scheduler authority."""
 
-        intents = await asyncio.to_thread(self._store.list_execution_intents, limit=limit)
+        intents = await self._list_active_execution_intents(limit=limit)
         dispatched = 0
         for intent in intents:
             if await asyncio.to_thread(
@@ -204,7 +214,7 @@ class SchedulerController:
         now: Instant | str,
         limit: int = 100,
     ) -> int:
-        intents = await asyncio.to_thread(self._store.list_execution_intents, limit=limit)
+        intents = await self._list_active_execution_intents(limit=limit)
         reconciled = 0
         for intent in intents:
             if await asyncio.to_thread(

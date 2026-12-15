@@ -207,6 +207,7 @@ while True:
     recovered = restarted_store.get_execution_intent(workspace_id, claim.attempt_id)
     assert recovered == intent
     assert restarted_store.list_execution_intents() == (intent,)
+    assert restarted_store.list_active_execution_intents() == (intent,)
     assert restarted_store.reclaim_expired(now=LATER) == 0
 
     async def scenario() -> None:
@@ -234,6 +235,7 @@ while True:
     stored_run = restarted_store.get_run(workspace_id, run.id)
     assert stored_run is not None
     assert stored_run.state == "succeeded"
+    assert restarted_store.list_active_execution_intents() == ()
 
 
 def test_outbox_dispatch_is_idempotent_against_existing_job_store(tmp_path: Path) -> None:
@@ -270,3 +272,31 @@ def test_terminal_success_reconciles_task_and_workflow_after_controller_loss(
     stored_run = store.get_run(workspace_id, run.id)
     assert stored_run is not None
     assert stored_run.state == "succeeded"
+
+    second_run = store.create_run(
+        workspace_id,
+        WorkflowRunId("workflow-run-2"),
+        run.workflow_id,
+        Trigger("manual", "trigger-2"),
+        now=LATER,
+    )
+    second_claim = store.claim_next_task(
+        owner="controller-2",
+        lease_token=LeaseToken("lease-2"),
+        attempt_id=TaskAttemptId("attempt-2"),
+        lease_seconds=30,
+        now=LATER,
+        workspace_id=workspace_id,
+    )
+    assert second_claim is not None
+    second_plan = plan_scheduler_execution(second_claim, second_run, "project-1", now=LATER)
+    second_intent = store.put_execution_intent(
+        workspace_id,
+        second_claim.attempt_id,
+        job=second_plan.job,
+        run=second_plan.run,
+        owner=second_claim.lease_owner,
+        lease_token=second_claim.lease_token,
+        now=LATER,
+    )
+    assert store.list_active_execution_intents(limit=1) == (second_intent,)

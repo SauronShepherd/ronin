@@ -59,6 +59,7 @@ def test_scheduler_persists_branch_decisions_idempotently_and_rejects_conflicts(
         workspace_id, run_id, node.id, expression, context, now=NOW
     )
     assert not decision.should_run
+    assert store.get_run(workspace_id, run_id).state == "succeeded"  # type: ignore[union-attr]
     assert store.get_branch_decision(workspace_id, run_id, node.id) == decision
     assert (
         store.apply_branch_decision(workspace_id, run_id, node.id, expression, context, now=NOW)
