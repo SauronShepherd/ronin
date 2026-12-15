@@ -74,7 +74,8 @@ async function submitLiveSync(page, definition) {
   const response = await submitResponse;
   expect(response.status(), await response.text()).toBe(201);
   const job = await response.json();
-  expect(job.id).toBeTruthy();
+  expect(job.id).toEqual(expect.any(String));
+  expect(job.id).not.toBe('');
   await expect(page.locator('#ingestion-sync-status')).toContainText('succeeded', { timeout: 90_000 });
   const receipt = JSON.parse((await page.locator('#ingestion-sync-evidence').textContent()) || '{}');
   expect(receipt.evidence.items).toEqual(expect.arrayContaining([
@@ -224,7 +225,8 @@ test('Ingestion Studio discovers real PostgreSQL pages through the live API', as
   const submitted = await syncSubmit;
   expect(submitted.status(), await submitted.text()).toBe(201);
   const job = await submitted.json();
-  expect(job.id).toBeTruthy();
+  expect(job.id).toEqual(expect.any(String));
+  expect(job.id).not.toBe('');
   await expect(page.locator('#ingestion-sync-status')).toContainText('succeeded', { timeout: 90_000 });
   const syncEvidence = JSON.parse((await page.locator('#ingestion-sync-evidence').textContent()) || '{}');
   expect(syncEvidence.evidence.items).toEqual(expect.arrayContaining([

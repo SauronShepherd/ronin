@@ -421,6 +421,8 @@ class IngestionSyncService:
                 checkpoint=expected,
             )
             ensure_not_cancelled()
+            if len(result.rows) > limit:
+                raise ValueError("connector sync batch exceeded the requested row limit")
             if result.checkpoint is None:
                 raise ValueError("connector sync execution must return a next checkpoint")
             if result.has_more and (

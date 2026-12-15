@@ -229,6 +229,29 @@ class ConnectorRegistry:
             "count": len(self._by_id),
         }
 
+    @staticmethod
+    def _validate_read_binding(
+        connector_id: str,
+        connection: object,
+        asset: object,
+    ) -> None:
+        """Keep bound reads inside the connector and connection selected by the caller.
+
+        Built-in adapters repeat these checks, but the registry is also the execution
+        boundary for injected/custom adapters that expose connection binding metadata.
+        The worker contract also permits an injected adapter to pass an opaque runtime
+        handle; that pair is intentionally left to the injected adapter rather than
+        being reinterpreted as a portable ``ConnectionDefinition``.
+        """
+        missing = object()
+        connector_binding = getattr(connection, "connector_id", missing)
+        if connector_binding is missing:
+            return
+        if connector_binding != connector_id:
+            raise ConnectorCapabilityError("connection is bound to a different connector")
+        if getattr(asset, "connection_id", None) != getattr(connection, "id", None):
+            raise ConnectorCapabilityError("asset is bound to a different connection")
+
     def preview(
         self,
         connector_id: str,
@@ -245,6 +268,7 @@ class ConnectorRegistry:
         connector = self.require(connector_id)
         if not connector.descriptor.capabilities.read:
             raise ValueError(f"connector does not advertise read capability: {connector_id}")
+        self._validate_read_binding(connector_id, connection, asset)
         result = connector.read(
             cast(ConnectionDefinition, connection),
             cast(AssetHandle, asset),
@@ -272,6 +296,7 @@ class ConnectorRegistry:
         connector = self.require(connector_id)
         if not connector.descriptor.capabilities.read:
             raise ValueError(f"connector does not advertise read capability: {connector_id}")
+        self._validate_read_binding(connector_id, connection, asset)
         result = connector.read(
             cast(ConnectionDefinition, connection),
             cast(AssetHandle, asset),

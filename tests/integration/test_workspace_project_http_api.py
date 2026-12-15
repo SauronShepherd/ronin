@@ -1992,6 +1992,7 @@ def test_connector_sync_submits_validated_idempotent_durable_job_and_reads_evide
         assert payload["target"] == "connector.sync.v1"
         assert payload["parameters"] == {
             "workspace_id": "workspace-a",
+            "sync_id": "orders-sync",
             "connector_id": "postgres",
             "source_ref": "conn-1::public.orders",
             "destination_ref": "asset://warehouse/orders",
