@@ -137,8 +137,19 @@ def _validate_receipt(path: Path, value: Any, repo: Path, result: AuditResult) -
     return None
 
 
-def audit(repo: Path) -> AuditResult:
+def audit(repo: Path, *, scope: str = "all") -> AuditResult:
+    """Audit receipts in the selected qualification scope.
+
+    ``all`` remains the strict historical audit used by the existing release
+    diagnostics.  The narrower scopes make it possible to validate a current
+    candidate or family corpus without treating retained historical daily
+    records as current release evidence.
+    """
+    if scope not in {"all", "candidates", "families", "daily"}:
+        raise ValueError(f"unsupported qualification scope: {scope}")
     root = repo / "docs" / "qualification"
+    if scope != "all":
+        root = root / scope
     result = AuditResult()
     if not root.is_dir():
         result.counts["qualification_directory_missing"] += 1
@@ -287,12 +298,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--json", action="store_true", dest="as_json")
     parser.add_argument(
+        "--scope",
+        choices=("all", "candidates", "families", "daily"),
+        default="all",
+        help="receipt corpus to audit; the default audits all retained history",
+    )
+    parser.add_argument(
         "--archive-manifest",
         type=Path,
         help="write a derived archive manifest; this never changes audit exit status",
     )
     args = parser.parse_args(argv)
-    result = audit(args.repo.resolve())
+    result = audit(args.repo.resolve(), scope=args.scope)
     payload = result.as_dict()
     if args.archive_manifest:
         args.archive_manifest.parent.mkdir(parents=True, exist_ok=True)

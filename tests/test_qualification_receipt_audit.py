@@ -3,6 +3,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
+import tools.qualification_receipt_audit as receipt_audit
 from tools.qualification_receipt_audit import audit, build_archive_manifest
 
 
@@ -58,3 +61,35 @@ def test_archive_manifest_is_derived_and_never_promotes_invalid_receipts(tmp_pat
     assert manifest["audit"]["invalid"] == 1
     assert manifest["entries"][0]["classification"] == "candidate_invalid"
     assert manifest["entries"][0]["receipt_sha256"]
+
+
+def test_audit_can_scope_current_candidates_without_downgrading_strict_history(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "docs" / "qualification"
+    (root / "daily").mkdir(parents=True)
+    (root / "candidates").mkdir()
+    (root / "daily" / "legacy.json").write_text('{"status":"PASS"}', encoding="utf-8")
+    commit = "a" * 40
+    candidate = {
+        "schema": "ronin.candidate-receipt/v1",
+        "phase": "P14",
+        "status": "PASS",
+        "execution_date": "2026-12-15",
+        "repository": {"candidate_source_sha": commit},
+    }
+    (root / "candidates" / "candidate.json").write_text(json.dumps(candidate), encoding="utf-8")
+    monkeypatch.setattr(receipt_audit, "_git_resolves", lambda _repo, _sha: True)
+
+    strict = audit(tmp_path)
+    candidates = audit(tmp_path, scope="candidates")
+
+    assert strict.invalid == 1
+    assert candidates.analyzed == 1
+    assert candidates.valid == 1
+    assert candidates.invalid == 0
+
+
+def test_audit_rejects_unknown_scope(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="unsupported qualification scope"):
+        audit(tmp_path, scope="release")

@@ -1,4 +1,4 @@
-.PHONY: check format lint lint-openapi typecheck architecture gates-negative route-consistency studio-surface web-lint web-budget browser-audit web-test-deps ui-installed ui-a11y ui-e2e-headed ui-e2e-debug test test-postgres \
+.PHONY: check format lint lint-openapi typecheck architecture gates-negative route-consistency studio-surface web-lint web-budget browser-audit web-test-deps ui-installed ui-a11y ui-e2e-headed ui-e2e-debug test test-postgres qualification-receipt-audit-candidates \
 	coverage-t1 coverage-t2 coverage-t3 coverage-t4 coverage-broker coverage-storage-files coverage-storage-files-full coverage-tools coverage-release-gates performance \
 	canonical-json-check runner-protocol-check dependency-surfaces-check agent-skills-validate agent-skills-package \
 	release-sbom release-provenance
@@ -35,6 +35,9 @@ cloud-studio-floci:
 
 capability-status-check:
 	$(PYTHON) -m tools.capability_status docs/product/public-v1-status.json
+
+qualification-receipt-audit-candidates:
+	$(PYTHON) -m tools.qualification_receipt_audit --scope candidates
 
 agent-skills-validate:
 	PYTHONPATH=python $(PYTHON) -m studio_cli.entrypoint skills validate --json
