@@ -15,6 +15,7 @@ from .contracts import (
     QueryResultPage,
     QueryState,
     QueryStatus,
+    sanitize_query_error,
 )
 
 
@@ -32,7 +33,9 @@ class QueryFailure(RuntimeError):
     message: str
 
     def __post_init__(self) -> None:
-        RuntimeError.__init__(self, self.message)
+        message = sanitize_query_error(self.message)
+        object.__setattr__(self, "message", message)
+        RuntimeError.__init__(self, message)
 
 
 def _text(value: object, name: str) -> str:

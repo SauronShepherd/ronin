@@ -14,6 +14,7 @@ from .contracts import (
     QueryResultPage,
     QueryState,
     QueryStatus,
+    sanitize_query_error,
 )
 
 
@@ -70,7 +71,11 @@ class LocalSqlTransport:
             )
         except Exception as exc:
             return (
-                QueryStatus("failed", str(exc)[:4_000], provider_query_id=handle.provider_query_id),
+                QueryStatus(
+                    "failed",
+                    sanitize_query_error(exc),
+                    provider_query_id=handle.provider_query_id,
+                ),
                 None,
                 None,
             )

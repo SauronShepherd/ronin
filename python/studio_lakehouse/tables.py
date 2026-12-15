@@ -7,23 +7,50 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal, Protocol, TypeAlias, cast, runtime_checkable
+from urllib.parse import parse_qsl, urlsplit
 
 from studio_core.canonical_json import decode as decode_canonical_json
 from studio_core.canonical_json import encode as encode_canonical_json
+from studio_core.redaction import redact_sensitive_text
 
 TableFormat: TypeAlias = Literal["iceberg", "delta"]
 TableWriteMode: TypeAlias = Literal["create", "append", "overwrite"]
 
 _IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]*$")
+_CREDENTIAL_KEY_RE = re.compile(
+    r"(?i)(?:^|[._-])(?:access[_-]?key(?:id)?|credential|secret(?:key)?|token|password|passwd|"
+    r"api[_-]?key|session[_-]?token|signature|sig)(?:$|[._-])"
+)
 
 
 def _identifier(value: str, name: str) -> str:
-    if not _IDENTIFIER_RE.fullmatch(value):
+    if not isinstance(value, str) or not _IDENTIFIER_RE.fullmatch(value):
         raise ValueError(
             f"{name} must start with a letter/underscore and contain only "
             "letters, digits, '_' or '-'"
         )
     return value
+
+
+def _reject_credential_material(
+    location: str,
+    properties: tuple[tuple[str, str], ...],
+    *,
+    context: str,
+) -> None:
+    parsed = urlsplit(location)
+    if parsed.username is not None or parsed.password is not None:
+        raise ValueError(f"{context} location must not contain credentials")
+    query_keys = {key for key, _value in parse_qsl(parsed.query, keep_blank_values=True)}
+    if any(_CREDENTIAL_KEY_RE.search(key) for key in query_keys):
+        raise ValueError(f"{context} location must not contain credentials")
+    if redact_sensitive_text(location) != location:
+        raise ValueError(f"{context} location must not contain credentials")
+    for key, value in properties:
+        if _CREDENTIAL_KEY_RE.search(key) or redact_sensitive_text(f"{key}={value}") != (
+            f"{key}={value}"
+        ):
+            raise ValueError(f"{context} properties must not contain credentials")
 
 
 @dataclass(frozen=True, order=True, slots=True)
@@ -55,10 +82,16 @@ class OpenTableField:
     nullable: bool
 
     def __post_init__(self) -> None:
-        if not self.name or self.name != self.name.strip():
+        if not isinstance(self.name, str) or not self.name or self.name != self.name.strip():
             raise ValueError("open table field name must be non-empty and trimmed")
-        if not self.data_type or self.data_type != self.data_type.strip():
+        if (
+            not isinstance(self.data_type, str)
+            or not self.data_type
+            or self.data_type != self.data_type.strip()
+        ):
             raise ValueError("open table field data_type must be non-empty and trimmed")
+        if not isinstance(self.nullable, bool):
+            raise TypeError("open table field nullable must be boolean")
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,19 +106,33 @@ class OpenTableState:
     def __post_init__(self) -> None:
         if self.format not in {"iceberg", "delta"}:
             raise ValueError("unsupported open table format")
-        if not self.location or self.location != self.location.strip():
+        if (
+            not isinstance(self.location, str)
+            or not self.location
+            or self.location != self.location.strip()
+        ):
             raise ValueError("open table location must be non-empty and trimmed")
         fields = tuple(self.fields)
         names = [field.name for field in fields]
         if len(names) != len(set(names)):
             raise ValueError("open table field names must be unique")
-        properties = tuple(sorted(self.properties))
+        properties = tuple(self.properties)
+        if any(
+            not isinstance(item, tuple)
+            or len(item) != 2
+            or not isinstance(item[0], str)
+            or not isinstance(item[1], str)
+            for item in properties
+        ):
+            raise ValueError("open table properties must be non-empty trimmed strings")
+        properties = tuple(sorted(properties))
         keys = [key for key, _ in properties]
         if len(keys) != len(set(keys)):
             raise ValueError("open table property keys must be unique")
         for key, value in properties:
             if not key or key != key.strip() or not value or value != value.strip():
                 raise ValueError("open table properties must be non-empty trimmed strings")
+        _reject_credential_material(self.location, properties, context="open table")
         object.__setattr__(self, "fields", fields)
         object.__setattr__(self, "properties", properties)
 
@@ -103,7 +150,11 @@ class TableMetadata:
     properties: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
-        if not self.location or self.location != self.location.strip():
+        if (
+            not isinstance(self.location, str)
+            or not self.location
+            or self.location != self.location.strip()
+        ):
             raise ValueError("table metadata location must be non-empty and trimmed")
         if self.format not in {"iceberg", "delta"}:
             raise ValueError("unsupported table metadata format")
@@ -117,7 +168,16 @@ class TableMetadata:
         field_names = {field.name for field in fields}
         if any(field not in field_names for field in self.partition_spec):
             raise ValueError("table metadata partition field must exist in schema")
-        properties = tuple(sorted(self.properties))
+        properties = tuple(self.properties)
+        if any(
+            not isinstance(item, tuple)
+            or len(item) != 2
+            or not isinstance(item[0], str)
+            or not isinstance(item[1], str)
+            for item in properties
+        ):
+            raise ValueError("table metadata properties must be non-empty trimmed strings")
+        properties = tuple(sorted(properties))
         if len({key for key, _ in properties}) != len(properties):
             raise ValueError("table metadata properties must be unique")
         if any(
@@ -130,6 +190,7 @@ class TableMetadata:
             for key, value in properties
         ):
             raise ValueError("table metadata properties must be non-empty trimmed strings")
+        _reject_credential_material(self.location, properties, context="table metadata")
         object.__setattr__(self, "schema", fields)
         object.__setattr__(self, "partition_spec", tuple(self.partition_spec))
         object.__setattr__(self, "properties", properties)

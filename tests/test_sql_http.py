@@ -7,6 +7,7 @@ from studio_sql import (
     SqlExplainUnsupportedError,
     SqlHTTPAdapter,
     SqlQueryResult,
+    SqlResultLimitError,
     SqlValidationError,
 )
 
@@ -64,6 +65,26 @@ def test_sql_http_adapter_explains_bounded_project_query() -> None:
         4096,
         250,
     )
+
+
+def test_sql_http_adapter_enforces_explain_serialized_byte_budget() -> None:
+    class LargeExplainEngine(Engine):
+        def explain(
+            self,
+            project_id,
+            sql,
+            parameters=(),
+            *,
+            max_bytes=262_144,
+            timeout_ms=5_000,
+        ):
+            self.explain_request = (project_id, sql, parameters, max_bytes, timeout_ms)
+            return SqlExplainResult((("physical_plan", "x" * 512),))
+
+    with pytest.raises(SqlResultLimitError, match="max_bytes"):
+        SqlHTTPAdapter(LargeExplainEngine()).explain(
+            "project-1", {"sql": "SELECT 1", "max_bytes": 128}
+        )
 
 
 @pytest.mark.parametrize(

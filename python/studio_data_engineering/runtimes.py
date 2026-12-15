@@ -74,6 +74,8 @@ class QueryEngineRuntimeProvider:
     def authorize(self, request: QueryRequest, *, engine: str) -> str:
         """Authorize the selected engine before a DE execution intent is emitted."""
 
+        if not self.is_healthy():
+            raise PermissionError("query engine provider is unhealthy")
         return self._policy.select_engine(
             request,
             engine=engine,

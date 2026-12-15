@@ -40,3 +40,18 @@ def test_query_engine_provider_implements_runtime_port_and_authorizes_request() 
 def test_query_engine_provider_fails_closed_for_unauthorized_engine() -> None:
     with pytest.raises(PermissionError, match="not authorized"):
         _provider().authorize(QueryRequest("SELECT 1", "local"), engine="trino")
+
+
+def test_query_engine_provider_fails_closed_when_discovery_reports_unhealthy() -> None:
+    discovered = DiscoveredEngine(
+        EngineHandshake("optional-query-provider", "1.0", EngineCapabilities(()), False),
+        ("duckdb",),
+        "offline",
+    )
+    provider = QueryEngineRuntimeProvider(
+        discovered,
+        QueryExecutionPolicy((("local", ("duckdb",)),)),
+    )
+
+    with pytest.raises(PermissionError, match="unhealthy"):
+        provider.authorize(QueryRequest("SELECT 1", "local"), engine="duckdb")
