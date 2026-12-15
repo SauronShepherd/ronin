@@ -5,6 +5,11 @@ let capabilities = null;
 let resultState = null;
 let lifecycleState = null;
 
+function queryFluxWorkspace() {
+  const formValue = document.querySelector('#de-sql-form [name="workspace"]')?.value;
+  return String(formValue || globalThis.roninStudioContext?.workspace || 'default').trim() || 'default';
+}
+
 export function getQueryFluxResultState() {
   return resultState;
 }
@@ -41,14 +46,10 @@ export function updateQueryProfileControls() {
   }
   const execute = form.querySelector('[data-action="de-sql-execute"]');
   if (execute) {
-    const providerReady = capabilities?.status === undefined
-      ? capabilities?.healthy !== false
-      : capabilities.status === 'ready';
-    execute.disabled = isQueryFlux && (!providerReady || allowedEngines.length === 0);
+    const providerReady = capabilities?.status === 'ready';
+    execute.disabled = isQueryFlux && (allowedEngines.length === 0 || !providerReady);
     execute.title = execute.disabled
-      ? (!providerReady
-        ? 'QueryFlux provider is not healthy.'
-        : 'QueryFlux has no authorized engine configured.')
+      ? 'QueryFlux is not ready with an authorized execution engine.'
       : '';
   }
 }
@@ -182,7 +183,9 @@ export async function loadQueryFluxCapabilities() {
   const status = document.querySelector('#de-queryflux-status');
   if (!result || !status) return;
   try {
-    const payload = await get('/v1/data-engineering/queryflux/capabilities');
+    const payload = await get(
+      `/v1/data-engineering/queryflux/capabilities?workspace_id=${encodeURIComponent(queryFluxWorkspace())}`,
+    );
     capabilities = payload;
     updateQueryProfileControls();
     const state = payload.status || (payload.healthy === true ? 'ready' : 'degraded');
@@ -201,7 +204,29 @@ export async function loadQueryFluxCapabilities() {
     const cancellationCopy = cancellation
       ? 'Provider cancellation is available for active work.'
       : 'Provider cancellation is unavailable; execution stays bounded and cannot be stopped remotely.';
-    result.innerHTML = `<div class="queryflux-capability-summary"><strong>${state === 'ready' ? 'QueryFlux is ready for bounded execution.' : 'QueryFlux needs review before execution.'}</strong><span>${enabled.length ? `${enabled.length} capability${enabled.length === 1 ? '' : 'ies'} available` : 'No authorized execution engine is available'}</span><span class="queryflux-capability-boundary">${esc(cancellationCopy)}</span></div><details class="queryflux-raw"><summary>Advanced: capability response</summary><pre class="code">${json(summary)}</pre></details>`;
+    const summaryBox = document.createElement('div');
+    summaryBox.className = 'queryflux-capability-summary';
+    const heading = document.createElement('strong');
+    heading.textContent = state === 'ready'
+      ? 'QueryFlux is ready for bounded execution.'
+      : 'QueryFlux needs review before execution.';
+    const capabilityCount = document.createElement('span');
+    capabilityCount.textContent = enabled.length
+      ? `${enabled.length} capability${enabled.length === 1 ? '' : 'ies'} available`
+      : 'No authorized execution engine is available';
+    const boundary = document.createElement('span');
+    boundary.className = 'queryflux-capability-boundary';
+    boundary.textContent = cancellationCopy;
+    summaryBox.append(heading, capabilityCount, boundary);
+    const details = document.createElement('details');
+    details.className = 'queryflux-raw';
+    const detailsSummary = document.createElement('summary');
+    detailsSummary.textContent = 'Advanced: capability response';
+    const raw = document.createElement('pre');
+    raw.className = 'code';
+    raw.textContent = json(summary);
+    details.append(detailsSummary, raw);
+    result.replaceChildren(summaryBox, details);
   } catch (error) {
     capabilities = null;
     updateQueryProfileControls();

@@ -16,7 +16,7 @@ test('Data Engineering Studio follows the active shell context across query and 
 test('Data Engineering Studio executes QueryFlux and reads stable result pages', async ({ page }) => {
   let postedBody;
   let resultPageRequests = 0;
-  await page.route('**/v1/data-engineering/queryflux/capabilities', async route => {
+  await page.route('**/v1/data-engineering/queryflux/capabilities**', async route => {
     await route.fulfill({
       json: {
         status: 'ready',
@@ -90,7 +90,7 @@ test('Data Engineering Studio executes QueryFlux and reads stable result pages',
 });
 
 test('Data Engineering Studio keeps QueryFlux capabilities human-readable before showing raw metadata', async ({ page }) => {
-  await page.route('**/v1/data-engineering/queryflux/capabilities', async route => {
+  await page.route('**/v1/data-engineering/queryflux/capabilities**', async route => {
     await route.fulfill({
       json: {
         status: 'ready',
@@ -129,7 +129,7 @@ test('Data Engineering Studio blocks QueryFlux execution while the provider is d
 });
 
 test('Data Engineering Studio surfaces QueryFlux authorization errors', async ({ page }) => {
-  await page.route('**/v1/data-engineering/queryflux/capabilities', async route => {
+  await page.route('**/v1/data-engineering/queryflux/capabilities**', async route => {
     await route.fulfill({ json: { status: 'ready', allowed_engines: ['duckdb'], translation_policies: ['native_only'] } });
   });
   await page.route('**/v1/workspaces/workspace-a/projects/project-1/data-engineering/queryflux/execute', async route => {
@@ -147,7 +147,7 @@ test('Data Engineering Studio surfaces QueryFlux authorization errors', async ({
 
 test('Data Engineering Studio retries a failed bounded QueryFlux query without losing scope', async ({ page }) => {
   let attempts = 0;
-  await page.route('**/v1/data-engineering/queryflux/capabilities', async route => {
+  await page.route('**/v1/data-engineering/queryflux/capabilities**', async route => {
     await route.fulfill({ json: { status: 'ready', allowed_engines: ['duckdb'], translation_policies: ['native_only'] } });
   });
   await page.route('**/v1/workspaces/workspace-a/projects/project-1/data-engineering/queryflux/execute', async route => {
@@ -173,7 +173,7 @@ test('Data Engineering Studio retries a failed bounded QueryFlux query without l
 });
 
 test('Data Engineering Studio keeps unavailable-server details out of the UI', async ({ page }) => {
-  await page.route('**/v1/data-engineering/queryflux/capabilities', async route => {
+  await page.route('**/v1/data-engineering/queryflux/capabilities**', async route => {
     await route.fulfill({
       status: 502,
       contentType: 'text/html',
@@ -190,7 +190,7 @@ test('Data Engineering Studio keeps unavailable-server details out of the UI', a
 
 test('Data Engineering Studio keeps local SQL requests within the documented contract', async ({ page }) => {
   let postedBody;
-  await page.route('**/v1/data-engineering/queryflux/capabilities', async route => {
+  await page.route('**/v1/data-engineering/queryflux/capabilities**', async route => {
     await route.fulfill({ json: { status: 'not_configured', allowed_engines: [], translation_policies: [] } });
   });
   await page.route('**/v1/workspaces/workspace-a/projects/project-1/sql/query', async route => {
@@ -227,7 +227,7 @@ test('Data Engineering Studio keeps local SQL requests within the documented con
 
 test('Data Engineering Studio explains a bounded local SQL plan', async ({ page }) => {
   let postedBody;
-  await page.route('**/v1/data-engineering/queryflux/capabilities', async route => {
+  await page.route('**/v1/data-engineering/queryflux/capabilities**', async route => {
     await route.fulfill({ json: { status: 'not_configured', allowed_engines: [], translation_policies: [] } });
   });
   await page.route('**/v1/workspaces/workspace-a/projects/project-1/sql/explain', async route => {

@@ -50,6 +50,7 @@ def persist_pipeline_evidence(
 def persist_query_engine_evidence(
     store: EvidenceStore,
     *,
+    workspace_id: str,
     project_id: str,
     run_id: str,
     attempt_id: str,
@@ -59,11 +60,21 @@ def persist_query_engine_evidence(
 ) -> ArtifactRef:
     """Persist provider metadata without retaining SQL or credential material."""
 
-    identifiers = (project_id, run_id, attempt_id)
-    if any(not isinstance(value, str) or not value.strip() for value in identifiers):
-        raise ValueError("project_id, run_id, and attempt_id must be non-empty")
+    identifiers = (workspace_id, project_id, run_id, attempt_id)
+    if any(
+        not isinstance(value, str)
+        or not value.strip()
+        or value != value.strip()
+        or any(char in value for char in "\r\n\x00")
+        or len(value) > 512
+        for value in identifiers
+    ):
+        raise ValueError(
+            "workspace_id, project_id, run_id, and attempt_id must be bounded single-line text"
+        )
     payload = {
         "version": "data-engineering.query-engine-evidence.v1",
+        "workspace_id": workspace_id,
         "project_id": project_id,
         "run_id": run_id,
         "attempt_id": attempt_id,
@@ -83,7 +94,10 @@ def persist_query_engine_evidence(
         allow_nan=False,
     ).encode("utf-8")
     return store.put_bytes(
-        role=f"data-engineering/{project_id}/{run_id}/{attempt_id}/query-evidence.json",
+        role=(
+            f"data-engineering/{workspace_id}/{project_id}/{run_id}/"
+            f"{attempt_id}/query-evidence.json"
+        ),
         data=encoded,
         media_type="application/json",
     )

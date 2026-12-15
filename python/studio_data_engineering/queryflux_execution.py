@@ -9,7 +9,12 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 from studio_orchestrator import Instant, Job, JobId, JobState, Run, RunId, RunState
-from studio_query_engine import QueryRequest, TranslationPolicy
+from studio_query_engine import (
+    DEFAULT_MAX_RESULT_BYTES,
+    MAX_RESULT_BYTES,
+    QueryRequest,
+    TranslationPolicy,
+)
 
 from .evidence import EvidenceStore
 from .query_execution import QueryEvidenceReferenceStore, execute_query
@@ -64,6 +69,28 @@ class QueryFluxWorkerRunner:
         execution = self.execution_store.create(
             QueryFluxExecution(workspace_id, project_id, logical_run_id, attempt_id)
         )
+        if execution.terminal:
+            reference = self.evidence_reference_store.get_evidence_reference(
+                workspace_id=workspace_id,
+                project_id=project_id,
+                run_id=logical_run_id,
+                attempt_id=attempt_id,
+            )
+            evidence = (
+                {
+                    "digest": reference["digest"],
+                    "storage_ref": reference["storage_ref"],
+                }
+                if reference is not None
+                else {}
+            )
+            return {
+                "state": execution.state,
+                "row_count": 0,
+                "next_cursor": None,
+                "selected_engine": str(payload.get("engine", "")),
+                "evidence": evidence,
+            }
         if execution.state == "queued":
             execution = self.execution_store.transition(execution.transition("running"))
 
@@ -84,7 +111,7 @@ class QueryFluxWorkerRunner:
             int(cast(str | int, payload.get("max_rows", 1_000))),
             parameters,
             max_result_bytes=int(
-                cast(str | int, payload.get("max_result_bytes", 64 * 1024 * 1024))
+                cast(str | int, payload.get("max_result_bytes", DEFAULT_MAX_RESULT_BYTES))
             ),
         )
         try:
@@ -97,6 +124,7 @@ class QueryFluxWorkerRunner:
                 project_id=project_id,
                 run_id=logical_run_id,
                 attempt_id=attempt_id,
+                workspace_id=workspace_id,
                 evidence_reference_store=self.evidence_reference_store,
                 artifact_reference_barrier=self.artifact_reference_barrier,
                 page_size=int(cast(str | int, payload.get("page_size", 1_000))),
@@ -159,31 +187,57 @@ def plan_queryflux_execution(
     parameters: list[object] | None = None,
     now: Instant | str,
 ) -> QueryFluxExecutionPlan:
-    values = (workspace_id, project_id, run_id, attempt_id, sql, engine, translation_policy)
+    identity_values = (workspace_id, project_id, run_id, attempt_id, engine)
     if any(
-        not isinstance(value, str) or not value.strip() or "\n" in value or "\r" in value
-        for value in values
+        not isinstance(value, str)
+        or not value.strip()
+        or value != value.strip()
+        or any(char in value for char in "\r\n\x00")
+        or len(value) > 512
+        for value in identity_values
     ):
         raise ValueError(
-            "QueryFlux execution identifiers and SQL must be non-empty single-line text"
+            "QueryFlux execution identifiers and engine must be bounded single-line text"
         )
+    if (
+        not isinstance(sql, str)
+        or not sql.strip()
+        or sql != sql.strip()
+        or any(char in sql for char in "\r\n\x00")
+        or len(sql) > 1_000_000
+    ):
+        raise ValueError("QueryFlux SQL must be bounded trimmed single-line text")
+    if not isinstance(translation_policy, str):
+        raise ValueError("translation_policy must be text")
+    if parameters is not None and not isinstance(parameters, list):
+        raise ValueError("parameters must be an array")
     if any(
         isinstance(value, bool) or not isinstance(value, int) or value < 1
         for value in (max_rows, page_size, max_result_bytes)
     ):
         raise ValueError("QueryFlux execution limits must be positive integers")
+    if max_rows > 1_000_000 or page_size > 10_000 or max_result_bytes > MAX_RESULT_BYTES:
+        raise ValueError("QueryFlux execution limits exceed their configured bounds")
+    request = QueryRequest(
+        sql,
+        "queryflux",
+        cast(TranslationPolicy, translation_policy),
+        max_rows,
+        tuple(parameters or []),
+        max_result_bytes=max_result_bytes,
+    )
     payload = {
         "workspace_id": workspace_id,
         "project_id": project_id,
         "run_id": run_id,
         "attempt_id": attempt_id,
-        "sql": sql,
+        "sql": request.sql,
         "engine": engine,
-        "translation_policy": translation_policy,
-        "max_rows": max_rows,
+        "translation_policy": request.translation_policy,
+        "max_rows": request.max_rows,
         "page_size": page_size,
-        "max_result_bytes": max_result_bytes,
-        "parameters": list(parameters or []),
+        "max_result_bytes": request.max_result_bytes,
+        "parameters": list(request.parameters),
     }
     encoded = json.dumps(
         payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False

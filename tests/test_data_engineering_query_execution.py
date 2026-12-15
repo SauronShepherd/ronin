@@ -401,6 +401,7 @@ def test_execute_query_holds_writer_lease_through_durable_reference_commit(
         project_id="project-1",
         run_id="run-1",
         attempt_id="attempt-1",
+        workspace_id="workspace-1",
         evidence_reference_store=references,
         artifact_reference_barrier=Barrier(),
     )
@@ -413,30 +414,33 @@ def test_queryflux_worker_runner_persists_terminal_state_and_evidence(tmp_path: 
     artifacts = LocalArtifactStore(tmp_path / "artifacts")
     references = SqliteQueryEvidenceReferenceStore(tmp_path / "ronin.db")
     executions = SqliteQueryFluxExecutionStore(tmp_path / "ronin.db")
+    transport = _Transport([QueryStatus("succeeded")], provider_id="queryflux")
     runner = QueryFluxWorkerRunner(
         _queryflux_provider(),
-        _Transport([QueryStatus("succeeded")], provider_id="queryflux"),
+        transport,
         artifacts,
         references,
         executions,
     )
-    result = runner(
-        {
-            "workspace_id": "workspace-1",
-            "project_id": "project-1",
-            "run_id": "run-1",
-            "attempt_id": "attempt-1",
-            "sql": "SELECT 1",
-            "engine": "duckdb",
-            "translation_policy": "native_only",
-            "max_rows": 100,
-            "page_size": 50,
-            "max_result_bytes": 4096,
-            "parameters": [],
-        }
-    )
+    payload = {
+        "workspace_id": "workspace-1",
+        "project_id": "project-1",
+        "run_id": "run-1",
+        "attempt_id": "attempt-1",
+        "sql": "SELECT 1",
+        "engine": "duckdb",
+        "translation_policy": "native_only",
+        "max_rows": 100,
+        "page_size": 50,
+        "max_result_bytes": 4096,
+        "parameters": [],
+    }
+    result = runner(payload)
+    replay = runner(payload)
     assert result["state"] == "succeeded"
     execution = executions.get("workspace-1", "project-1", "run-1", "attempt-1")
     assert execution is not None
     assert execution.state == "succeeded"
     assert references.list_evidence_references()[0]["digest"] == result["evidence"]["digest"]
+    assert replay["state"] == "succeeded"
+    assert replay["evidence"] == result["evidence"]

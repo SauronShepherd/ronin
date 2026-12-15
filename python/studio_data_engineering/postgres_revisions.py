@@ -1,8 +1,7 @@
 """PostgreSQL persistence for immutable SDP pipeline revisions."""
 
-# SQL statements are intentionally kept adjacent to their transaction boundary;
-# the suffixes passed to _get are private constants, never user input.
-# ruff: noqa: E501, S608
+# SQL statements are intentionally kept adjacent to their transaction boundary.
+# ruff: noqa: E501
 
 from __future__ import annotations
 
@@ -175,20 +174,37 @@ class PostgresRevisionStore:
         return result
 
     def get_latest(self, *, project_id: str, pipeline_id: str) -> dict[str, object] | None:
-        return self._get(
-            "WHERE project_id=%s AND pipeline_id=%s ORDER BY revision DESC LIMIT 1",
-            (project_id, pipeline_id),
-        )
+        connection = self._connect()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT * FROM ronin_de_revisions "
+                    "WHERE project_id=%s AND pipeline_id=%s "
+                    "ORDER BY revision DESC LIMIT 1",
+                    (project_id, pipeline_id),
+                )
+                row = cursor.fetchone()
+            return None if row is None else self._record(row)
+        finally:
+            connection.close()
 
     def get_revision(
         self, *, project_id: str, pipeline_id: str, revision: int
     ) -> dict[str, object] | None:
         if revision < 1:
             raise ValueError("pipeline revision must be positive")
-        return self._get(
-            "WHERE project_id=%s AND pipeline_id=%s AND revision=%s",
-            (project_id, pipeline_id, revision),
-        )
+        connection = self._connect()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT * FROM ronin_de_revisions "
+                    "WHERE project_id=%s AND pipeline_id=%s AND revision=%s",
+                    (project_id, pipeline_id, revision),
+                )
+                row = cursor.fetchone()
+            return None if row is None else self._record(row)
+        finally:
+            connection.close()
 
     def compare(
         self, *, project_id: str, pipeline_id: str, left_revision: int, right_revision: int
@@ -210,16 +226,6 @@ class PostgresRevisionStore:
             "pipeline_artifacts_changed": left["pipeline_artifacts"] != right["pipeline_artifacts"],
             "metadata_changed": left["metadata_artifact_ref"] != right["metadata_artifact_ref"],
         }
-
-    def _get(self, suffix: str, params: tuple[object, ...]) -> dict[str, object] | None:
-        connection = self._connect()
-        try:
-            with connection.cursor() as cursor:
-                cursor.execute("SELECT * FROM ronin_de_revisions " + suffix, params)
-                row = cursor.fetchone()
-            return None if row is None else self._record(row)
-        finally:
-            connection.close()
 
     def list_revisions(self, *, project_id: str, pipeline_id: str) -> tuple[dict[str, object], ...]:
         connection = self._connect()

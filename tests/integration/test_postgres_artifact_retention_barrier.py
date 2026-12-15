@@ -112,16 +112,19 @@ def test_bounded_reference_collection_uses_real_postgres_collector_lease(tmp_pat
     )
     with barrier.writer():
         query_evidence_store.record(
+            workspace_id="retention-workspace",
             project_id="retention-project",
             run_id=query_run_id,
             attempt_id="retention-attempt",
             artifact=query_evidence,
         )
     assert query_evidence_store.get_evidence_reference(
+        workspace_id="retention-workspace",
         project_id="retention-project",
         run_id=query_run_id,
         attempt_id="retention-attempt",
     ) == {
+        "workspace_id": "retention-workspace",
         "project_id": "retention-project",
         "run_id": query_run_id,
         "attempt_id": "retention-attempt",
