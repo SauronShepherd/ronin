@@ -84,12 +84,24 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def artifact_tree_sha256(root: Path) -> str:
-    """Hash artifact paths and contents so logical identity cannot be swapped."""
+def _artifact_files(root: Path) -> tuple[Path, ...]:
+    if root.is_symlink():
+        raise ValueError("artifact root must not be a symlink")
     if not root.is_dir():
         raise FileNotFoundError(root)
+    files: list[Path] = []
+    for path in root.rglob("*"):
+        if path.is_symlink():
+            raise ValueError(f"artifact tree contains unsupported symlink: {path}")
+        if path.is_file():
+            files.append(path)
+    return tuple(sorted(files, key=lambda path: path.relative_to(root).as_posix()))
+
+
+def artifact_tree_sha256(root: Path) -> str:
+    """Hash artifact paths and contents so logical identity cannot be swapped."""
     digest = hashlib.sha256()
-    for path in sorted(path for path in root.rglob("*") if path.is_file()):
+    for path in _artifact_files(root):
         relative = path.relative_to(root).as_posix().encode("utf-8")
         digest.update(relative)
         digest.update(b"\0")
@@ -144,18 +156,21 @@ def restore_sqlite(backup: Path, destination: Path) -> Path:
 def backup_deployment(database: Path, artifacts: Path, destination: Path) -> Path:
     """Create a clean-directory backup containing SQLite, artifacts and manifest."""
     database = database.resolve()
-    artifacts = artifacts.resolve()
+    raw_artifacts = Path(artifacts)
+    if raw_artifacts.is_symlink():
+        raise ValueError("artifact root must not be a symlink")
+    artifacts = raw_artifacts.resolve()
     destination = destination.resolve()
     if not database.is_file() or not artifacts.is_dir():
         raise FileNotFoundError("database and artifacts directory are required")
     if destination.exists() or destination in {database, artifacts}:
         raise ValueError("backup destination must be a new directory")
-    files = sorted(path for path in artifacts.rglob("*") if path.is_file())
+    files = _artifact_files(artifacts)
     digests = tuple(sorted(sha256_file(path) for path in files))
     destination.mkdir(parents=True)
     try:
         backup_sqlite(database, destination / "database.sqlite")
-        shutil.copytree(artifacts, destination / "artifacts")
+        shutil.copytree(artifacts, destination / "artifacts", symlinks=False)
         manifest = BackupManifest(
             sha256_file(destination / "database.sqlite"),
             digests,
@@ -181,7 +196,7 @@ def restore_deployment(bundle: Path, database: Path, artifacts: Path) -> tuple[P
     manifest = BackupManifest.from_json(manifest_path.read_text(encoding="utf-8"))
     if sha256_file(backup) != manifest.database_sha256:
         raise ValueError("deployment database digest mismatch")
-    files = sorted(path for path in source_artifacts.rglob("*") if path.is_file())
+    files = _artifact_files(source_artifacts)
     if tuple(sorted(sha256_file(path) for path in files)) != manifest.artifact_sha256:
         raise ValueError("deployment artifact digest mismatch")
     if (
@@ -194,7 +209,7 @@ def restore_deployment(bundle: Path, database: Path, artifacts: Path) -> tuple[P
     database.parent.mkdir(parents=True, exist_ok=True)
     artifacts.parent.mkdir(parents=True, exist_ok=True)
     restore_sqlite(backup, database)
-    shutil.copytree(source_artifacts, artifacts)
+    shutil.copytree(source_artifacts, artifacts, symlinks=False)
     return database, artifacts
 
 

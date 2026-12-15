@@ -8,7 +8,7 @@ This checkout is an engineering alpha, not a Public v1 release candidate.
 | `pyronin` SDK | `0.1.0a0` | `0.1.0` | Must match the root alpha line before packaging |
 | Performance plugin | `0.1.0a0` | `0.1.0` | Plugin metadata is candidate-bound |
 | Testkit plugin | `0.1.0a0` | `0.1.0` | Testkit dependency lower bound follows the alpha line |
-| Helm chart | `0.1.0a0` | `0.1.0` | Chart version and `appVersion` identify the same candidate line |
+| Helm chart | `0.1.0-alpha.0` / appVersion `0.1.0a0` | `0.1.0` | Helm uses SemVer spelling while `appVersion` identifies the same canonical alpha candidate |
 | Canonical source | `VERSION` | maintainer-approved tag | All surfaces must be checked against `VERSION` |
 
 The alpha version is intentionally not a release approval. A release must

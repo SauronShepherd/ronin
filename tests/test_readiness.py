@@ -18,8 +18,9 @@ def _ready_database(path: Path) -> None:
         connection.execute(
             "CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)"
         )
-        connection.execute(
-            "INSERT INTO schema_migrations(version, applied_at) VALUES (3, '2026-09-11T00:00:00Z')"
+        connection.executemany(
+            "INSERT INTO schema_migrations(version, applied_at) VALUES (?, '2026-09-11T00:00:00Z')",
+            [(1,), (2,), (3,)],
         )
         connection.execute("CREATE TABLE jobs(job_id TEXT PRIMARY KEY)")
         connection.commit()
@@ -38,14 +39,21 @@ def test_sqlite_readiness_requires_current_schema_and_operational_jobs_table(
 
     connection = sqlite3.connect(database)
     try:
-        connection.execute("DELETE FROM schema_migrations WHERE version = 3")
+        connection.execute("DELETE FROM schema_migrations WHERE version = 2")
+        connection.commit()
+    finally:
+        connection.close()
+    assert not sqlite_ready(database)
+
+    connection = sqlite3.connect(database)
+    try:
         connection.execute(
             "INSERT INTO schema_migrations(version, applied_at) VALUES (2, '2026-09-11T00:00:00Z')"
         )
         connection.commit()
     finally:
         connection.close()
-    assert not sqlite_ready(database)
+    assert sqlite_ready(database)
 
     connection = sqlite3.connect(database)
     try:

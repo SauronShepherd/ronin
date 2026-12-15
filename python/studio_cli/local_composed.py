@@ -6,6 +6,7 @@ import asyncio
 import math
 import os
 import secrets
+from collections.abc import Callable
 from contextlib import suppress
 from datetime import UTC, datetime
 from hashlib import sha256
@@ -282,7 +283,7 @@ def build_local_composed_from_env() -> LocalServerComposition:
     job_port = _port("RONIN_PORT", "8080")
     control_port = _port("RONIN_CONTROL_PLANE_PORT", "8081")
     postgres_dsn = _env("RONIN_POSTGRES_DSN") if storage_backend == "postgres" else None
-    now = Instant("2026-09-17T00:00:00.000000Z")
+    now = Instant(datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ"))
     workspace_id = WorkspaceId(_env("RONIN_WORKSPACE_ID"))
     control_token = _env("RONIN_CONTROL_PLANE_TOKEN")
     raw_permissions = _env(
@@ -341,6 +342,12 @@ def build_local_composed_from_env() -> LocalServerComposition:
         if postgres_dsn is not None
         else SqliteWorkflowBundleImportStore(database, migration_now=now)
     )
+    readiness_probe: Callable[[], bool] | None = None
+    if postgres_dsn is not None:
+        candidate = getattr(scheduler, "ready", None)
+        if not callable(candidate):
+            raise ValueError("PostgreSQL scheduler does not expose a readiness probe")
+        readiness_probe = cast(Callable[[], bool], candidate)
     workflow_scheduler = (
         SchedulerBackfillRuntimeStore(database, migration_now=now)
         if postgres_dsn is None
@@ -636,6 +643,7 @@ def build_local_composed_from_env() -> LocalServerComposition:
             job_service,
             token=_env("RONIN_TOKEN"),
             grants=job_grants,
+            readiness_probe=readiness_probe,
             migration_router=MigrationAPIRouter(
                 MigrationSessionService(SQLiteMigrationSessionStore(database))
             ),

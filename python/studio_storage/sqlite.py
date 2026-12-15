@@ -86,6 +86,14 @@ def migrate(connection: sqlite3.Connection, *, now: Instant | str) -> None:
     current = 0 if row is None or row["version"] is None else int(row["version"])
     if current > _SCHEMA_VERSION:
         raise RuntimeError(f"database schema {current} is newer than supported {_SCHEMA_VERSION}")
+    versions = tuple(
+        int(migration["version"])
+        for migration in connection.execute(
+            "SELECT version FROM schema_migrations ORDER BY version"
+        ).fetchall()
+    )
+    if versions != tuple(range(1, current + 1)):
+        raise RuntimeError("SQLite migration history is incomplete or inconsistent")
     migrations_dir = Path(__file__).with_name("migrations")
     for version in range(current + 1, _SCHEMA_VERSION + 1):
         script = migrations_dir.joinpath(_MIGRATIONS[version]).read_text(encoding="utf-8")
