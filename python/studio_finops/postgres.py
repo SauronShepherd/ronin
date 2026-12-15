@@ -120,22 +120,36 @@ class PostgresFinOpsStore:
 
     def put_rate_card(self, rate: RateCard) -> RateCard:
         with self._connect() as connection, connection.cursor() as cursor:
+            payload = (
+                rate.resource_type,
+                rate.unit,
+                rate.currency,
+                str(rate.cost_per_unit),
+                str(rate.effective_from),
+            )
             cursor.execute(
                 """INSERT INTO finops_rate_cards
                 (rate_card_id,resource_type,unit,currency,cost_per_unit,effective_from)
                 VALUES (%s,%s,%s,%s,%s,%s)
-                ON CONFLICT (rate_card_id) DO UPDATE SET resource_type=EXCLUDED.resource_type,
-                unit=EXCLUDED.unit,currency=EXCLUDED.currency,cost_per_unit=EXCLUDED.cost_per_unit,
-                effective_from=EXCLUDED.effective_from""",
-                (
-                    rate.id,
-                    rate.resource_type,
-                    rate.unit,
-                    rate.currency,
-                    str(rate.cost_per_unit),
-                    str(rate.effective_from),
-                ),
+                ON CONFLICT (rate_card_id) DO NOTHING""",
+                (rate.id, *payload),
             )
+            cursor.execute(
+                "SELECT resource_type,unit,currency,cost_per_unit,effective_from "
+                "FROM finops_rate_cards WHERE rate_card_id=%s",
+                (rate.id,),
+            )
+            existing = cursor.fetchone()
+            if existing is None or (
+                str(existing["resource_type"]) != rate.resource_type
+                or str(existing["unit"]) != rate.unit
+                or str(existing["currency"]) != rate.currency
+                or Decimal(str(existing["cost_per_unit"])) != rate.cost_per_unit
+                or str(existing["effective_from"]) != str(rate.effective_from)
+            ):
+                raise FinOpsConflict(
+                    f"rate card id already exists with different content: {rate.id}"
+                )
         return rate
 
     def resolve_rate(self, resource_type: str, unit: str, *, at: Instant | str) -> RateCard | None:
@@ -162,13 +176,16 @@ class PostgresFinOpsStore:
     def record_cost(self, cost: CostRecord) -> CostRecord:
         with self._connect() as connection, connection.cursor() as cursor:
             cursor.execute(
-                "SELECT workspace_id FROM finops_usage WHERE usage_id=%s", (cost.usage_id,)
+                "SELECT workspace_id,provenance FROM finops_usage WHERE usage_id=%s",
+                (cost.usage_id,),
             )
             usage = cursor.fetchone()
             if usage is None:
                 raise KeyError(f"usage record not found: {cost.usage_id}")
             if str(usage["workspace_id"]) != cost.workspace_id.value:
                 raise FinOpsConflict("cost workspace does not match usage workspace")
+            if str(usage["provenance"]) != cost.provenance:
+                raise FinOpsConflict("cost provenance does not match usage provenance")
             cursor.execute("SELECT * FROM finops_costs WHERE usage_id=%s", (cost.usage_id,))
             existing = cursor.fetchone()
             payload = (

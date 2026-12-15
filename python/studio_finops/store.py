@@ -219,13 +219,15 @@ class SqliteFinOpsStore:
         try:
             connection.execute("BEGIN IMMEDIATE")
             usage = connection.execute(
-                "SELECT workspace_id FROM finops_usage WHERE usage_id=?",
+                "SELECT workspace_id,provenance FROM finops_usage WHERE usage_id=?",
                 (cost.usage_id,),
             ).fetchone()
             if usage is None:
                 raise KeyError(f"usage record not found: {cost.usage_id}")
             if usage[0] != cost.workspace_id.value:
                 raise FinOpsConflict("cost workspace does not match usage workspace")
+            if usage[1] != cost.provenance:
+                raise FinOpsConflict("cost provenance does not match usage provenance")
             existing = connection.execute(
                 "SELECT workspace_id,amount,currency,provenance,rate_card_id "
                 "FROM finops_costs WHERE usage_id=?",

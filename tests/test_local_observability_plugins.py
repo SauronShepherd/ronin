@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import math
+
+import pytest
 from studio_core.plugins import PluginManager, PluginRecord
 from studio_plugin_observability import (
     LocalObservability,
@@ -63,3 +66,29 @@ def test_namespaced_facade_attributes_extensions_and_closes_spans() -> None:
     redacted_token = span["attributes"]["token"]
     assert redacted_token == "[REDACTED]"  # noqa: S105
     assert span["duration_ms"] >= 0
+
+
+def test_local_observability_rejects_non_finite_values_and_redacts_text_secrets() -> None:
+    buffer = LocalObservabilityBuffer()
+    with pytest.raises(ValueError, match="metric value"):
+        buffer.metric("ronin.example", math.inf, "example")
+    with pytest.raises(ValueError, match="trace duration must be finite"):
+        buffer.trace("trace-1", "span-1", "example.operation", "example", math.nan)
+
+    buffer.log("error", "request token=secret", "example", {"api-key": "secret"})
+    entry = buffer.logs()[0]
+    assert "secret" not in entry["message"]
+    assert entry["attributes"]["api-key"] == "[REDACTED]"
+
+    with pytest.raises(ValueError, match="byte limit"):
+        buffer.log("info", "ok", "example", {"payload": "x" * 65_537})
+
+
+def test_local_span_keeps_operation_exception_when_recording_fails() -> None:
+    buffer = LocalObservabilityBuffer()
+    telemetry = LocalObservability("com.example.extension", buffer)
+
+    with pytest.raises(RuntimeError, match="operation failed"), telemetry.span(
+        "extension.process", {"payload": object()}
+    ):
+        raise RuntimeError("operation failed")

@@ -6,6 +6,8 @@ import pytest
 from studio_core import WorkspaceId
 from studio_finops import (
     BudgetPolicy,
+    CostRecord,
+    FinOpsConflict,
     RateCard,
     RateCardNotFound,
     SqliteFinOpsStore,
@@ -90,8 +92,8 @@ def test_latest_metric_applies_attribute_filter_before_selecting_latest(tmp_path
 
 def test_latest_metric_filters_before_bounded_candidate_window(tmp_path: Path) -> None:
     store = SqliteTelemetryStore(tmp_path / "telemetry.sqlite")
-    for index in range(10_001):
-        store.record_metric(
+    store.record_metrics(
+        tuple(
             MetricPoint(
                 "jobs",
                 float(index),
@@ -104,11 +106,40 @@ def test_latest_metric_filters_before_bounded_candidate_window(tmp_path: Path) -
                 ),
                 (("workspace", "other"),),
             )
+            for index in range(10_001)
         )
+    )
     target = MetricPoint("jobs", 42.0, "count", "gauge", _T0, (("workspace", "target"),))
     store.record_metric(target)
     result = store.latest_metric("jobs", attribute_filters=(("workspace", "target"),))
     assert result == target
+
+
+def test_metric_batch_rolls_back_on_identity_failure(tmp_path: Path, monkeypatch) -> None:
+    store = SqliteTelemetryStore(tmp_path / "telemetry.sqlite")
+    first = MetricPoint("jobs", 1.0, "count", "gauge", _T0)
+    second = MetricPoint("jobs", 2.0, "count", "gauge", _T1)
+    original_metric_id = store._metric_id
+
+    def fail_for_second(point: MetricPoint) -> str:
+        if point == second:
+            raise RuntimeError("injected metric identity failure")
+        return original_metric_id(point)
+
+    monkeypatch.setattr(store, "_metric_id", fail_for_second)
+    with pytest.raises(RuntimeError, match="injected metric identity failure"):
+        store.record_metrics((first, second))
+    assert store.list_metrics() == ()
+
+
+def test_metric_writer_can_close_and_reopen(tmp_path: Path) -> None:
+    store = SqliteTelemetryStore(tmp_path / "telemetry.sqlite")
+    first = MetricPoint("jobs", 1.0, "count", "gauge", _T0)
+    second = MetricPoint("jobs", 2.0, "count", "gauge", _T1)
+    store.record_metric(first)
+    store.close()
+    store.record_metric(second)
+    assert store.list_metrics() == (first, second)
 
 
 def test_alert_acknowledgement_is_durable_and_idempotent(tmp_path: Path) -> None:
@@ -318,6 +349,35 @@ def test_missing_rate_card_does_not_persist_unpriced_usage(tmp_path: Path) -> No
     with pytest.raises(RateCardNotFound):
         price_usage(store, usage)
     assert store.list_usage(usage.workspace_id, period_start=_T0, period_end=_T1) == ()
+
+
+def test_cost_provenance_cannot_be_reclassified_after_usage_is_recorded(tmp_path: Path) -> None:
+    store = SqliteFinOpsStore(tmp_path / "finops.sqlite")
+    workspace = WorkspaceId("workspace")
+    usage = UsageRecord(
+        "estimated-usage",
+        workspace,
+        "cpu_second",
+        Decimal("2"),
+        "seconds",
+        _T0,
+        _T1,
+        "planner:estimate",
+        "estimated",
+    )
+    store.record_usage(usage)
+    with pytest.raises(FinOpsConflict, match="provenance"):
+        store.record_cost(
+            CostRecord(
+                usage.id,
+                workspace,
+                Decimal("1"),
+                "USD",
+                "actual",
+                "untrusted-rate",
+            )
+        )
+    assert store.list_costs(workspace, period_start=_T0, period_end=_T1) == ()
 
 
 def test_alert_cooldown_rejects_clock_rollback() -> None:

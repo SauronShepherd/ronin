@@ -4,6 +4,12 @@ import { esc, json, page } from './dom.js';
 const activeWorkspace = () => globalThis.roninStudioContext?.workspace || sessionStorage.getItem('ronin.workspace') || 'default';
 let lastFinopsRequest = null;
 
+function canonicalInstant(value) {
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) throw new Error('Period values must be valid dates');
+  return parsed.toISOString().replace(/\.(\d{3})Z$/, '.$1000Z');
+}
+
 export function finopsStudio() {
   if (location.hash.slice(1) !== 'finops') return;
   const view = document.querySelector('#view'); if (!view) return;
@@ -23,9 +29,18 @@ document.addEventListener('submit', async event => {
     result.textContent = 'Choose both a period start and end to load usage or costs.';
     return;
   }
-  const workspace = encodeURIComponent(String(data.get('workspace')));
-  const query = kind === 'budgets' ? '' : `?period_start=${encodeURIComponent(periodStart)}&period_end=${encodeURIComponent(periodEnd)}`;
-  try { result.textContent = json(await get(`/v1/workspaces/${workspace}/finops/${kind}${query}`)); }
+  try {
+    const workspaceValue = String(data.get('workspace') || '').trim();
+    if (!workspaceValue) throw new Error('Workspace is required');
+    const workspace = encodeURIComponent(workspaceValue);
+    const canonicalStart = kind === 'budgets' ? '' : canonicalInstant(periodStart);
+    const canonicalEnd = kind === 'budgets' ? '' : canonicalInstant(periodEnd);
+    if (kind !== 'budgets' && canonicalEnd <= canonicalStart) {
+      throw new Error('Period end must be after period start');
+    }
+    const query = kind === 'budgets' ? '' : `?period_start=${encodeURIComponent(canonicalStart)}&period_end=${encodeURIComponent(canonicalEnd)}`;
+    result.textContent = json(await get(`/v1/workspaces/${workspace}/finops/${kind}${query}`));
+  }
   catch (error) { result.innerHTML = `<div class="error"><strong>FinOps operation failed.</strong><p>${esc(error.message)}</p><button class="button" type="button" data-finops-retry>Retry this request</button></div>`; }
 });
 
