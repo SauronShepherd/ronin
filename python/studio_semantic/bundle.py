@@ -60,11 +60,45 @@ def _path(kind: str, identifier: str) -> str:
     return f"objects/semantic/{kind}/{digest}.json"
 
 
+def _validate_semantic_objects(
+    models: tuple[SemanticModel, ...], dashboards: tuple[DashboardDefinition, ...]
+) -> None:
+    model_ids = [model.id for model in models]
+    dashboard_ids = [dashboard.id for dashboard in dashboards]
+    if len(model_ids) != len(set(model_ids)):
+        raise ValueError("semantic Bundle models must have unique ids")
+    if len(dashboard_ids) != len(set(dashboard_ids)):
+        raise ValueError("semantic Bundle dashboards must have unique ids")
+    model_id_set = set(model_ids)
+    for dashboard in dashboards:
+        referenced = {tile.query.model_id for tile in dashboard.tiles}
+        missing = sorted(referenced - model_id_set)
+        if missing:
+            raise ValueError(
+                f"semantic Bundle dashboard {dashboard.id} references models not included: "
+                f"{missing}"
+            )
+
+
+def _validate_inventory_identity(
+    item: BundleInventoryObject, kind: str, identifier: str
+) -> None:
+    prefix = f"semantic-{kind}:"
+    if (
+        item.kind != kind
+        or not item.logical_ref.startswith(prefix)
+        or item.logical_ref.rsplit("/", 1)[-1] != identifier
+        or item.path != _path(kind, item.logical_ref)
+    ):
+        raise ValueError("semantic Bundle object identity does not match its inventory")
+
+
 def build_semantic_bundle(
     project_id: str, store: SemanticBundleStore
 ) -> tuple[BundleInventory, tuple[BundleFile, ...]]:
     models = tuple(sorted(store.list_models(project_id), key=lambda item: item.id))
     dashboards = tuple(sorted(store.list_dashboards(project_id), key=lambda item: item.id))
+    _validate_semantic_objects(models, dashboards)
     objects: list[BundleInventoryObject] = []
     files: list[BundleFile] = []
     for kind, values, media_type in (
@@ -108,12 +142,19 @@ def plan_semantic_bundle_import(path: Path) -> SemanticBundleImportPlan:
             if payload.manifest != inventory_payload.manifest:
                 raise ValueError("semantic Bundle changed while import plan was constructed")
             if item.kind == "model" and payload.file.media_type == MODEL_MEDIA_TYPE:
-                models.append(SemanticModel.from_json(payload.file.data.decode("utf-8")))
+                model = SemanticModel.from_json(payload.file.data.decode("utf-8"))
+                _validate_inventory_identity(item, "model", model.id)
+                models.append(model)
             elif item.kind == "dashboard" and payload.file.media_type == DASHBOARD_MEDIA_TYPE:
-                dashboards.append(DashboardDefinition.from_payload(json.loads(payload.file.data)))
+                dashboard = DashboardDefinition.from_payload(json.loads(payload.file.data))
+                _validate_inventory_identity(item, "dashboard", dashboard.id)
+                dashboards.append(dashboard)
             else:
                 raise ValueError("unsupported semantic Bundle object")
-        return SemanticBundleImportPlan(inventory, tuple(models), tuple(dashboards))
+        model_values = tuple(models)
+        dashboard_values = tuple(dashboards)
+        _validate_semantic_objects(model_values, dashboard_values)
+        return SemanticBundleImportPlan(inventory, model_values, dashboard_values)
 
 
 def commit_semantic_bundle_import(

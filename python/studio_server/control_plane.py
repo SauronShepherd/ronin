@@ -1253,6 +1253,20 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
         )
         return False
 
+    def _require_semantic_project(self, workspace_id: WorkspaceId, project_id: str) -> bool:
+        """Keep semantic state attached to a registered workspace project."""
+        try:
+            self._server().project_service.get(workspace_id, ProjectId(project_id))
+        except WorkspaceServiceNotFound:
+            self._discard_request_body()
+            self._error(
+                HTTPStatus.NOT_FOUND,
+                "project_not_found",
+                "project not found in the authorized workspace",
+            )
+            return False
+        return True
+
     def _register_created_workspace(self, workspace_id: WorkspaceId) -> None:
         register_workspace = getattr(self._server().authorizer, "register_workspace", None)
         if callable(register_workspace):
@@ -1976,6 +1990,8 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
                     return
+                if not self._require_semantic_project(workspace_id, project_id):
+                    return
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
                 self._write_json(HTTPStatus.OK, semantic_reader.list_dashboards(semantic_scope))
                 return
@@ -2001,6 +2017,8 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 if not self._authorize(
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
+                    return
+                if not self._require_semantic_project(workspace_id, project_id):
                     return
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
                 dashboard_payload = semantic_reader.get_dashboard(semantic_scope, dashboard_id)
@@ -2730,6 +2748,8 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
                     return
+                if not self._require_semantic_project(workspace_id, project_id):
+                    return
                 from studio_semantic import MAX_SEMANTIC_BUNDLE_BYTES
 
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
@@ -2773,6 +2793,8 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 if not self._authorize(
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
+                    return
+                if not self._require_semantic_project(workspace_id, project_id):
                     return
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
                 self._write_json(HTTPStatus.OK, semantic_reader.list_models(semantic_scope))
@@ -4407,6 +4429,8 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     actor, workspace_id, semantic_permission, resource_ref=project_id
                 ):
                     return
+                if not self._require_semantic_project(workspace_id, project_id):
+                    return
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
                 body = self._read_json()
                 expected_fields = (
@@ -4488,6 +4512,8 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
                     return
+                if not self._require_semantic_project(workspace_id, project_id):
+                    return
                 self._write_json(
                     HTTPStatus.OK,
                     semantic_reader.query(
@@ -4549,6 +4575,8 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
                     return
+                if not self._require_semantic_project(workspace_id, project_id):
+                    return
                 self._write_json(
                     HTTPStatus.OK,
                     semantic_reader.join_query(
@@ -4577,6 +4605,8 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 if not self._authorize(
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
+                    return
+                if not self._require_semantic_project(workspace_id, project_id):
                     return
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
                 if self.headers.get("Content-Length") not in {
@@ -5666,6 +5696,8 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 if not self._authorize(
                     actor, workspace_id, "project.write", resource_ref=project_id
                 ):
+                    return
+                if not self._require_semantic_project(workspace_id, project_id):
                     return
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
                 body = self._read_json()

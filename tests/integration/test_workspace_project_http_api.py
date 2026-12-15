@@ -799,6 +799,11 @@ def test_semantic_bundle_http_export_review_import_integrity_and_authorization(t
     store = _Store()
     store.workspaces[_WS_A] = Workspace(_WS_A, "A")
     store.projects[(_WS_A, _PROJECT)] = _manifest()
+    for semantic_project in ("source", "target/project"):
+        project = ProjectId(semantic_project)
+        store.projects[(_WS_A, project)] = _manifest(
+            f"Semantic {semantic_project}", project
+        )
     store.workspaces[_WS_B] = Workspace(_WS_B, "B")
     other_project_id = ProjectId("target/project")
     store.projects[(_WS_B, other_project_id)] = _manifest("Other project", other_project_id)
@@ -967,6 +972,14 @@ def test_semantic_bundle_http_export_review_import_integrity_and_authorization(t
         )
         assert status == 200
         assert [item["name"] for item in workspace_b_dashboards["items"]] == ["B dashboard"]
+
+        status, missing_project = _request(
+            address,
+            "GET",
+            f"/v1/workspaces/{_WS_A}/projects/not-registered/semantic/models",
+        )
+        assert status == 404, missing_project
+        assert missing_project["error"]["code"] == "project_not_found"
 
         denied = _Authorizer(allowed={(str(_WS_A), "project.read")})
         with _server(store, denied, semantic_reader=semantic_reader) as denied_address:

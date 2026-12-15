@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from .contracts import MetricQuery, SemanticMeasure, SemanticModel
@@ -23,7 +24,8 @@ def _quote(identifier: str) -> str:
 
 def _measure_sql(measure: SemanticMeasure, measures: dict[str, SemanticMeasure]) -> str:
     if measure.expression is not None:
-        tokens = measure.expression.split()
+        compact_expression = "".join(measure.expression.split())
+        tokens = re.findall(r"[A-Za-z_][A-Za-z0-9_]*|[+\-*/]", compact_expression)
         rendered: list[str] = []
         for token in tokens:
             if token in {"+", "-", "*", "/"}:

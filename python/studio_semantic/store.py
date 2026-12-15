@@ -36,7 +36,8 @@ class SqliteSemanticStore:
     def put_model(self, project_id: str, model: SemanticModel) -> SemanticModel:
         self._validate_project(project_id)
         payload = model.to_json()
-        with closing(sqlite3.connect(self._path)) as connection, connection:
+        with closing(sqlite3.connect(self._path, timeout=30.0)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
             existing = connection.execute(
                 "SELECT model_json FROM semantic_models WHERE project_id=? AND model_id=?",
                 (project_id, model.id),
@@ -73,7 +74,8 @@ class SqliteSemanticStore:
     def put_dashboard(self, project_id: str, dashboard: DashboardDefinition) -> DashboardDefinition:
         self._validate_project(project_id)
         payload = dashboard.to_json()
-        with closing(sqlite3.connect(self._path)) as connection, connection:
+        with closing(sqlite3.connect(self._path, timeout=30.0)) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
             existing = connection.execute(
                 "SELECT dashboard_json FROM semantic_dashboards "
                 "WHERE project_id=? AND dashboard_id=?",

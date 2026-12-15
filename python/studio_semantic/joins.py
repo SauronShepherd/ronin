@@ -13,7 +13,12 @@ JoinType = Literal["inner", "left"]
 
 
 def _identifier(value: str, name: str) -> str:
-    if not value or value != value.strip() or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", value):
+    if (
+        not isinstance(value, str)
+        or not value
+        or value != value.strip()
+        or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", value)
+    ):
         raise ValueError(f"{name} must be a portable identifier")
     return value
 
@@ -27,7 +32,7 @@ class SemanticJoin:
     def __post_init__(self) -> None:
         _identifier(self.left_column, "join left column")
         _identifier(self.right_column, "join right column")
-        if self.join_type not in {"inner", "left"}:
+        if not isinstance(self.join_type, str) or self.join_type not in {"inner", "left"}:
             raise ValueError("unsupported semantic join type")
 
 
