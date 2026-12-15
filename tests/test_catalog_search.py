@@ -1,3 +1,4 @@
+import sqlite3
 from pathlib import Path
 
 import pytest
@@ -45,6 +46,42 @@ def test_catalog_search_is_project_scoped_and_matches_governance_metadata(tmp_pa
         catalog.search_assets(workspace, " ")
     with pytest.raises(ValueError, match="between 1 and 1000"):
         catalog.search_assets(workspace, "orders", limit=0)
+
+
+def test_catalog_asset_replace_is_idempotent_and_latest_revision_is_bounded(
+    tmp_path: Path,
+) -> None:
+    first_now = Instant("2026-09-13T10:10:00.000000Z")
+    second_now = Instant("2026-09-13T10:11:00.000000Z")
+    workspace = WorkspaceId("workspace-catalog-idempotency")
+    database = tmp_path / "catalog-idempotency.sqlite3"
+    SqliteWorkspaceStore(database, migration_now=first_now).create_workspace(
+        Workspace(workspace, "Catalog idempotency"), now=first_now
+    )
+    catalog = SqliteCatalogStore(database, migration_now=first_now)
+    asset = CatalogAsset(AssetId("asset/orders"), "table", "Orders")
+    catalog.create_asset(workspace, asset, now=first_now)
+
+    with sqlite3.connect(database) as connection:
+        before = connection.execute(
+            "SELECT row_version,updated_at FROM catalog_assets WHERE workspace_id=? AND asset_id=?",
+            (str(workspace), str(asset.id)),
+        ).fetchone()
+    catalog.replace_asset(workspace, asset, now=second_now)
+    with sqlite3.connect(database) as connection:
+        after = connection.execute(
+            "SELECT row_version,updated_at FROM catalog_assets WHERE workspace_id=? AND asset_id=?",
+            (str(workspace), str(asset.id)),
+        ).fetchone()
+    assert after == before
+
+    first_revision = AssetRevision(AssetRef(asset.id, AssetVersion("1")))
+    latest_revision = AssetRevision(AssetRef(asset.id, AssetVersion("2")))
+    catalog.put_revision(workspace, first_revision, now=first_now)
+    catalog.put_revision(workspace, latest_revision, now=second_now)
+    assert catalog.get_latest_revision(workspace, asset.id) == latest_revision
+    with pytest.raises(ValueError, match="catalog revision inventory exceeded"):
+        catalog.list_revisions(workspace, asset.id, limit=1)
 
 
 def test_catalog_asset_pages_are_bounded_ordered_and_filter_bound(tmp_path: Path) -> None:

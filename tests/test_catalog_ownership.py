@@ -36,3 +36,11 @@ def test_catalog_ownership_is_versioned_and_idempotent(tmp_path: Path) -> None:
 def test_ownership_metadata_rejects_boolean_version() -> None:
     with pytest.raises(ValueError, match="positive integer"):
         OwnershipMetadata(True, "group/data")
+
+
+@pytest.mark.parametrize("value", ["group/data\nops", "group/data\x00ops"])
+def test_ownership_metadata_rejects_control_characters(value: str) -> None:
+    with pytest.raises(ValueError, match="owner_ref"):
+        OwnershipMetadata(1, value)
+    with pytest.raises(ValueError, match="steward_refs"):
+        OwnershipMetadata(1, "group/data", (value,))

@@ -1096,15 +1096,27 @@ class PostgresMetadataStore:
         self, workspace_id: WorkspaceId, asset: CatalogAsset, *, now: Instant | str
     ) -> CatalogAsset:
         current = Instant(now)
+        payload = asset.to_json()
         connection = self._connect()
         try:
             with connection.cursor() as cursor:
                 self._require_active_workspace(cursor, workspace_id)
                 cursor.execute(
+                    "SELECT definition_json FROM ronin_catalog_assets "
+                    "WHERE workspace_id=%s AND asset_id=%s FOR UPDATE",
+                    (str(workspace_id), str(asset.id)),
+                )
+                row = cursor.fetchone()
+                if row is None:
+                    raise CatalogAssetNotFound(str(asset.id))
+                if row["definition_json"] == payload:
+                    connection.commit()
+                    return asset
+                cursor.execute(
                     "UPDATE ronin_catalog_assets SET definition_json=%s,updated_at=%s, "
                     "row_version=row_version+1 "
                     "WHERE workspace_id=%s AND asset_id=%s",
-                    (asset.to_json(), str(current), str(workspace_id), str(asset.id)),
+                    (payload, str(current), str(workspace_id), str(asset.id)),
                 )
                 if cursor.rowcount != 1:
                     raise CatalogAssetNotFound(str(asset.id))
@@ -1516,6 +1528,22 @@ class PostgresMetadataStore:
                     "SELECT revision_json FROM ronin_catalog_revisions "
                     "WHERE workspace_id=%s AND asset_id=%s AND version=%s",
                     (str(workspace_id), str(ref.asset_id), str(ref.version)),
+                )
+                row = cursor.fetchone()
+                return None if row is None else AssetRevision.from_json(row["revision_json"])
+        finally:
+            connection.close()
+
+    def get_latest_revision(
+        self, workspace_id: WorkspaceId, asset_id: AssetId
+    ) -> AssetRevision | None:
+        connection = self._connect()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT revision_json FROM ronin_catalog_revisions "
+                    "WHERE workspace_id=%s AND asset_id=%s ORDER BY version DESC LIMIT 1",
+                    (str(workspace_id), str(asset_id)),
                 )
                 row = cursor.fetchone()
                 return None if row is None else AssetRevision.from_json(row["revision_json"])

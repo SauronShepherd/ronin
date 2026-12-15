@@ -151,15 +151,26 @@ class SqliteCatalogStore:
         self, workspace_id: WorkspaceId, asset: CatalogAsset, *, now: Instant | str
     ) -> CatalogAsset:
         now = Instant(now)
+        payload = asset.to_json()
         connection = self._connect()
         try:
             connection.execute("BEGIN IMMEDIATE")
             self._require_workspace(connection, workspace_id)
+            row = connection.execute(
+                "SELECT definition_json FROM catalog_assets "
+                "WHERE workspace_id=? AND asset_id=?",
+                (str(workspace_id), str(asset.id)),
+            ).fetchone()
+            if row is None:
+                raise CatalogAssetNotFound(str(asset.id))
+            if row["definition_json"] == payload:
+                connection.execute("COMMIT")
+                return asset
             cursor = connection.execute(
                 "UPDATE catalog_assets SET definition_json=?,updated_at=?, "
                 "row_version=row_version+1 "
                 "WHERE workspace_id=? AND asset_id=?",
-                (asset.to_json(), now, str(workspace_id), str(asset.id)),
+                (payload, now, str(workspace_id), str(asset.id)),
             )
             if cursor.rowcount != 1:
                 raise CatalogAssetNotFound(str(asset.id))
@@ -523,6 +534,20 @@ class SqliteCatalogStore:
                 "SELECT revision_json FROM catalog_asset_revisions "
                 "WHERE workspace_id=? AND asset_id=? AND version=?",
                 (str(workspace_id), str(ref.asset_id), str(ref.version)),
+            ).fetchone()
+            return None if row is None else AssetRevision.from_json(row["revision_json"])
+        finally:
+            connection.close()
+
+    def get_latest_revision(
+        self, workspace_id: WorkspaceId, asset_id: AssetId
+    ) -> AssetRevision | None:
+        connection = self._connect()
+        try:
+            row = connection.execute(
+                "SELECT revision_json FROM catalog_asset_revisions "
+                "WHERE workspace_id=? AND asset_id=? ORDER BY version DESC LIMIT 1",
+                (str(workspace_id), str(asset_id)),
             ).fetchone()
             return None if row is None else AssetRevision.from_json(row["revision_json"])
         finally:

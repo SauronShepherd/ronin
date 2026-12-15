@@ -12,8 +12,16 @@ from .canonical_json import encode as encode_canonical_json
 def _refs(values: tuple[str, ...], field: str) -> tuple[str, ...]:
     if not all(isinstance(value, str) for value in values):
         raise ValueError(f"{field} must contain unique non-empty references")
+    if any(any(character in value for character in "\r\n\x00") for value in values):
+        raise ValueError(f"{field} must contain unique non-empty references")
     result = tuple(sorted(value.strip() for value in values))
-    if any(not value for value in result) or len(result) != len(set(result)):
+    if (
+        any(
+            not value or any(character in value for character in "\r\n\x00")
+            for value in result
+        )
+        or len(result) != len(set(result))
+    ):
         raise ValueError(f"{field} must contain unique non-empty references")
     return result
 
@@ -29,14 +37,22 @@ class OwnershipMetadata:
     def __post_init__(self) -> None:
         if not isinstance(self.version, int) or isinstance(self.version, bool) or self.version < 1:
             raise ValueError("ownership metadata version must be a positive integer")
+        if not isinstance(self.owner_ref, str):
+            raise ValueError("owner_ref must be a non-empty reference")
+        if any(character in self.owner_ref for character in "\r\n\x00"):
+            raise ValueError("owner_ref must be non-empty")
         owner = self.owner_ref.strip()
-        if not owner:
+        if not owner or any(character in owner for character in "\r\n\x00"):
             raise ValueError("owner_ref must be non-empty")
         object.__setattr__(self, "owner_ref", owner)
         object.__setattr__(self, "steward_refs", _refs(self.steward_refs, "steward_refs"))
         if self.domain is not None:
+            if not isinstance(self.domain, str):
+                raise ValueError("domain must be non-empty when provided")
+            if any(character in self.domain for character in "\r\n\x00"):
+                raise ValueError("domain must be non-empty when provided")
             domain = self.domain.strip()
-            if not domain:
+            if not domain or any(character in domain for character in "\r\n\x00"):
                 raise ValueError("domain must be non-empty when provided")
             object.__setattr__(self, "domain", domain)
         if self.lifecycle not in {"active", "deprecated", "retired"}:

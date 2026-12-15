@@ -14,8 +14,15 @@ _LEVELS = {"public", "internal", "confidential", "restricted"}
 def _labels(values: tuple[str, ...], field: str) -> tuple[str, ...]:
     if not all(isinstance(value, str) for value in values):
         raise ValueError(f"{field} must contain non-empty labels")
+    if any(any(character in value for character in "\r\n\x00") for value in values):
+        raise ValueError(f"{field} must contain non-empty labels")
     result = tuple(sorted(value.strip().casefold() for value in values))
-    if any(not value or value != value.strip() for value in result):
+    if any(
+        not value
+        or value != value.strip()
+        or any(character in value for character in "\r\n\x00")
+        for value in result
+    ):
         raise ValueError(f"{field} must contain non-empty labels")
     if len(result) != len(set(result)):
         raise ValueError(f"{field} must be unique")
@@ -44,8 +51,21 @@ class SensitivityMetadata:
             raise ValueError("sensitivity metadata version must be a positive integer")
         object.__setattr__(self, "explicit", _labels(self.explicit, "explicit labels"))
         object.__setattr__(self, "inherited", _labels(self.inherited, "inherited labels"))
+        if not all(isinstance(source, str) for source in self.inherited_from):
+            raise ValueError("inherited_from must contain unique non-empty references")
+        if any(
+            any(character in source for character in "\r\n\x00")
+            for source in self.inherited_from
+        ):
+            raise ValueError("inherited_from must contain unique non-empty references")
         sources = tuple(sorted(source.strip() for source in self.inherited_from))
-        if any(not source for source in sources) or len(sources) != len(set(sources)):
+        if (
+            any(
+                not source or any(character in source for character in "\r\n\x00")
+                for source in sources
+            )
+            or len(sources) != len(set(sources))
+        ):
             raise ValueError("inherited_from must contain unique non-empty references")
         object.__setattr__(self, "inherited_from", sources)
 

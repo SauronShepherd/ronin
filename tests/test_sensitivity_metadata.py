@@ -27,3 +27,11 @@ def test_sensitivity_metadata_rejects_noncanonical_or_unsafe_state() -> None:
     payload["effective"] = ["restricted"]
     with pytest.raises(ValueError, match="not canonical"):
         SensitivityMetadata.from_payload(payload)
+
+
+@pytest.mark.parametrize("value", ["pii\ninternal", "pii\x00internal"])
+def test_sensitivity_metadata_rejects_control_characters(value: str) -> None:
+    with pytest.raises(ValueError, match="non-empty"):
+        SensitivityMetadata(1, explicit=(value,))
+    with pytest.raises(ValueError, match="references"):
+        SensitivityMetadata(1, inherited_from=(value,))
