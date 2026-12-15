@@ -70,7 +70,11 @@ class SourceInventory:
         unknown = {dep for item in units for dep in item.dependencies} - set(keys)
         if unknown:
             raise ValueError(f"inventory contains unknown dependencies: {sorted(unknown)}")
-        object.__setattr__(self, "artifacts", tuple(sorted(self.artifacts)))
+        artifacts = tuple(sorted(self.artifacts))
+        names = [item.name for item in artifacts]
+        if len(names) != len(set(names)):
+            raise ValueError("inventory artifact names must be unique")
+        object.__setattr__(self, "artifacts", artifacts)
         object.__setattr__(self, "units", units)
 
     @property

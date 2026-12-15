@@ -202,7 +202,10 @@ class MigrationObjectReport:
         if self.status not in MIGRATION_STATUSES:
             raise ValueError("unsupported migration status")
         targets = tuple(
-            sorted(_require_text(value, "migration target ref") for value in self.target_refs)
+            sorted(
+                _reject_credential_material(value, "migration target ref")
+                for value in self.target_refs
+            )
         )
         if len(targets) != len(set(targets)):
             raise ValueError("migration target refs must be unique")

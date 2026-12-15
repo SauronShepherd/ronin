@@ -7,11 +7,11 @@ requests for references that must be resolved by an operator.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, cast
 
+from studio_core.canonical_json import decode as decode_canonical_json
 from studio_core.portability import BindingRequest, MigrationObjectReport, MigrationReport
 
 
@@ -83,9 +83,9 @@ def inventory_json_document(
     """
 
     try:
-        payload: Any = json.loads(document)
-    except (TypeError, ValueError) as exc:
-        raise ValueError("migration source document is not valid JSON") from exc
+        payload: Any = decode_canonical_json(document)
+    except (TypeError, UnicodeDecodeError, ValueError) as exc:
+        raise ValueError("migration source document is not valid canonical JSON") from exc
     if (
         not isinstance(payload, Mapping)
         or not isinstance(payload.get("objects"), Sequence)
@@ -129,16 +129,16 @@ def inventory_json_document(
                     suggested_target_ref,
                 )
             )
+        raw_target_refs = item.get("target_refs", ())
+        if not isinstance(raw_target_refs, Sequence) or isinstance(
+            raw_target_refs, (str, bytes)
+        ):
+            raise ValueError("migration target_refs must be an array")
+        if not all(isinstance(target_ref, str) for target_ref in raw_target_refs):
+            raise ValueError("migration target_refs must be a string array")
         status = item.get("status", "unsupported")
         if not isinstance(status, str):
             raise ValueError("migration status must be a string")
-        target_refs = item.get("target_refs", ())
-        if (
-            not isinstance(target_refs, Sequence)
-            or isinstance(target_refs, (str, bytes))
-            or not all(isinstance(target_ref, str) for target_ref in target_refs)
-        ):
-            raise ValueError("migration target_refs must be a string array")
         notes = item.get("notes", ())
         if (
             not isinstance(notes, Sequence)
@@ -151,7 +151,7 @@ def inventory_json_document(
                 str(item["type"]),
                 str(item["id"]),
                 status,
-                tuple(target_refs),
+                tuple(cast(Sequence[str], raw_target_refs)),
                 tuple(notes),
                 tuple(bindings),
             )

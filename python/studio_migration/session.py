@@ -6,7 +6,6 @@ import hashlib
 import json
 from dataclasses import dataclass, replace
 from typing import Literal, cast
-from uuid import uuid4
 
 from .blueprint import BlueprintContract, BlueprintRule, RuleClass
 from .model import MigrationUnit, ObjectState, ScopeSelection, SourceArtifact, SourceInventory
@@ -227,12 +226,15 @@ class MigrationSessionService:
             if not callable(save):
                 raise TypeError("migration session store must provide save(session)")
             save(session)
-        self._sessions[session.id] = session
 
     def create(self, workspace_id: str, project_id: str) -> MigrationSession:
         if not workspace_id or not project_id:
             raise ValueError("workspace_id and project_id are required")
-        session = MigrationSession("migration-" + uuid4().hex, workspace_id, project_id)
+        seed = f"{workspace_id}\0{project_id}\0{len(self._sessions)}".encode()
+        session = MigrationSession(
+            "migration-" + hashlib.sha256(seed).hexdigest()[:24], workspace_id, project_id
+        )
+        self._sessions[session.id] = session
         self._save(session)
         return session
 
@@ -266,35 +268,31 @@ class MigrationSessionService:
         session = self.get(session_id)
         self._require(session, {"draft", "artifacts_ready", "discovering"})
         existing = session.inventory.artifacts if session.inventory is not None else ()
-        merged: dict[str, SourceArtifact] = {}
-        for artifact in (*existing, *inventory.artifacts):
-            previous = merged.get(artifact.name)
-            if previous is not None and previous != artifact:
-                raise ValueError(f"artifact name has conflicting content: {artifact.name}")
-            merged[artifact.name] = artifact
+        if session.inventory is not None and session.inventory.units and (
+            session.inventory.adapter_id != inventory.adapter_id
+            or session.inventory.adapter_version != inventory.adapter_version
+        ):
+            raise ValueError("migration session cannot combine different adapter versions")
+        existing_by_name = {item.name: item for item in existing}
+        conflicting = [
+            item.name
+            for item in inventory.artifacts
+            if item.name in existing_by_name and existing_by_name[item.name] != item
+        ]
+        if conflicting:
+            raise ValueError(f"discovery changes an existing artifact: {sorted(conflicting)}")
         merged_inventory = SourceInventory(
             inventory.adapter_id,
             inventory.adapter_version,
-            tuple(merged.values()),
+            (
+                *existing,
+                *(item for item in inventory.artifacts if item.name not in existing_by_name),
+            ),
             inventory.units,
         )
         self._check_artifact_budget(merged_inventory.artifacts)
-        updated = replace(
-            session,
-            state="scope_ready",
-            inventory=merged_inventory,
-            selection=None,
-            blueprint=None,
-            result_digest=None,
-            generated_manifest_digest=None,
-            generated_file_digests=(),
-            import_digest=None,
-            import_status=None,
-            validation_digest=None,
-            validation_status=None,
-            promotion_digest=None,
-            promotion_status=None,
-        )
+        updated = replace(session, state="scope_ready", inventory=merged_inventory)
+        self._sessions[session_id] = updated
         self._save(updated)
         return updated
 
@@ -313,22 +311,8 @@ class MigrationSessionService:
             (*inventory.artifacts, artifact),
             inventory.units,
         )
-        updated = replace(
-            session,
-            inventory=updated_inventory,
-            state="artifacts_ready",
-            selection=None,
-            blueprint=None,
-            result_digest=None,
-            generated_manifest_digest=None,
-            generated_file_digests=(),
-            import_digest=None,
-            import_status=None,
-            validation_digest=None,
-            validation_status=None,
-            promotion_digest=None,
-            promotion_status=None,
-        )
+        updated = replace(session, inventory=updated_inventory, state="artifacts_ready")
+        self._sessions[session_id] = updated
         self._save(updated)
         return updated
 
@@ -345,38 +329,16 @@ class MigrationSessionService:
         self._require(session, {"scope_ready"})
         if session.inventory is None:
             raise ValueError("session has no inventory")
-        updated = replace(
-            session,
-            selection=select_scope(session.inventory, requested),
-            result_digest=None,
-            generated_manifest_digest=None,
-            generated_file_digests=(),
-            import_digest=None,
-            import_status=None,
-            validation_digest=None,
-            validation_status=None,
-            promotion_digest=None,
-            promotion_status=None,
-        )
+        updated = replace(session, selection=select_scope(session.inventory, requested))
+        self._sessions[session_id] = updated
         self._save(updated)
         return updated
 
     def set_blueprint(self, session_id: str, blueprint: BlueprintContract) -> MigrationSession:
         session = self.get(session_id)
         self._require(session, {"scope_ready"})
-        updated = replace(
-            session,
-            blueprint=blueprint,
-            result_digest=None,
-            generated_manifest_digest=None,
-            generated_file_digests=(),
-            import_digest=None,
-            import_status=None,
-            validation_digest=None,
-            validation_status=None,
-            promotion_digest=None,
-            promotion_status=None,
-        )
+        updated = replace(session, blueprint=blueprint)
+        self._sessions[session_id] = updated
         self._save(updated)
         return updated
 
@@ -386,6 +348,7 @@ class MigrationSessionService:
         if session.inventory is None or session.selection is None:
             raise ValueError("conversion requires inventory and frozen scope")
         updated = replace(session, state="converting")
+        self._sessions[session_id] = updated
         self._save(updated)
         return updated
 
@@ -408,6 +371,7 @@ class MigrationSessionService:
                 for item in project.files
             ),
         )
+        self._sessions[session_id] = updated
         self._save(updated)
         return project
 
@@ -444,6 +408,7 @@ class MigrationSessionService:
             import_digest=hashlib.sha256(evidence).hexdigest(),
             import_status="importable",
         )
+        self._sessions[session_id] = updated
         self._save(updated)
         return updated
 
@@ -456,6 +421,7 @@ class MigrationSessionService:
         session = self.get(session_id)
         qualification = qualify_generated_project(project)
         updated = replace(session, state="qualifying")
+        self._sessions[session_id] = updated
         self._save(updated)
         return qualification
 
@@ -487,6 +453,7 @@ class MigrationSessionService:
             validation_digest=report.digest,
             validation_status=report.status,
         )
+        self._sessions[session_id] = updated
         self._save(updated)
         return report
 
@@ -501,6 +468,7 @@ class MigrationSessionService:
             promotion_digest=hashlib.sha256(encoded).hexdigest(),
             promotion_status="promoted" if promoted else "rejected",
         )
+        self._sessions[session_id] = updated
         self._save(updated)
         return updated
 
@@ -510,6 +478,7 @@ class MigrationSessionService:
         if not result_digest or result_digest != result_digest.strip():
             raise ValueError("result_digest is required")
         updated = replace(session, state="completed", result_digest=result_digest)
+        self._sessions[session_id] = updated
         self._save(updated)
         return updated
 

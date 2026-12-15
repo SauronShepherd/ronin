@@ -74,6 +74,7 @@ def test_migration_api_discovers_named_vendor_profiles_into_canonical_inventory(
     inventory = router.dispatch("GET", f"{base}/{session_id}/inventory", authorized=True)
     assert inventory.status == 200
     assert inventory.payload["adapter_id"] == "databricks"
+    assert inventory.payload["artifacts"][0]["name"] == "databricks-inventory.json"
     assert {item["key"] for item in inventory.payload["units"]} == {
         "job:job-1",
         "pipeline:pipe-1",
