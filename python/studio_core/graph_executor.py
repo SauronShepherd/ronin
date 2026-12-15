@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Protocol, runtime_checkable
 
 from .ontology import KnowledgeGraph
-from .rql import RqlQuery, RqlResult, execute_rql
+from .rql import RqlQuery, RqlResult, _execute_parsed_rql
 
 
 @runtime_checkable
@@ -36,10 +36,27 @@ class LocalGraphQueryExecutor:
             or max_limit > 100_000
         ):
             raise ValueError("graph max_limit must be between 1 and 100000")
-        limit = query.limit if query.limit is not None else max_limit
+        if (
+            isinstance(query.limit, int)
+            and not isinstance(query.limit, bool)
+            and query.limit < 1
+        ):
+            raise ValueError("RQL limit is outside the configured bound")
+        if (
+            isinstance(query.limit, int)
+            and not isinstance(query.limit, bool)
+            and query.limit > max_limit
+        ):
+            raise ValueError("RQL limit is outside the executor bound")
+        # Revalidate direct AST construction at the provider boundary.  The
+        # executor must not turn a caller-controlled AST back into source text:
+        # doing so both loses the AST's validation boundary and breaks values
+        # containing quote characters.
+        parsed = RqlQuery.from_data(query.to_data())
+        limit = parsed.limit if parsed.limit is not None else max_limit
         if limit > max_limit:
             raise ValueError("RQL limit is outside the executor bound")
-        return execute_rql(_render_query(query), self._graph, max_limit=max_limit)
+        return _execute_parsed_rql(parsed, self._graph, max_limit=max_limit)
 
 
 def _render_query(query: RqlQuery) -> str:

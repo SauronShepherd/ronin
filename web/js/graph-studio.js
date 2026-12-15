@@ -1,5 +1,5 @@
 import { get, post } from './api.js';
-import { json, page } from './dom.js';
+import { esc, json, page } from './dom.js';
 import { confirmImpact } from './features.js';
 
 function render() {
@@ -11,7 +11,7 @@ function render() {
     <p class="muted">Run bounded, read-only RQL queries against a project graph.</p>
     <form id="graph-query-form" class="grid two">
       <label>Graph ID<input class="field" name="graph" value="graph-1" required></label>
-      <label>Workspace<input class="field" name="workspace" value="${workspace}" required></label>
+      <label>Workspace<input class="field" name="workspace" value="${esc(workspace)}" required></label>
       <label class="span-two">RQL query<textarea class="field sql-editor" name="query" rows="4" required>SELECT Person LIMIT 20</textarea></label>
       <button class="button primary" type="submit">Run query</button>
     </form><pre id="graph-result" class="code" aria-live="polite">No query executed.</pre>

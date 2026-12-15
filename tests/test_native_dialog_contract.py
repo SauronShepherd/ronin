@@ -11,6 +11,7 @@ def test_operational_studio_actions_use_product_dialogs() -> None:
 
     assert "window.confirm" not in graph
     assert "confirmImpact('Execute this authorized graph action?" in graph
+    assert "esc(workspace)" in graph
     assert "window.confirm" not in notebook
     assert "confirmImpact('Discard unsaved notebook changes?" in notebook
     assert "window.prompt" not in features

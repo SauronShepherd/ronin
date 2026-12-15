@@ -356,14 +356,6 @@ class WorkflowReader(Protocol):
         self, workspace_id: WorkspaceId, schedule_id: ScheduleId
     ) -> tuple[ScheduleFire, ...]: ...
 
-    def list_recent_schedule_fires(
-        self,
-        workspace_id: WorkspaceId,
-        schedule_id: ScheduleId,
-        *,
-        limit: int = 100,
-    ) -> tuple[ScheduleFire, ...]: ...
-
     def list_pending_deliveries(
         self, workspace_id: WorkspaceId, *, limit: int = 100
     ) -> tuple[EventDelivery, ...]: ...
@@ -483,14 +475,10 @@ class CatalogReader(Protocol):
     ) -> CatalogAsset: ...
 
     def list_revisions(
-        self, workspace_id: WorkspaceId, asset_id: AssetId, *, limit: int | None = None
+        self, workspace_id: WorkspaceId, asset_id: AssetId
     ) -> tuple[AssetRevision, ...]: ...
 
     def get_revision(self, workspace_id: WorkspaceId, ref: AssetRef) -> AssetRevision | None: ...
-
-    def get_latest_revision(
-        self, workspace_id: WorkspaceId, asset_id: AssetId
-    ) -> AssetRevision | None: ...
 
     def upstream(
         self, workspace_id: WorkspaceId, ref: AssetRef, *, limit: int = 100
@@ -897,6 +885,26 @@ def _segments(path: str) -> tuple[str, ...]:
     if any(segment == "" for segment in raw[1:-1]):
         raise ValueError("path contains an empty segment")
     return tuple(unquote(segment) for segment in raw if segment)
+
+
+def _graph_ref(object_type: object, key: object) -> KnowledgeObjectRef:
+    """Decode the strict JSON shape used by graph object references."""
+    if not isinstance(object_type, str) or not object_type.strip():
+        raise ValueError("graph object_type must be non-empty text")
+    if (
+        not isinstance(key, list)
+        or not key
+        or any(
+            not isinstance(pair, (list, tuple))
+            or len(pair) != 2
+            or not isinstance(pair[0], str)
+            or not pair[0].strip()
+            or not isinstance(pair[1], str)
+            for pair in key
+        )
+    ):
+        raise ValueError("graph key must be a non-empty array of [name, value] string pairs")
+    return KnowledgeObjectRef(object_type, tuple((pair[0], pair[1]) for pair in key))
 
 
 def _semantic_project_scope(workspace_id: WorkspaceId, project_id: str) -> str:
@@ -1393,6 +1401,24 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
             ),
         ):
             self._error(HTTPStatus.NOT_FOUND, "not_found", "requested resource does not exist")
+        # Keep the HTTP package independent from the optional graph provider
+        # package while still normalizing its stable resource-budget error.
+        elif (
+            exc.__class__.__module__ == "studio_graph.provider"
+            and exc.__class__.__name__ == "GraphResourceBudgetExceeded"
+        ):
+            if getattr(exc, "budget", None) == "deadline":
+                self._error(
+                    HTTPStatus.REQUEST_TIMEOUT,
+                    "graph_timeout",
+                    "graph query exceeded its execution time limit",
+                )
+            else:
+                self._error(
+                    HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                    "graph_budget_exceeded",
+                    "graph query exceeded its configured resource budget",
+                )
         elif isinstance(
             exc,
             (
@@ -2292,14 +2318,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 workspace_id = WorkspaceId(segments[2])
                 if not self._authorize(actor, workspace_id, "scheduler.read"):
                     return
-                schedule_id = ScheduleId(segments[4])
-                bounded_reader = getattr(workflow_reader, "list_recent_schedule_fires", None)
-                if callable(bounded_reader):
-                    fires = bounded_reader(workspace_id, schedule_id, limit=limit)
-                else:
-                    # Preserve compatibility with older readers while keeping the
-                    # bounded storage path available to production adapters.
-                    fires = workflow_reader.list_schedule_fires(workspace_id, schedule_id)[-limit:]
+                fires = workflow_reader.list_schedule_fires(workspace_id, ScheduleId(segments[4]))
                 self._write_json(
                     HTTPStatus.OK,
                     {
@@ -2308,7 +2327,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                                 "scheduled_for": str(fire.scheduled_for),
                                 "workflow_run_id": str(fire.workflow_run_id),
                             }
-                            for fire in fires
+                            for fire in fires[-limit:]
                         ]
                     },
                 )
@@ -2539,19 +2558,10 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                                 None if ownership_value is None else ownership_value.to_payload()
                             )
                     if include_quality:
-                        latest_revision_reader = getattr(
-                            catalog_reader, "get_latest_revision", None
-                        )
-                        if not callable(latest_revision_reader):
-                            self._error(
-                                HTTPStatus.SERVICE_UNAVAILABLE,
-                                "catalog_unavailable",
-                                "catalog latest-revision reader is not configured",
-                            )
-                            return
-                        latest_revision = latest_revision_reader(
+                        quality_revisions = catalog_reader.list_revisions(
                             workspace_id, AssetId(str(catalog_asset.id))
                         )
+                        latest_revision = quality_revisions[-1] if quality_revisions else None
                         catalog_asset_payload["quality"] = (
                             None
                             if latest_revision is None
@@ -2586,38 +2596,14 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                         "catalog revision reader is not configured",
                     )
                     return
-                params = parse_qs(query or "", keep_blank_values=True)
-                if set(params) - {"limit"} or any(len(values) != 1 for values in params.values()):
-                    raise ValueError("catalog revision query parameters are invalid")
-                try:
-                    limit = int(params.get("limit", [str(_DEFAULT_LIST_LIMIT)])[0])
-                except ValueError as exc:
-                    raise ValueError("catalog revision limit must be an integer") from exc
-                if not 1 <= limit <= _MAX_LIST_LIMIT:
-                    raise ValueError("catalog revision limit must be between 1 and 100")
+                if query:
+                    raise ValueError("catalog revision listing does not accept query parameters")
                 workspace_id = WorkspaceId(segments[2])
                 if not self._authorize(actor, workspace_id, "workspace.read"):
                     return
-                try:
-                    catalog_revisions = catalog_reader.list_revisions(
-                        workspace_id, AssetId(unquote(segments[5])), limit=limit
-                    )
-                except ValueError as exc:
-                    if str(exc) != "catalog revision inventory exceeded its bound":
-                        raise
-                    self._error(
-                        HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
-                        "catalog_revision_limit_exceeded",
-                        str(exc),
-                    )
-                    return
-                if len(catalog_revisions) > limit:
-                    self._error(
-                        HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
-                        "catalog_revision_limit_exceeded",
-                        "catalog revision reader returned more than the requested bound",
-                    )
-                    return
+                catalog_revisions = catalog_reader.list_revisions(
+                    workspace_id, AssetId(unquote(segments[5]))
+                )
                 self._write_json(
                     HTTPStatus.OK,
                     {"items": [revision.to_payload() for revision in catalog_revisions]},
@@ -3987,7 +3973,6 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 source_ref = physical_asset_ref
                 job_parameters: dict[str, object] = {
                     "workspace_id": str(connector_workspace_id),
-                    "sync_id": definition["id"],
                     "connector_id": connector_id,
                     "source_ref": source_ref,
                     "destination_ref": definition["destination_ref"],
@@ -4981,20 +4966,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     or isinstance(limit, bool)
                 ):
                     raise TypeError("neighbor fields have invalid types")
-                if (
-                    not key
-                    or any(
-                        not isinstance(item, list)
-                        or len(item) != 2
-                        or not isinstance(item[0], str)
-                        or not item[0].strip()
-                        or not isinstance(item[1], str)
-                        or not item[1].strip()
-                        for item in key
-                    )
-                ):
-                    raise ValueError("neighbor key must be a non-empty string pair array")
-                ref = KnowledgeObjectRef(object_type, tuple(tuple(item) for item in key))
+                ref = _graph_ref(object_type, key)
                 neighbors = graph_query_reader.neighbors(
                     workspace_id, segments[4], ref, limit=limit
                 )

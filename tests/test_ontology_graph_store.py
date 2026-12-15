@@ -22,6 +22,21 @@ def test_knowledge_graph_store_round_trips_objects_and_links(tmp_path: Path) -> 
     assert store.get(WorkspaceId("workspace-2"), "graph-1") is None
 
 
+def test_knowledge_graph_store_rejects_conflicting_graph_content(tmp_path: Path) -> None:
+    store = SqliteKnowledgeGraphStore(tmp_path / "graph.sqlite")
+    workspace = WorkspaceId("workspace-1")
+    original = KnowledgeGraph(
+        (KnowledgeObject(KnowledgeObjectRef("Person", (("id", "1"),)), ()),)
+    )
+    conflicting = KnowledgeGraph(
+        (KnowledgeObject(KnowledgeObjectRef("Person", (("id", "2"),)), ()),)
+    )
+
+    store.put(workspace, "graph-1", original)
+    with pytest.raises(KnowledgeGraphConflict):
+        store.put(workspace, "graph-1", conflicting)
+
+
 def test_ontology_action_replay_is_durable_and_conflict_checked(tmp_path: Path) -> None:
     store = SqliteKnowledgeGraphStore(tmp_path / "graph.sqlite")
     execution = ActionExecution(

@@ -21,7 +21,7 @@ def test_rql_select_where_and_limit() -> None:
     assert [item.ref.key for item in result.objects] == [(("id", "1"),)]
 
 
-def test_rql_applies_limit_after_filtering() -> None:
+def test_rql_applies_where_before_result_limit_within_executor_window() -> None:
     graph = KnowledgeGraph(
         (
             KnowledgeObject(
@@ -33,27 +33,11 @@ def test_rql_applies_limit_after_filtering() -> None:
         )
     )
 
-    result = execute_rql("SELECT Customer WHERE region = 'EU' LIMIT 1", graph)
-
-    assert [item.ref.key for item in result.objects] == [(("id", "2"),)]
-
-
-def test_rql_applies_limit_after_traversal_type_selection() -> None:
-    customer = KnowledgeObjectRef("Customer", (("id", "1"),))
-    store = KnowledgeObjectRef("Store", (("id", "s"),))
-    order = KnowledgeObjectRef("Order", (("id", "10"),))
-    graph = KnowledgeGraph(
-        (
-            KnowledgeObject(customer, ()),
-            KnowledgeObject(store, ()),
-            KnowledgeObject(order, ()),
-        ),
-        ((customer, store), (customer, order)),
+    result = execute_rql(
+        "SELECT Customer WHERE region = 'EU' LIMIT 1", graph, max_limit=2
     )
 
-    result = execute_rql("SELECT Customer TRAVERSE Order LIMIT 1", graph)
-
-    assert [item.ref for item in result.objects] == [order]
+    assert [item.ref.key for item in result.objects] == [(("id", "2"),)]
 
 
 def test_rql_bounded_traversal_returns_unique_target_objects() -> None:
@@ -175,6 +159,34 @@ def test_rql_rejects_unsupported_or_unbounded_limit() -> None:
         execute_rql("SELECT Customer LIMIT 10001", graph)
     with pytest.raises(ValueError, match="unsupported"):
         execute_rql("SELECT Customer TRAVERSE", graph)
+
+
+def test_rql_rejects_traversal_paths_over_the_hop_bound() -> None:
+    graph = KnowledgeGraph(())
+    with pytest.raises(ValueError, match="at most 8 hops"):
+        execute_rql(
+            "SELECT Customer TRAVERSE "
+            "A->B->C->D->E->F->G->H->I",
+            graph,
+        )
+
+
+def test_rql_rejects_traversal_work_over_the_configured_edge_bound() -> None:
+    customer = KnowledgeObjectRef("Customer", (("id", "1"),))
+    graph = KnowledgeGraph(
+        (
+            KnowledgeObject(customer, ()),
+            KnowledgeObject(KnowledgeObjectRef("Order", (("id", "1"),)), ()),
+            KnowledgeObject(KnowledgeObjectRef("Order", (("id", "2"),)), ()),
+        ),
+        (
+            (customer, KnowledgeObjectRef("Order", (("id", "1"),))),
+            (customer, KnowledgeObjectRef("Order", (("id", "2"),))),
+        ),
+    )
+
+    with pytest.raises(ValueError, match="edge bound"):
+        execute_rql("SELECT Customer TRAVERSE Order LIMIT 1", graph, max_limit=1)
 
 
 def test_rql_rejects_non_text_query() -> None:

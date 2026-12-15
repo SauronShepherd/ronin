@@ -11,14 +11,15 @@ from .canonical_json import encode as encode_canonical_json
 from .ontology import KnowledgeGraph, KnowledgeObject, _typed_value_key
 
 _SELECT = re.compile(
-    r"^SELECT\s+(?P<type>[A-Za-z_][\w.-]*)"
-    r"(?:\s+WHERE\s+(?P<field>[A-Za-z_][\w.-]*)\s*=\s*'(?P<value>[^']*)')?"
-    r"(?:\s+TRAVERSE\s+(?P<target>[A-Za-z_][\w.-]*(?:->[A-Za-z_][\w.-]*)*))?"
-    r"(?:\s+JOIN\s+(?P<join_type>[A-Za-z_][\w.-]*)\s+ON\s+"
-    r"(?P<join_left>[A-Za-z_][\w.-]*)\s*=\s*(?P<join_right>[A-Za-z_][\w.-]*))?"
+    r"^SELECT\s+(?P<type>[A-Za-z_][A-Za-z0-9_.-]*)"
+    r"(?:\s+WHERE\s+(?P<field>[A-Za-z_][A-Za-z0-9_.-]*)\s*=\s*'(?P<value>[^']*)')?"
+    r"(?:\s+TRAVERSE\s+(?P<target>[A-Za-z_][A-Za-z0-9_.-]*(?:->[A-Za-z_][A-Za-z0-9_.-]*)*))?"
+    r"(?:\s+JOIN\s+(?P<join_type>[A-Za-z_][A-Za-z0-9_.-]*)\s+ON\s+"
+    r"(?P<join_left>[A-Za-z_][A-Za-z0-9_.-]*)\s*=\s*(?P<join_right>[A-Za-z_][A-Za-z0-9_.-]*))?"
     r"(?:\s+LIMIT\s+(?P<limit>\d+))?$",
     re.I,
 )
+_MAX_TRAVERSE_HOPS = 8
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,8 +123,8 @@ def _as_mapping(value: object, name: str) -> Mapping[str, object]:
 
 
 def _as_text(value: object, name: str) -> str:
-    if not isinstance(value, str) or value != value.strip():
-        raise ValueError(f"{name} must be trimmed text")
+    if not isinstance(value, str) or not value or value != value.strip():
+        raise ValueError(f"{name} must be non-empty trimmed text")
     return value
 
 
@@ -133,7 +134,7 @@ def _optional_text(value: object, name: str) -> str | None:
 
 def _identifier(value: object, name: str) -> str:
     text = _as_text(value, name)
-    if re.fullmatch(r"[A-Za-z_][\w.-]*", text) is None:
+    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]*", text) is None:
         raise ValueError(f"{name} must be a portable identifier")
     return text
 
@@ -141,8 +142,14 @@ def _identifier(value: object, name: str) -> str:
 def _traverse_path(value: object) -> str:
     text = _as_text(value, "RQL AST traverse_type")
     parts = text.split("->")
-    if not parts or any(re.fullmatch(r"[A-Za-z_][\w.-]*", part) is None for part in parts):
+    if not parts or any(
+        re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]*", part) is None for part in parts
+    ):
         raise ValueError("RQL AST traverse_type must be a typed path")
+    if len(parts) > _MAX_TRAVERSE_HOPS:
+        raise ValueError(
+            f"RQL AST traverse_type must contain at most {_MAX_TRAVERSE_HOPS} hops"
+        )
     return text
 
 
@@ -160,7 +167,9 @@ def parse_rql(query: str) -> RqlQuery:
         source_type=match.group("type"),
         where_field=match.group("field"),
         where_value=match.group("value"),
-        traverse_type=match.group("target"),
+        traverse_type=(
+            None if match.group("target") is None else _traverse_path(match.group("target"))
+        ),
         join_type=match.group("join_type"),
         join_left=match.group("join_left"),
         join_right=match.group("join_right"),
@@ -172,28 +181,43 @@ def execute_rql(query: str, graph: KnowledgeGraph, *, max_limit: int = 10_000) -
     """Execute the supported read-only SELECT subset with strict bounds."""
     if not isinstance(max_limit, int) or isinstance(max_limit, bool):
         raise ValueError("RQL max_limit must be a positive integer")
-    parsed = parse_rql(query)
+    return _execute_parsed_rql(parse_rql(query), graph, max_limit=max_limit)
+
+
+def _execute_parsed_rql(
+    parsed: RqlQuery, graph: KnowledgeGraph, *, max_limit: int
+) -> RqlResult:
+    """Execute a validated AST without serializing it back into query text."""
     limit = parsed.limit if parsed.limit is not None else max_limit
     if limit < 1 or limit > max_limit:
         raise ValueError("RQL limit is outside the configured bound")
     field, value = parsed.where_field, parsed.where_value
     source_type = parsed.source_type
-    # LIMIT bounds the result, not the candidate set.  Applying it before
-    # WHERE/TRAVERSE/JOIN can hide a valid match after the first page of source
-    # objects or neighbors.
+    # The result limit is not a predicate-evaluation limit.  Scan the bounded
+    # executor window before applying WHERE so an early non-matching object
+    # cannot hide a later match within the same request budget.
     objects = graph.objects_of_type(source_type, limit=max_limit)
     if field is not None:
         objects = tuple(item for item in objects if dict(item.properties).get(field) == value)
     target_path = None if parsed.traverse_type is None else parsed.traverse_type.split("->")
     if target_path is not None:
         current_refs = {item.ref for item in objects}
+        examined_edges = 0
         for target_type in target_path:
-            refs = {
-                neighbor
-                for ref in current_refs
-                for neighbor in graph.neighbors(ref, limit=max_limit)
-                if neighbor.object_type == target_type
-            }
+            if not current_refs:
+                break
+            refs = set()
+            for ref in sorted(current_refs):
+                remaining = max_limit - examined_edges
+                if remaining < 1:
+                    raise ValueError("RQL traversal exceeds the configured edge bound")
+                neighbors = graph.neighbors(ref, limit=remaining + 1)
+                examined_edges += len(neighbors)
+                if examined_edges > max_limit:
+                    raise ValueError("RQL traversal exceeds the configured edge bound")
+                refs.update(
+                    neighbor for neighbor in neighbors if neighbor.object_type == target_type
+                )
             current_refs = refs
         refs = current_refs
         by_ref = {item.ref: item for item in graph.objects if item.ref in refs}
