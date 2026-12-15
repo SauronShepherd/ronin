@@ -70,6 +70,7 @@ def test_project_configuration_preserves_validation_contract() -> None:
             "finops-studio",
             "graph-studio",
             "home-activity",
+                "hash-guard",
             "i18n",
             "quality-studio",
             "ingestion-studio",

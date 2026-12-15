@@ -88,7 +88,7 @@ from studio_execution.bundle_import import read_project_bundle
 from studio_execution.bundle_inventory import build_project_bundle_inventory_from_manifest
 from studio_orchestrator import Instant
 from studio_quality.http import QualityHTTPAdapter
-from studio_quality.service import QualityExecutionBlocked
+from studio_quality.service import QualityContractDigestMismatch, QualityExecutionBlocked
 from studio_security import Actor, Permission, PolicyDecision, PolicyRequirement
 from studio_sql import (
     SqlExecutionError,
@@ -1485,6 +1485,12 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 "quality_gate_blocked",
                 "blocking quality rules failed",
             )
+        elif isinstance(exc, QualityContractDigestMismatch):
+            self._error(
+                HTTPStatus.CONFLICT,
+                "quality_contract_changed",
+                "quality contract digest does not match the current contract",
+            )
         elif isinstance(exc, ml_dependency_errors):
             self._error(
                 HTTPStatus.SERVICE_UNAVAILABLE,
@@ -2019,6 +2025,15 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
                     return
+                try:
+                    self._server().project_service.get(workspace_id, ProjectId(project_id))
+                except WorkspaceServiceNotFound:
+                    self._error(
+                        HTTPStatus.NOT_FOUND,
+                        "project_not_found",
+                        "project not found in the authorized workspace",
+                    )
+                    return
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
                 self._write_json(HTTPStatus.OK, semantic_reader.list_dashboards(semantic_scope))
                 return
@@ -2366,7 +2381,12 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 workspace_id = WorkspaceId(segments[2])
                 if not self._authorize(actor, workspace_id, "scheduler.read"):
                     return
-                fires = workflow_reader.list_schedule_fires(workspace_id, ScheduleId(segments[4]))
+                schedule_id = ScheduleId(segments[4])
+                recent_fires = getattr(workflow_reader, "list_recent_schedule_fires", None)
+                if callable(recent_fires):
+                    fires = recent_fires(workspace_id, schedule_id, limit=limit)
+                else:
+                    fires = workflow_reader.list_schedule_fires(workspace_id, schedule_id)
                 self._write_json(
                     HTTPStatus.OK,
                     {
@@ -2815,6 +2835,15 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 if not self._authorize(
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
+                    return
+                try:
+                    self._server().project_service.get(workspace_id, ProjectId(project_id))
+                except WorkspaceServiceNotFound:
+                    self._error(
+                        HTTPStatus.NOT_FOUND,
+                        "project_not_found",
+                        "project not found in the authorized workspace",
+                    )
                     return
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
                 self._write_json(HTTPStatus.OK, semantic_reader.list_models(semantic_scope))
@@ -3778,7 +3807,11 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 ):
                     return
                 try:
-                    if "max_batches" in payload or "max_records" in payload:
+                    if (
+                        "max_batches" in payload
+                        or "max_records" in payload
+                        or "idle_polls" in payload
+                    ):
                         result = streaming_runner.run_until_idle(
                             workspace_id,
                             segments[4],
@@ -4020,6 +4053,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 source_ref = physical_asset_ref
                 job_parameters: dict[str, object] = {
                     "workspace_id": str(connector_workspace_id),
+                    "sync_id": definition["id"],
                     "connector_id": connector_id,
                     "source_ref": source_ref,
                     "destination_ref": definition["destination_ref"],
@@ -4441,6 +4475,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     raise ValueError("semantic Bundle operation does not accept query parameters")
                 workspace_id = WorkspaceId(segments[2])
                 project_id = unquote(segments[4])
+                self._server().project_service.get(workspace_id, ProjectId(project_id))
                 semantic_permission: Literal["project.read", "project.write"] = (
                     "project.read" if action == "plan" else "project.write"
                 )
