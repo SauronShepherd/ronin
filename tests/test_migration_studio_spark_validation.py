@@ -39,9 +39,7 @@ def test_render_rejects_non_identifier_dataframe_variables(name: str) -> None:
 
 
 def test_render_escapes_quoted_and_backticked_key_columns() -> None:
-    code = SparkValidationPlan(
-        "orders", "full", ("keyed",), ("customer'id", "order`id")
-    ).render()
+    code = SparkValidationPlan("orders", "full", ("keyed",), ("customer'id", "order`id")).render()
     compile(code, "generated-validation-hostile-columns.py", "exec")
     assert "_qualified_column('e', column)" in code
     assert "customer'id" in code

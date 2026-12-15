@@ -36,14 +36,10 @@ class KMeansModel:
         except (TypeError, ValueError) as exc:
             raise ValueError("K-Means centroids must be finite numeric vectors") from exc
         if not 2 <= len(centroids) <= MAX_KMEANS_CLUSTERS:
-            raise ValueError(
-                f"K-Means centroids must contain 2 to {MAX_KMEANS_CLUSTERS} clusters"
-            )
+            raise ValueError(f"K-Means centroids must contain 2 to {MAX_KMEANS_CLUSTERS} clusters")
         dimension = len(centroids[0])
         if not 1 <= dimension <= MAX_KMEANS_FEATURES:
-            raise ValueError(
-                f"K-Means centroids must contain 1 to {MAX_KMEANS_FEATURES} features"
-            )
+            raise ValueError(f"K-Means centroids must contain 1 to {MAX_KMEANS_FEATURES} features")
         if any(len(centroid) != dimension for centroid in centroids):
             raise ValueError("K-Means centroids must have a rectangular shape")
         if (
@@ -51,9 +47,7 @@ class KMeansModel:
             or isinstance(self.iterations, bool)
             or not 1 <= self.iterations <= MAX_KMEANS_ITERATIONS
         ):
-            raise ValueError(
-                f"K-Means iterations must be between 1 and {MAX_KMEANS_ITERATIONS}"
-            )
+            raise ValueError(f"K-Means iterations must be between 1 and {MAX_KMEANS_ITERATIONS}")
         object.__setattr__(self, "centroids", centroids)
 
     @classmethod
@@ -91,9 +85,7 @@ class KMeansModel:
             raise ValueError(f"non-finite JSON constant {value!r} is not permitted")
 
         try:
-            payload = json.loads(
-                artifact_bytes.decode("utf-8"), parse_constant=reject_constant
-            )
+            payload = json.loads(artifact_bytes.decode("utf-8"), parse_constant=reject_constant)
         except (UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError) as exc:
             raise ValueError("K-Means artifact is not valid JSON") from exc
         if not isinstance(payload, dict):
@@ -158,9 +150,7 @@ def fit_kmeans(
         or isinstance(max_iterations, bool)
         or not 1 <= max_iterations <= MAX_KMEANS_ITERATIONS
     ):
-        raise ValueError(
-            f"K-Means iterations must be between 1 and {MAX_KMEANS_ITERATIONS}"
-        )
+        raise ValueError(f"K-Means iterations must be between 1 and {MAX_KMEANS_ITERATIONS}")
     matrix = [[_number(row[name]) for name in features] for row in rows]
     centroids = [tuple(vector) for vector in matrix[:clusters]]
     for iteration in range(1, max_iterations + 1):

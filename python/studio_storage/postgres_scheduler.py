@@ -1973,9 +1973,7 @@ class PostgresSchedulerSnapshotStore(
         finally:
             connection.close()
 
-    def list_active_execution_intents(
-        self, *, limit: int = 100
-    ) -> tuple[TaskExecutionIntent, ...]:
+    def list_active_execution_intents(self, *, limit: int = 100) -> tuple[TaskExecutionIntent, ...]:
         """List only intents whose task attempt is still actionable.
 
         Terminal intents remain durable for evidence, so controller scans must
@@ -2187,7 +2185,9 @@ class PostgresSchedulerSnapshotStore(
         try:
             with connection.cursor() as cursor:
                 workspace_key = str(event.workspace_id)
-                batch_workspaces = getattr(self._event_state, "batch_workspaces", set())
+                batch_workspaces: set[str] = cast(
+                    set[str], getattr(self._event_state, "batch_workspaces", set())
+                )
                 if not owns_connection and workspace_key not in batch_workspaces:
                     self._require_active_workspace(cursor, event.workspace_id)
                     self._lock_event_workspace(cursor, event.workspace_id)
@@ -2313,7 +2313,9 @@ class PostgresSchedulerSnapshotStore(
                 return tuple(self.ingest_event(event) for event in events)
             with connection.cursor() as cursor:
                 workspace_key = str(workspace_id)
-                batch_workspaces = getattr(self._event_state, "batch_workspaces", set())
+                batch_workspaces: set[str] = cast(
+                    set[str], getattr(self._event_state, "batch_workspaces", set())
+                )
                 if not owns_connection and workspace_key not in batch_workspaces:
                     self._require_active_workspace(cursor, workspace_id)
                     self._lock_event_workspace(cursor, workspace_id)

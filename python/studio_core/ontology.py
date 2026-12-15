@@ -543,24 +543,14 @@ class KnowledgeGraph:
     def objects_of_type(
         self, object_type: str, *, limit: int = 100_000
     ) -> tuple[KnowledgeObject, ...]:
-        if (
-            not isinstance(limit, int)
-            or isinstance(limit, bool)
-            or limit < 1
-            or limit > 1_000_000
-        ):
+        if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1 or limit > 1_000_000:
             raise ValueError("knowledge graph query limit must be between 1 and 1000000")
         return tuple(item for item in self.objects if item.ref.object_type == object_type)[:limit]
 
     def neighbors(
         self, ref: KnowledgeObjectRef, *, limit: int = 100_000
     ) -> tuple[KnowledgeObjectRef, ...]:
-        if (
-            not isinstance(limit, int)
-            or isinstance(limit, bool)
-            or limit < 1
-            or limit > 1_000_000
-        ):
+        if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1 or limit > 1_000_000:
             raise ValueError("knowledge graph query limit must be between 1 and 1000000")
         neighbors = [
             target if source == ref else source

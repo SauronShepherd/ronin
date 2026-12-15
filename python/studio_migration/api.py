@@ -123,9 +123,7 @@ def _decode_profile_document(value: object) -> bytes:
         raise ValueError("profile document_base64 must be a string")
     max_encoded_length = 4 * ((MAX_PROFILE_DOCUMENT_BYTES + 2) // 3)
     if len(value) > max_encoded_length:
-        raise ValueError(
-            f"profile document exceeds {MAX_PROFILE_DOCUMENT_BYTES} bytes"
-        )
+        raise ValueError(f"profile document exceeds {MAX_PROFILE_DOCUMENT_BYTES} bytes")
     try:
         document = base64.b64decode(value, validate=True)
     except (binascii.Error, ValueError) as exc:

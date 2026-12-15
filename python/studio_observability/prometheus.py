@@ -46,9 +46,7 @@ def prometheus_text(points: Iterable[MetricPoint], *, max_points: int = 10_000) 
                 raise ValueError("Prometheus labels collide after normalization")
             labels = (
                 "{"
-                + ",".join(
-                    f'{key}="{_escape_label(value)}"' for key, value in normalized_labels
-                )
+                + ",".join(f'{key}="{_escape_label(value)}"' for key, value in normalized_labels)
                 + "}"
             )
         lines.append(f"{name}{labels} {point.value!r}")

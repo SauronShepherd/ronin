@@ -40,9 +40,7 @@ class SourceRepository:
         parsed = urlsplit(value)
         if parsed.scheme not in _ALLOWED_SCHEMES:
             raise ValueError("repository uri scheme is not supported")
-        if parsed.password is not None or (
-            parsed.username is not None and parsed.scheme != "ssh"
-        ):
+        if parsed.password is not None or (parsed.username is not None and parsed.scheme != "ssh"):
             raise ValueError("repository uri must not embed credentials")
         if parsed.query or parsed.fragment:
             raise ValueError("repository uri must not contain query or fragment")

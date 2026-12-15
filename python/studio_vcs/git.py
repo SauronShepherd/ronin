@@ -147,11 +147,7 @@ def delete_branch(path: Path, branch: str) -> None:
 
 def fetch_updates(path: Path, *, remote: str = "origin") -> GitRevision:
     """Fetch remote refs without changing the checked-out worktree."""
-    if (
-        not isinstance(remote, str)
-        or not remote.strip()
-        or remote != remote.strip()
-    ):
+    if not isinstance(remote, str) or not remote.strip() or remote != remote.strip():
         raise GitCaptureError("remote must be a non-empty trimmed name")
     if remote.startswith("-"):
         raise GitCaptureError("remote name is invalid")

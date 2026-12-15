@@ -113,9 +113,7 @@ class SqliteQueryFluxExecutionStore:
     def create(self, execution: QueryFluxExecution) -> QueryFluxExecution:
         return self.create_if_absent(execution)[0]
 
-    def create_if_absent(
-        self, execution: QueryFluxExecution
-    ) -> tuple[QueryFluxExecution, bool]:
+    def create_if_absent(self, execution: QueryFluxExecution) -> tuple[QueryFluxExecution, bool]:
         identity = self._identity(execution)
         connection = self._connect()
         try:
@@ -274,9 +272,7 @@ class PostgresQueryFluxExecutionStore:
     def create(self, execution: QueryFluxExecution) -> QueryFluxExecution:
         return self.create_if_absent(execution)[0]
 
-    def create_if_absent(
-        self, execution: QueryFluxExecution
-    ) -> tuple[QueryFluxExecution, bool]:
+    def create_if_absent(self, execution: QueryFluxExecution) -> tuple[QueryFluxExecution, bool]:
         identity = self._identity(execution)
         connection = self._connect()
         try:

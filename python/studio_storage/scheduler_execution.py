@@ -358,9 +358,7 @@ class SchedulerExecutionLinkStore(FencedSqliteSchedulerStore):
         finally:
             connection.close()
 
-    def list_active_execution_intents(
-        self, *, limit: int = 100
-    ) -> tuple[TaskExecutionIntent, ...]:
+    def list_active_execution_intents(self, *, limit: int = 100) -> tuple[TaskExecutionIntent, ...]:
         """List only intents whose task attempt is still actionable.
 
         Terminal intents remain durable for evidence, so controller scans must

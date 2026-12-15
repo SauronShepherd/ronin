@@ -82,11 +82,7 @@ class MicroBatchProcessor:
     ) -> MicroBatchResult:
         if not stream_id or stream_id != stream_id.strip():
             raise ValueError("stream_id must be non-empty and trimmed")
-        if (
-            not isinstance(limit, int)
-            or isinstance(limit, bool)
-            or not 1 <= limit <= 100_000
-        ):
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 100_000:
             raise ValueError("stream batch limit must be between 1 and 100000")
         if (
             isinstance(timeout_seconds, bool)

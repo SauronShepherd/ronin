@@ -51,12 +51,7 @@ def sanitize_query_error(value: object, *, fallback: str = "query provider faile
     """Return bounded provider text safe for status, evidence, and UI surfaces."""
 
     text = fallback if value is None else redact_sensitive_text(value)
-    text = (
-        sanitize_sql_explain_text(text)
-        .replace("\r", " ")
-        .replace("\n", " ")
-        .replace("\x00", "")
-    )
+    text = sanitize_sql_explain_text(text).replace("\r", " ").replace("\n", " ").replace("\x00", "")
     text = text.strip() or fallback
     if len(text) > _MAX_QUERY_STATUS_MESSAGE_LENGTH:
         return text[: _MAX_QUERY_STATUS_MESSAGE_LENGTH - 3] + "..."

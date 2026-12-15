@@ -65,7 +65,7 @@ def instrument_execution(
                 observed,
                 _safe_error(exc),
                 (("operation", operation),),
-            )
+            ),
         )
         raise
     elapsed_ms = min(int((monotonic() - started) * 1000), 86_400_000)
@@ -78,7 +78,7 @@ def instrument_execution(
             "gauge",
             observed,
             (("operation", operation), ("status", "succeeded")),
-        )
+        ),
     )
     return result
 

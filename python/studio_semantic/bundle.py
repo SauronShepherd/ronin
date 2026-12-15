@@ -80,9 +80,7 @@ def _validate_semantic_objects(
             )
 
 
-def _validate_inventory_identity(
-    item: BundleInventoryObject, kind: str, identifier: str
-) -> None:
+def _validate_inventory_identity(item: BundleInventoryObject, kind: str, identifier: str) -> None:
     prefix = f"semantic-{kind}:"
     if (
         item.kind != kind

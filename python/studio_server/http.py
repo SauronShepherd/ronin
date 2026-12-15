@@ -799,11 +799,7 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _dispatch_migration(self, method: str, path: str) -> bool:
         router = self._ronin_server().migration_router
-        if (
-            router is None
-            or not path.startswith("/v1/workspaces/")
-            or "/migration/" not in path
-        ):
+        if router is None or not path.startswith("/v1/workspaces/") or "/migration/" not in path:
             return False
         segments = tuple(unquote(part) for part in path.split("/") if part)
         if len(segments) < 7 or segments[1] != "workspaces" or segments[3] != "projects":

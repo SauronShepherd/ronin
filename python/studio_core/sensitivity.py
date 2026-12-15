@@ -18,9 +18,7 @@ def _labels(values: tuple[str, ...], field: str) -> tuple[str, ...]:
         raise ValueError(f"{field} must contain non-empty labels")
     result = tuple(sorted(value.strip().casefold() for value in values))
     if any(
-        not value
-        or value != value.strip()
-        or any(character in value for character in "\r\n\x00")
+        not value or value != value.strip() or any(character in value for character in "\r\n\x00")
         for value in result
     ):
         raise ValueError(f"{field} must contain non-empty labels")
@@ -54,18 +52,13 @@ class SensitivityMetadata:
         if not all(isinstance(source, str) for source in self.inherited_from):
             raise ValueError("inherited_from must contain unique non-empty references")
         if any(
-            any(character in source for character in "\r\n\x00")
-            for source in self.inherited_from
+            any(character in source for character in "\r\n\x00") for source in self.inherited_from
         ):
             raise ValueError("inherited_from must contain unique non-empty references")
         sources = tuple(sorted(source.strip() for source in self.inherited_from))
-        if (
-            any(
-                not source or any(character in source for character in "\r\n\x00")
-                for source in sources
-            )
-            or len(sources) != len(set(sources))
-        ):
+        if any(
+            not source or any(character in source for character in "\r\n\x00") for source in sources
+        ) or len(sources) != len(set(sources)):
             raise ValueError("inherited_from must contain unique non-empty references")
         object.__setattr__(self, "inherited_from", sources)
 

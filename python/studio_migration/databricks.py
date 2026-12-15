@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 from studio_core import (
     Edge,
@@ -62,9 +62,7 @@ def _parameter_name_is_sensitive(name: str) -> bool:
 def _notebook_parameters(notebook: Mapping[str, object], task_key: str) -> dict[str, str]:
     raw_parameters = notebook.get("base_parameters", {})
     if not isinstance(raw_parameters, Mapping):
-        raise ValueError(
-            f"Databricks notebook task {task_key} base_parameters must be an object"
-        )
+        raise ValueError(f"Databricks notebook task {task_key} base_parameters must be an object")
     parameters: dict[str, str] = {}
     for raw_name, raw_value in raw_parameters.items():
         name = _require_text(raw_name, f"Databricks notebook task {task_key} parameter name")
@@ -175,9 +173,7 @@ def translate_notebook_job(
                 dependency.get("task_key"), str
             ):
                 raise ValueError("Databricks dependency requires task_key")
-            dependency_key = _require_text(
-                dependency["task_key"], "Databricks dependency task_key"
-            )
+            dependency_key = _require_text(dependency["task_key"], "Databricks dependency task_key")
             if dependency_key == task_key:
                 raise ValueError(f"Databricks task {task_key} cannot depend on itself")
             if dependency_key in dependency_name_set:
@@ -207,7 +203,9 @@ def translate_notebook_job(
             policy = _task_policy(task, node, task_key)
             if policy is not None:
                 task_policies.append(policy)
-            task_status = "translated"
+            task_status: Literal[
+                "exact", "translated", "partial", "passthrough", "unsupported", "manual_decision"
+            ] = "translated"
             task_notes = ["Databricks notebook task translated to Ronin notebook.run"]
             retry_on_timeout = task.get("retry_on_timeout")
             if retry_on_timeout is not None and not isinstance(retry_on_timeout, bool):

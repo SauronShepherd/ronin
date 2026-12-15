@@ -8,9 +8,7 @@ _AUTHORIZATION_HEADER_PATTERN = re.compile(
     r"(?i)(\b(?:authorization|proxy-authorization)\s*:\s*)"
     r"(?:(bearer|basic|digest|negotiate)([ \t]+)([^\s,;]+)|([^\r\n,;]+))"
 )
-_SENSITIVE_HEADER_PATTERN = re.compile(
-    r"(?i)(\b(?:cookie|set-cookie)\s*:\s*)([^\r\n,;]+)"
-)
+_SENSITIVE_HEADER_PATTERN = re.compile(r"(?i)(\b(?:cookie|set-cookie)\s*:\s*)([^\r\n,;]+)")
 _NAMED_SECRET_PATTERN = re.compile(
     r"(?ix)([\"']?[\w.-]*(?:token|secret|password|passwd|api[_-]?key|"
     r"credential|private[_-]?key|client[_-]?secret|access[_-]?token)"

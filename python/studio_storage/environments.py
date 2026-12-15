@@ -183,8 +183,7 @@ class SqliteEnvironmentStore:
             connection.execute("BEGIN IMMEDIATE")
             self._require_active_workspace(connection, workspace_id)
             project = connection.execute(
-                "SELECT archived_at FROM workspace_projects "
-                "WHERE workspace_id=? AND project_id=?",
+                "SELECT archived_at FROM workspace_projects WHERE workspace_id=? AND project_id=?",
                 (str(workspace_id), str(bindings.project_id)),
             ).fetchone()
             if project is None:

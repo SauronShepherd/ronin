@@ -127,9 +127,7 @@ def test_ontology_http_actions_require_a_scoped_graph_object(tmp_path) -> None:
     with pytest.raises(KeyError):
         adapter.execute_action_payload(WorkspaceId("workspace-1"), "missing", payload)
 
-    graph = KnowledgeGraph(
-        (KnowledgeObject(KnowledgeObjectRef("Person", (("id", "2"),)), ()),)
-    )
+    graph = KnowledgeGraph((KnowledgeObject(KnowledgeObjectRef("Person", (("id", "2"),)), ()),))
     store.put(WorkspaceId("workspace-1"), "graph-1", graph)
     with pytest.raises(KeyError):
         adapter.execute_action_payload(WorkspaceId("workspace-1"), "graph-1", payload)

@@ -259,9 +259,6 @@ def test_skipped_branch_descendants_are_terminal_and_workflow_succeeds(tmp_path:
         )
         is None
     )
-    states = {
-        task.node_id: task.state
-        for task in store.list_task_runs(_WS, WorkflowRunId("wr-1"))
-    }
+    states = {task.node_id: task.state for task in store.list_task_runs(_WS, WorkflowRunId("wr-1"))}
     assert states == {source.id: "blocked", sink.id: "blocked"}
     assert store.get_run(_WS, WorkflowRunId("wr-1")).state == "succeeded"  # type: ignore[union-attr]

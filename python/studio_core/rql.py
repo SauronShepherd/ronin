@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import cast
 
 from .canonical_json import encode as encode_canonical_json
-from .ontology import KnowledgeGraph, KnowledgeObject, _typed_value_key
+from .ontology import KnowledgeGraph, KnowledgeObject, KnowledgeObjectRef, _typed_value_key
 
 _SELECT = re.compile(
     r"^SELECT\s+(?P<type>[A-Za-z_][A-Za-z0-9_.-]*)"
@@ -142,14 +142,10 @@ def _identifier(value: object, name: str) -> str:
 def _traverse_path(value: object) -> str:
     text = _as_text(value, "RQL AST traverse_type")
     parts = text.split("->")
-    if not parts or any(
-        re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]*", part) is None for part in parts
-    ):
+    if not parts or any(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]*", part) is None for part in parts):
         raise ValueError("RQL AST traverse_type must be a typed path")
     if len(parts) > _MAX_TRAVERSE_HOPS:
-        raise ValueError(
-            f"RQL AST traverse_type must contain at most {_MAX_TRAVERSE_HOPS} hops"
-        )
+        raise ValueError(f"RQL AST traverse_type must contain at most {_MAX_TRAVERSE_HOPS} hops")
     return text
 
 
@@ -184,9 +180,7 @@ def execute_rql(query: str, graph: KnowledgeGraph, *, max_limit: int = 10_000) -
     return _execute_parsed_rql(parse_rql(query), graph, max_limit=max_limit)
 
 
-def _execute_parsed_rql(
-    parsed: RqlQuery, graph: KnowledgeGraph, *, max_limit: int
-) -> RqlResult:
+def _execute_parsed_rql(parsed: RqlQuery, graph: KnowledgeGraph, *, max_limit: int) -> RqlResult:
     """Execute a validated AST without serializing it back into query text."""
     limit = parsed.limit if parsed.limit is not None else max_limit
     if limit < 1 or limit > max_limit:
@@ -206,7 +200,7 @@ def _execute_parsed_rql(
         for target_type in target_path:
             if not current_refs:
                 break
-            refs = set()
+            refs: set[KnowledgeObjectRef] = set()
             for ref in sorted(current_refs):
                 remaining = max_limit - examined_edges
                 if remaining < 1:

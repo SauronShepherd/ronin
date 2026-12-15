@@ -86,9 +86,7 @@ def validate_local_namespace(
     if not isinstance(identifier, str) or identifier != identifier.strip():
         raise ValueError("catalog namespace identifier must be trimmed")
     parts = tuple(identifier.split("."))
-    if len(parts) != len(levels) or any(
-        not _IDENTIFIER_SEGMENT.fullmatch(part) for part in parts
-    ):
+    if len(parts) != len(levels) or any(not _IDENTIFIER_SEGMENT.fullmatch(part) for part in parts):
         raise ValueError("catalog namespace identifier has an invalid shape")
     if tuple(namespace[level] for level in levels) != parts:
         raise ValueError("catalog namespace does not match its identifier")

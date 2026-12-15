@@ -88,7 +88,8 @@ def test_local_span_keeps_operation_exception_when_recording_fails() -> None:
     buffer = LocalObservabilityBuffer()
     telemetry = LocalObservability("com.example.extension", buffer)
 
-    with pytest.raises(RuntimeError, match="operation failed"), telemetry.span(
-        "extension.process", {"payload": object()}
+    with (
+        pytest.raises(RuntimeError, match="operation failed"),
+        telemetry.span("extension.process", {"payload": object()}),
     ):
         raise RuntimeError("operation failed")

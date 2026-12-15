@@ -315,11 +315,7 @@ def test_workspace_and_project_pages_forward_and_validate_cursor() -> None:
     ):
         with pytest.raises(ProtocolError, match="next_cursor"):
             operation(
-                Ronin(
-                    transport=FakeTransport(
-                        [{"items": [], "next_cursor": " invalid cursor "}]
-                    )
-                )
+                Ronin(transport=FakeTransport([{"items": [], "next_cursor": " invalid cursor "}]))
             )
 
 

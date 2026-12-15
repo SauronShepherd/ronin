@@ -48,8 +48,7 @@ def test_foundry_translation_is_order_independent_and_rejects_non_python_sources
             "unique",
         ),
         (
-            '{"id":"foundry-1","name":{},"functions":'
-            '[{"id":"fn-1","source":"return 1"}]}',
+            '{"id":"foundry-1","name":{},"functions":[{"id":"fn-1","source":"return 1"}]}',
             "project name",
         ),
         (

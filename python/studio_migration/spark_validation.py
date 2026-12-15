@@ -107,7 +107,7 @@ class SparkValidationPlan:
                     "expected_unique = expected_df.join(unique_expected, list(key_columns), 'inner').alias('e')",
                     "actual_unique = actual_df.join(unique_actual, list(key_columns), 'inner').alias('a')",
                     f"safe_join = expected_unique.join(actual_unique, {join_condition}, 'full')",
-                    "def _qualified_column(alias, name): return F.col(f'{alias}.`{name.replace(\"`\", \"``\")}`')",
+                    'def _qualified_column(alias, name): return F.col(f\'{alias}.`{name.replace("`", "``")}`\')',
                     payload_columns,
                     f"tolerances = {tolerance_map}",
                     "diff_frames = []",

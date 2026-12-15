@@ -142,8 +142,7 @@ class IngestionHTTPAdapter:
             raise ValueError("connector discovery page exceeded the requested page_size")
         connection_id = str(connection.id)
         if any(
-            not hasattr(asset, "handle")
-            or str(asset.handle.connection_id) != connection_id
+            not hasattr(asset, "handle") or str(asset.handle.connection_id) != connection_id
             for asset in page.items
         ):
             raise ValueError("connector discovery returned an asset for a different connection")

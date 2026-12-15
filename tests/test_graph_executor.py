@@ -22,9 +22,7 @@ def test_local_graph_executor_runs_frozen_ast() -> None:
 
 def test_local_graph_executor_executes_ast_values_without_rendering_source_text() -> None:
     customer = KnowledgeObjectRef("Customer", (("id", "1"),))
-    graph = KnowledgeGraph(
-        (KnowledgeObject(customer, (("name", "O'Reilly"),)),)
-    )
+    graph = KnowledgeGraph((KnowledgeObject(customer, (("name", "O'Reilly"),)),))
 
     result = LocalGraphQueryExecutor(graph).execute(
         RqlQuery("Customer", where_field="name", where_value="O'Reilly", limit=1)

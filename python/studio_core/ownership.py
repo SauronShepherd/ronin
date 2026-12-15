@@ -15,13 +15,9 @@ def _refs(values: tuple[str, ...], field: str) -> tuple[str, ...]:
     if any(any(character in value for character in "\r\n\x00") for value in values):
         raise ValueError(f"{field} must contain unique non-empty references")
     result = tuple(sorted(value.strip() for value in values))
-    if (
-        any(
-            not value or any(character in value for character in "\r\n\x00")
-            for value in result
-        )
-        or len(result) != len(set(result))
-    ):
+    if any(
+        not value or any(character in value for character in "\r\n\x00") for value in result
+    ) or len(result) != len(set(result)):
         raise ValueError(f"{field} must contain unique non-empty references")
     return result
 

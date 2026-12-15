@@ -25,9 +25,7 @@ def test_knowledge_graph_store_round_trips_objects_and_links(tmp_path: Path) -> 
 def test_knowledge_graph_store_rejects_conflicting_graph_content(tmp_path: Path) -> None:
     store = SqliteKnowledgeGraphStore(tmp_path / "graph.sqlite")
     workspace = WorkspaceId("workspace-1")
-    original = KnowledgeGraph(
-        (KnowledgeObject(KnowledgeObjectRef("Person", (("id", "1"),)), ()),)
-    )
+    original = KnowledgeGraph((KnowledgeObject(KnowledgeObjectRef("Person", (("id", "1"),)), ()),))
     conflicting = KnowledgeGraph(
         (KnowledgeObject(KnowledgeObjectRef("Person", (("id", "2"),)), ()),)
     )

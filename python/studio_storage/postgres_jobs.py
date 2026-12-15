@@ -77,13 +77,11 @@ def _evidence(row: dict[str, object]) -> StoredEvidenceRef:
         ),
         digest=None if row["digest"] is None else str(row["digest"]),
         media_type=None if row["media_type"] is None else str(row["media_type"]),
-        size_bytes=None if row["size_bytes"] is None else int(row["size_bytes"]),
+        size_bytes=None if row["size_bytes"] is None else int(str(row["size_bytes"])),
         storage_ref=None if row["storage_ref"] is None else str(row["storage_ref"]),
         availability=EvidenceAvailability(str(row["availability"])),
         unavailable_reason=(
-            None
-            if row["unavailable_reason"] is None
-            else str(row["unavailable_reason"])
+            None if row["unavailable_reason"] is None else str(row["unavailable_reason"])
         ),
     )
 

@@ -496,6 +496,7 @@ def _restore_checkpoint(kind: NodeKind, value: object) -> object:
             raise ValueError("stored ML train checkpoint is invalid")
         if payload.get("type") == "tabular":
             return _trained_from_payload(payload)
+        artifact: Mapping[str, object] | None
         if payload.get("type") == "kmeans":
             artifact = {
                 name: payload.get(name)

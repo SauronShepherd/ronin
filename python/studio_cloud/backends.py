@@ -21,7 +21,7 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 from threading import RLock
-from typing import BinaryIO, Protocol, cast
+from typing import Any, BinaryIO, Protocol, cast
 from urllib.error import HTTPError, URLError
 from urllib.parse import SplitResult, urlencode, urlsplit
 from urllib.request import (
@@ -73,9 +73,7 @@ def _redact_text(value: str) -> str:
 def _redact_payload(value: object) -> object:
     if isinstance(value, dict):
         return {
-            key: "[REDACTED]"
-            if _SENSITIVE_FIELD.search(str(key))
-            else _redact_payload(item)
+            key: "[REDACTED]" if _SENSITIVE_FIELD.search(str(key)) else _redact_payload(item)
             for key, item in value.items()
         }
     if isinstance(value, list):
@@ -562,7 +560,7 @@ class TerraformEmulatorBackend(HttpEmulatorBackend):
             tempfile.TemporaryFile(mode="w+b") as stdout,
             tempfile.TemporaryFile(mode="w+b") as stderr,
         ):
-            process_kwargs: dict[str, object] = {
+            process_kwargs: dict[str, Any] = {
                 "stdin": subprocess.DEVNULL,
                 "stdout": stdout,
                 "stderr": stderr,
@@ -593,8 +591,8 @@ class TerraformEmulatorBackend(HttpEmulatorBackend):
             result: dict[str, object] = {
                 "command": list(arguments),
                 "returncode": returncode,
-                "stdout": _tail_text(stdout),
-                "stderr": _tail_text(stderr),
+                "stdout": _tail_text(cast(BinaryIO, stdout)),
+                "stderr": _tail_text(cast(BinaryIO, stderr)),
             }
         if returncode:
             raise RuntimeError(json.dumps(_redact_payload(result)))

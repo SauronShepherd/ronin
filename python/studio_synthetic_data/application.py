@@ -334,10 +334,7 @@ class GovernStudioService:
             run = self._store.get(run_id)
             if run.plan_fingerprint != _plan_fingerprint(plan):
                 raise ValueError("plan does not match the run fingerprint")
-            if (
-                run.status in {RunStatus.GENERATED, RunStatus.VALIDATED}
-                and run.result is not None
-            ):
+            if run.status in {RunStatus.GENERATED, RunStatus.VALIDATED} and run.result is not None:
                 return run
             try:
                 result = generate(plan)
@@ -486,9 +483,7 @@ def plan_from_payload(payload: Mapping[str, Any]) -> GenerationPlan:
         columns: list[ColumnSpec] = []
         for column_index, raw_column in enumerate(raw_columns):
             if not isinstance(raw_column, Mapping):
-                raise ValueError(
-                    f"tables[{table_index}].columns[{column_index}] must be an object"
-                )
+                raise ValueError(f"tables[{table_index}].columns[{column_index}] must be an object")
             values = raw_column.get("values", ())
             if not isinstance(values, (list, tuple)) or not all(
                 isinstance(value, str) for value in values

@@ -630,9 +630,7 @@ def test_ingestion_plan_rejects_a_connection_bound_to_another_connector() -> Non
     adapter = IngestionHTTPAdapter(
         ConnectorRegistry((_Connector("postgres", False),)),
         Checkpoints(),
-        lambda _workspace, _reference: type(
-            "Connection", (), {"connector_id": "http.json"}
-        )(),
+        lambda _workspace, _reference: type("Connection", (), {"connector_id": "http.json"})(),
         lambda reference: reference,
         lambda reference: reference,
         cursor_signing_key=b"t" * 32,

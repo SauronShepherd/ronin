@@ -102,12 +102,15 @@ def test_query_evidence_reference_store_is_immutable_and_bounded(tmp_path: Path)
         attempt_id="attempt-1",
         artifact=second,
     )
-    assert store.get_evidence_reference(
-        workspace_id="workspace-2",
-        project_id="project-1",
-        run_id="run-1",
-        attempt_id="attempt-1",
-    )["digest"] == second.digest
+    assert (
+        store.get_evidence_reference(
+            workspace_id="workspace-2",
+            project_id="project-1",
+            run_id="run-1",
+            attempt_id="attempt-1",
+        )["digest"]
+        == second.digest
+    )
     assert store.list_evidence_references() == (
         {
             "workspace_id": "workspace-1",
@@ -159,12 +162,15 @@ def test_query_evidence_store_does_not_assign_legacy_rows_to_a_workspace(tmp_pat
 
     store = SqliteQueryEvidenceReferenceStore(database)
 
-    assert store.get_evidence_reference(
-        workspace_id="workspace-1",
-        project_id="project-1",
-        run_id="run-1",
-        attempt_id="attempt-1",
-    ) is None
+    assert (
+        store.get_evidence_reference(
+            workspace_id="workspace-1",
+            project_id="project-1",
+            run_id="run-1",
+            attempt_id="attempt-1",
+        )
+        is None
+    )
     assert store.list_evidence_references()[0]["workspace_id"] == "__legacy_unscoped__"
     with pytest.raises(ValueError, match="bounded"):
         store.get_evidence_reference(

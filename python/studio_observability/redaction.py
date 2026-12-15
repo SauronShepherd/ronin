@@ -32,4 +32,5 @@ def redact_sensitive_text(value: object) -> str:
     text = _JWT_PATTERN.sub("[REDACTED]", text)
     return _PROVIDER_TOKEN_PATTERN.sub("[REDACTED]", text)
 
+
 __all__ = ("redact_sensitive_text",)

@@ -5340,8 +5340,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                         # declares the canonical inventory path.
                         bundle_manifest = verify_bundle(archive_path)
                         if any(
-                            entry.path == BUNDLE_INVENTORY_PATH
-                            for entry in bundle_manifest.entries
+                            entry.path == BUNDLE_INVENTORY_PATH for entry in bundle_manifest.entries
                         ):
                             raise canonical_error
                         verified = read_bundle_payload(archive_path, PROJECT_MANIFEST_PATH)

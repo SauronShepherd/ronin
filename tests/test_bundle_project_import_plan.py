@@ -156,9 +156,7 @@ def test_import_plan_rejects_inventory_binding_mismatch(tmp_path: Path) -> None:
     source = _store(tmp_path / "source.sqlite3", manifest=manifest)
     built = build_project_bundle_inventory(source, _WS, _PROJECT)
     item = built.inventory.objects[0]
-    inventory = BundleInventory(
-        (BundleInventoryObject("project", item.logical_ref, item.path),)
-    )
+    inventory = BundleInventory((BundleInventoryObject("project", item.logical_ref, item.path),))
     project_file = next(file for file in built.files if file.path == item.path)
     bundle = tmp_path / "binding-mismatch.roninbundle"
     write_bundle(

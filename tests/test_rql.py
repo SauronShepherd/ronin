@@ -24,18 +24,12 @@ def test_rql_select_where_and_limit() -> None:
 def test_rql_applies_where_before_result_limit_within_executor_window() -> None:
     graph = KnowledgeGraph(
         (
-            KnowledgeObject(
-                KnowledgeObjectRef("Customer", (("id", "1"),)), (("region", "US"),)
-            ),
-            KnowledgeObject(
-                KnowledgeObjectRef("Customer", (("id", "2"),)), (("region", "EU"),)
-            ),
+            KnowledgeObject(KnowledgeObjectRef("Customer", (("id", "1"),)), (("region", "US"),)),
+            KnowledgeObject(KnowledgeObjectRef("Customer", (("id", "2"),)), (("region", "EU"),)),
         )
     )
 
-    result = execute_rql(
-        "SELECT Customer WHERE region = 'EU' LIMIT 1", graph, max_limit=2
-    )
+    result = execute_rql("SELECT Customer WHERE region = 'EU' LIMIT 1", graph, max_limit=2)
 
     assert [item.ref.key for item in result.objects] == [(("id", "2"),)]
 
@@ -165,8 +159,7 @@ def test_rql_rejects_traversal_paths_over_the_hop_bound() -> None:
     graph = KnowledgeGraph(())
     with pytest.raises(ValueError, match="at most 8 hops"):
         execute_rql(
-            "SELECT Customer TRAVERSE "
-            "A->B->C->D->E->F->G->H->I",
+            "SELECT Customer TRAVERSE A->B->C->D->E->F->G->H->I",
             graph,
         )
 

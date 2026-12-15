@@ -12,6 +12,16 @@ from typing import Any, cast
 from .domain import Lab
 from .quality_contracts import QualityExpectation, QualitySuite
 
+__all__ = (
+    "QualityExpectation",
+    "QualitySuite",
+    "QualityExpectationResult",
+    "ColumnProfile",
+    "QualityReport",
+    "profile_and_validate",
+    "validate_quality_suite",
+)
+
 
 @dataclass(frozen=True, slots=True)
 class QualityExpectationResult:

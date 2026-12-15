@@ -826,9 +826,7 @@ def test_semantic_bundle_http_export_review_import_integrity_and_authorization(t
     store.projects[(_WS_A, _PROJECT)] = _manifest()
     for semantic_project in ("source", "target/project"):
         project = ProjectId(semantic_project)
-        store.projects[(_WS_A, project)] = _manifest(
-            f"Semantic {semantic_project}", project
-        )
+        store.projects[(_WS_A, project)] = _manifest(f"Semantic {semantic_project}", project)
     store.workspaces[_WS_B] = Workspace(_WS_B, "B")
     other_project_id = ProjectId("target/project")
     store.projects[(_WS_B, other_project_id)] = _manifest("Other project", other_project_id)

@@ -36,11 +36,7 @@ class LocalGraphQueryExecutor:
             or max_limit > 100_000
         ):
             raise ValueError("graph max_limit must be between 1 and 100000")
-        if (
-            isinstance(query.limit, int)
-            and not isinstance(query.limit, bool)
-            and query.limit < 1
-        ):
+        if isinstance(query.limit, int) and not isinstance(query.limit, bool) and query.limit < 1:
             raise ValueError("RQL limit is outside the configured bound")
         if (
             isinstance(query.limit, int)

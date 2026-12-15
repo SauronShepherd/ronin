@@ -96,7 +96,10 @@ class LocalGenerationJobs:
                 self._db.commit()
                 if not claimed:
                     return
-            if self._jobs.get(job_id, GenerationJob(job_id, run_id, "cancelled")).status == "cancelled":
+            if (
+                self._jobs.get(job_id, GenerationJob(job_id, run_id, "cancelled")).status
+                == "cancelled"
+            ):
                 return
         self._set(job_id, "running")
         stop_heartbeat = Event()

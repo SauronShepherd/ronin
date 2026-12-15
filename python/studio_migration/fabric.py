@@ -114,14 +114,11 @@ def _notebook_parameters(
     item: Mapping[str, object],
 ) -> tuple[dict[str, object] | None, str | None]:
     parameters = item.get("parameters", {})
-    if not isinstance(parameters, Mapping) or not all(
-        isinstance(key, str) for key in parameters
-    ):
+    if not isinstance(parameters, Mapping) or not all(isinstance(key, str) for key in parameters):
         return None, "Fabric notebook parameters must be an object with string keys"
     if _contains_credential_material(parameters):
         return None, (
-            "Fabric notebook parameters contain credential material; "
-            "manual binding is required"
+            "Fabric notebook parameters contain credential material; manual binding is required"
         )
     return dict(parameters), None
 

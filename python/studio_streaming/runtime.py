@@ -102,11 +102,14 @@ class KafkaStreamingRuntime:
                 received_at=received_at,
             )
             return
+        event_ingestor = self._event_ingestor
+        if event_ingestor is None:
+            return
         event_batch = getattr(self._event_store, "event_batch", None)
         context = event_batch() if callable(event_batch) else None
         if context is None:
             for record in batch.records:
-                self._event_ingestor(
+                event_ingestor(
                     self._event_store,
                     record,
                     workspace_id=WorkspaceId(workspace_id),
@@ -116,7 +119,7 @@ class KafkaStreamingRuntime:
             return
         with context:
             for record in batch.records:
-                self._event_ingestor(
+                event_ingestor(
                     self._event_store,
                     record,
                     workspace_id=WorkspaceId(workspace_id),

@@ -86,7 +86,5 @@ def test_databricks_credential_or_malformed_parameters_are_not_emitted(parameter
     with pytest.raises(ValueError, match="Databricks notebook task"):
         translate_notebook_job(
             '{"job_id":"12","tasks":[{"task_key":"a",'
-            '"notebook_task":{"notebook_path":"/a","base_parameters":'
-            + parameters
-            + '}}]}',
+            '"notebook_task":{"notebook_path":"/a","base_parameters":' + parameters + "}}]}",
         )

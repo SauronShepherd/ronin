@@ -361,9 +361,7 @@ class SyntheticDataStudioPlugin:
             }
             if generated_report
             else None,
-            "privacy": assess_privacy(result, source_sample).to_payload()
-            if result
-            else None,
+            "privacy": assess_privacy(result, source_sample).to_payload() if result else None,
         }
 
     def generate_async(self, *, body: object | None = None, **_kwargs: Any) -> dict[str, object]:
@@ -497,9 +495,7 @@ class SyntheticDataStudioPlugin:
                 workspace_id, search, limit=_limit("SDS_MAX_CATALOG_ITEMS", 100)
             )
         else:
-            assets = store.list_assets(
-                workspace_id, limit=_limit("SDS_MAX_CATALOG_ITEMS", 100)
-            )
+            assets = store.list_assets(workspace_id, limit=_limit("SDS_MAX_CATALOG_ITEMS", 100))
         return {
             "items": [asset.to_payload() for asset in assets],
             "workspace_id": str(workspace_id),

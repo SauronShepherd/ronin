@@ -47,8 +47,7 @@ def test_hcl_import_rejects_expressions() -> None:
 def test_hcl_import_rejects_unsupported_content_after_a_valid_block() -> None:
     with pytest.raises(ValueError, match="only Cloud Studio resource blocks"):
         import_terraform(
-            'resource "aws_s3_bucket" "x" {}\n'
-            'terraform { required_version = ">= 1.0" }'
+            'resource "aws_s3_bucket" "x" {}\nterraform { required_version = ">= 1.0" }'
         )
 
 
@@ -101,9 +100,9 @@ def test_emulator_applies_and_snapshots_state() -> None:
     emulator = CloudEmulator()
     assert emulator.apply(topology())["resources"][0]["name"] == "assets"
     assert emulator.plan(topology())["update"] == []
-    assert emulator.plan(
-        CloudTopology((CloudResource("bucket", "aws.s3.bucket", "renamed"),))
-    )["update"] == ["bucket"]
+    assert emulator.plan(CloudTopology((CloudResource("bucket", "aws.s3.bucket", "renamed"),)))[
+        "update"
+    ] == ["bucket"]
     assert emulator.destroy()["destroyed"] == ["bucket"]
 
 

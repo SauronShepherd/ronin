@@ -15,13 +15,7 @@ TraverseDirection: TypeAlias = Literal["out", "in"]
 def _text(value: object, name: str) -> str:
     if not isinstance(value, str):
         raise TypeError(f"{name} must be text")
-    if (
-        not value
-        or value != value.strip()
-        or "\n" in value
-        or "\r" in value
-        or "\x00" in value
-    ):
+    if not value or value != value.strip() or "\n" in value or "\r" in value or "\x00" in value:
         raise ValueError(f"{name} must be non-empty, trimmed, and single-line")
     return value
 
@@ -29,9 +23,7 @@ def _text(value: object, name: str) -> str:
 def _scalar(value: object, name: str) -> GraphScalar:
     if value is not None and not isinstance(value, (bool, int, float, str)):
         raise TypeError(f"{name} must be scalar")
-    if isinstance(value, float) and (
-        value != value or value in (float("inf"), float("-inf"))
-    ):
+    if isinstance(value, float) and (value != value or value in (float("inf"), float("-inf"))):
         raise ValueError(f"{name} must be finite")
     return cast(GraphScalar, value)
 

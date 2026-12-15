@@ -44,9 +44,7 @@ def collect(root: Path) -> dict[str, str]:
         raise ValueError(
             f"Helm chart version must be {expected_helm_version} for candidate {canonical}"
         )
-    helm_app_version = _yaml_value(
-        root / "deploy" / "helm" / "ronin" / "Chart.yaml", "appVersion"
-    )
+    helm_app_version = _yaml_value(root / "deploy" / "helm" / "ronin" / "Chart.yaml", "appVersion")
     if helm_app_version != canonical:
         raise ValueError(f"Helm appVersion must match candidate {canonical}")
     values = {

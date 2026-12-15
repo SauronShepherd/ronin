@@ -157,8 +157,7 @@ class SqliteCatalogStore:
             connection.execute("BEGIN IMMEDIATE")
             self._require_workspace(connection, workspace_id)
             row = connection.execute(
-                "SELECT definition_json FROM catalog_assets "
-                "WHERE workspace_id=? AND asset_id=?",
+                "SELECT definition_json FROM catalog_assets WHERE workspace_id=? AND asset_id=?",
                 (str(workspace_id), str(asset.id)),
             ).fetchone()
             if row is None:

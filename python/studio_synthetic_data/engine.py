@@ -38,9 +38,7 @@ class ColumnSpec:
     maximum: int = 100
 
     def __post_init__(self) -> None:
-        if not isinstance(self.name, str) or not re.fullmatch(
-            r"[A-Za-z_][A-Za-z0-9_]*", self.name
-        ):
+        if not isinstance(self.name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", self.name):
             raise ValueError(f"invalid column name: {self.name}")
         if not isinstance(self.kind, str) or self.kind not in {
             "string",
@@ -101,9 +99,7 @@ class TableSpec:
     rows: int = 100
 
     def __post_init__(self) -> None:
-        if not isinstance(self.name, str) or not re.fullmatch(
-            r"[A-Za-z_][A-Za-z0-9_]*", self.name
-        ):
+        if not isinstance(self.name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", self.name):
             raise ValueError(f"invalid table name: {self.name}")
         names = [column.name for column in self.columns]
         if not self.name or len(set(names)) != len(names):
@@ -131,7 +127,9 @@ class GenerationPlan:
             if relation.parent_table not in names or relation.child_table not in names:
                 raise ValueError("relationship references an unknown table")
             child_columns = {column.name: column for column in tables[relation.child_table].columns}
-            parent_columns = {column.name: column for column in tables[relation.parent_table].columns}
+            parent_columns = {
+                column.name: column for column in tables[relation.parent_table].columns
+            }
             child = child_columns.get(relation.child_column)
             parent = parent_columns.get(relation.parent_column)
             if child is None or parent is None:

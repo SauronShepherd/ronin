@@ -35,9 +35,7 @@ class StaticControlPlaneAuthenticator:
         if authorization is None or not authorization.startswith(prefix):
             return None
         return (
-            self._actor
-            if hmac.compare_digest(authorization[len(prefix) :], self._token)
-            else None
+            self._actor if hmac.compare_digest(authorization[len(prefix) :], self._token) else None
         )
 
 

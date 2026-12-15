@@ -1255,9 +1255,7 @@ def _migration_adapters() -> int:
             {
                 "adapter_id": profile,
                 "adapter_version": (
-                    DATAIKU_ADAPTER_VERSION
-                    if profile == "dataiku"
-                    else f"ronin-{profile}-0.1"
+                    DATAIKU_ADAPTER_VERSION if profile == "dataiku" else f"ronin-{profile}-0.1"
                 ),
                 "capabilities": ["discover", "inventory", "translate"],
             }
@@ -1642,12 +1640,7 @@ def _load_migration_inventory(path: Path) -> SourceInventory:
 def _migration_program_path(project_dir: Path, raw_path: object) -> tuple[str, Path]:
     if not isinstance(raw_path, str) or not raw_path or raw_path != raw_path.strip():
         raise CliError("generated migration manifest contains an invalid program path")
-    if (
-        raw_path.startswith("/")
-        or raw_path.startswith("\\")
-        or "\\" in raw_path
-        or ":" in raw_path
-    ):
+    if raw_path.startswith("/") or raw_path.startswith("\\") or "\\" in raw_path or ":" in raw_path:
         raise CliError("generated migration program path must be relative and use forward slashes")
     parts = raw_path.split("/")
     if any(part in {"", ".", ".."} for part in parts) or not raw_path.endswith(".py"):
@@ -1658,9 +1651,7 @@ def _migration_program_path(project_dir: Path, raw_path: object) -> tuple[str, P
     return raw_path, candidate
 
 
-def _load_generated_programs(
-    project_dir: Path, manifest: object
-) -> tuple[GeneratedProgram, ...]:
+def _load_generated_programs(project_dir: Path, manifest: object) -> tuple[GeneratedProgram, ...]:
     if not isinstance(manifest, dict) or not isinstance(manifest.get("files"), list):
         raise CliError("generated migration manifest must contain a files array")
     blueprint_digest = manifest.get("blueprint_digest")

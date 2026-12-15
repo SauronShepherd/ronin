@@ -253,9 +253,7 @@ def _sanitize_asset(
         return None
     raw_id = asset.get("id", asset.get("path", f"asset-{index}"))
     result: dict[str, Any] = {
-        "id": safe_identifier(
-            raw_id, fallback=f"asset-{index}", limit=limits.max_text_chars
-        )
+        "id": safe_identifier(raw_id, fallback=f"asset-{index}", limit=limits.max_text_chars)
     }
     result.update(
         _safe_metric_fields(
@@ -374,9 +372,7 @@ def sanitize_run(
             normalized_assets.append(asset)
     normalized_runtimes = []
     for index, value in enumerate(bounded_runtimes):
-        runtime = _sanitize_runtime(
-            value, index=index, limits=limits, redactions=redactions
-        )
+        runtime = _sanitize_runtime(value, index=index, limits=limits, redactions=redactions)
         if runtime is not None:
             normalized_runtimes.append(runtime)
     normalized: dict[str, Any] = {

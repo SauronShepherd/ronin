@@ -52,11 +52,11 @@ def correlate(run: Mapping[str, Any]) -> dict[str, Any]:
         if not isinstance(stage, Mapping):
             continue
         raw_asset_ids = stage.get("asset_ids", [])
-        asset_ids = [
-            safe_identifier(x)
-            for x in raw_asset_ids
-            if x is not None
-        ] if isinstance(raw_asset_ids, (list, tuple)) else []
+        asset_ids = (
+            [safe_identifier(x) for x in raw_asset_ids if x is not None]
+            if isinstance(raw_asset_ids, (list, tuple))
+            else []
+        )
         runtime_id = stage.get("runtime_id")
         raw_method_ids = stage.get("method_ids", [])
         rows.append(
@@ -66,13 +66,11 @@ def correlate(run: Mapping[str, Any]) -> dict[str, Any]:
                 "assets": [assets[x] for x in asset_ids if x in assets],
                 "runtime_id": safe_identifier(runtime_id) if runtime_id is not None else None,
                 "runtime": (
-                    runtimes.get(safe_identifier(runtime_id))
-                    if runtime_id is not None
-                    else None
+                    runtimes.get(safe_identifier(runtime_id)) if runtime_id is not None else None
                 ),
-                "method_ids": [
-                    safe_identifier(x) for x in raw_method_ids if x is not None
-                ] if isinstance(raw_method_ids, (list, tuple)) else [],
+                "method_ids": [safe_identifier(x) for x in raw_method_ids if x is not None]
+                if isinstance(raw_method_ids, (list, tuple))
+                else [],
             }
         )
     return {

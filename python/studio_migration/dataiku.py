@@ -140,17 +140,13 @@ def translate_code_recipes(
         )
 
     recipe_by_id = {recipe.recipe_id: recipe for recipe in recipes}
-    executable_ids = {
-        recipe.recipe_id for recipe in recipes if _operator_for(recipe) is not None
-    }
+    executable_ids = {recipe.recipe_id for recipe in recipes if _operator_for(recipe) is not None}
     output_producers: dict[str, str] = {}
     for recipe in recipes:
         for output in recipe.outputs:
             previous = output_producers.get(output)
             if previous is not None and previous != recipe.recipe_id:
-                raise ValueError(
-                    f"Dataiku output dataset {output} has multiple recipe producers"
-                )
+                raise ValueError(f"Dataiku output dataset {output} has multiple recipe producers")
             output_producers[output] = recipe.recipe_id
 
     dependency_map: dict[str, tuple[str, ...]] = {}

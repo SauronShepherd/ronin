@@ -98,9 +98,7 @@ def _satisfies_version(specifier: str, version: str, *, label: str) -> bool:
         if match is None:
             raise PluginCompatibilityError(f"unsupported {label} requirement: {specifier}")
         try:
-            expected = _version_key(
-                match.group("version"), label=f"{label} requirement"
-            )
+            expected = _version_key(match.group("version"), label=f"{label} requirement")
         except PluginCompatibilityError as exc:
             raise PluginCompatibilityError(f"unsupported {label} requirement: {specifier}") from exc
         operator = match.group("operator")
@@ -210,7 +208,10 @@ class PluginManifest:
             if not isinstance(values, (tuple, list)):
                 raise PluginValidationError(f"invalid {label} collection in {self.id}")
         if any(
-            not isinstance(item, str) or not item or item != item.strip() or any(c.isspace() for c in item)
+            not isinstance(item, str)
+            or not item
+            or item != item.strip()
+            or any(c.isspace() for c in item)
             for item in self.capabilities
         ):
             raise PluginValidationError(f"invalid capability in {self.id}")

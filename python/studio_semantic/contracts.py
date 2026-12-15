@@ -409,9 +409,7 @@ class DashboardDefinition:
         try:
             raw_tiles = tuple(self.tiles)
         except TypeError as exc:
-            raise ValueError(
-                "dashboard tiles must be an iterable of DashboardTile values"
-            ) from exc
+            raise ValueError("dashboard tiles must be an iterable of DashboardTile values") from exc
         if any(not isinstance(tile, DashboardTile) for tile in raw_tiles):
             raise ValueError("dashboard tiles must contain DashboardTile values")
         tiles = tuple(sorted(raw_tiles, key=lambda tile: tile.id))

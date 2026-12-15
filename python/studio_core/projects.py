@@ -87,9 +87,7 @@ class RepositoryBinding:
             raise ValueError("repository auth_ref must be a secret:// or connection:// reference")
 
         parsed = urlsplit(self.uri)
-        if parsed.password is not None or (
-            parsed.username is not None and parsed.scheme != "ssh"
-        ):
+        if parsed.password is not None or (parsed.username is not None and parsed.scheme != "ssh"):
             raise ValueError("repository uri must not embed credentials")
         if parsed.query or parsed.fragment:
             raise ValueError("repository uri must not include query or fragment components")

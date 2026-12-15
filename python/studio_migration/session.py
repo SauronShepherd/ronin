@@ -268,9 +268,13 @@ class MigrationSessionService:
         session = self.get(session_id)
         self._require(session, {"draft", "artifacts_ready", "discovering"})
         existing = session.inventory.artifacts if session.inventory is not None else ()
-        if session.inventory is not None and session.inventory.units and (
-            session.inventory.adapter_id != inventory.adapter_id
-            or session.inventory.adapter_version != inventory.adapter_version
+        if (
+            session.inventory is not None
+            and session.inventory.units
+            and (
+                session.inventory.adapter_id != inventory.adapter_id
+                or session.inventory.adapter_version != inventory.adapter_version
+            )
         ):
             raise ValueError("migration session cannot combine different adapter versions")
         existing_by_name = {item.name: item for item in existing}

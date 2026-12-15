@@ -27,9 +27,7 @@ def _encode_bounded_evidence(payload: Mapping[str, object]) -> bytes:
         allow_nan=False,
     ).encode("utf-8")
     if len(encoded) > _MAX_EVIDENCE_BYTES:
-        raise ValueError(
-            f"evidence payload exceeds the {_MAX_EVIDENCE_BYTES}-byte limit"
-        )
+        raise ValueError(f"evidence payload exceeds the {_MAX_EVIDENCE_BYTES}-byte limit")
     return encoded
 
 

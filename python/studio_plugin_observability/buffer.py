@@ -67,16 +67,12 @@ def _finite_number(value: object, name: str) -> float:
 
 def _redact_text(value: str) -> str:
     value = _BEARER_PATTERN.sub(lambda match: f"{match.group(1)}[REDACTED]", value)
-    return _SECRET_ASSIGNMENT_PATTERN.sub(
-        lambda match: f"{match.group(1)}=[REDACTED]", value
-    )
+    return _SECRET_ASSIGNMENT_PATTERN.sub(lambda match: f"{match.group(1)}=[REDACTED]", value)
 
 
 def _sensitive_key(value: object) -> bool:
     normalized = re.sub(r"[^a-z0-9]+", "_", str(value).casefold()).strip("_")
-    return normalized in _SENSITIVE or any(
-        part in normalized.split("_") for part in _SENSITIVE
-    )
+    return normalized in _SENSITIVE or any(part in normalized.split("_") for part in _SENSITIVE)
 
 
 def _redact(value: object) -> object:
