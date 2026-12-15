@@ -193,7 +193,7 @@ def test_synthetic_artifact_inventory_is_bounded_per_run(tmp_path, sqlite_servic
         discover_synthetic_data_artifact_references(service, max_exports=1)
 
 
-def test_generation_invokes_publication_hook_before_commit() -> None:
+def test_validation_invokes_publication_hook_after_the_validation_gate() -> None:
     published = []
     service = GovernStudioService(
         publication_hook=lambda run_id, result: published.append((run_id, result.plan_fingerprint))
@@ -202,4 +202,7 @@ def test_generation_invokes_publication_hook_before_commit() -> None:
     run = service.create_run(plan, idempotency_key="publish-hook")
     generated = service.generate(run.run_id, plan)
     assert generated.status is RunStatus.GENERATED
+    assert published == []
+    validated = service.validate(run.run_id, plan)
+    assert validated.status is RunStatus.VALIDATED
     assert published == [(run.run_id, generated.result.plan_fingerprint)]

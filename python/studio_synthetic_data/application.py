@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import sqlite3
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -24,7 +25,9 @@ from .engine import (
     GovernanceState,
     SyntheticTable,
     ValidationReport,
+    canonical_plan_payload,
     generate,
+    plan_fingerprint,
     validate,
 )
 
@@ -58,43 +61,11 @@ class GovernRunStore(Protocol):
 
 
 def _plan_payload(plan: GenerationPlan) -> dict[str, Any]:
-    return {
-        "seed": plan.seed,
-        "tables": [
-            {
-                "name": t.name,
-                "rows": t.rows,
-                "primary_key": t.primary_key,
-                "columns": [
-                    {
-                        "name": c.name,
-                        "kind": c.kind,
-                        "nullable": c.nullable,
-                        "null_rate": c.null_rate,
-                        "values": list(c.values),
-                        "minimum": c.minimum,
-                        "maximum": c.maximum,
-                    }
-                    for c in t.columns
-                ],
-            }
-            for t in plan.tables
-        ],
-        "relationships": [
-            {
-                "child_table": r.child_table,
-                "child_column": r.child_column,
-                "parent_table": r.parent_table,
-                "parent_column": r.parent_column,
-            }
-            for r in plan.relationships
-        ],
-    }
+    return canonical_plan_payload(plan)
 
 
 def _plan_fingerprint(plan: GenerationPlan) -> str:
-    payload = json.dumps(_plan_payload(plan), sort_keys=True, separators=(",", ":")).encode()
-    return hashlib.sha256(payload).hexdigest()[:16]
+    return plan_fingerprint(plan)
 
 
 def _result_json(result: GenerationResult | None) -> str | None:
@@ -214,24 +185,29 @@ class SqliteRunStore:
     def put(self, run: GovernRun, *, idempotency_key: str, plan: GenerationPlan) -> None:
         with self._lock:
             self._db.execute("BEGIN IMMEDIATE")
-            self._db.execute(
-                """INSERT INTO govern_runs
-            (run_id,idempotency_key,plan_json,plan_fingerprint,status,result_json,validation_json,error)
-            VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(run_id) DO UPDATE SET
-            status=excluded.status,result_json=excluded.result_json,
-            validation_json=excluded.validation_json,error=excluded.error""",
-                (
-                    run.run_id,
-                    idempotency_key,
-                    json.dumps(_plan_payload(plan), sort_keys=True),
-                    run.plan_fingerprint,
-                    run.status.value,
-                    _result_json(run.result),
-                    _validation_json(run.validation),
-                    run.error,
-                ),
-            )
-            self._db.commit()
+            try:
+                self._db.execute(
+                    """INSERT INTO govern_runs
+                (run_id,idempotency_key,plan_json,plan_fingerprint,status,result_json,validation_json,error)
+                VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(run_id) DO UPDATE SET
+                status=excluded.status,result_json=excluded.result_json,
+                validation_json=excluded.validation_json,error=excluded.error""",
+                    (
+                        run.run_id,
+                        idempotency_key,
+                        json.dumps(_plan_payload(plan), sort_keys=True),
+                        run.plan_fingerprint,
+                        run.status.value,
+                        _result_json(run.result),
+                        _validation_json(run.validation),
+                        run.error,
+                    ),
+                )
+                self._db.commit()
+            except Exception:
+                if self._db.in_transaction:
+                    self._db.rollback()
+                raise
 
     @staticmethod
     def _row(row: tuple[Any, ...]) -> GovernRun:
@@ -281,15 +257,20 @@ class SqliteRunStore:
     def add_artifact(self, run_id: str, artifact: dict[str, Any]) -> None:
         with self._lock:
             self._db.execute("BEGIN IMMEDIATE")
-            sequence = self._db.execute(
-                "SELECT COALESCE(MAX(sequence), -1) + 1 FROM govern_artifacts WHERE run_id=?",
-                (run_id,),
-            ).fetchone()[0]
-            self._db.execute(
-                "INSERT INTO govern_artifacts(run_id,sequence,artifact_json) VALUES(?,?,?)",
-                (run_id, sequence, json.dumps(artifact, sort_keys=True)),
-            )
-            self._db.commit()
+            try:
+                sequence = self._db.execute(
+                    "SELECT COALESCE(MAX(sequence), -1) + 1 FROM govern_artifacts WHERE run_id=?",
+                    (run_id,),
+                ).fetchone()[0]
+                self._db.execute(
+                    "INSERT INTO govern_artifacts(run_id,sequence,artifact_json) VALUES(?,?,?)",
+                    (run_id, sequence, json.dumps(artifact, sort_keys=True)),
+                )
+                self._db.commit()
+            except Exception:
+                if self._db.in_transaction:
+                    self._db.rollback()
+                raise
 
     def artifacts(self, run_id: str, *, limit: int | None = None) -> tuple[dict[str, Any], ...]:
         if limit is not None and limit < 1:
@@ -353,7 +334,10 @@ class GovernStudioService:
             run = self._store.get(run_id)
             if run.plan_fingerprint != _plan_fingerprint(plan):
                 raise ValueError("plan does not match the run fingerprint")
-            if run.status is RunStatus.GENERATED and run.result is not None:
+            if (
+                run.status in {RunStatus.GENERATED, RunStatus.VALIDATED}
+                and run.result is not None
+            ):
                 return run
             try:
                 result = generate(plan)
@@ -366,19 +350,6 @@ class GovernStudioService:
             updated = GovernRun(
                 run.run_id, run.plan_fingerprint, RunStatus.GENERATED, result=result
             )
-            if self._publication_hook is not None:
-                try:
-                    self._publication_hook(run.run_id, result)
-                except Exception as exc:
-                    failed = GovernRun(
-                        run.run_id,
-                        run.plan_fingerprint,
-                        RunStatus.FAILED,
-                        result=result,
-                        error=f"output publication failed: {exc}",
-                    )
-                    self._store.put(failed, idempotency_key=run_id, plan=plan)
-                    return failed
             self._store.put(updated, idempotency_key=run_id, plan=plan)
             return updated
 
@@ -389,9 +360,32 @@ class GovernStudioService:
                 raise ValueError("plan does not match the run fingerprint")
             if run.result is None:
                 raise ValueError("run has no generated result")
+            if run.status is RunStatus.VALIDATED and isinstance(run.validation, ValidationReport):
+                return run
             report = validate(plan, run.result)
-            status = RunStatus.VALIDATED if report.passed else RunStatus.FAILED
-            updated = GovernRun(run.run_id, run.plan_fingerprint, status, run.result, report)
+            if not report.passed:
+                updated = GovernRun(
+                    run.run_id, run.plan_fingerprint, RunStatus.FAILED, run.result, report
+                )
+                self._store.put(updated, idempotency_key=run_id, plan=plan)
+                return updated
+            if self._publication_hook is not None:
+                try:
+                    self._publication_hook(run.run_id, run.result)
+                except Exception as exc:
+                    failed = GovernRun(
+                        run.run_id,
+                        run.plan_fingerprint,
+                        RunStatus.FAILED,
+                        result=run.result,
+                        validation=report,
+                        error=f"output publication failed: {exc}",
+                    )
+                    self._store.put(failed, idempotency_key=run_id, plan=plan)
+                    return failed
+            updated = GovernRun(
+                run.run_id, run.plan_fingerprint, RunStatus.VALIDATED, run.result, report
+            )
             self._store.put(updated, idempotency_key=run_id, plan=plan)
             return updated
 
@@ -403,7 +397,14 @@ class GovernStudioService:
         with self._lock:
             return self._store.all(limit=limit)
 
-    def export(self, run_id: str, *, format_id: str, table_name: str) -> str:
+    def export(
+        self,
+        run_id: str,
+        *,
+        format_id: str,
+        table_name: str,
+        max_bytes: int | None = None,
+    ) -> str:
         """Serialize one generated table through the extensible format registry."""
         with self._lock:
             run = self._store.get(run_id)
@@ -419,13 +420,16 @@ class GovernStudioService:
                 if provider.format_id not in registry.formats:
                     registry.register(provider)
             content = registry.export(format_id, table)
-            digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+            content_bytes = content.encode("utf-8")
+            if max_bytes is not None and (max_bytes < 1 or len(content_bytes) > max_bytes):
+                raise ValueError("synthetic export exceeds its byte limit")
+            digest = hashlib.sha256(content_bytes).hexdigest()
             self._store.add_artifact(
                 run_id,
                 {
                     "format_id": format_id,
                     "table": table_name,
-                    "size_bytes": len(content.encode("utf-8")),
+                    "size_bytes": len(content_bytes),
                     "digest": digest,
                     "storage_ref": f"artifact://sha256/{digest}",
                 },
@@ -441,36 +445,125 @@ def plan_from_payload(payload: Mapping[str, Any]) -> GenerationPlan:
     """Parse the minimal UI/API plan shape without accepting executable code."""
     from .engine import ColumnSpec, ForeignKey, TableSpec
 
-    tables = tuple(
-        TableSpec(
-            str(table["name"]),
-            tuple(
-                ColumnSpec(
-                    str(column["name"]),
-                    str(column.get("kind", "string")),
-                    bool(column.get("nullable", True)),
-                    float(column.get("null_rate", 0)),
-                    tuple(str(value) for value in column.get("values", ())),
-                    int(column.get("minimum", 0)),
-                    int(column.get("maximum", 100)),
+    if not isinstance(payload, Mapping):
+        raise ValueError("synthetic plan must be an object")
+    raw_tables = payload.get("tables", ())
+    raw_relationships = payload.get("relationships", ())
+    if not isinstance(raw_tables, (list, tuple)):
+        raise ValueError("tables must be an array")
+    if not isinstance(raw_relationships, (list, tuple)):
+        raise ValueError("relationships must be an array")
+
+    def text(value: object, field: str) -> str:
+        if not isinstance(value, str):
+            raise ValueError(f"{field} must be a string")
+        return value
+
+    def integer(value: object, field: str) -> int:
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError(f"{field} must be an integer")
+        return value
+
+    def number(value: object, field: str) -> float:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(f"{field} must be a number")
+        if not math.isfinite(value):
+            raise ValueError(f"{field} must be finite")
+        return float(value)
+
+    def boolean(value: object, field: str) -> bool:
+        if not isinstance(value, bool):
+            raise ValueError(f"{field} must be a boolean")
+        return value
+
+    parsed_tables: list[TableSpec] = []
+    for table_index, raw_table in enumerate(raw_tables):
+        if not isinstance(raw_table, Mapping):
+            raise ValueError(f"tables[{table_index}] must be an object")
+        raw_columns = raw_table.get("columns", ())
+        if not isinstance(raw_columns, (list, tuple)):
+            raise ValueError(f"tables[{table_index}].columns must be an array")
+        columns: list[ColumnSpec] = []
+        for column_index, raw_column in enumerate(raw_columns):
+            if not isinstance(raw_column, Mapping):
+                raise ValueError(
+                    f"tables[{table_index}].columns[{column_index}] must be an object"
                 )
-                for column in table.get("columns", ())
-            ),
-            table.get("primary_key"),
-            int(table.get("rows", 100)),
+            values = raw_column.get("values", ())
+            if not isinstance(values, (list, tuple)) or not all(
+                isinstance(value, str) for value in values
+            ):
+                raise ValueError(
+                    f"tables[{table_index}].columns[{column_index}].values must be strings"
+                )
+            null_rate = number(
+                raw_column.get("null_rate", 0),
+                f"tables[{table_index}].columns[{column_index}].null_rate",
+            )
+            columns.append(
+                ColumnSpec(
+                    text(
+                        raw_column.get("name"),
+                        f"tables[{table_index}].columns[{column_index}].name",
+                    ),
+                    text(
+                        raw_column.get("kind", "string"),
+                        f"tables[{table_index}].columns[{column_index}].kind",
+                    ),
+                    boolean(
+                        raw_column.get("nullable", True),
+                        f"tables[{table_index}].columns[{column_index}].nullable",
+                    ),
+                    null_rate,
+                    tuple(values),
+                    integer(
+                        raw_column.get("minimum", 0),
+                        f"tables[{table_index}].columns[{column_index}].minimum",
+                    ),
+                    integer(
+                        raw_column.get("maximum", 100),
+                        f"tables[{table_index}].columns[{column_index}].maximum",
+                    ),
+                )
+            )
+        primary_key = raw_table.get("primary_key")
+        if primary_key is not None:
+            primary_key = text(primary_key, f"tables[{table_index}].primary_key")
+        parsed_tables.append(
+            TableSpec(
+                text(raw_table.get("name"), f"tables[{table_index}].name"),
+                tuple(columns),
+                primary_key,
+                integer(raw_table.get("rows", 100), f"tables[{table_index}].rows"),
+            )
         )
-        for table in payload.get("tables", ())
-    )
-    relationships = tuple(
-        ForeignKey(
-            str(item["child_table"]),
-            str(item["child_column"]),
-            str(item["parent_table"]),
-            str(item["parent_column"]),
+
+    parsed_relationships: list[ForeignKey] = []
+    for relationship_index, raw_relationship in enumerate(raw_relationships):
+        if not isinstance(raw_relationship, Mapping):
+            raise ValueError(f"relationships[{relationship_index}] must be an object")
+        parsed_relationships.append(
+            ForeignKey(
+                text(
+                    raw_relationship.get("child_table"),
+                    f"relationships[{relationship_index}].child_table",
+                ),
+                text(
+                    raw_relationship.get("child_column"),
+                    f"relationships[{relationship_index}].child_column",
+                ),
+                text(
+                    raw_relationship.get("parent_table"),
+                    f"relationships[{relationship_index}].parent_table",
+                ),
+                text(
+                    raw_relationship.get("parent_column"),
+                    f"relationships[{relationship_index}].parent_column",
+                ),
+            )
         )
-        for item in payload.get("relationships", ())
-    )
-    return GenerationPlan(tables, relationships, int(payload.get("seed", 0)))
+    seed = integer(payload.get("seed", 0), "seed")
+    return GenerationPlan(tuple(parsed_tables), tuple(parsed_relationships), seed)
 
 
 __all__ = [

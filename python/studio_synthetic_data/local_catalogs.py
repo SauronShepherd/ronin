@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
+
+_IDENTIFIER_SEGMENT = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_-]*\Z")
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,11 +59,45 @@ def resolve_local_identifier(provider_id: str, identifier: str) -> dict[str, str
     )
     if profile is None:
         raise ValueError(f"unknown local catalog provider: {provider_id}")
-    parts = tuple(part for part in identifier.split(".") if part)
+    if not isinstance(identifier, str) or not identifier or identifier != identifier.strip():
+        raise ValueError("catalog identifier must be non-empty and trimmed")
+    parts = tuple(identifier.split("."))
     if len(parts) != len(profile.namespace_levels):
         expected = ".".join(profile.namespace_levels)
         raise ValueError(f"{provider_id} identifiers must follow {expected}")
+    if any(not _IDENTIFIER_SEGMENT.fullmatch(part) for part in parts):
+        raise ValueError("catalog identifier contains an invalid namespace segment")
     return dict(zip(profile.namespace_levels, parts, strict=True))
 
 
-__all__ = ["LocalCatalogProfile", "list_local_catalog_profiles", "resolve_local_identifier"]
+def validate_local_namespace(
+    provider_id: str, identifier: str, namespace: dict[str, str]
+) -> dict[str, str]:
+    """Validate a local namespace binding without creating a remote connector."""
+
+    profile = next(
+        (item for item in LOCAL_CATALOG_PROFILES if item.provider_id == provider_id), None
+    )
+    if profile is None:
+        raise ValueError(f"unknown local catalog provider: {provider_id}")
+    levels = profile.namespace_levels[:-1]
+    if not isinstance(namespace, dict) or set(namespace) != set(levels):
+        raise ValueError(f"namespace must contain exactly: {', '.join(levels)}")
+    if not isinstance(identifier, str) or identifier != identifier.strip():
+        raise ValueError("catalog namespace identifier must be trimmed")
+    parts = tuple(identifier.split("."))
+    if len(parts) != len(levels) or any(
+        not _IDENTIFIER_SEGMENT.fullmatch(part) for part in parts
+    ):
+        raise ValueError("catalog namespace identifier has an invalid shape")
+    if tuple(namespace[level] for level in levels) != parts:
+        raise ValueError("catalog namespace does not match its identifier")
+    return dict(namespace)
+
+
+__all__ = [
+    "LocalCatalogProfile",
+    "list_local_catalog_profiles",
+    "resolve_local_identifier",
+    "validate_local_namespace",
+]

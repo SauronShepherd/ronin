@@ -25,7 +25,9 @@ from .engine import (
     TableSpec,
     ValidationReport,
     assess_privacy,
+    canonical_plan_payload,
     generate,
+    plan_fingerprint,
     profile,
     validate,
 )
@@ -43,6 +45,7 @@ from .local_catalogs import (
     LocalCatalogProfile,
     list_local_catalog_profiles,
     resolve_local_identifier,
+    validate_local_namespace,
 )
 from .publication import PublishedSyntheticOutput, SyntheticOutputPublisher, make_publication_hook
 
@@ -69,6 +72,7 @@ __all__ = [
     "ValidationReport",
     "PrivacyAssessment",
     "assess_privacy",
+    "canonical_plan_payload",
     "RunStatus",
     "SqliteRunStore",
     "JsonExporter",
@@ -81,8 +85,10 @@ __all__ = [
     "LocalCatalogProfile",
     "list_local_catalog_profiles",
     "resolve_local_identifier",
+    "validate_local_namespace",
     "format_availability",
     "generate",
+    "plan_fingerprint",
     "profile",
     "plan_from_payload",
     "validate",

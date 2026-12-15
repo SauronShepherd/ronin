@@ -18,6 +18,7 @@ function injectControls() {
 }
 
 document.addEventListener('click', async (event) => {
+  if (!(event.target instanceof Element)) return;
   const validate = event.target.closest('[data-sds-validate]');
   const asyncGenerate = event.target.closest('[data-sds-async]');
   const cancel = event.target.closest('[data-sds-cancel]');
@@ -39,5 +40,8 @@ document.addEventListener('click', async (event) => {
 });
 
 new MutationObserver(injectControls).observe(document.body, {childList: true, subtree: true});
-window.addEventListener('hashchange', injectControls);
+window.addEventListener('hashchange', () => {
+  activeJob = null;
+  injectControls();
+});
 injectControls();

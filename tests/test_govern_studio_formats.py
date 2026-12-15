@@ -7,6 +7,7 @@ from studio_synthetic_data import (
     FormatManifest,
     GenerationPlan,
     JsonExporter,
+    SyntheticTable,
     TableSpec,
     XmlExporter,
     builtin_format_providers,
@@ -32,6 +33,11 @@ def test_builtin_file_formats_are_registered_and_round_trip_shapes_are_clear() -
 def test_xml_rejects_unsafe_element_names() -> None:
     with pytest.raises(ValueError, match="XML row element"):
         XmlExporter(row_element="row><evil")
+
+
+def test_xml_exporter_writes_row_values() -> None:
+    output = XmlExporter().export(SyntheticTable("events", (({"id": 7, "name": None}),)))
+    assert "<id>7</id>" in output
 
 
 def test_format_manifest_distinguishes_table_provider() -> None:

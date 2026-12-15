@@ -26,6 +26,8 @@ class LocalGenerationJobs:
     def __init__(
         self, service: GovernStudioService, *, workers: int = 2, db_path: str | None = None
     ) -> None:
+        if isinstance(workers, bool) or workers < 1:
+            raise ValueError("synthetic job worker count must be positive")
         self._service = service
         self._owner = uuid4().hex
         self._executor = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="sds")
@@ -94,11 +96,21 @@ class LocalGenerationJobs:
                 self._db.commit()
                 if not claimed:
                     return
+            if self._jobs.get(job_id, GenerationJob(job_id, run_id, "cancelled")).status == "cancelled":
+                return
         self._set(job_id, "running")
         stop_heartbeat = Event()
         heartbeat = Thread(target=self._heartbeat, args=(job_id, stop_heartbeat), daemon=True)
         heartbeat.start()
         try:
+            try:
+                self._service.get_run(run_id)
+            except KeyError:
+                recovered = self._service.create_run(
+                    plan, idempotency_key=f"recovered-job-{job_id}"
+                )
+                if recovered.run_id != run_id:
+                    raise ValueError("durable job plan does not match its run id") from None
             self._service.generate(run_id, plan)
         except Exception as exc:  # surfaced through job polling
             self._set(job_id, "failed", str(exc))
@@ -121,10 +133,12 @@ class LocalGenerationJobs:
     def _set(self, job_id: str, status: str, error: str | None = None) -> None:
         with self._lock:
             current = self._jobs[job_id]
+            if current.status == "cancelled" and status != "cancelled":
+                return
             self._jobs[job_id] = GenerationJob(current.job_id, current.run_id, status, error)
             if self._db:
                 self._db.execute(
-                    "UPDATE synthetic_jobs SET status=?,error=?,lease_owner=NULL,lease_expires_at=NULL WHERE job_id=?",
+                    "UPDATE synthetic_jobs SET status=?,error=?,lease_owner=NULL,lease_expires_at=NULL WHERE job_id=? AND status <> 'cancelled'",
                     (status, error, job_id),
                 )
                 self._db.commit()

@@ -97,7 +97,7 @@ def test_publish_cannot_cross_workspace(tmp_path: Path) -> None:
         raise AssertionError("cross-workspace source publication must fail")
 
 
-def test_service_generation_automatically_publishes_catalog_and_lineage(tmp_path: Path) -> None:
+def test_validated_service_run_publishes_catalog_and_lineage(tmp_path: Path) -> None:
     catalog, workspace_id = _catalog(tmp_path / "catalog.db", "workspace-a")
     source_asset = CatalogAsset(AssetId("crm.customers"), "dataset", "customers")
     source_ref = AssetRef(source_asset.id, AssetVersion("1"))
@@ -116,8 +116,10 @@ def test_service_generation_automatically_publishes_catalog_and_lineage(tmp_path
     plan = GenerationPlan((TableSpec("customers", (ColumnSpec("id", "integer"),), rows=2),), seed=9)
     run = service.create_run(plan, idempotency_key="auto-publish")
     generated = service.generate(run.run_id, plan)
+    validated = service.validate(run.run_id, plan)
     output_ref = AssetRef(AssetId("synthetic.customers"), AssetVersion(run.run_id))
     assert generated.status.value == "generated"
+    assert validated.status.value == "validated"
     assert catalog.get_revision(workspace_id, output_ref) is not None
     assert len(catalog.upstream(workspace_id, output_ref)) == 1
 
@@ -163,6 +165,12 @@ def test_composed_runtime_smoke_flow_generates_and_queries_governed_output(
     )
     assert generated["status"] == "generated"
     run_id = generated["run_id"]
+    validated = host.invoke_route(
+        "POST",
+        "/v1/synthetic-data-studio/validate",
+        body={"plan": payload["plan"], "run_id": run_id},
+    )
+    assert validated["status"] == "validated"
     output_ref = AssetRef(AssetId("synthetic.customers"), AssetVersion(run_id))
     assert catalog.get_revision(workspace_id, output_ref) is not None
     queried = host.invoke_route("GET", f"/v1/synthetic-data-studio/runs/{run_id}")

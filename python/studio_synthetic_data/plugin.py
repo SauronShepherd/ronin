@@ -1,9 +1,11 @@
 """Ronin plugin boundary for Synthetic Data Studio."""
 
+import json
 import os
 from contextlib import nullcontext
 from pathlib import Path
 from typing import Any, cast
+from uuid import uuid4
 
 from studio_core import AssetId, AssetRef, AssetVersion, WorkspaceId
 from studio_core.plugins import PluginContext, PluginManifest, SurfaceContribution
@@ -18,6 +20,7 @@ from studio_synthetic_data.formats import format_availability
 from studio_synthetic_data.local_catalogs import (
     list_local_catalog_profiles,
     resolve_local_identifier,
+    validate_local_namespace,
 )
 
 
@@ -79,6 +82,7 @@ class SyntheticDataStudioPlugin:
         # by the SQLite implementation so the route cannot degrade to a 500
         # merely because the selected runtime backend changed.
         required_catalog_methods = (
+            "get_asset",
             "list_assets",
             "search_assets",
             "list_revisions",
@@ -299,10 +303,10 @@ class SyntheticDataStudioPlugin:
 
     def create_plan(self, *, body: object | None = None, **_kwargs: Any) -> dict[str, object]:
         plan = _decode_plan(body)
-        key = str(_kwargs.get("idempotency_key", "plan"))
+        key = _request_idempotency_key(_kwargs, "plan")
         run = self.service.create_run(plan, idempotency_key=key)
         return {
-            "status": "completed" if run.result else "failed",
+            "status": run.status,
             "run_id": run.run_id,
             "planFingerprint": run.plan_fingerprint,
             "tables": [table.name for table in plan.tables],
@@ -329,10 +333,11 @@ class SyntheticDataStudioPlugin:
 
     def generate(self, *, body: object | None = None, **_kwargs: Any) -> dict[str, object]:
         plan = _decode_plan(body)
+        source_sample = _source_sample(body)
         run_id = str((body or {}).get("run_id", "")) if isinstance(body, dict) else ""
         if not run_id:
             run_id = self.service.create_run(
-                plan, idempotency_key=str(_kwargs.get("idempotency_key", "generate"))
+                plan, idempotency_key=_request_idempotency_key(_kwargs, "generate")
             ).run_id
         run = self.service.generate(run_id, plan)
         result = run.result
@@ -356,7 +361,7 @@ class SyntheticDataStudioPlugin:
             }
             if generated_report
             else None,
-            "privacy": assess_privacy(result, _source_sample(body)).to_payload()
+            "privacy": assess_privacy(result, source_sample).to_payload()
             if result
             else None,
         }
@@ -364,7 +369,7 @@ class SyntheticDataStudioPlugin:
     def generate_async(self, *, body: object | None = None, **_kwargs: Any) -> dict[str, object]:
         plan = _decode_plan(body)
         job = self.jobs.submit(
-            plan, idempotency_key=str(_kwargs.get("idempotency_key", "async-generate"))
+            plan, idempotency_key=_request_idempotency_key(_kwargs, "async-generate")
         )
         return {
             "job_id": job.job_id,
@@ -394,7 +399,9 @@ class SyntheticDataStudioPlugin:
     def validate(self, *, body: object | None = None, **_kwargs: Any) -> dict[str, object]:
         plan = _decode_plan(body)
         if not isinstance(body, dict) or not body.get("run_id"):
-            run_id = self.service.create_run(plan, idempotency_key="compat-validate").run_id
+            run_id = self.service.create_run(
+                plan, idempotency_key=_request_idempotency_key(_kwargs, "validate")
+            ).run_id
             self.service.generate(run_id, plan)
         else:
             run_id = str(body["run_id"])
@@ -431,7 +438,7 @@ class SyntheticDataStudioPlugin:
                     "hasResult": run.result is not None,
                     "hasValidation": run.validation is not None,
                 }
-                for run in self.service.snapshot()
+                for run in self.service.snapshot(limit=_limit("SDS_MAX_RUN_ITEMS", 100))
             ]
         }
 
@@ -449,7 +456,10 @@ class SyntheticDataStudioPlugin:
         )
         with lease:
             content = self.service.export(
-                str(body["run_id"]), format_id=format_id, table_name=table_name
+                str(body["run_id"]),
+                format_id=format_id,
+                table_name=table_name,
+                max_bytes=_limit("SDS_MAX_EXPORT_BYTES", 25_000_000),
             )
             response: dict[str, object] = {
                 "status": "completed",
@@ -483,9 +493,13 @@ class SyntheticDataStudioPlugin:
 
             search = parse_qs(query).get("search", [None])[0]
         if isinstance(search, str) and search.strip():
-            assets = store.search_assets(workspace_id, search)
+            assets = store.search_assets(
+                workspace_id, search, limit=_limit("SDS_MAX_CATALOG_ITEMS", 100)
+            )
         else:
-            assets = store.list_assets(workspace_id)
+            assets = store.list_assets(
+                workspace_id, limit=_limit("SDS_MAX_CATALOG_ITEMS", 100)
+            )
         return {
             "items": [asset.to_payload() for asset in assets],
             "workspace_id": str(workspace_id),
@@ -518,20 +532,24 @@ class SyntheticDataStudioPlugin:
         self, *, body: object | None = None, query: str | None = None, **_kwargs: Any
     ) -> dict[str, object]:
         store, workspace_id = self._catalog_request(body, query)
+        _require_catalog_methods(store, "list_namespaces")
         provider = body.get("provider_id") if isinstance(body, dict) else None
+        namespaces = store.list_namespaces(
+            workspace_id, provider_id=provider if isinstance(provider, str) else None
+        )
+        limit = _limit("SDS_MAX_CATALOG_ITEMS", 100)
+        if len(namespaces) > limit:
+            raise ValueError("catalog namespace inventory exceeded its bound")
         return {
             "workspace_id": str(workspace_id),
-            "items": list(
-                store.list_namespaces(
-                    workspace_id, provider_id=provider if isinstance(provider, str) else None
-                )
-            ),
+            "items": list(namespaces),
         }
 
     def register_catalog_namespace(
         self, *, body: object | None = None, **_kwargs: Any
     ) -> dict[str, object]:
         store, workspace_id = self._catalog_request(body)
+        _require_catalog_methods(store, "register_namespace")
         if (
             not isinstance(body, dict)
             or not isinstance(body.get("provider_id"), str)
@@ -544,6 +562,7 @@ class SyntheticDataStudioPlugin:
             isinstance(key, str) and isinstance(value, str) for key, value in namespace.items()
         ):
             raise ValueError("namespace values must be strings")
+        validate_local_namespace(body["provider_id"], body["identifier"], namespace)
         return store.register_namespace(
             workspace_id,
             provider_id=body["provider_id"],
@@ -575,8 +594,18 @@ class SyntheticDataStudioPlugin:
         ref = AssetRef(AssetId(asset_id), AssetVersion(version))
         return {
             "asset": ref.to_payload(),
-            "upstream": [edge.to_payload() for edge in store.upstream(workspace_id, ref)],
-            "downstream": [edge.to_payload() for edge in store.downstream(workspace_id, ref)],
+            "upstream": [
+                edge.to_payload()
+                for edge in store.upstream(
+                    workspace_id, ref, limit=_limit("SDS_MAX_CATALOG_ITEMS", 100)
+                )
+            ],
+            "downstream": [
+                edge.to_payload()
+                for edge in store.downstream(
+                    workspace_id, ref, limit=_limit("SDS_MAX_CATALOG_ITEMS", 100)
+                )
+            ],
         }
 
     def list_revisions(
@@ -587,7 +616,11 @@ class SyntheticDataStudioPlugin:
             "asset_id": asset_id,
             "items": [
                 revision.to_payload()
-                for revision in store.list_revisions(workspace_id, AssetId(asset_id))
+                for revision in store.list_revisions(
+                    workspace_id,
+                    AssetId(asset_id),
+                    limit=_limit("SDS_MAX_CATALOG_ITEMS", 100),
+                )
             ],
         }
 
@@ -629,7 +662,10 @@ def _source_sample(body: object | None) -> dict[str, tuple[dict[str, object], ..
     raw = body["source_sample"]
     if not isinstance(raw, dict):
         raise ValueError("source_sample must be an object of table names to row arrays")
+    if len(raw) > _limit("SDS_MAX_SAMPLE_TABLES", 100):
+        raise ValueError("source_sample exceeds table limit")
     sample: dict[str, tuple[dict[str, object], ...]] = {}
+    total_rows = 0
     for table, rows in raw.items():
         if (
             not isinstance(table, str)
@@ -637,8 +673,41 @@ def _source_sample(body: object | None) -> dict[str, tuple[dict[str, object], ..
             or not all(isinstance(row, dict) for row in rows)
         ):
             raise ValueError("source_sample rows must be objects")
+        if len(rows) > _limit("SDS_MAX_SAMPLE_ROWS_PER_TABLE", 1_000):
+            raise ValueError("source_sample exceeds row limit")
+        total_rows += len(rows)
+        if total_rows > _limit("SDS_MAX_SAMPLE_ROWS", 5_000):
+            raise ValueError("source_sample exceeds total row limit")
+        for row in rows:
+            if any(not isinstance(key, str) for key in row):
+                raise ValueError("source_sample column names must be strings")
+            if len(row) > _limit("SDS_MAX_SAMPLE_COLUMNS", 200):
+                raise ValueError("source_sample exceeds column limit")
+            for value in row.values():
+                try:
+                    value_size = len(
+                        json.dumps(
+                            value, ensure_ascii=False, default=str, separators=(",", ":")
+                        ).encode("utf-8")
+                    )
+                except (TypeError, ValueError, RecursionError) as exc:
+                    raise ValueError("source_sample contains an unsupported value") from exc
+                if value_size > _limit("SDS_MAX_SAMPLE_VALUE_BYTES", 4_096):
+                    raise ValueError("source_sample value exceeds byte limit")
         sample[table] = tuple(rows)
     return sample
+
+
+def _request_idempotency_key(kwargs: dict[str, Any], operation: str) -> str:
+    supplied = kwargs.get("idempotency_key")
+    if supplied is not None and str(supplied).strip():
+        return str(supplied)
+    return f"{operation}-{uuid4().hex}"
+
+
+def _require_catalog_methods(store: object, *methods: str) -> None:
+    if not all(callable(getattr(store, method, None)) for method in methods):
+        raise RuntimeError("catalog namespace operations are unavailable for this backend")
 
 
 def _limit(name: str, default: int) -> int:
@@ -653,6 +722,20 @@ def _enforce_limits(plan: GenerationPlan) -> None:
         raise ValueError("synthetic plan exceeds table limit")
     if any(len(table.columns) > _limit("SDS_MAX_COLUMNS_PER_TABLE", 2000) for table in plan.tables):
         raise ValueError("synthetic plan exceeds column limit")
+    if any(
+        len(column.values) > _limit("SDS_MAX_VALUES_PER_COLUMN", 1_000)
+        for table in plan.tables
+        for column in table.columns
+    ):
+        raise ValueError("synthetic plan exceeds categorical value limit")
+    value_bytes = sum(
+        len(value.encode("utf-8"))
+        for table in plan.tables
+        for column in table.columns
+        for value in column.values
+    )
+    if value_bytes > _limit("SDS_MAX_PLAN_VALUE_BYTES", 1_000_000):
+        raise ValueError("synthetic plan exceeds categorical value byte limit")
     if sum(table.rows for table in plan.tables) > _limit("SDS_MAX_ROWS_PER_RUN", 100_000):
         raise ValueError("synthetic plan exceeds row limit")
 
