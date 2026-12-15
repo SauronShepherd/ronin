@@ -934,6 +934,26 @@ def _segments(path: str) -> tuple[str, ...]:
     return tuple(unquote(segment) for segment in raw if segment)
 
 
+def _graph_ref(object_type: object, key: object) -> KnowledgeObjectRef:
+    """Decode the strict JSON shape used by graph object references."""
+    if not isinstance(object_type, str) or not object_type.strip():
+        raise ValueError("graph object_type must be non-empty text")
+    if (
+        not isinstance(key, list)
+        or not key
+        or any(
+            not isinstance(pair, (list, tuple))
+            or len(pair) != 2
+            or not isinstance(pair[0], str)
+            or not pair[0].strip()
+            or not isinstance(pair[1], str)
+            for pair in key
+        )
+    ):
+        raise ValueError("graph key must be a non-empty array of [name, value] string pairs")
+    return KnowledgeObjectRef(object_type, tuple((pair[0], pair[1]) for pair in key))
+
+
 def _semantic_project_scope(workspace_id: WorkspaceId, project_id: str) -> str:
     """Build an unambiguous storage key for a workspace/project pair."""
     from studio_semantic import semantic_project_scope
