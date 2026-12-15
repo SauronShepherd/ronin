@@ -1374,8 +1374,9 @@ test('live streaming multi-broker failover resumes from the durable checkpoint',
     execFileSync('docker', ['stop', broker], { encoding: 'utf8', timeout: 20_000 });
     brokerStopped = true;
     // Allow the replica leader election and the client metadata refresh to settle
-    // before exercising the API path; the request itself must remain successful.
-    await page.waitForTimeout(3_000);
+    // before exercising the API path.  Three seconds is below the observed
+    // election window on the constrained single-CPU Redpanda fixture.
+    await page.waitForTimeout(6_000);
 
     const resumed = await request('POST', runPath, { limit: 4, timeout_seconds: 5 });
     expect(resumed.status(), await resumed.text()).toBe(200);
