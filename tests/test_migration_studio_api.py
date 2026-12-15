@@ -353,7 +353,11 @@ def test_migration_api_promotes_only_compatible_benchmarks() -> None:
         {
             "candidate_id": "candidate-1",
             "baseline": benchmark,
-            "candidate": {**benchmark, "median_ms": 9.0},
+            "candidate": {
+                **benchmark,
+                "durations_ms": [9.0, 8.0, 10.0],
+                "median_ms": 9.0,
+            },
             "semantic_passed": True,
             "quality_passed": True,
         },
