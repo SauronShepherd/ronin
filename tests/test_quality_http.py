@@ -50,7 +50,8 @@ class Store:
 
 
 def test_quality_http_runs_and_lists_evidence() -> None:
-    adapter = QualityHTTPAdapter(Store())
+    store = Store()
+    adapter = QualityHTTPAdapter(store)
     body = {
         "asset": {"asset_id": "customers", "version": "v1"},
         "rows": [{"id": 1}],
@@ -58,6 +59,7 @@ def test_quality_http_runs_and_lists_evidence() -> None:
     }
     result = adapter.run(WorkspaceId("ws"), body, now="2026-09-21T00:00:00Z")
     assert result["gate_passed"] is True
+    assert result["run"]["contract_digest"] == store.contract.digest
     history = adapter.history(WorkspaceId("ws"), body["asset"])
     assert len(history) == 1
     assert history[0]["status"] == "passed"

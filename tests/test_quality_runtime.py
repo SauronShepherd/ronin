@@ -15,9 +15,11 @@ from studio_core import (
     WorkspaceId,
 )
 from studio_quality import (
+    QualityContractDigestMismatch,
     QualityEvaluationBudget,
     blocking_failures,
     evaluate_contract,
+    execute_quality,
     list_quality_runs,
     quality_gate,
     quality_state_summary,
@@ -64,7 +66,61 @@ def test_builtin_quality_rules_evaluate_into_immutable_run() -> None:
     )
     run = evaluate_contract(contract, rows, run_id=QualityRunId("quality-1"))
     assert run.status == "passed"
+    assert run.contract_digest == contract.digest
     assert blocking_failures(contract, run) == ()
+
+
+def test_quality_gate_fails_closed_when_run_digest_is_stale() -> None:
+    contract = DataContract(
+        _REF,
+        "exact",
+        (QualityRule(QualityRuleId("rows"), "row_count", "Rows"),),
+    )
+    run = evaluate_contract(contract, ({},), run_id=QualityRunId("digest-pinned"))
+    revised = DataContract(_REF, "exact", contract.rules, freshness_seconds=3600)
+
+    assert run.contract_digest != revised.digest
+    assert quality_gate(revised, run) is False
+
+
+def test_quality_service_rechecks_contract_before_recording() -> None:
+    contract = DataContract(
+        _REF,
+        "exact",
+        (QualityRule(QualityRuleId("rows"), "row_count", "Rows"),),
+    )
+    revised = DataContract(_REF, "exact", contract.rules, freshness_seconds=3600)
+
+    class SwappingStore:
+        reads = 0
+
+        def get_contract(self, _workspace, _asset):
+            self.reads += 1
+            return contract if self.reads == 1 else revised
+
+        def record_run(self, _workspace, _run, *, _now):
+            raise AssertionError("stale evidence must not be recorded")
+
+    with pytest.raises(QualityContractDigestMismatch, match="changed during evaluation"):
+        execute_quality(
+            SwappingStore(),
+            WorkspaceId("workspace-1"),
+            _REF,
+            ({},),
+            run_id=QualityRunId("contract-race"),
+            now="2026-10-25T10:00:00.000000Z",
+        )
+
+
+def test_quality_budget_rejects_non_finite_input_before_evaluation() -> None:
+    contract = DataContract(_REF, "exact", ())
+
+    with pytest.raises(ValueError, match="not valid bounded JSON data"):
+        evaluate_contract(
+            contract,
+            ({"value": float("nan")},),
+            run_id=QualityRunId("non-finite-input"),
+        )
 
 
 def test_unique_rule_handles_nested_unhashable_values_without_pairwise_scan() -> None:
@@ -97,7 +153,12 @@ def test_range_rule_rejects_non_finite_observed_values(invalid: object) -> None:
     result = evaluate_rule(rule, [{"amount": invalid}], contract=contract)
 
     assert result.status == "error"
-    assert result.message == "field amount must be finite"
+    expected = (
+        "quality row 0 is not valid bounded JSON data"
+        if isinstance(invalid, float)
+        else "field amount must be finite"
+    )
+    assert result.message == expected
 
 
 def test_range_rule_rejects_inverted_bounds_as_a_typed_error() -> None:
@@ -342,6 +403,11 @@ def test_quality_contract_and_result_round_trip_preserves_sorted_pairs() -> None
     )
     contract = DataContract(_REF, "full", rules=(rule,), freshness_seconds=60)
     assert DataContract.from_json(contract.to_json()) == contract
+    run = evaluate_contract(contract, ({},), run_id=QualityRunId("round-trip-run"))
+    assert QualityRun.from_json(run.to_json()) == run
+    legacy_payload = run.to_payload()
+    legacy_payload.pop("contract_digest")
+    assert QualityRun.from_payload(legacy_payload).contract_digest is None
     result = QualityResult(QualityRuleId("parameters"), "passed", (("z", "last"), ("a", "first")))
     assert QualityResult.from_payload(result.to_payload()) == result
 

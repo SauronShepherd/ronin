@@ -122,6 +122,8 @@ def quality_gate(contract: DataContract, run: QualityRun) -> bool:
     """Return whether a recorded quality run may release dependent work."""
     if run.asset != contract.asset:
         raise ValueError("quality run asset does not match contract asset")
+    if run.contract_digest != contract.digest:
+        return False
     expected_rules = {rule.id for rule in contract.rules}
     actual_rules = {result.rule_id for result in run.results}
     if expected_rules != actual_rules:
@@ -184,6 +186,11 @@ def execute_quality_with_gate(
         custom_python=custom_python,
         budget=budget,
     )
+    current_contract = store.get_contract(workspace_id, asset)
+    if current_contract is None or current_contract.digest != contract.digest:
+        raise QualityContractDigestMismatch(
+            f"quality contract changed during evaluation for {asset.asset_id}@{asset.version}"
+        )
     recorded = store.record_run(workspace_id, run, now=now)
     gate_passed = quality_gate(contract, recorded)
     if enforce_blocking and not gate_passed:

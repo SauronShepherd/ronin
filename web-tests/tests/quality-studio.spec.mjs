@@ -12,6 +12,7 @@ test('Quality Studio presents an evidence-first decision workbench', async ({ pa
           run_count: 2,
           latest_run: {
             execution_ref: 'pipeline-7',
+            contract_digest: 'a'.repeat(64),
             status: 'passed',
             results: [{ rule_id: 'row-count', status: 'passed', message: 'Rows are present.' }],
           },
@@ -44,6 +45,7 @@ test('Quality Studio presents an evidence-first decision workbench', async ({ pa
   await page.getByRole('button', { name: 'Load state', exact: true }).click();
   await expect(page.locator('#quality-result')).toContainText('quality-run-7');
   await expect(page.locator('#quality-result')).toContainText('Rows are present.');
+  await expect(page.locator('#quality-result')).toContainText('a'.repeat(64));
   await expect(page.locator('#quality-mode')).toContainText('passed');
 
   await page.getByRole('button', { name: 'Load contract', exact: true }).click();

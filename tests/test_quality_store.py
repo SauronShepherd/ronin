@@ -122,6 +122,7 @@ def test_contract_batch_rolls_back_and_rejects_inactive_or_missing_scope(tmp_pat
 def test_quality_runs_are_durable_idempotent_scoped_and_ordered(tmp_path: Path) -> None:
     store = _store(tmp_path / "quality.sqlite3")
     contract = _contract()
+    store.put_contract(_WORKSPACE, contract, now=_NOW)
     older = evaluate_contract(contract, ({"id": 1},), run_id=QualityRunId("z-older"))
     newer = evaluate_contract(contract, ({"id": 2},), run_id=QualityRunId("a-newer"))
 
@@ -140,6 +141,17 @@ def test_quality_runs_are_durable_idempotent_scoped_and_ordered(tmp_path: Path) 
     with pytest.raises(QualityRunConflict, match="already exists"):
         store.record_run(_WORKSPACE, conflicting, now="2026-10-25T10:02:00.000000Z")
     assert store.get_run(_WORKSPACE, older.id) == older
+
+
+def test_record_run_rejects_a_digest_from_a_replaced_contract(tmp_path: Path) -> None:
+    store = _store(tmp_path / "quality.sqlite3")
+    contract = _contract()
+    store.put_contract(_WORKSPACE, contract, now=_NOW)
+    run = evaluate_contract(contract, ({"id": 1},), run_id=QualityRunId("stale-digest"))
+    store.put_contract(_WORKSPACE, _contract(freshness=3600), now="2026-10-25T10:01:00.000000Z")
+
+    with pytest.raises(ValueError, match="does not match stored contract"):
+        store.record_run(_WORKSPACE, run, now="2026-10-25T10:02:00.000000Z")
 
 
 def test_record_run_rejects_missing_revision_workspace_and_archived_workspace(

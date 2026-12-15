@@ -81,7 +81,7 @@ from studio_execution import (
 )
 from studio_orchestrator import Instant
 from studio_quality.http import QualityHTTPAdapter
-from studio_quality.service import QualityExecutionBlocked
+from studio_quality.service import QualityContractDigestMismatch, QualityExecutionBlocked
 from studio_security import Actor, Permission, PolicyDecision, PolicyRequirement
 from studio_sql import (
     SqlExecutionError,
@@ -1435,6 +1435,12 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 HTTPStatus.CONFLICT,
                 "quality_gate_blocked",
                 "blocking quality rules failed",
+            )
+        elif isinstance(exc, QualityContractDigestMismatch):
+            self._error(
+                HTTPStatus.CONFLICT,
+                "quality_contract_changed",
+                "quality contract digest does not match the current contract",
             )
         elif isinstance(exc, ml_dependency_errors):
             self._error(

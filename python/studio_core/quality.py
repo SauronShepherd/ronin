@@ -54,6 +54,16 @@ def _require_text(value: str, name: str) -> str:
     return value
 
 
+def _require_sha256_digest(value: str, name: str) -> str:
+    if (
+        not isinstance(value, str)
+        or len(value) != 64
+        or any(char not in "0123456789abcdef" for char in value)
+    ):
+        raise ValueError(f"{name} must be a lowercase SHA-256 digest")
+    return value
+
+
 def _pairs(values: tuple[tuple[str, str], ...], *, name: str) -> tuple[tuple[str, str], ...]:
     if not isinstance(values, (tuple, list)):
         raise ValueError(f"{name} must contain key/value pairs")
@@ -330,10 +340,13 @@ class QualityRun:
     asset: AssetRef
     execution_ref: str | None
     results: tuple[QualityResult, ...]
+    contract_digest: str | None = None
 
     def __post_init__(self) -> None:
         if self.execution_ref is not None:
             _require_text(self.execution_ref, "quality execution ref")
+        if self.contract_digest is not None:
+            _require_sha256_digest(self.contract_digest, "quality contract digest")
         results = tuple(sorted(self.results, key=lambda result: result.rule_id.value))
         identifiers = [result.rule_id for result in results]
         if len(identifiers) != len(set(identifiers)):
@@ -357,6 +370,7 @@ class QualityRun:
             "asset": self.asset.to_payload(),
             "execution_ref": self.execution_ref,
             "results": [result.to_payload() for result in self.results],
+            "contract_digest": self.contract_digest,
         }
 
     def to_json(self) -> str:
@@ -364,20 +378,23 @@ class QualityRun:
 
     @classmethod
     def from_payload(cls, payload: object) -> QualityRun:
-        if not isinstance(payload, Mapping) or set(payload) != {
-            "id",
-            "asset",
-            "execution_ref",
-            "results",
-        }:
+        required_fields = {"id", "asset", "execution_ref", "results"}
+        allowed_fields = {
+            frozenset(required_fields),
+            frozenset((*required_fields, "contract_digest")),
+        }
+        if not isinstance(payload, Mapping) or frozenset(payload) not in allowed_fields:
             raise ValueError("quality run has invalid shape")
         identifier = payload["id"]
         execution_ref = payload["execution_ref"]
         results = payload["results"]
+        contract_digest = payload.get("contract_digest")
         if not isinstance(identifier, str):
             raise ValueError("quality run id must be string")
         if execution_ref is not None and not isinstance(execution_ref, str):
             raise ValueError("quality execution_ref must be string or null")
+        if contract_digest is not None and not isinstance(contract_digest, str):
+            raise ValueError("quality contract_digest must be a lowercase SHA-256 digest or null")
         if not isinstance(results, list):
             raise ValueError("quality run results must be an array")
         return cls(
@@ -385,6 +402,7 @@ class QualityRun:
             AssetRef.from_payload(payload["asset"]),
             execution_ref,
             tuple(QualityResult.from_payload(result) for result in results),
+            contract_digest,
         )
 
     @classmethod

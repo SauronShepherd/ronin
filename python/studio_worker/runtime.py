@@ -19,6 +19,7 @@ from typing import cast
 from studio_core import RuntimeCapability, RuntimeCatalog, RuntimeProfile
 from studio_core.canonical_json import decode as decode_canonical_json
 from studio_execution import (
+    QUALITY_GATE_TARGETS,
     DurableExecutionService,
     SchedulerWorkloadCancelled,
     UnsupportedSchedulerWorkload,
@@ -505,6 +506,7 @@ class LocalWorkerRuntime:
             "sql.query",
             "graph.query",
             "quality.gate",
+            "quality.gate.v1",
             "connector.sync",
             "connector.sync.v1",
             "notification.send",
@@ -521,7 +523,10 @@ class LocalWorkerRuntime:
                 raise UnsupportedSchedulerWorkload(
                     "graph.query scheduler execution requires scheduler_graph_adapter"
                 )
-            if claim.job.target == "quality.gate" and self.config.scheduler_quality_adapter is None:
+            if (
+                claim.job.target in QUALITY_GATE_TARGETS
+                and self.config.scheduler_quality_adapter is None
+            ):
                 raise UnsupportedSchedulerWorkload(
                     "quality.gate scheduler execution requires scheduler_quality_adapter"
                 )
@@ -668,7 +673,7 @@ class LocalWorkerRuntime:
                     else "scheduler.graph.error"
                     if claim.job.target == "graph.query"
                     else "scheduler.quality.error"
-                    if claim.job.target == "quality.gate"
+                    if claim.job.target in QUALITY_GATE_TARGETS
                     else "scheduler.connector.error"
                     if claim.job.target in {"connector.sync", "connector.sync.v1"}
                     else "scheduler.notification.error"

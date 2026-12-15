@@ -66,7 +66,7 @@ class QualityEvaluationBudget:
                     ensure_ascii=False,
                     sort_keys=True,
                     separators=(",", ":"),
-                    allow_nan=True,
+                    allow_nan=False,
                     default=str,
                 ).encode("utf-8")
             except (RecursionError, TypeError, ValueError, UnicodeEncodeError) as exc:
@@ -432,7 +432,7 @@ def evaluate_contract(
             )
         )
     results = tuple(results_list)
-    return QualityRun(run_id, contract.asset, execution_ref, results)
+    return QualityRun(run_id, contract.asset, execution_ref, results, contract.digest)
 
 
 def blocking_failures(contract: DataContract, run: QualityRun) -> tuple[QualityResult, ...]:
