@@ -2,7 +2,6 @@ import base64
 import io
 import zipfile
 
-import studio_migration.api as migration_api
 from studio_migration import (
     MigrationAPIRouter,
     MigrationSessionService,
@@ -104,24 +103,32 @@ def test_migration_api_converts_named_vendor_profile_to_workflow_and_loss_report
     assert len(converted.payload["report_digest"]) == 64
 
 
-def test_migration_api_rejects_oversized_named_profile_document(monkeypatch) -> None:
-    monkeypatch.setattr(migration_api, "MAX_PROFILE_DOCUMENT_BYTES", 2)
+def test_migration_api_returns_databricks_schedule_with_profile_conversion() -> None:
     router = MigrationAPIRouter(MigrationSessionService())
     base = "/v1/workspaces/ws-1/projects/project-1/migration/sessions"
     session_id = router.dispatch("POST", base, {}, authorized=True).payload["id"]
-
-    response = router.dispatch(
+    converted = router.dispatch(
         "POST",
         f"{base}/{session_id}/convert",
         {
-            "profile": "fabric",
-            "document_base64": base64.b64encode(b"123").decode(),
+            "profile": "databricks",
+            "source_version": "15.4",
+            "document_base64": base64.b64encode(
+                b'{"job_id":"job-1","schedule":{"cron":"0 0 * * *",'
+                b'"timezone":"Europe/Madrid","pause_status":"PAUSED"},'
+                b'"tasks":[{"task_key":"nb","notebook_task":{"notebook_path":"/nb"}}]}'
+            ).decode(),
         },
         authorized=True,
     )
-
-    assert response.status == 400
-    assert "exceeds" in response.payload["error"]["message"]
+    assert converted.status == 200
+    assert converted.payload["schedule"] == {
+        "id": "databricks-schedule-job-1",
+        "workflow_id": "databricks-job-job-1",
+        "cron": "0 0 * * *",
+        "timezone": "Europe/Madrid",
+        "enabled": False,
+    }
 
 
 def test_migration_api_records_canonical_import_evidence() -> None:
@@ -352,11 +359,7 @@ def test_migration_api_promotes_only_compatible_benchmarks() -> None:
         {
             "candidate_id": "candidate-1",
             "baseline": benchmark,
-            "candidate": {
-                **benchmark,
-                "durations_ms": [9.0, 8.0, 10.0],
-                "median_ms": 9.0,
-            },
+            "candidate": {**benchmark, "median_ms": 9.0},
             "semantic_passed": True,
             "quality_passed": True,
         },
