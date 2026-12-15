@@ -31,6 +31,20 @@ test('Alerts workbench retries the last operation without losing scope', async (
   expect(attempts).toBe(2);
 });
 
+test('Alerts workbench renders provider values as text instead of HTML', async ({ page }) => {
+  const hostile = '<img src=x onerror=window.__roninXss=true> & <script>window.__roninXss=true</script>';
+  await page.route('**/v1/workspaces/default/alerts/rules', async route => {
+    await route.fulfill({ json: { items: [{ id: hostile, state: hostile, severity: 'high', metric: hostile }] } });
+  });
+  await page.goto('./#alerts');
+  await page.getByRole('button', { name: 'List rules' }).click();
+
+  await expect(page.locator('#alerts-result')).toContainText(hostile);
+  await expect(page.locator('#alerts-result img')).toHaveCount(0);
+  await expect(page.locator('#alerts-result script')).toHaveCount(0);
+  expect(await page.evaluate(() => globalThis.__roninXss)).toBeUndefined();
+});
+
 test('Alerts workbench explains evaluation and acknowledgement before raw evidence', async ({ page }) => {
   await page.route('**/v1/workspaces/default/alerts/evaluate', async route => {
     await route.fulfill({ json: { rule_id: 'orders-late', changed: true, metric: { value: 12 }, state: { status: 'firing' } } });

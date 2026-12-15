@@ -56,6 +56,13 @@ test.describe('Studio route traversal', () => {
     expect(diagnostics.pageErrors, 'uncaught browser exceptions').toEqual([]);
   });
 
+  test('malformed run deep links recover to the scoped runs surface', async ({ page }) => {
+    await page.goto('./#run/%E0%A4%A', { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL(/#runs$/);
+    await expect(page.locator('#breadcrumb')).toHaveText('Runs');
+    await expect(page.locator('#run-result')).toContainText('Connect a server');
+  });
+
   for (const route of routes) {
     test(`${route.id} renders a stable surface`, async ({ page }) => {
       await page.goto(`./#${route.id}`, { waitUntil: 'load' });
