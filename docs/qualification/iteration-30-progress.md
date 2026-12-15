@@ -23,6 +23,19 @@ detenido y recuperación permanecen estrictas.
   clasificados por el auditor como esperados.
 - Evidencia: `%TEMP%/ronin-iter30-rf3-final-c9340499793d4784989ef83c1576f4cb`.
 
+## Auditoría de candidatos
+
+- 68 receipts analizados.
+- 68 estructuralmente válidos.
+- 0 inválidos.
+- 0 SHAs sin resolver.
+- 50 referencias de evidencia rotas.
+
+Las referencias rotas siguen siendo un bloqueo de evidencia de release. No se
+han reescrito ni eliminado receipts históricos. La siguiente acción es
+regenerar o recuperar únicamente la evidencia que consuma un gate vigente y
+verificarla desde un checkout limpio.
+
 ## Estado de release
 
 Este resultado cierra la cobertura local RF3 de streaming multi-broker. No
