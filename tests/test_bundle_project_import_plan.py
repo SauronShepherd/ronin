@@ -26,6 +26,7 @@ from studio_execution.bundle_import import (
 from studio_execution.bundle_inventory import (
     INVENTORY_MEDIA_TYPE,
     PROJECT_BUNDLE_MEDIA_TYPE,
+    build_project_bundle_inventory,
     export_project_bundle,
 )
 from studio_orchestrator import Instant
@@ -146,6 +147,34 @@ def test_import_plan_rejects_inventory_identity_mismatch(tmp_path: Path) -> None
     target = _store(tmp_path / "target.sqlite3")
 
     with pytest.raises(UnsupportedBundleInventory, match="logical identity"):
+        plan_project_bundle_import(bundle, target, _WS)
+    assert target.list_projects(_WS) == ()
+
+
+def test_import_plan_rejects_inventory_binding_mismatch(tmp_path: Path) -> None:
+    manifest = _manifest()
+    source = _store(tmp_path / "source.sqlite3", manifest=manifest)
+    built = build_project_bundle_inventory(source, _WS, _PROJECT)
+    item = built.inventory.objects[0]
+    inventory = BundleInventory(
+        (BundleInventoryObject("project", item.logical_ref, item.path),)
+    )
+    project_file = next(file for file in built.files if file.path == item.path)
+    bundle = tmp_path / "binding-mismatch.roninbundle"
+    write_bundle(
+        bundle,
+        (
+            BundleFile(
+                BUNDLE_INVENTORY_PATH,
+                INVENTORY_MEDIA_TYPE,
+                inventory.to_json().encode("utf-8"),
+            ),
+            project_file,
+        ),
+    )
+    target = _store(tmp_path / "target.sqlite3")
+
+    with pytest.raises(UnsupportedBundleInventory, match="binding requests"):
         plan_project_bundle_import(bundle, target, _WS)
     assert target.list_projects(_WS) == ()
 

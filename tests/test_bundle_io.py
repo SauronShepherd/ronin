@@ -10,6 +10,7 @@ from studio_storage import (
     BUNDLE_MANIFEST_PATH,
     BundleFile,
     BundleIntegrityError,
+    BundleReadLimits,
     extract_bundle,
     verify_bundle,
     write_bundle,
@@ -57,6 +58,12 @@ def test_bundle_rejects_reserved_manifest_payload_path() -> None:
         BundleFile(BUNDLE_MANIFEST_PATH, "application/json", b"{}")
 
 
+@pytest.mark.parametrize("value", [True, 1.5, "1024"])
+def test_bundle_read_limits_require_integer_values(value: object) -> None:
+    with pytest.raises(ValueError, match="max_entries must be an integer"):
+        BundleReadLimits(max_entries=value)  # type: ignore[arg-type]
+
+
 def test_bundle_payload_rejects_invalid_read_request_before_verification(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -73,6 +80,15 @@ def test_bundle_payload_rejects_invalid_read_request_before_verification(
         read_bundle_payload(path, "project/notebook.py", max_bytes=0)
     with pytest.raises(BundleIntegrityError, match="manifest is not a payload"):
         read_bundle_payload(path, BUNDLE_MANIFEST_PATH)
+
+
+@pytest.mark.parametrize("value", [True, 1.5, "1024"])
+def test_bundle_payload_read_limit_requires_an_integer(value: object, tmp_path: Path) -> None:
+    path = tmp_path / "bundle.roninbundle"
+    write_bundle(path, _files())
+
+    with pytest.raises(ValueError, match="max_bytes must be an integer"):
+        read_bundle_payload(path, "project/notebook.py", max_bytes=value)  # type: ignore[arg-type]
 
 
 def test_bundle_payload_reader_enforces_state_and_entry_limits(tmp_path: Path) -> None:

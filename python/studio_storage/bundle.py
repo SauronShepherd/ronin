@@ -43,6 +43,8 @@ class BundleReadLimits:
             ("max_entry_bytes", self.max_entry_bytes),
             ("max_total_bytes", self.max_total_bytes),
         ):
+            if not isinstance(value, int) or isinstance(value, bool):
+                raise ValueError(f"{name} must be an integer")
             if value <= 0:
                 raise ValueError(f"{name} must be positive")
 

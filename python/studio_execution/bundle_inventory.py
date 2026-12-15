@@ -43,7 +43,9 @@ def _project_payload_path(logical_ref: str) -> str:
     return f"objects/project/{digest}.json"
 
 
-def _runtime_binding_request(manifest: ProjectManifest) -> tuple[BindingRequest, ...]:
+def project_bundle_binding_requests(manifest: ProjectManifest) -> tuple[BindingRequest, ...]:
+    """Return the deterministic deployment bindings required by a project payload."""
+
     runtime = manifest.project.execution.runtime
     if runtime is None:
         return ()
@@ -51,17 +53,12 @@ def _runtime_binding_request(manifest: ProjectManifest) -> tuple[BindingRequest,
     return (BindingRequest("runtime", source_ref, required=True),)
 
 
-def build_project_bundle_inventory(
-    store: WorkspaceStore,
-    workspace_id: WorkspaceId,
-    project_id: ProjectId,
+def build_project_bundle_inventory_from_manifest(
+    manifest: ProjectManifest,
 ) -> ProjectBundleInventory:
-    """Build deterministic portable files for one registered Ronin project."""
+    """Build deterministic portable files from an already loaded project manifest."""
 
-    manifest = store.get_project(workspace_id, project_id)
-    if manifest is None:
-        raise KeyError(str(project_id))
-    logical_ref = _project_logical_ref(project_id)
+    logical_ref = _project_logical_ref(manifest.project.id)
     object_path = _project_payload_path(logical_ref)
     inventory = BundleInventory(
         (
@@ -69,7 +66,7 @@ def build_project_bundle_inventory(
                 kind="project",
                 logical_ref=logical_ref,
                 path=object_path,
-                binding_requests=_runtime_binding_request(manifest),
+                binding_requests=project_bundle_binding_requests(manifest),
             ),
         )
     )
@@ -86,6 +83,19 @@ def build_project_bundle_inventory(
         ),
     )
     return ProjectBundleInventory(inventory, tuple(sorted(files, key=lambda item: item.path)))
+
+
+def build_project_bundle_inventory(
+    store: WorkspaceStore,
+    workspace_id: WorkspaceId,
+    project_id: ProjectId,
+) -> ProjectBundleInventory:
+    """Build deterministic portable files for one registered Ronin project."""
+
+    manifest = store.get_project(workspace_id, project_id)
+    if manifest is None:
+        raise KeyError(str(project_id))
+    return build_project_bundle_inventory_from_manifest(manifest)
 
 
 def export_project_bundle(
@@ -105,5 +115,7 @@ __all__ = (
     "PROJECT_BUNDLE_MEDIA_TYPE",
     "ProjectBundleInventory",
     "build_project_bundle_inventory",
+    "build_project_bundle_inventory_from_manifest",
+    "project_bundle_binding_requests",
     "export_project_bundle",
 )

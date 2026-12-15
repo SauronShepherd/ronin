@@ -97,6 +97,8 @@ class BundlePayloadReader:
     ) -> VerifiedBundlePayload:
         """Read one declared payload and recheck its digest on the verified handle."""
 
+        if not isinstance(max_bytes, int) or isinstance(max_bytes, bool):
+            raise ValueError("bundle payload max_bytes must be an integer")
         if max_bytes <= 0:
             raise ValueError("bundle payload max_bytes must be positive")
         archive, infos, entries = self._archive, self._infos, self._entries
@@ -154,6 +156,8 @@ def read_bundle_payload(
 ) -> VerifiedBundlePayload:
     """Verify the entire archive, then read one manifest-declared payload bounded in memory."""
 
+    if not isinstance(max_bytes, int) or isinstance(max_bytes, bool):
+        raise ValueError("bundle payload max_bytes must be an integer")
     if max_bytes <= 0:
         raise ValueError("bundle payload max_bytes must be positive")
     requested = _archive_path(entry_path)
