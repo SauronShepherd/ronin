@@ -13,7 +13,11 @@ from studio_migration.benchmark import (
 )
 from studio_migration.blueprint import BlueprintContract, BlueprintRule, extract_blueprint
 from studio_migration.databricks import DatabricksTranslation, translate_notebook_job
-from studio_migration.dataiku import DataikuTranslation, translate_code_recipes
+from studio_migration.dataiku import (
+    DATAIKU_ADAPTER_VERSION,
+    DataikuTranslation,
+    translate_code_recipes,
+)
 from studio_migration.evidence import (
     MigrationEvidence,
     publish_evidence_bundle,
@@ -75,6 +79,7 @@ __all__ = (
     "FabricTranslation",
     "translate_notebook_items",
     "DataikuTranslation",
+    "DATAIKU_ADAPTER_VERSION",
     "translate_code_recipes",
     "FoundryTranslation",
     "translate_python_functions",

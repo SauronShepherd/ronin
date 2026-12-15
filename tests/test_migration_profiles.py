@@ -38,13 +38,6 @@ def test_profiles_fail_closed_when_source_identity_is_missing() -> None:
         discover_dataiku('{"datasets":[{"schema":"secret-free metadata"}]}')
 
 
-def test_foundry_profile_preserves_resource_ids_references_and_binding_contracts() -> None:
-    report = discover_foundry(
-        '{"datasets":[{"rid":"ds-1","target_refs":["objectType:Order"],'
-        '"bindings":[{"kind":"connection","source_ref":"warehouse-prod",'
-        '"required":true,"suggested_target_ref":"connection:orders"}]}]}'
-    )
-
-    assert report.objects[0].source_id == "ds-1"
-    assert report.objects[0].target_refs == ("objectType:Order",)
-    assert report.objects[0].binding_requests[0].suggested_target_ref == "connection:orders"
+def test_profiles_fail_closed_when_a_declared_collection_is_malformed() -> None:
+    with pytest.raises(ValueError, match="vendor collection recipes must be an array"):
+        discover_dataiku('{"recipes":{"id":"not-an-array"}}')

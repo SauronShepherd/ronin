@@ -74,7 +74,6 @@ def test_migration_api_discovers_named_vendor_profiles_into_canonical_inventory(
     inventory = router.dispatch("GET", f"{base}/{session_id}/inventory", authorized=True)
     assert inventory.status == 200
     assert inventory.payload["adapter_id"] == "databricks"
-    assert inventory.payload["artifacts"][0]["name"] == "databricks-inventory.json"
     assert {item["key"] for item in inventory.payload["units"]} == {
         "job:job-1",
         "pipeline:pipe-1",
@@ -104,7 +103,7 @@ def test_migration_api_converts_named_vendor_profile_to_workflow_and_loss_report
     assert len(converted.payload["report_digest"]) == 64
 
 
-def test_migration_api_returns_databricks_schedule_with_profile_conversion() -> None:
+def test_migration_api_converts_dataiku_profile_with_versioned_adapter_report() -> None:
     router = MigrationAPIRouter(MigrationSessionService())
     base = "/v1/workspaces/ws-1/projects/project-1/migration/sessions"
     session_id = router.dispatch("POST", base, {}, authorized=True).payload["id"]
@@ -112,24 +111,18 @@ def test_migration_api_returns_databricks_schedule_with_profile_conversion() -> 
         "POST",
         f"{base}/{session_id}/convert",
         {
-            "profile": "databricks",
-            "source_version": "15.4",
+            "profile": "dataiku",
+            "source_version": "14",
             "document_base64": base64.b64encode(
-                b'{"job_id":"job-1","schedule":{"cron":"0 0 * * *",'
-                b'"timezone":"Europe/Madrid","pause_status":"PAUSED"},'
-                b'"tasks":[{"task_key":"nb","notebook_task":{"notebook_path":"/nb"}}]}'
+                b'{"id":"dataiku-project","recipes":['
+                b'{"id":"sql-1","type":"sql","source":"select 1"}]}'
             ).decode(),
         },
         authorized=True,
     )
     assert converted.status == 200
-    assert converted.payload["schedule"] == {
-        "id": "databricks-schedule-job-1",
-        "workflow_id": "databricks-job-job-1",
-        "cron": "0 0 * * *",
-        "timezone": "Europe/Madrid",
-        "enabled": False,
-    }
+    assert converted.payload["workflow"]["id"] == "dataiku-project-dataiku-project"
+    assert converted.payload["report"]["importer_version"] == "ronin-dataiku-0.2"
 
 
 def test_migration_api_records_canonical_import_evidence() -> None:

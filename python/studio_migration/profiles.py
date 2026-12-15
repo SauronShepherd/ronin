@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping, Sequence
 
-from studio_core.canonical_json import decode as decode_canonical_json
-from studio_core.canonical_json import encode as encode_canonical_json
 from studio_core.portability import MigrationReport
 
-from .foundry import MAX_FOUNDRY_DOCUMENT_BYTES
+from .dataiku import DATAIKU_ADAPTER_VERSION
 from .inventory import inventory_json_document
 
 
@@ -27,63 +26,51 @@ def _discover(
     )
 
 
-def _normalize(
-    document: str | bytes,
-    collections: tuple[str, ...],
-    *,
-    identity_fields: tuple[str, ...] = ("id", "name"),
-    max_bytes: int | None = None,
-) -> str:
+def _normalize(document: str | bytes, collections: tuple[str, ...]) -> str:
     """Normalize common vendor export collection shapes without dropping objects."""
-    if max_bytes is not None:
-        try:
-            size = len(document.encode("utf-8")) if isinstance(document, str) else len(document)
-        except (AttributeError, TypeError, UnicodeEncodeError) as exc:
-            raise ValueError("vendor export must be UTF-8 JSON text or bytes") from exc
-        if size > max_bytes:
-            raise ValueError(f"vendor export exceeds {max_bytes} bytes")
     try:
-        payload = decode_canonical_json(document)
-    except (TypeError, UnicodeDecodeError, ValueError) as exc:
-        raise ValueError("vendor export is not valid canonical JSON") from exc
+        payload = json.loads(document)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("vendor export is not valid JSON") from exc
     if not isinstance(payload, Mapping):
         raise ValueError("vendor export root must be an object")
     nested = payload.get("resources")
+    if "resources" in payload and not isinstance(nested, Mapping):
+        raise ValueError("vendor export resources must be an object")
     if isinstance(nested, Mapping):
         payload = {**payload, **nested}
-    if isinstance(payload.get("objects"), Sequence) and not isinstance(
-        payload["objects"], (str, bytes)
-    ):
-        return encode_canonical_json(payload).decode("utf-8")
+    if "objects" in payload:
+        if not isinstance(payload["objects"], Sequence) or isinstance(
+            payload["objects"], (str, bytes)
+        ):
+            raise ValueError("vendor export objects must be an array")
+        return json.dumps(payload, separators=(",", ":"))
     objects: list[dict[str, object]] = []
     for collection in collections:
-        values = payload.get(collection, ())
-        if not isinstance(values, Sequence) or isinstance(values, (str, bytes)):
+        if collection not in payload:
             continue
+        values = payload[collection]
+        if not isinstance(values, Sequence) or isinstance(values, (str, bytes)):
+            raise ValueError(f"vendor collection {collection} must be an array")
         for ordinal, value in enumerate(values):
             if not isinstance(value, Mapping):
                 raise ValueError(f"vendor collection {collection} contains a non-object")
-            identity = next(
-                (
-                    value.get(candidate)
-                    for candidate in identity_fields
-                    if isinstance(value.get(candidate), str) and value.get(candidate).strip()
-                ),
-                None,
-            )
+            identity = value.get("id", value.get("name"))
             if not isinstance(identity, str) or not identity.strip():
                 raise ValueError(
                     f"vendor collection {collection} object {ordinal} has no explicit identity"
                 )
-            normalized = dict(value)
-            normalized["type"] = collection[:-1] if collection.endswith("s") else collection
-            normalized["id"] = identity
-            objects.append(normalized)
+            objects.append(
+                {
+                    "type": collection[:-1] if collection.endswith("s") else collection,
+                    "id": identity,
+                }
+            )
     if not objects:
         identity = payload.get("id", payload.get("job_id", payload.get("project_id")))
         if isinstance(identity, str) and identity.strip():
             objects.append({"type": "export", "id": identity})
-    return encode_canonical_json({"objects": objects}).decode("utf-8")
+    return json.dumps({"objects": objects}, separators=(",", ":"))
 
 
 def discover_databricks(
@@ -117,17 +104,14 @@ def discover_dataiku(document: str | bytes, *, source_version: str = "unknown") 
         ),
         platform="dataiku-dss",
         source_version=source_version,
-        importer_version="ronin-dataiku-0.1",
+        importer_version=DATAIKU_ADAPTER_VERSION,
     )
 
 
 def discover_foundry(document: str | bytes, *, source_version: str = "unknown") -> MigrationReport:
     return _discover(
         _normalize(
-            document,
-            ("datasets", "objectTypes", "linkTypes", "actions", "pipelines", "functions"),
-            identity_fields=("id", "rid", "name"),
-            max_bytes=MAX_FOUNDRY_DOCUMENT_BYTES,
+            document, ("datasets", "objectTypes", "linkTypes", "actions", "pipelines", "functions")
         ),
         platform="palantir-foundry-aip",
         source_version=source_version,

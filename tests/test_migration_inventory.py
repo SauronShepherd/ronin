@@ -40,3 +40,15 @@ def test_inventory_rejects_undeclared_classification() -> None:
             source_version="1",
             importer_version="test",
         )
+
+
+def test_inventory_rejects_coerced_binding_fields() -> None:
+    with pytest.raises(ValueError, match="required must be boolean"):
+        inventory_json_document(
+            '{"objects":[{"type":"dataset","id":"d",'
+            '"bindings":[{"kind":"connection","source_ref":"db",'
+            '"required":"false"}]}]}',
+            source_platform="dataiku-dss",
+            source_version="14",
+            importer_version="test",
+        )
