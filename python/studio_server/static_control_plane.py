@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 from threading import RLock
 
 from studio_core import WorkspaceId
@@ -19,9 +20,9 @@ class StaticControlPlaneAuthenticator:
     """Authenticate exactly one configured local control-plane bearer token."""
 
     def __init__(self, token: str, *, principal_id: str = "local-control-plane") -> None:
-        if not token or token != token.strip() or "\n" in token or "\r" in token:
+        if not token or token != token.strip() or any(char in token for char in "\r\n\x00"):
             raise ValueError("control-plane token must be non-empty and single-line")
-        self._authorization = f"Bearer {token}"
+        self._token = token
         self._actor = Actor(
             Principal(
                 PrincipalId(principal_id), "user", "Local control plane", "local", principal_id
@@ -30,7 +31,14 @@ class StaticControlPlaneAuthenticator:
         )
 
     def authenticate(self, authorization: str | None) -> Actor | None:
-        return self._actor if authorization == self._authorization else None
+        prefix = "Bearer "
+        if authorization is None or not authorization.startswith(prefix):
+            return None
+        return (
+            self._actor
+            if hmac.compare_digest(authorization[len(prefix) :], self._token)
+            else None
+        )
 
 
 class StaticControlPlaneAuthorizer:

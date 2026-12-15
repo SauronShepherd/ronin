@@ -7,6 +7,7 @@ import hashlib
 import json
 import logging
 import mimetypes
+import os
 import re
 import sys
 import tempfile
@@ -53,6 +54,7 @@ from studio_core import (
     WorkflowRunId,
     Workspace,
     WorkspaceId,
+    redact_sensitive_text,
 )
 from studio_core.audit import AuditEvent
 from studio_core.canonical_json import decode as decode_canonical_json
@@ -64,6 +66,7 @@ from studio_core.environments import (
 from studio_core.ontology import KnowledgeObjectRef
 from studio_core.plugins import PluginRouteConflict
 from studio_core.scheduler_events import EventTriggerDefinition, SchedulerEventId
+from studio_core.transport_policy import parse_bind_policy
 from studio_data_engineering import PipelineRevisionRecord, SdpProjectSource
 from studio_execution import (
     ConnectionService,
@@ -81,7 +84,7 @@ from studio_execution import (
 )
 from studio_orchestrator import Instant
 from studio_quality.http import QualityHTTPAdapter
-from studio_quality.service import QualityContractDigestMismatch, QualityExecutionBlocked
+from studio_quality.service import QualityExecutionBlocked
 from studio_security import Actor, Permission, PolicyDecision, PolicyRequirement
 from studio_sql import (
     SqlExecutionError,
@@ -97,11 +100,16 @@ from studio_storage.scheduler_backfill import BackfillId, BackfillRequest
 from studio_storage.scheduler_events import EventDelivery, SchedulerEventRecord
 from studio_storage.scheduler_schedule import ScheduleFire
 
+from studio_server.transport_policy import require_plaintext_bind_allowed
+
 _MAX_REQUEST_BYTES = 1024 * 1024
 _MAX_LIST_LIMIT = 100
 _DEFAULT_LIST_LIMIT = 50
+_MAX_ALERT_LIST_LIMIT = 1000
+_DEFAULT_ALERT_LIST_LIMIT = 100
 _MAX_CURSOR_BYTES = 256
 _MAX_CATALOG_CURSOR_BYTES = 1024
+_MAX_ERROR_MESSAGE_LENGTH = 512
 _ACCESS_LOGGER = logging.getLogger("studio_server.http.access")
 
 CONTROL_PLANE_ROUTES = frozenset(
@@ -880,31 +888,46 @@ def _list_query(query: str) -> tuple[int, int]:
     return limit, _decode_cursor(values.get("cursor"))
 
 
+def _alert_instances_limit(query: str) -> int:
+    """Parse the alert list limit without allowing duplicate or unbounded input."""
+    if not query:
+        return _DEFAULT_ALERT_LIST_LIMIT
+    try:
+        params = parse_qs(query, keep_blank_values=True, max_num_fields=2)
+    except ValueError as exc:
+        raise ValueError("alert instance query parameters are invalid") from exc
+    values = params.get("limit", [])
+    if set(params) != {"limit"} or len(values) != 1:
+        raise ValueError("alert instance query parameters are invalid")
+    try:
+        limit = int(values[0])
+    except ValueError as exc:
+        raise ValueError("alert instance limit must be an integer") from exc
+    if not 1 <= limit <= _MAX_ALERT_LIST_LIMIT:
+        raise ValueError(f"alert instance limit must be between 1 and {_MAX_ALERT_LIST_LIMIT}")
+    return limit
+
+
+def _safe_error_message(message: object) -> str:
+    detail = (
+        redact_sensitive_text(message)
+        .replace("\x00", " ")
+        .replace("\r", " ")
+        .replace("\n", " ")
+        .strip()
+    )
+    if not detail:
+        return "request failed"
+    if len(detail) > _MAX_ERROR_MESSAGE_LENGTH:
+        return detail[: _MAX_ERROR_MESSAGE_LENGTH - 3] + "..."
+    return detail
+
+
 def _segments(path: str) -> tuple[str, ...]:
     raw = path.split("/")
     if any(segment == "" for segment in raw[1:-1]):
         raise ValueError("path contains an empty segment")
     return tuple(unquote(segment) for segment in raw if segment)
-
-
-def _graph_ref(object_type: object, key: object) -> KnowledgeObjectRef:
-    """Decode the strict JSON shape used by graph object references."""
-    if not isinstance(object_type, str) or not object_type.strip():
-        raise ValueError("graph object_type must be non-empty text")
-    if (
-        not isinstance(key, list)
-        or not key
-        or any(
-            not isinstance(pair, (list, tuple))
-            or len(pair) != 2
-            or not isinstance(pair[0], str)
-            or not pair[0].strip()
-            or not isinstance(pair[1], str)
-            for pair in key
-        )
-    ):
-        raise ValueError("graph key must be a non-empty array of [name, value] string pairs")
-    return KnowledgeObjectRef(object_type, tuple((pair[0], pair[1]) for pair in key))
 
 
 def _semantic_project_scope(workspace_id: WorkspaceId, project_id: str) -> str:
@@ -996,6 +1019,8 @@ class WorkspaceProjectHTTPServer(ThreadingHTTPServer):
     ) -> None:
         if request_timeout_seconds <= 0:
             raise ValueError("request_timeout_seconds must be positive")
+        policy = parse_bind_policy(os.environ.get("RONIN_BIND_POLICY"))
+        require_plaintext_bind_allowed(server_address[0], policy)
         self.workspace_service = workspace_service
         self.project_service = project_service
         self.authenticator = authenticator
@@ -1122,6 +1147,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
         body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         self._response_bytes = len(body)
         self.send_response(status)
+        self._send_security_headers(api=True)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         if etag is not None:
@@ -1130,7 +1156,22 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _error(self, status: HTTPStatus, code: str, message: str) -> None:
-        self._write_json(status, {"error": {"code": code, "message": message}})
+        self._write_json(
+            status,
+            {"error": {"code": code, "message": _safe_error_message(message)}},
+        )
+
+    def _send_security_headers(self, *, api: bool) -> None:
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+            "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+        )
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Frame-Options", "DENY")
+        if api:
+            self.send_header("Cache-Control", "no-store")
 
     def _write_plugin_result(
         self, payload: object, *, success_status: HTTPStatus = HTTPStatus.OK
@@ -1253,20 +1294,6 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
         )
         return False
 
-    def _require_semantic_project(self, workspace_id: WorkspaceId, project_id: str) -> bool:
-        """Keep semantic state attached to a registered workspace project."""
-        try:
-            self._server().project_service.get(workspace_id, ProjectId(project_id))
-        except WorkspaceServiceNotFound:
-            self._discard_request_body()
-            self._error(
-                HTTPStatus.NOT_FOUND,
-                "project_not_found",
-                "project not found in the authorized workspace",
-            )
-            return False
-        return True
-
     def _register_created_workspace(self, workspace_id: WorkspaceId) -> None:
         register_workspace = getattr(self._server().authorizer, "register_workspace", None)
         if callable(register_workspace):
@@ -1355,17 +1382,19 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
         relative = split.path.removeprefix("/studio/") or "index.html"
         candidate = (root / relative).resolve()
         if root not in candidate.parents and candidate != root:
-            self.send_error(HTTPStatus.NOT_FOUND)
+            self._error(HTTPStatus.NOT_FOUND, "not_found", "Studio asset not found")
             return True
         if not candidate.is_file():
-            self.send_error(HTTPStatus.NOT_FOUND)
+            self._error(HTTPStatus.NOT_FOUND, "not_found", "Studio asset not found")
             return True
         body = candidate.read_bytes()
         self._response_bytes = len(body)
         self.send_response(HTTPStatus.OK)
+        self._send_security_headers(api=False)
         content_type = mimetypes.guess_type(candidate.name)[0] or "application/octet-stream"
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-cache")
         self.end_headers()
         self.wfile.write(body)
         return True
@@ -1415,24 +1444,6 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
             ),
         ):
             self._error(HTTPStatus.NOT_FOUND, "not_found", "requested resource does not exist")
-        # Keep the HTTP package independent from the optional graph provider
-        # package while still normalizing its stable resource-budget error.
-        elif (
-            exc.__class__.__module__ == "studio_graph.provider"
-            and exc.__class__.__name__ == "GraphResourceBudgetExceeded"
-        ):
-            if getattr(exc, "budget", None) == "deadline":
-                self._error(
-                    HTTPStatus.REQUEST_TIMEOUT,
-                    "graph_timeout",
-                    "graph query exceeded its execution time limit",
-                )
-            else:
-                self._error(
-                    HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
-                    "graph_budget_exceeded",
-                    "graph query exceeded its configured resource budget",
-                )
         elif isinstance(
             exc,
             (
@@ -1449,12 +1460,6 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 HTTPStatus.CONFLICT,
                 "quality_gate_blocked",
                 "blocking quality rules failed",
-            )
-        elif isinstance(exc, QualityContractDigestMismatch):
-            self._error(
-                HTTPStatus.CONFLICT,
-                "quality_contract_changed",
-                "quality contract digest does not match the current contract",
             )
         elif isinstance(exc, ml_dependency_errors):
             self._error(
@@ -1990,8 +1995,6 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
                     return
-                if not self._require_semantic_project(workspace_id, project_id):
-                    return
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
                 self._write_json(HTTPStatus.OK, semantic_reader.list_dashboards(semantic_scope))
                 return
@@ -2017,8 +2020,6 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 if not self._authorize(
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
-                    return
-                if not self._require_semantic_project(workspace_id, project_id):
                     return
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
                 dashboard_payload = semantic_reader.get_dashboard(semantic_scope, dashboard_id)
@@ -2748,8 +2749,6 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
                     return
-                if not self._require_semantic_project(workspace_id, project_id):
-                    return
                 from studio_semantic import MAX_SEMANTIC_BUNDLE_BYTES
 
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
@@ -2793,8 +2792,6 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 if not self._authorize(
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
-                    return
-                if not self._require_semantic_project(workspace_id, project_id):
                     return
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
                 self._write_json(HTTPStatus.OK, semantic_reader.list_models(semantic_scope))
@@ -3482,15 +3479,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 workspace_id = WorkspaceId(segments[2])
                 if not self._authorize(actor, workspace_id, "workspace.read"):
                     return
-                alert_params = parse_qs(query or "", keep_blank_values=True)
-                if set(alert_params) - {"limit"} or any(
-                    len(values) != 1 for values in alert_params.values()
-                ):
-                    raise ValueError("alert instances accept only one limit parameter")
-                try:
-                    limit = int(alert_params.get("limit", ["100"])[0])
-                except ValueError as exc:
-                    raise ValueError("alert instances limit must be an integer") from exc
+                limit = _alert_instances_limit(query)
                 self._write_json(
                     HTTPStatus.OK,
                     alert_reader.list_instances(workspace_id=str(workspace_id), limit=limit),
@@ -3516,28 +3505,16 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 params = parse_qs(query or "", keep_blank_values=True)
                 kind = segments[4]
                 if kind in {"usage", "costs"}:
-                    if set(params) != {"period_start", "period_end"} or any(
-                        len(values) != 1 for values in params.values()
-                    ):
-                        raise ValueError(
-                            "finops usage and costs accept exactly one period_start and period_end"
-                        )
                     period_start = params.get("period_start", [None])[0]
                     period_end = params.get("period_end", [None])[0]
                     if not period_start or not period_end:
                         raise ValueError(
                             "finops usage and costs require period_start and period_end"
                         )
-                    start = Instant(period_start)
-                    end = Instant(period_end)
-                    if end <= start:
-                        raise ValueError("finops period_end must be after period_start")
                     finops_entries = getattr(finops_reader, f"list_{kind}")(
-                        workspace_id, period_start=start, period_end=end
+                        workspace_id, period_start=period_start, period_end=period_end
                     )
                 else:
-                    if params:
-                        raise ValueError("finops budgets do not accept query parameters")
                     finops_entries = finops_reader.list_budgets(workspace_id)
                 payload = {"items": [_finops_payload(item) for item in finops_entries]}
                 self._write_json(HTTPStatus.OK, payload, etag=_etag(payload))
@@ -3778,9 +3755,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 ):
                     return
                 try:
-                    if any(
-                        name in payload for name in ("max_batches", "max_records", "idle_polls")
-                    ):
+                    if "max_batches" in payload or "max_records" in payload:
                         result = streaming_runner.run_until_idle(
                             workspace_id,
                             segments[4],
@@ -4450,8 +4425,6 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     actor, workspace_id, semantic_permission, resource_ref=project_id
                 ):
                     return
-                if not self._require_semantic_project(workspace_id, project_id):
-                    return
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
                 body = self._read_json()
                 expected_fields = (
@@ -4533,8 +4506,6 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
                     return
-                if not self._require_semantic_project(workspace_id, project_id):
-                    return
                 self._write_json(
                     HTTPStatus.OK,
                     semantic_reader.query(
@@ -4596,8 +4567,6 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
                     return
-                if not self._require_semantic_project(workspace_id, project_id):
-                    return
                 self._write_json(
                     HTTPStatus.OK,
                     semantic_reader.join_query(
@@ -4626,8 +4595,6 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 if not self._authorize(
                     actor, workspace_id, "project.read", resource_ref=project_id
                 ):
-                    return
-                if not self._require_semantic_project(workspace_id, project_id):
                     return
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
                 if self.headers.get("Content-Length") not in {
@@ -5023,7 +4990,7 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                     or isinstance(limit, bool)
                 ):
                     raise TypeError("neighbor fields have invalid types")
-                ref = _graph_ref(object_type, key)
+                ref = KnowledgeObjectRef(object_type, tuple(tuple(item) for item in key))
                 neighbors = graph_query_reader.neighbors(
                     workspace_id, segments[4], ref, limit=limit
                 )
@@ -5717,8 +5684,6 @@ class _WorkspaceProjectHandler(BaseHTTPRequestHandler):
                 if not self._authorize(
                     actor, workspace_id, "project.write", resource_ref=project_id
                 ):
-                    return
-                if not self._require_semantic_project(workspace_id, project_id):
                     return
                 semantic_scope = _semantic_project_scope(workspace_id, project_id)
                 body = self._read_json()

@@ -111,6 +111,10 @@ def test_control_plane_access_logs_ok_warn_and_error_with_redacted_correlation(
         response = connection.getresponse()
         success_request_id = response.getheader("X-Ronin-Request-Id")
         assert response.status == 200
+        assert response.getheader("X-Content-Type-Options") == "nosniff"
+        assert response.getheader("X-Frame-Options") == "DENY"
+        assert response.getheader("Referrer-Policy") == "no-referrer"
+        assert response.getheader("Cache-Control") == "no-store"
         response.read()
         connection.close()
 
@@ -144,6 +148,18 @@ def test_control_plane_access_logs_ok_warn_and_error_with_redacted_correlation(
     assert "Bearer good" not in caplog.text
     assert "workspace-a" not in caplog.text
     assert "fixture-secret" not in caplog.text
+
+
+def test_control_plane_rejects_non_loopback_plaintext_by_default(monkeypatch) -> None:
+    monkeypatch.delenv("RONIN_BIND_POLICY", raising=False)
+    with pytest.raises(ValueError, match="non-loopback binding"):
+        WorkspaceProjectHTTPServer(
+            ("0.0.0.0", 0),  # noqa: S104 - negative test for non-loopback rejection
+            WorkspaceService(_Store()),
+            ProjectService(_Store()),
+            authenticator=_Authenticator(),
+            authorizer=_Authorizer(),
+        )
 
 
 def test_audit_log_route_is_authorized_bounded_and_paginates() -> None:

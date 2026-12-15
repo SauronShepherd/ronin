@@ -13,11 +13,7 @@ from typing import Any, cast
 from urllib.parse import urlsplit
 
 from studio_core import GrantSet
-from studio_core.transport_policy import (
-    BindPolicy,
-    allows_plaintext_non_loopback,
-    parse_bind_policy,
-)
+from studio_core.transport_policy import BindPolicy, parse_bind_policy
 from studio_execution import DurableExecutionService
 from studio_migration import MigrationAPIRouter
 from studio_sql import SqlEngine
@@ -25,7 +21,7 @@ from studio_storage import sqlite_ready
 
 from studio_server.http import RoninHTTPServer as _RoninHTTPServer
 from studio_server.http import _Handler, _single_query_values
-from studio_server.transport_policy import is_loopback_host
+from studio_server.transport_policy import require_plaintext_bind_allowed
 
 _BIND_POLICY_ENV = "RONIN_BIND_POLICY"
 _REQUEST_TIMEOUT_ENV = "RONIN_HTTP_REQUEST_TIMEOUT_SECONDS"
@@ -167,13 +163,7 @@ class RoninHTTPServer(_RoninHTTPServer):
     ) -> None:
         host, _port = server_address
         policy = _bind_policy_from_env()
-        if not is_loopback_host(host) and not allows_plaintext_non_loopback(policy):
-            raise ValueError(
-                "Ronin's built-in server is plaintext HTTP; non-loopback binding requires "
-                "RONIN_BIND_POLICY=container-internal for the supported private Compose "
-                "bridge, or RONIN_BIND_POLICY=insecure-plaintext-network for an explicit "
-                "trusted development network. Use an external TLS terminator for remote access."
-            )
+        require_plaintext_bind_allowed(host, policy)
         self._readiness_database = _readiness_database_from_env()
         self._readiness_probe = readiness_probe
         self._request_timeout_seconds = _positive_timeout_from_env(
