@@ -2,12 +2,14 @@ from pathlib import Path
 
 import pytest
 from studio_streaming import (
+    MicroBatchProcessor,
     SqliteStreamCheckpointStore,
     SqliteStreamTable,
     StreamBatch,
     StreamCheckpoint,
     StreamPosition,
     StreamRecord,
+    StreamSinkCommit,
     window_records,
 )
 
@@ -61,3 +63,34 @@ def test_checkpoint_rejects_offset_regression_and_partition_removal(tmp_path: Pa
     )
     assert store.compare_and_set("orders", initial, expanded)
     assert store.get("orders") == expanded
+
+
+def test_processor_rejects_stale_record_before_writing_a_forward_batch(tmp_path: Path) -> None:
+    store = SqliteStreamCheckpointStore(tmp_path / "checkpoint.sqlite")
+    previous = StreamCheckpoint((StreamPosition(0, 4),))
+    assert store.compare_and_set("orders", StreamCheckpoint(), previous)
+    batch = StreamBatch(
+        (StreamRecord(0, 4, 1_000, "k", {"value": 4}),),
+        previous,
+    )
+
+    class _Source:
+        def poll(self, checkpoint, *, limit, timeout_seconds):
+            del checkpoint, limit, timeout_seconds
+            return batch
+
+    class _Sink:
+        writes = 0
+
+        def write(self, stream_id, current_batch, rows):
+            del stream_id, current_batch, rows
+            self.writes += 1
+            return StreamSinkCommit("should-not-write", 1, batch.checkpoint.digest)
+
+    sink = _Sink()
+    processor = MicroBatchProcessor(_Source(), sink, store)
+    with pytest.raises(ValueError, match="must advance checkpoint"):
+        processor.run_once("orders")
+
+    assert sink.writes == 0
+    assert store.get("orders") == previous

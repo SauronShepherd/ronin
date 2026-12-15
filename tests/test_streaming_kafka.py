@@ -533,6 +533,24 @@ def test_kafka_source_rejects_record_over_one_mib_before_decoding(
     assert consumer.closed
 
 
+@pytest.mark.parametrize(
+    "raw",
+    [b'{"event":1,"event":2}', b'{"event":NaN}'],
+)
+def test_kafka_source_rejects_ambiguous_json_values(
+    monkeypatch: pytest.MonkeyPatch, raw: bytes
+) -> None:
+    source, consumer = _source(monkeypatch, [_Message(raw, 0)])
+
+    try:
+        with pytest.raises(KafkaInputRejected, match="valid UTF-8 JSON"):
+            source.poll(StreamCheckpoint(), limit=1, timeout_seconds=0.0)
+    finally:
+        source.close()
+
+    assert consumer.closed
+
+
 @pytest.mark.parametrize("raw", [b"{invalid-json", b"[]", b"\xff"])
 def test_kafka_source_rejects_poison_values(raw: bytes, monkeypatch: pytest.MonkeyPatch) -> None:
     source, consumer = _source(monkeypatch, [_Message(raw, 0)])

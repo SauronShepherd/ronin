@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -113,6 +114,32 @@ def test_postgres_streaming_connections_have_a_bounded_connect_timeout(
         call["connect_timeout"] == postgres_core.POSTGRES_CONNECT_TIMEOUT_SECONDS
         for call in fake.calls
     )
+
+
+def test_postgres_stream_sessions_are_local_to_the_worker_thread(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from threading import Barrier
+
+    fake = _FakePostgres()
+    monkeypatch.setattr(
+        PostgresStreamCheckpointStore,
+        "_psycopg",
+        staticmethod(lambda: fake),
+    )
+    store = PostgresStreamCheckpointStore("postgresql://streaming-thread-local")
+    barrier = Barrier(2)
+
+    def hold_session() -> int:
+        with store.stream_session() as connection:
+            barrier.wait(timeout=5)
+            return id(connection)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        connection_ids = list(pool.map(lambda _item: hold_session(), (0, 1)))
+
+    assert len(set(connection_ids)) == 2
+    assert len(fake.calls) == 3
 
 
 class _Source:
@@ -878,3 +905,46 @@ def test_parquet_sink_replays_identical_checkpoint_without_duplicate_output(
 
     with pytest.raises(RuntimeError, match="conflicts with replayed row content"):
         sink.write("events/main", batch, ({"event": "changed"},))
+
+
+def test_runtime_closes_source_when_sink_construction_fails(tmp_path: Path) -> None:
+    checkpoints = SqliteStreamCheckpointStore(tmp_path / "state.sqlite3")
+    checkpoints.commit_stream_bundle_import(
+        "workspace-a", (_definition(),), {"events/main": "reset"}
+    )
+    connection = SimpleNamespace(
+        connector_id="kafka",
+        options=(("bootstrap.servers", "broker:9092"),),
+        secret_refs=(),
+    )
+    sources = []
+
+    class _Source:
+        def __init__(self) -> None:
+            self.closed = False
+
+        def close(self) -> None:
+            self.closed = True
+
+    def source_factory(**_kwargs):
+        source = _Source()
+        sources.append(source)
+        return source
+
+    def failing_table_factory():
+        raise RuntimeError("sink setup failed")
+
+    runtime = KafkaStreamingRuntime(
+        checkpoints,
+        lambda _workspace, _connection_id: connection,
+        lambda _reference: "unused",
+        tmp_path / "data",
+        source_factory=source_factory,
+        table_factory=failing_table_factory,
+    )
+
+    with pytest.raises(RuntimeError, match="sink setup failed"):
+        runtime.run_once("workspace-a", "events/main")
+
+    assert len(sources) == 1
+    assert sources[0].closed is True

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
@@ -81,9 +82,18 @@ class MicroBatchProcessor:
     ) -> MicroBatchResult:
         if not stream_id or stream_id != stream_id.strip():
             raise ValueError("stream_id must be non-empty and trimmed")
-        if limit < 1 or limit > 100_000:
+        if (
+            not isinstance(limit, int)
+            or isinstance(limit, bool)
+            or not 1 <= limit <= 100_000
+        ):
             raise ValueError("stream batch limit must be between 1 and 100000")
-        if timeout_seconds < 0 or timeout_seconds > 300:
+        if (
+            isinstance(timeout_seconds, bool)
+            or not isinstance(timeout_seconds, (int, float))
+            or not math.isfinite(timeout_seconds)
+            or not 0 <= timeout_seconds <= 300
+        ):
             raise ValueError("stream timeout_seconds must be in [0, 300]")
 
         previous = (
@@ -110,6 +120,10 @@ class MicroBatchProcessor:
             next_offset = batch.checkpoint.offset_for(position.partition)
             if next_offset is not None and next_offset < position.offset:
                 raise ValueError("stream source checkpoint must not move backwards")
+        for record in batch.records:
+            previous_offset = previous.offset_for(record.partition)
+            if previous_offset is not None and record.offset <= previous_offset:
+                raise ValueError("stream source record offset must advance checkpoint")
 
         rows = tuple(self._transform.apply(batch))
         commit = self._sink.write(stream_id, batch, rows)

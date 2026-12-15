@@ -88,7 +88,9 @@ class KafkaStreamingRuntime:
         stream_id: str,
         batch: StreamBatch,
     ) -> None:
-        if self._event_store is None or self._event_ingestor is None:
+        if self._event_store is None or (
+            self._event_ingestor is None and not callable(self._event_batch_ingestor)
+        ):
             return
         received_at = self._clock()
         if callable(self._event_batch_ingestor):
@@ -202,34 +204,46 @@ class KafkaStreamingRuntime:
         except KafkaDependencyError as exc:
             raise StreamingRunUnavailable("Kafka streaming dependencies are unavailable") from exc
 
-        sink: StreamSink
-        if definition.sink.kind == "table":
-            sink = _TableSink(self._table_factory())
-        else:
-            target = hashlib.sha256(
-                f"{workspace}\0{definition.sink.target_ref}".encode()
-            ).hexdigest()[:24]
-            sink = ParquetMicroBatchSink(self._data_root / "streaming" / target)
-        before_checkpoint: Callable[[str, StreamBatch], None] | None = None
-        if self._event_store is not None:
+        sink: StreamSink | None = None
+        try:
+            if definition.sink.kind == "table":
+                sink = _TableSink(self._table_factory())
+            else:
+                target = hashlib.sha256(
+                    f"{workspace}\0{definition.sink.target_ref}".encode()
+                ).hexdigest()[:24]
+                sink = ParquetMicroBatchSink(self._data_root / "streaming" / target)
+            before_checkpoint: Callable[[str, StreamBatch], None] | None = None
+            if self._event_store is not None:
 
-            def before_checkpoint(
-                _current_stream_id: str,
-                current_batch: StreamBatch,
-            ) -> None:
-                self._ingest_stream_events(workspace, stream_id, current_batch)
+                def before_checkpoint(
+                    _current_stream_id: str,
+                    current_batch: StreamBatch,
+                ) -> None:
+                    self._ingest_stream_events(workspace, stream_id, current_batch)
 
-        return (
-            runtime_id,
-            MicroBatchProcessor(
-                source,
-                sink,
-                self._checkpoints,
-                before_checkpoint=before_checkpoint,
-            ),
-            batch_limit,
-            timeout,
-        )
+            if sink is None:  # pragma: no cover - every supported sink kind constructs one
+                raise RuntimeError("stream sink was not constructed")
+            return (
+                runtime_id,
+                MicroBatchProcessor(
+                    source,
+                    sink,
+                    self._checkpoints,
+                    before_checkpoint=before_checkpoint,
+                ),
+                batch_limit,
+                timeout,
+            )
+        except Exception:
+            close_source = getattr(source, "close", None)
+            if callable(close_source):
+                close_source()
+            if sink is not None:
+                close_sink = getattr(sink, "close", None)
+                if callable(close_sink):
+                    close_sink()
+            raise
 
     def run_once(
         self,

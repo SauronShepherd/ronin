@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from collections.abc import Mapping
 from contextlib import contextmanager
 from dataclasses import replace
@@ -126,37 +127,40 @@ class PostgresSchedulerSnapshotStore(
 
     def __init__(self, dsn: str, *, application_name: str = "ronin-scheduler-snapshots") -> None:
         super().__init__(dsn, application_name=application_name)
-        self._event_batch_connection: Any | None = None
-        self._event_session_connection: Any | None = None
-        self._event_batch_workspaces: set[str] = set()
-        self._event_batch_triggers: dict[str, tuple[Any, ...]] = {}
+        # The control plane and streaming supervisor are threaded.  Keep the
+        # event-session/batch state local to each worker so a connection and
+        # its trigger cache cannot leak across concurrent stream runs.
+        self._event_state = threading.local()
         self.migrate_scheduler()
 
     @contextmanager
     def event_session(self) -> Any:
         """Reuse one PostgreSQL session across independently committed batches."""
-        if self._event_session_connection is not None:
-            yield self._event_session_connection
+        session_connection = getattr(self._event_state, "session_connection", None)
+        if session_connection is not None:
+            yield session_connection
             return
         connection = self._connect()
-        self._event_session_connection = connection
+        self._event_state.session_connection = connection
         try:
             yield connection
         finally:
-            self._event_session_connection = None
+            self._event_state.session_connection = None
             connection.close()
 
     @contextmanager
     def event_batch(self) -> Any:
         """Reuse one PostgreSQL connection while ingesting one stream microbatch."""
-        if self._event_batch_connection is not None:
-            yield self._event_batch_connection
+        batch_connection = getattr(self._event_state, "batch_connection", None)
+        if batch_connection is not None:
+            yield batch_connection
             return
-        connection = self._event_session_connection or self._connect()
-        owns_connection = self._event_session_connection is None
-        self._event_batch_connection = connection
-        self._event_batch_workspaces = set()
-        self._event_batch_triggers = {}
+        session_connection = getattr(self._event_state, "session_connection", None)
+        connection = session_connection or self._connect()
+        owns_connection = session_connection is None
+        self._event_state.batch_connection = connection
+        self._event_state.batch_workspaces = set()
+        self._event_state.batch_triggers = {}
         try:
             yield connection
             connection.commit()
@@ -164,9 +168,9 @@ class PostgresSchedulerSnapshotStore(
             connection.rollback()
             raise
         finally:
-            self._event_batch_connection = None
-            self._event_batch_workspaces = set()
-            self._event_batch_triggers = {}
+            self._event_state.batch_connection = None
+            self._event_state.batch_workspaces = set()
+            self._event_state.batch_triggers = {}
             if owns_connection:
                 connection.close()
 
@@ -2177,15 +2181,17 @@ class PostgresSchedulerSnapshotStore(
 
     def ingest_event(self, event: SchedulerEventRecord) -> tuple[EventDelivery, ...]:
         """Persist an event and freeze matching trigger snapshots exactly once."""
-        connection = self._event_batch_connection or self._connect()
-        owns_connection = self._event_batch_connection is None
+        batch_connection = getattr(self._event_state, "batch_connection", None)
+        connection = batch_connection or self._connect()
+        owns_connection = batch_connection is None
         try:
             with connection.cursor() as cursor:
                 workspace_key = str(event.workspace_id)
-                if not owns_connection and workspace_key not in self._event_batch_workspaces:
+                batch_workspaces = getattr(self._event_state, "batch_workspaces", set())
+                if not owns_connection and workspace_key not in batch_workspaces:
                     self._require_active_workspace(cursor, event.workspace_id)
                     self._lock_event_workspace(cursor, event.workspace_id)
-                    self._event_batch_workspaces.add(workspace_key)
+                    batch_workspaces.add(workspace_key)
                 elif owns_connection:
                     self._require_active_workspace(cursor, event.workspace_id)
                     self._lock_event_workspace(cursor, event.workspace_id)
@@ -2228,7 +2234,8 @@ class PostgresSchedulerSnapshotStore(
                         connection.commit()
                     return tuple(_delivery_from_row(row) for row in rows)
                 workspace_key = str(event.workspace_id)
-                trigger_rows = self._event_batch_triggers.get(workspace_key)
+                batch_triggers = getattr(self._event_state, "batch_triggers", {})
+                trigger_rows = batch_triggers.get(workspace_key)
                 if trigger_rows is None:
                     cursor.execute(
                         "SELECT definition_json FROM ronin_event_triggers "
@@ -2236,7 +2243,7 @@ class PostgresSchedulerSnapshotStore(
                         (workspace_key,),
                     )
                     trigger_rows = tuple(cursor.fetchall())
-                    self._event_batch_triggers[workspace_key] = trigger_rows
+                    batch_triggers[workspace_key] = trigger_rows
                 deliveries: list[EventDelivery] = []
                 for row in trigger_rows:
                     definition = EventTriggerDefinition.from_json(row["definition_json"])
@@ -2274,8 +2281,8 @@ class PostgresSchedulerSnapshotStore(
                 # adapter.  It does not enter event_batch(), so do not let a
                 # trigger snapshot leak into a later independently committed
                 # batch (for example after a broker recovery).
-                self._event_batch_workspaces = set()
-                self._event_batch_triggers = {}
+                self._event_state.batch_workspaces = set()
+                self._event_state.batch_triggers = {}
                 connection.close()
 
     def ingest_events(
@@ -2288,8 +2295,9 @@ class PostgresSchedulerSnapshotStore(
         if len(workspace_ids) != 1:
             raise ValueError("bulk scheduler event ingestion requires one workspace")
         workspace_id = events[0].workspace_id
-        connection = self._event_batch_connection or self._connect()
-        owns_connection = self._event_batch_connection is None
+        batch_connection = getattr(self._event_state, "batch_connection", None)
+        connection = batch_connection or self._connect()
+        owns_connection = batch_connection is None
         try:
             event_ids = [str(event.id) for event in events]
             with connection.cursor() as probe:
@@ -2305,10 +2313,11 @@ class PostgresSchedulerSnapshotStore(
                 return tuple(self.ingest_event(event) for event in events)
             with connection.cursor() as cursor:
                 workspace_key = str(workspace_id)
-                if not owns_connection and workspace_key not in self._event_batch_workspaces:
+                batch_workspaces = getattr(self._event_state, "batch_workspaces", set())
+                if not owns_connection and workspace_key not in batch_workspaces:
                     self._require_active_workspace(cursor, workspace_id)
                     self._lock_event_workspace(cursor, workspace_id)
-                    self._event_batch_workspaces.add(workspace_key)
+                    batch_workspaces.add(workspace_key)
                 elif owns_connection:
                     self._require_active_workspace(cursor, workspace_id)
                     self._lock_event_workspace(cursor, workspace_id)
@@ -2330,7 +2339,8 @@ class PostgresSchedulerSnapshotStore(
                         for event in events
                     ],
                 )
-                trigger_rows = self._event_batch_triggers.get(workspace_key)
+                batch_triggers = getattr(self._event_state, "batch_triggers", {})
+                trigger_rows = batch_triggers.get(workspace_key)
                 if trigger_rows is None:
                     cursor.execute(
                         "SELECT definition_json FROM ronin_event_triggers "
@@ -2338,7 +2348,7 @@ class PostgresSchedulerSnapshotStore(
                         (workspace_key,),
                     )
                     trigger_rows = tuple(cursor.fetchall())
-                    self._event_batch_triggers[workspace_key] = trigger_rows
+                    batch_triggers[workspace_key] = trigger_rows
                 deliveries: list[list[EventDelivery]] = [[] for _event in events]
                 delivery_rows: list[tuple[object, ...]] = []
                 for index, event in enumerate(events):
@@ -2380,15 +2390,16 @@ class PostgresSchedulerSnapshotStore(
             if owns_connection:
                 # ingest_events() is also callable without event_batch().
                 # Its trigger snapshot is valid only for this transaction.
-                self._event_batch_workspaces = set()
-                self._event_batch_triggers = {}
+                self._event_state.batch_workspaces = set()
+                self._event_state.batch_triggers = {}
                 connection.close()
 
     def get_event(
         self, workspace_id: WorkspaceId, event_id: SchedulerEventId
     ) -> SchedulerEventRecord | None:
-        connection = self._event_batch_connection or self._connect()
-        owns_connection = self._event_batch_connection is None
+        batch_connection = getattr(self._event_state, "batch_connection", None)
+        connection = batch_connection or self._connect()
+        owns_connection = batch_connection is None
         try:
             with connection.cursor() as cursor:
                 cursor.execute(

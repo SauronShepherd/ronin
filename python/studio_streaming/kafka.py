@@ -32,6 +32,19 @@ _KAFKA_PARTIAL_BATCH_GRACE_SECONDS = 1.0
 _KAFKA_EMPTY_BATCH_GRACE_SECONDS = 1.0
 
 
+def _reject_json_constant(value: str) -> object:
+    raise ValueError(f"non-finite JSON number is not allowed: {value}")
+
+
+def _object_from_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    value: dict[str, object] = {}
+    for key, child in pairs:
+        if key in value:
+            raise ValueError(f"duplicate JSON object member: {key}")
+        value[key] = child
+    return value
+
+
 def _probe_kafka_metadata(
     consumer: Any,
     *,
@@ -335,8 +348,12 @@ class KafkaJsonSource:
                             "Kafka JSON micro-batch exceeds the 8 MiB byte limit"
                         )
                     try:
-                        value = json.loads(raw_bytes.decode("utf-8"))
-                    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                        value = json.loads(
+                            raw_bytes.decode("utf-8"),
+                            object_pairs_hook=_object_from_pairs,
+                            parse_constant=_reject_json_constant,
+                        )
+                    except (UnicodeDecodeError, ValueError, RecursionError) as exc:
                         raise KafkaInputRejected(
                             "Kafka message value is not valid UTF-8 JSON"
                         ) from exc
@@ -362,6 +379,8 @@ class KafkaJsonSource:
                         else int(timestamp_value)
                     )
                     partition = int(message.partition())
+                    if partition not in self._partitions:
+                        raise RuntimeError("Kafka message came from an unassigned partition")
                     offset = int(message.offset())
                     records.append(StreamRecord(partition, offset, timestamp_ms, key, value))
                     latest[partition] = max(latest.get(partition, -1), offset)
