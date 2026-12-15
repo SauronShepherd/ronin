@@ -65,10 +65,14 @@ def test_repository_binding_supports_remote_and_local_git_without_vendor_couplin
     )
     local = RepositoryBinding("local", "../repos/orders", role="supporting")
     ssh = RepositoryBinding("ssh", "git@example.test:team/orders.git", role="supporting")
+    ssh_url = RepositoryBinding(
+        "ssh-url", "ssh://git@example.test/team/orders.git", role="supporting"
+    )
     assert remote.default_ref == "develop"
     assert remote.auth_ref == "connection://team-git"
     assert local.uri == "../repos/orders"
     assert ssh.uri.startswith("git@")
+    assert ssh_url.uri.startswith("ssh://git@")
 
 
 def test_repository_binding_rejects_invalid_role_or_literal_auth_material() -> None:

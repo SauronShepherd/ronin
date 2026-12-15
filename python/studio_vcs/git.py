@@ -57,7 +57,14 @@ def _git_environment() -> dict[str, str]:
     for name in tuple(environment):
         if name in controlled or name.startswith(("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_")):
             environment.pop(name, None)
-    environment.update({"GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "Never"})
+    environment.update(
+        {
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_TERMINAL_PROMPT": "0",
+            "GCM_INTERACTIVE": "Never",
+        }
+    )
     return environment
 
 
@@ -88,7 +95,12 @@ def checkout_detached(path: Path, commit: str) -> GitRevision:
 
 def create_branch(path: Path, branch: str, *, start_commit: str | None = None) -> GitRevision:
     """Create a local branch from a validated commit without touching dirty trees."""
-    if not isinstance(branch, str) or not branch.strip() or branch != branch.strip():
+    if (
+        not isinstance(branch, str)
+        or not branch.strip()
+        or branch != branch.strip()
+        or branch.startswith("-")
+    ):
         raise GitCaptureError("branch must be a non-empty trimmed name")
     root = _repository_root(path)
     try:
@@ -112,7 +124,12 @@ def create_branch(path: Path, branch: str, *, start_commit: str | None = None) -
 
 def delete_branch(path: Path, branch: str) -> None:
     """Delete only a fully merged local branch from a clean worktree."""
-    if not isinstance(branch, str) or not branch.strip() or branch != branch.strip():
+    if (
+        not isinstance(branch, str)
+        or not branch.strip()
+        or branch != branch.strip()
+        or branch.startswith("-")
+    ):
         raise GitCaptureError("branch must be a non-empty trimmed name")
     root = _repository_root(path)
     try:
@@ -130,8 +147,14 @@ def delete_branch(path: Path, branch: str) -> None:
 
 def fetch_updates(path: Path, *, remote: str = "origin") -> GitRevision:
     """Fetch remote refs without changing the checked-out worktree."""
-    if not isinstance(remote, str) or not remote.strip() or remote != remote.strip():
+    if (
+        not isinstance(remote, str)
+        or not remote.strip()
+        or remote != remote.strip()
+    ):
         raise GitCaptureError("remote must be a non-empty trimmed name")
+    if remote.startswith("-"):
+        raise GitCaptureError("remote name is invalid")
     root = _repository_root(path)
     if any(character in remote for character in ("/", "\\", "\x00")):
         raise GitCaptureError("remote name is invalid")

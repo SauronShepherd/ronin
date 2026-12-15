@@ -261,6 +261,18 @@ class SqliteWorkspaceStore:
         finally:
             connection.close()
 
+    def is_project_active(self, workspace_id: WorkspaceId, project_id: ProjectId) -> bool:
+        connection = self._connect()
+        try:
+            row = connection.execute(
+                "SELECT 1 FROM workspace_projects "
+                "WHERE workspace_id=? AND project_id=? AND archived_at IS NULL",
+                (str(workspace_id), str(project_id)),
+            ).fetchone()
+            return row is not None
+        finally:
+            connection.close()
+
     def list_projects(self, workspace_id: WorkspaceId) -> tuple[ProjectManifest, ...]:
         connection = self._connect()
         try:

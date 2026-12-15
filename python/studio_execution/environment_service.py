@@ -12,6 +12,7 @@ from studio_core.environments import (
 )
 from studio_core.workspaces import Workspace
 from studio_orchestrator import Instant
+from studio_storage.environments import EnvironmentConflict
 from studio_storage.ports import EnvironmentStore, WorkspaceStore
 
 
@@ -73,6 +74,8 @@ class _EnvironmentContext:
         self.workspace(workspace_id, mutable=mutable)
         if self._workspace_store.get_project(workspace_id, project_id) is None:
             raise EnvironmentServiceNotFound(f"project not found: {workspace_id}/{project_id}")
+        if mutable and not self._workspace_store.is_project_active(workspace_id, project_id):
+            raise EnvironmentServiceConflict("cannot mutate bindings for an archived project")
 
     def environment(
         self,
@@ -198,7 +201,10 @@ class DeploymentBindingService:
         )
         if existing == bindings:
             return existing
-        return self._environments.put_project_bindings(workspace_id, bindings, now=now)
+        try:
+            return self._environments.put_project_bindings(workspace_id, bindings, now=now)
+        except EnvironmentConflict as exc:
+            raise EnvironmentServiceConflict(str(exc)) from exc
 
     def get(
         self,
