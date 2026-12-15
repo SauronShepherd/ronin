@@ -27,10 +27,23 @@ class WorkerContract:
     def validate(self) -> None:
         if self.api_version != "plugin-worker/v1":
             raise ValueError("unsupported plugin worker API")
-        if self.max_payload_bytes < 1:
+        if (
+            not isinstance(self.max_payload_bytes, int)
+            or isinstance(self.max_payload_bytes, bool)
+            or self.max_payload_bytes < 1
+        ):
             raise ValueError("worker payload limit must be positive")
-        if self.timeout_seconds <= 0:
+        if self.max_payload_bytes > 16 * 1024 * 1024:
+            raise ValueError("worker payload limit exceeds host maximum")
+        if (
+            not isinstance(self.timeout_seconds, (int, float))
+            or isinstance(self.timeout_seconds, bool)
+            or self.timeout_seconds <= 0
+            or self.timeout_seconds != self.timeout_seconds
+        ):
             raise ValueError("worker timeout must be positive")
+        if self.timeout_seconds > 24 * 60 * 60:
+            raise ValueError("worker timeout exceeds host maximum")
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,6 +59,12 @@ class WorkerRequest:
                 self.payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
             ).encode("utf-8")
         )
+
+
+def _encoded_size(value: Any) -> int:
+    return len(
+        json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,6 +129,11 @@ async def execute_worker(
                 task.cancel()
                 return _failure(request.request_id, WorkerFailureKind.TIMEOUT)
             value = task.result()
+        try:
+            if _encoded_size(value) > contract.max_payload_bytes:
+                return _failure(request.request_id, WorkerFailureKind.INVALID_PAYLOAD)
+        except (TypeError, ValueError, OverflowError):
+            return _failure(request.request_id, WorkerFailureKind.INVALID_PAYLOAD)
         return WorkerResponse(request.request_id, payload=value)
     except TimeoutError:
         return _failure(request.request_id, WorkerFailureKind.TIMEOUT)

@@ -295,6 +295,45 @@ def test_host_requirement_checks_all_comma_separated_bounds() -> None:
     assert not _satisfies_host(">=1,<1", "1.5.0")
 
 
+def test_host_requirement_compares_minor_versions_not_only_major_versions() -> None:
+    assert not _satisfies_host(">=1.10", "1.2.0")
+    assert _satisfies_host(">=1.2", "1.10.0")
+
+
+def test_dependency_version_requirement_is_enforced_before_registration() -> None:
+    class Plugin:
+        def __init__(self, manifest: PluginManifest) -> None:
+            self.manifest = manifest
+
+        def register(self, _context) -> None:
+            return None
+
+        def startup(self) -> None:
+            return None
+
+        def shutdown(self) -> None:
+            return None
+
+    dependency = Plugin(PluginManifest("com.example.base", "Base", "1.2.0", "1.0"))
+    dependent = Plugin(
+        PluginManifest(
+            "com.example.app",
+            "App",
+            "1.0.0",
+            "1.0",
+            dependencies=(PluginDependency("com.example.base", ">=1.3,<2"),),
+        )
+    )
+
+    with pytest.raises(PluginCompatibilityError, match="requires com.example.base"):
+        PluginManager().compose(
+            (
+                PluginRecord(dependent.manifest, dependent, "test"),
+                PluginRecord(dependency.manifest, dependency, "test"),
+            )
+        )
+
+
 def test_compose_orders_dependencies_before_dependents() -> None:
     events: list[str] = []
 
@@ -498,6 +537,30 @@ def test_manager_rejects_double_start_and_stop_is_reverse_order() -> None:
         manager.start(plan)
     manager.stop(plan)
     assert events == ["start:first", "start:second", "stop:second", "stop:first"]
+
+
+def test_optional_start_failure_is_cleaned_once_and_not_stopped_again() -> None:
+    events: list[str] = []
+
+    class Plugin:
+        manifest = PluginManifest("com.example.optional", "Optional", "1.0.0", "1.0")
+
+        def register(self, _context) -> None:
+            return None
+
+        def startup(self) -> None:
+            events.append("start")
+            raise RuntimeError("unavailable")
+
+        def shutdown(self) -> None:
+            events.append("stop")
+
+    manager = PluginManager()
+    plan = manager.compose((PluginRecord(Plugin.manifest, Plugin(), "test"),))
+    manager.start(plan)
+    manager.stop(plan)
+
+    assert events == ["start", "stop"]
 
 
 def test_manager_shutdown_attempts_all_plugins_before_reporting_failure() -> None:
@@ -783,4 +846,8 @@ def test_plugin_manager_forwards_services_and_plugin_settings() -> None:
         "settings": settings,
         "plugin_id": "example.context",
     }
+    with pytest.raises(TypeError):
+        captured["services"]["new"] = object()  # type: ignore[index]
+    with pytest.raises(TypeError):
+        captured["settings"]["new"] = object()  # type: ignore[index]
     assert plan.records[0].state is PluginState.REGISTERED

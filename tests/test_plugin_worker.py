@@ -20,6 +20,12 @@ def test_worker_returns_result_and_rejects_bounded_payload() -> None:
             oversized, lambda payload: payload, contract=WorkerContract(max_payload_bytes=32)
         )
         assert rejected.failure is WorkerFailureKind.INVALID_PAYLOAD
+        oversized_result = await execute_worker(
+            request,
+            lambda _: {"value": "x" * 100},
+            contract=WorkerContract(max_payload_bytes=32),
+        )
+        assert oversized_result.failure is WorkerFailureKind.INVALID_PAYLOAD
 
     asyncio.run(run())
 
