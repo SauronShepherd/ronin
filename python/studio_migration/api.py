@@ -28,8 +28,21 @@ from .validation import CheckMode, ReportLevel
 MAX_VALIDATION_ROWS = 100_000
 MAX_VALIDATION_COLUMNS = 1_000
 MAX_SOURCE_ARTIFACT_BYTES = 512 * 1024 * 1024
-MAX_PROFILE_DOCUMENT_BYTES = 16 * 1024 * 1024
-_VALIDATION_MODES = frozenset({"schema", "counts", "multiset", "keyed"})
+MAX_PROFILE_DOCUMENT_BYTES = MAX_SOURCE_ARTIFACT_BYTES
+
+
+def _decode_bounded_base64(value: str, *, label: str) -> bytes:
+    max_encoded_length = ((MAX_PROFILE_DOCUMENT_BYTES + 2) // 3) * 4
+    if len(value) > max_encoded_length:
+        raise ValueError(f"{label} exceeds {MAX_PROFILE_DOCUMENT_BYTES} bytes")
+    try:
+        document = base64.b64decode(value, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError(f"{label} is invalid") from exc
+    if len(document) > MAX_PROFILE_DOCUMENT_BYTES:
+        raise ValueError(f"{label} exceeds {MAX_PROFILE_DOCUMENT_BYTES} bytes")
+    return document
+
 
 _PROFILE_DISCOVERERS = {
     "databricks": discover_databricks,
@@ -43,21 +56,6 @@ _PROFILE_TRANSLATORS = {
     "foundry": translate_python_functions,
     "dataiku": translate_code_recipes,
 }
-
-
-def _decode_base64(value: object, *, label: str, max_bytes: int) -> bytes:
-    if not isinstance(value, str):
-        raise ValueError(f"{label} must be base64 text")
-    max_encoded = ((max_bytes + 2) // 3) * 4
-    if len(value) > max_encoded:
-        raise ValueError(f"{label} exceeds {max_bytes} bytes")
-    try:
-        decoded = base64.b64decode(value, validate=True)
-    except (binascii.Error, ValueError) as exc:
-        raise ValueError(f"{label} is invalid") from exc
-    if len(decoded) > max_bytes:
-        raise ValueError(f"{label} exceeds {max_bytes} bytes")
-    return decoded
 
 
 def _profile_inventory(profile: str, document: bytes, *, source_version: str) -> SourceInventory:
@@ -397,10 +395,8 @@ class MigrationAPIRouter:
                                 "profile discovery requires profile, document_base64 "
                                 "and source_version"
                             )
-                        document = _decode_base64(
-                            document_base64,
-                            label="document_base64",
-                            max_bytes=MAX_PROFILE_DOCUMENT_BYTES,
+                        document = _decode_bounded_base64(
+                            document_base64, label="document_base64"
                         )
                         updated = self.service.discover(
                             session_id,
@@ -420,11 +416,10 @@ class MigrationAPIRouter:
                                 or not isinstance(item.get("content_base64"), str)
                             ):
                                 raise ValueError("each archive requires name and content_base64")
-                            content = _decode_base64(
-                                item["content_base64"],
-                                label="archive content_base64",
-                                max_bytes=MAX_SOURCE_ARTIFACT_BYTES,
-                            )
+                            try:
+                                content = base64.b64decode(item["content_base64"], validate=True)
+                            except (binascii.Error, ValueError) as exc:
+                                raise ValueError("archive content_base64 is invalid") from exc
                             archives.append((item["name"], content))
                         updated = self.service.discover(session_id, discover_iics_zip(archives))
                 elif operation == "scope" and method == "PUT":
@@ -453,10 +448,8 @@ class MigrationAPIRouter:
                                 "profile conversion requires profile, document_base64 "
                                 "and source_version"
                             )
-                        document = _decode_base64(
-                            document_base64,
-                            label="document_base64",
-                            max_bytes=MAX_PROFILE_DOCUMENT_BYTES,
+                        document = _decode_bounded_base64(
+                            document_base64, label="document_base64"
                         )
                         try:
                             translator = _PROFILE_TRANSLATORS[profile]
@@ -545,20 +538,9 @@ class MigrationAPIRouter:
                         set(keys)
                     ) != len(keys):
                         raise ValueError("validate key_columns must be unique non-empty strings")
-                    if any(key != key.strip() for key in keys):
-                        raise ValueError("validate key_columns must be trimmed")
-                    if (
-                        not modes
-                        or not all(
-                            isinstance(mode, str) and mode in _VALIDATION_MODES for mode in modes
-                        )
-                        or len(set(modes)) != len(modes)
-                    ):
-                        raise ValueError("validate modes must be unique supported strings")
                     if any(
                         not isinstance(name, str)
                         or not name.strip()
-                        or name != name.strip()
                         or not isinstance(value, (int, float))
                         or isinstance(value, bool)
                         or not math.isfinite(float(value))
@@ -614,8 +596,6 @@ class MigrationAPIRouter:
                     ratio = payload.get("max_regression_ratio", 0.05)
                     if not isinstance(ratio, (int, float)) or isinstance(ratio, bool):
                         raise ValueError("max_regression_ratio must be numeric")
-                    if not math.isfinite(float(ratio)) or ratio < 0:
-                        raise ValueError("max_regression_ratio must be finite and non-negative")
                     decision = decide_promotion(
                         candidate_id,
                         baseline=baseline,
@@ -693,11 +673,10 @@ class MigrationAPIRouter:
                     content = bytes(payload)
                     media_type = "application/octet-stream"
                 elif isinstance(payload, dict) and isinstance(payload.get("content_base64"), str):
-                    content = _decode_base64(
-                        payload["content_base64"],
-                        label="source artifact content_base64",
-                        max_bytes=MAX_SOURCE_ARTIFACT_BYTES,
-                    )
+                    try:
+                        content = base64.b64decode(payload["content_base64"], validate=True)
+                    except (binascii.Error, ValueError) as exc:
+                        raise ValueError("source artifact content_base64 is invalid") from exc
                     media_type = payload.get("media_type", "application/octet-stream")
                 else:
                     raise ValueError("source artifact requires binary content or content_base64")
