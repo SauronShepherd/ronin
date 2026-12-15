@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import os
+from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
 import pytest
 from studio_orchestrator import (
     AttemptId,
     AttemptState,
+    EvidenceAvailability,
     Instant,
     Job,
     JobId,
@@ -99,6 +101,40 @@ def test_postgres_jobstore_complete_lifecycle() -> None:
         lease_token=lease_token,
         now=NOW,
     )
+    store.put_evidence(
+        claim.attempt_id,
+        StoredEvidenceRef(
+            run_id,
+            "cell-1",
+            "stdout",
+            "sha256",
+            "d" * 64,
+            "text/plain",
+            2,
+            "artifact://sha256/" + "d" * 64,
+        ),
+        owner=owner,
+        lease_token=lease_token,
+        now=NOW,
+    )
+    store.put_evidence(
+        claim.attempt_id,
+        StoredEvidenceRef(
+            run_id,
+            None,
+            "stderr",
+            None,
+            None,
+            None,
+            None,
+            None,
+            EvidenceAvailability.UNAVAILABLE,
+            "provider did not expose stderr",
+        ),
+        owner=owner,
+        lease_token=lease_token,
+        now=NOW,
+    )
     store.complete_attempt(
         claim.attempt_id,
         state=AttemptState.SUCCEEDED,
@@ -113,7 +149,15 @@ def test_postgres_jobstore_complete_lifecycle() -> None:
     assert len(store.read_events(run_id, since=0)) == 1
     assert len(store.read_cell_results(run_id)) == 1
     assert len(store.read_cell_results_bounded(run_id, limit=0)) == 1
-    assert len(store.read_evidence(run_id)) == 1
+    evidence = store.read_evidence(run_id)
+    assert len(evidence) == 2
+    unavailable = next(ref for ref in evidence if ref.role == "stderr")
+    assert unavailable.availability is EvidenceAvailability.UNAVAILABLE
+    assert unavailable.digest_algorithm is None
+    assert unavailable.digest is None
+    assert unavailable.size_bytes is None
+    assert unavailable.storage_ref is None
+    assert unavailable.unavailable_reason == "provider did not expose stderr"
     assert len(store.read_evidence_bounded(run_id, limit=0)) == 1
     assert store.list_run_ids_for_job(job_id) == (run_id,)
     references = discover_durable_job_artifact_references(store)
@@ -121,6 +165,75 @@ def test_postgres_jobstore_complete_lifecycle() -> None:
         "durable_execution_results": ("d" * 64,),
         "durable_job_checkpoints": (),
     }
+
+
+def test_postgres_jobstore_concurrent_idempotent_submission_replays_one_job() -> None:
+    dsn = os.environ["RONIN_POSTGRES_TEST_DSN"]
+    PostgresMetadataStore(dsn, application_name="ronin-idempotency-qualification").migrate()
+    suffix = uuid4().hex
+    project_id = f"project-idempotency-{suffix}"
+    idempotency_key = f"key-idempotency-{suffix}"
+    first_job_id = JobId(f"job-idempotency-a-{suffix}")
+    second_job_id = JobId(f"job-idempotency-b-{suffix}")
+    first_job = Job(
+        id=first_job_id,
+        project_id=project_id,
+        idempotency_key=idempotency_key,
+        request_digest="f" * 64,
+        state=JobState.QUEUED,
+        created_at=NOW,
+        updated_at=NOW,
+    )
+    second_job = Job(
+        id=second_job_id,
+        project_id=project_id,
+        idempotency_key=idempotency_key,
+        request_digest="f" * 64,
+        state=JobState.QUEUED,
+        created_at=NOW,
+        updated_at=NOW,
+    )
+    submissions = (
+        (
+            first_job,
+            Run(
+                RunId(f"run-idempotency-a-{suffix}"),
+                first_job_id,
+                1,
+                RunState.PENDING,
+                NOW,
+                NOW,
+                NOW,
+            ),
+        ),
+        (
+            second_job,
+            Run(
+                RunId(f"run-idempotency-b-{suffix}"),
+                second_job_id,
+                1,
+                RunState.PENDING,
+                NOW,
+                NOW,
+                NOW,
+            ),
+        ),
+    )
+
+    def submit(pair: tuple[Job, Run]) -> Job:
+        job, run = pair
+        return PostgresJobReadPort(
+            dsn, application_name="ronin-idempotency-qualification"
+        ).create_job(job, run)
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = tuple(executor.map(submit, submissions))
+
+    assert len({result.id for result in results}) == 1
+    persisted = PostgresJobReadPort(
+        dsn, application_name="ronin-idempotency-qualification"
+    ).list_jobs(project_id=project_id, state=JobState.QUEUED, limit=10, cursor=None)
+    assert tuple(job.id for job in persisted.items) == (results[0].id,)
 
 
 def test_postgres_jobstore_list_filters_and_keyset_pagination() -> None:

@@ -79,6 +79,13 @@ class InMemoryJobStore:
             existing_id = self._idempotency.get(key)
             if existing_id is not None:
                 existing = self._jobs[existing_id]
+                if job.id in self._jobs and job.id != existing.id:
+                    raise ValueError("job or run identity already exists")
+                existing_run = self._runs.get(run.id)
+                if existing_run is not None and existing_run.job_id != run.job_id:
+                    raise ValueError("job or run identity already exists")
+                if run.job_id != job.id:
+                    raise ValueError("run must belong to job")
                 if existing.request_digest != job.request_digest:
                     raise IdempotencyConflict(
                         "idempotency key already exists for different request"

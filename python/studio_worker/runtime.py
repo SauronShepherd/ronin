@@ -493,11 +493,14 @@ class LocalWorkerRuntime:
 
     async def _execute_claim(self, claim: ClaimedRun) -> WorkerExecutionOutcome:
         loop = asyncio.get_running_loop()
-        await _cleanup_orphaned_run_containers(
-            claim.run.id,
-            self._engine_path or self.config.engine,
-        )
         worker = self._build_worker(claim)
+        async with worker.lease_heartbeat(claim) as cleanup_lease_lost:
+            await _cleanup_orphaned_run_containers(
+                claim.run.id,
+                self._engine_path or self.config.engine,
+            )
+        if cleanup_lease_lost.is_set():
+            raise WorkerExecutionError("attempt lease lost during orphaned-container cleanup")
         if claim.job.target in {
             "sql.query",
             "graph.query",

@@ -159,12 +159,33 @@ class _SqliteLifecycleStore:
             ).fetchone()
             if existing is not None:
                 found = _job(existing)
+                job_identity = connection.execute(
+                    "SELECT 1 FROM jobs WHERE job_id=? AND job_id<>?",
+                    (str(job.id), str(found.id)),
+                ).fetchone()
+                run_identity = connection.execute(
+                    "SELECT job_id FROM runs WHERE run_id=?",
+                    (str(run.id),),
+                ).fetchone()
+                if job_identity is not None or (
+                    run_identity is not None and run_identity["job_id"] != str(run.job_id)
+                ):
+                    raise ValueError("job or run identity already exists")
+                if run.job_id != job.id:
+                    raise ValueError("run must belong to job")
                 if found.request_digest != job.request_digest:
                     raise IdempotencyConflict(
                         "idempotency key already exists for different request"
                     )
                 connection.execute("COMMIT")
                 return found
+            existing_identity = connection.execute(
+                "SELECT 1 FROM jobs WHERE job_id=? "
+                "UNION ALL SELECT 1 FROM runs WHERE run_id=? LIMIT 1",
+                (str(job.id), str(run.id)),
+            ).fetchone()
+            if existing_identity is not None:
+                raise ValueError("job or run identity already exists")
             if run.job_id != job.id:
                 raise ValueError("run must belong to job")
             connection.execute(

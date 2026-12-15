@@ -116,6 +116,37 @@ def test_idempotency_replay_is_read_only_and_conflict_fails(store) -> None:
         store.create_job(_job("job-conflict", digest="b" * 64), _run("job-conflict", "run-x"))
 
 
+def test_idempotent_replay_accepts_original_job_and_run_identity(store) -> None:
+    original = store.create_job(_job(), _run())
+
+    replay = store.create_job(_job(), _run())
+
+    assert replay == original
+
+
+def test_run_ownership_is_validated_before_idempotent_replay(store) -> None:
+    store.create_job(_job(), _run())
+
+    with pytest.raises(ValueError, match="run must belong to job"):
+        store.create_job(_job("job-other"), _run("wrong-job", "run-other"))
+
+
+def test_identity_conflict_precedes_run_ownership_mismatch(store) -> None:
+    store.create_job(_job(), _run())
+    duplicate = Job(
+        id=JobId("job-1"),
+        project_id="project-1",
+        idempotency_key="different-key",
+        request_digest="f" * 64,
+        state=JobState.QUEUED,
+        created_at=NOW,
+        updated_at=NOW,
+    )
+
+    with pytest.raises(ValueError, match="identity already exists"):
+        store.create_job(duplicate, _run("wrong-job", "run-other"))
+
+
 def test_job_store_lists_all_durable_runs_newest_first(store) -> None:
     store.create_job(_job(), _run())
 
