@@ -29,6 +29,8 @@
     ,"license_policy": "blocked because 22 locked packages lack reviewed policy decisions"
     ,"pip_audit": "requirements-dev.lock reports no known vulnerabilities after filelock 4.3.0 update"
     ,"installed_browser_smoke": "25 packaged Studio routes passed Chromium smoke with no overflow, console errors, failed requests or CSP violations"
+    ,"installed_accessibility": "axe violations 0 and layout failures 0 on the installed wheel"
+    ,"visual_snapshots": "4/4 Chromium desktop and mobile snapshots passed"
   },
   "known_gates": {
     "active_families": 13,
