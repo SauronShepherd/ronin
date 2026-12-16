@@ -186,6 +186,11 @@
     {"iteration":7,"feature":2,"state":"COMPLETE","commit":"6585af3a7","command":"pytest I07 F02 artifact identity/store suites","result":"24 passed","evidence":"%TEMP%/ronin-i07-F2.log"},
     {"iteration":7,"feature":3,"state":"COMPLETE","commit":"6585af3a7","command":"pytest I07 F03 bundle workflow suites","result":"21 passed","evidence":"%TEMP%/ronin-i07-F3.log"},
     {"iteration":7,"feature":4,"state":"COMPLETE","commit":"6585af3a7","command":"pytest I07 F04 catalog ownership/diagnostics suites","result":"88 passed","evidence":"%TEMP%/ronin-i07-F4.log"},
-    {"iteration":7,"feature":5,"state":"COMPLETE","commit":"6585af3a7","command":"pytest I07 F05 CLI/operator suites","result":"25 passed","evidence":"%TEMP%/ronin-i07-F5.log"}
+    {"iteration":7,"feature":5,"state":"COMPLETE","commit":"6585af3a7","command":"pytest I07 F05 CLI/operator suites","result":"25 passed","evidence":"%TEMP%/ronin-i07-F5.log"},
+    {"iteration":7,"feature":6,"state":"COMPLETE","commit":"6cbd59d9a","command":"pytest I07 F06 connector registry/capability suites","result":"43 passed","evidence":"%TEMP%/ronin-i07-F6.log"},
+    {"iteration":7,"feature":7,"state":"COMPLETE","commit":"6cbd59d9a","command":"pytest I07 F07 control-plane/contract suites","result":"84 passed","evidence":"%TEMP%/ronin-i07-F7.log"},
+    {"iteration":7,"feature":8,"state":"COMPLETE","commit":"6cbd59d9a","command":"pytest I07 F08 data-engineering suites","result":"17 passed","evidence":"%TEMP%/ronin-i07-F8.log"},
+    {"iteration":7,"feature":9,"state":"COMPLETE","commit":"6cbd59d9a","command":"pytest I07 F09 translation suites","result":"12 passed","evidence":"%TEMP%/ronin-i07-F9.log"},
+    {"iteration":7,"feature":10,"state":"COMPLETE","commit":"6cbd59d9a","command":"pytest I07 F10 artifact qualification/reference suites","result":"36 passed","evidence":"%TEMP%/ronin-i07-F10.log"}
   ]
 }
