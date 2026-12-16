@@ -8,8 +8,10 @@ Resultado inicial:
 4914 passed, 92 skipped, 1 failed
 ```
 
-Tras la corrección, el test fallido y los auditores de cualificación relacionados pasan:
+Tras la corrección, la regresión completa y los auditores de cualificación pasan:
 
 ```text
-16 passed
+4915 passed, 92 skipped in 494.27s
 ```
+
+Los skips son lanes explícitamente opt-in o no disponibles en este host, como Docker, PostgreSQL real, proveedores externos y symlinks privilegiados.
