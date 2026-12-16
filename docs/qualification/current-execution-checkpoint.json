@@ -68,6 +68,8 @@
     ,"f20_foundry_focus": "5 passed in isolated Foundry translation suite"
     ,"f21_dataiku_focus": "3 passed in isolated Dataiku translation suite"
     ,"f22_migration_studio_runtime_focus": "15 passed across isolated Migration Studio API and runtime suites"
+    ,"f23_cloud_studio_focus": "60 passed across isolated Cloud Studio and Floci qualification suites"
+    ,"f24_govern_synthetic_focus": "63 passed across Govern Studio and synthetic data core/async/persistence/publication/plugin suites"
   },
   "known_gates": {
     "active_families": 13,
