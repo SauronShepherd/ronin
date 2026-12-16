@@ -15,7 +15,7 @@ EXPECTED = {
     15: ("security", "audit", "governance", "govern"), 16: ("deployment", "operations", "migration"),
     17: ("bundle", "portability", "ml", "runtime"), 18: ("migration", "studio", "observability", "quality"), 19: ("fabric", "notebook", "portability"),
     20: ("databricks", "security", "policy"), 21: ("foundry", "aip", "performance"), 22: ("dataiku", "plugin", "runtime", "worker"),
-    23: ("cloud", "floci", "observability"), 24: ("govern", "synthetic"), 25: ("performance", "license", "container"),
+    23: ("cloud", "floci", "observability"), 24: ("govern", "synthetic"), 25: ("performance", "perf", "license", "container"),
     26: ("cli", "sdk", "api", "openapi", "route"), 27: ("plugin", "pro", "testkit", "audit"),
     28: ("web", "browser", "ui", "studio"), 29: ("public", "publication", "package", "release", "status"),
     30: ("qualification", "release", "test", "artifact", "installed", "smoke"),

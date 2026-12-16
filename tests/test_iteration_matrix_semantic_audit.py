@@ -12,5 +12,5 @@ def test_canonical_command_is_accepted(tmp_path: Path):
 
 def test_wrong_surface_is_reported(tmp_path: Path):
     p = tmp_path / "matrix.json"
-    p.write_text(json.dumps({"reviews": [{"iteration": 1, "feature": 22, "command": "pytest plugin runtime"}]}))
-    assert audit(p) == [{"iteration": 1, "feature": 22, "command": "pytest plugin runtime"}]
+    p.write_text(json.dumps({"reviews": [{"iteration": 1, "feature": 20, "command": "pytest plugin runtime"}]}))
+    assert audit(p) == [{"iteration": 1, "feature": 20, "command": "pytest plugin runtime"}]
