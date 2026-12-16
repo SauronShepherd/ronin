@@ -39,6 +39,7 @@
     ,"f01_execution_focus": "67 passed across durable execution, worker execution/runtime, cancellation, preparation, leases, fencing and scheduler cancellation suites"
     ,"f02_workspace_source_control_focus": "179 passed, 3 Windows/POSIX capability skips across projects, manifests, Git, source control and workspace services"
     ,"f03_connectors_checkpoints_focus": "164 passed across connector registry/capabilities/checkpoints, S3, JDBC, Azure JSON, HTTP boundaries and canonical JSON suites"
+    ,"f04_sql_queryflux_lakehouse_focus": "162 passed, 1 Windows symlink skip across query engine, QueryFlux, SQL editor/wire and data-engineering SQLite suites"
   },
   "known_gates": {
     "active_families": 13,
