@@ -75,7 +75,7 @@
     ,"second_pass_docker_qualification": "27/27 integration tests and strict v0.1 15/15 passed with zero skips/failures on HEAD 1178c9c1d; image ronin@sha256:b58bb3c14714a37ce543523b5e015c5707647026535754c19a52f3e28270b0a2; cleanup passed"
     ,"license_review_queue": "docs/qualification/license-review-queue-2026-12-16.md lists the 22 exact locked packages pending human decisions; no decisions were fabricated"
     ,"go_prompt_hash": "Ronin-Prompt-GO.md SHA256 03AB2FE540C7F8CC3F52B350C8F40097F75BBA8CD5297F79E30BCBDE4FFEB313; individual 300-pair matrix rule added"
-    ,"iteration_matrix_audit": "tools/iteration_matrix_audit.py and 3 regression tests passed; current matrix has 290/300 unique complete pairs (all I01..I09 plus I10-F01..F20) and correctly fails closed"
+    ,"iteration_matrix_audit": "tools/iteration_matrix_audit.py and 3 regression tests passed; current matrix has 295/300 unique complete pairs (all I01..I09 plus I10-F01..F25) and correctly fails closed"
   },
   "known_gates": {
     "active_families": 13,
