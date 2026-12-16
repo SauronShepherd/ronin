@@ -51,6 +51,11 @@
     {"iteration":2,"feature":17,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F17 bundle artifact suites","result":"225 passed, 1 platform skip","evidence":"%TEMP%/ronin-i02-F17.log"},
     {"iteration":2,"feature":18,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F18 Fabric translation","result":"4 passed","evidence":"%TEMP%/ronin-i02-F18.log"},
     {"iteration":2,"feature":19,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F19 Databricks translation","result":"9 passed","evidence":"%TEMP%/ronin-i02-F19.log"},
-    {"iteration":2,"feature":20,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F20 Foundry translation","result":"5 passed","evidence":"%TEMP%/ronin-i02-F20.log"}
+    {"iteration":2,"feature":20,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F20 Foundry translation","result":"5 passed","evidence":"%TEMP%/ronin-i02-F20.log"},
+    {"iteration":2,"feature":21,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F21 Dataiku translation","result":"3 passed","evidence":"%TEMP%/ronin-i02-F21.log"},
+    {"iteration":2,"feature":22,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F22 Migration Studio API/runtime","result":"15 passed","evidence":"%TEMP%/ronin-i02-F22.log"},
+    {"iteration":2,"feature":23,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F23 Cloud Studio/Floci","result":"60 passed","evidence":"%TEMP%/ronin-i02-F23.log"},
+    {"iteration":2,"feature":24,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F24 Govern/Synthetic","result":"63 passed","evidence":"%TEMP%/ronin-i02-F24.log"},
+    {"iteration":2,"feature":25,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F25 performance suites","result":"5 passed","evidence":"%TEMP%/ronin-i02-F25.log"}
   ]
 }
