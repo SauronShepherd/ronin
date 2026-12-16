@@ -50,6 +50,7 @@
     ,"f12_semantic_metrics_focus": "38 passed across semantic store, runtime and join suites"
     ,"f13_streaming_kafka_focus": "62 passed across stream tables, scheduler bridge, windows, runtime, Kafka, health, contracts and bundle suites"
     ,"f14_observability_finops_focus": "68 passed, 1 POSIX child-watcher skip across observability, anomaly, FinOps, Prometheus, OTLP and alert suites"
+    ,"f15_security_governance_focus": "206 passed, 2 Windows capability skips across audit, policy, roles, authorization, redaction, secrets and governance suites"
   },
   "known_gates": {
     "active_families": 13,
