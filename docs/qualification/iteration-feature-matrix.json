@@ -31,6 +31,11 @@
     {"iteration":1,"feature":27,"state":"COMPLETE","commit":"7a5a4530e","command":"pytest plugin runtime suites","result":"187 passed","evidence":"checkpoint.verified.f27_plugin_runtime_pro_focus"},
     {"iteration":1,"feature":28,"state":"COMPLETE","commit":"82c3affdf","command":"pytest Web Studio package suites","result":"89 passed","evidence":"checkpoint.verified.f28_30_web_public_package_focus"},
     {"iteration":1,"feature":29,"state":"COMPLETE","commit":"82c3affdf","command":"Playwright visual desktop/mobile","result":"4 passed","evidence":"checkpoint.verified.f28_30_web_public_package_focus"},
-    {"iteration":1,"feature":30,"state":"COMPLETE","commit":"82c3affdf","command":"pytest public package publication suites","result":"89 passed","evidence":"checkpoint.verified.f28_30_web_public_package_focus"}
+    {"iteration":1,"feature":30,"state":"COMPLETE","commit":"82c3affdf","command":"pytest public package publication suites","result":"89 passed","evidence":"checkpoint.verified.f28_30_web_public_package_focus"},
+    {"iteration":2,"feature":1,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F01 execution suites","result":"67 passed","evidence":"%TEMP%/ronin-i02-F01.log"},
+    {"iteration":2,"feature":2,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F02 workspace source control suites","result":"179 passed, 3 platform skips","evidence":"%TEMP%/ronin-i02-F02.log"},
+    {"iteration":2,"feature":3,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F03 connector checkpoint suites","result":"164 passed","evidence":"%TEMP%/ronin-i02-F03.log"},
+    {"iteration":2,"feature":4,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F04 SQL QueryFlux suites","result":"162 passed, 1 platform skip","evidence":"%TEMP%/ronin-i02-F04.log"},
+    {"iteration":2,"feature":5,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F05 Data Engineering suites","result":"105 passed","evidence":"%TEMP%/ronin-i02-F05.log"}
   ]
 }
