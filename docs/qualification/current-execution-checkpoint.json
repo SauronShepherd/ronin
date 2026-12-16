@@ -37,6 +37,7 @@
     ,"docker_contract_tests": "84 passed after Alpine lock refresh"
     ,"release_evidence_contract_tests": "65 passed after Docker base pin contract update"
     ,"f01_execution_focus": "67 passed across durable execution, worker execution/runtime, cancellation, preparation, leases, fencing and scheduler cancellation suites"
+    ,"f02_workspace_source_control_focus": "179 passed, 3 Windows/POSIX capability skips across projects, manifests, Git, source control and workspace services"
   },
   "known_gates": {
     "active_families": 13,
