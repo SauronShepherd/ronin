@@ -3,7 +3,7 @@
   "observed_at": "2026-12-16",
   "repository": "C:/Users/angel.alvarez/Documents/ChatGPT/ronin/.build-plan-implementation",
   "branch": "codex/consolidated-ronin",
-  "head": "d9c68e6a8",
+  "head": "c63feeb8c",
   "worktree_clean": true,
   "release_decision": "NO-GO",
   "release_ready": false,
@@ -25,7 +25,7 @@
     ,"supply_chain_diagnostic": "artifact identity, CycloneDX SBOM and local provenance generated and verified for rebuilt wheel/sdist on HEAD 79c39ece6"
     ,"pyronin_artifact_qualification": "isolated sdist-to-wheel install passed 92 tests; evidence is under %TEMP%/ronin-artifact-qualification-current"
     ,"docker_qualification": "27/27 integration tests and strict v0.1 15/15 passed with zero skips/failures on exact candidate d9c68e6a8, image ronin@sha256:82251281b1ab73747c0d61cfde5db66f9ff6ae71a156e419a56d8bb30e212b9c; cleanup passed; evidence under %TEMP%/ronin-docker-current-d9c68e6a8-full"
-    ,"license_inventory": "generated with the clean qualification interpreter"
+    ,"license_inventory": "regenerated against requirements-dev.lock with filelock 4.3.0; inventory is current"
     ,"license_policy": "blocked because 22 locked packages lack reviewed policy decisions"
     ,"pip_audit": "requirements-dev.lock reports no known vulnerabilities after filelock 4.3.0 update"
     ,"installed_browser_smoke": "25 packaged Studio routes passed Chromium smoke with no overflow, console errors, failed requests or CSP violations"
@@ -48,7 +48,7 @@
     "Map the 50 broken historical paths to durable or irrecoverable evidence",
     "Read release evidence tool interfaces and build the current gate matrix",
     "Requalify only after candidate changes, preserving RF3 evidence boundaries",
-    "Re-run the complete promoted release qualification against this exact candidate and reconcile remaining license, historical-evidence and approval gates",
+    "Obtain human policy decisions for the 22 newly/currently unreviewed locked packages, then assemble the promoted release evidence bundle",
     "Re-run Docker qualification because the candidate changed after the previous Docker receipt"
   ],
   "human_dependencies": [
