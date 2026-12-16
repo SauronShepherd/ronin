@@ -63,6 +63,11 @@
     ,"second_pass_static_security": "Ruff passed; format check reports 3991 files already formatted; mypy passed 456 source files; gitleaks found no leaks; pip-audit found no known vulnerabilities"
     ,"second_pass_artifact_qualification": "Isolated pyronin sdist-to-wheel qualification passed; wheel sha256 9862f90b3e3c1b4298a9be2e606d8e40a5ac8ee04f45887fb9efb8d90efa3900; sdist sha256 050d6b597fc4c399865928c2c3ff3a022476388e3ec9220dabe1c757d5d19f54"
     ,"second_pass_receipt_audit": "Candidate receipt audit: 68 valid, 0 invalid, 0 unresolved SHAs, 50 broken historical references; exit 1 remains correct and fail-closed"
+    ,"f18_fabric_focus": "4 passed in isolated Fabric translation suite"
+    ,"f19_databricks_focus": "9 passed in isolated Databricks translation suite"
+    ,"f20_foundry_focus": "5 passed in isolated Foundry translation suite"
+    ,"f21_dataiku_focus": "3 passed in isolated Dataiku translation suite"
+    ,"f22_migration_studio_runtime_focus": "15 passed across isolated Migration Studio API and runtime suites"
   },
   "known_gates": {
     "active_families": 13,
