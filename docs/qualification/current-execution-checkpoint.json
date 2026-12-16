@@ -3,7 +3,7 @@
   "observed_at": "2026-12-16",
   "repository": "C:/Users/angel.alvarez/Documents/ChatGPT/ronin/.build-plan-implementation",
   "branch": "codex/consolidated-ronin",
-  "head": "c63feeb8c",
+  "head": "6c02977c8",
   "worktree_clean": true,
   "release_decision": "NO-GO",
   "release_ready": false,
@@ -35,6 +35,7 @@
     ,"trivy_filesystem": "Trivy 0.76.1 filesystem scan passed with 0 vulnerabilities and 0 secrets after excluding generated caches"
     ,"trivy_image": "Final exact candidate TAR scan with Docker CLI 29.10.2-alpine3.25 passed with 0 vulnerabilities and 0 secrets; image sha256:6e135711d002810e586892ca62aa42291bce52c2190d6ed7db097e6bdf30f065; TAR sha256 FC607F067647B9D521FAFC7CC48872F0DD7F5F11F9338587797F7461360C0544"
     ,"docker_contract_tests": "84 passed after Alpine lock refresh"
+    ,"release_evidence_contract_tests": "65 passed after Docker base pin contract update"
   },
   "known_gates": {
     "active_families": 13,
