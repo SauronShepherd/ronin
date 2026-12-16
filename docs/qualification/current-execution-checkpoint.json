@@ -22,6 +22,7 @@
     "mypy": "456 source files passed",
     "release_contract_tests": "50 passed, 1 skipped because Windows symlinks are unavailable",
     "studio_surface": "131/242 published operations matched"
+    ,"supply_chain_diagnostic": "artifact identity, CycloneDX SBOM and local provenance generated and verified for existing dist wheel/sdist on HEAD 9852e96e0"
   },
   "known_gates": {
     "active_families": 13,
@@ -41,5 +42,6 @@
     "Provider and release approvals required by the official policy",
     "Security review of the exact candidate image and any remaining findings",
     "License and supply-chain approval for the exact release artifacts"
-  ]
+  ],
+  "supply_chain_limitation": "Existing dist artifacts were not rebuilt from this commit; no container image TAR or raw Trivy SBOM is bound yet"
 }
