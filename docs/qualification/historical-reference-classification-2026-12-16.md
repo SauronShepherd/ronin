@@ -23,3 +23,12 @@ and the audit reports 68 valid candidate receipt documents overall. This
 classification does not close P11/P13, approve licenses, or promote a release;
 those gates require the documented human/provider decisions and durable evidence
 retention.
+
+## Full-corpus cross-check
+
+The broader `--scope all` audit was also run after reactivation. It analyzed
+2,931 records and reported 98 valid, 2,833 invalid, 677 legacy-without-schema,
+5 schema-incorrect, 56 broken references, and 0 unresolved SHAs. The broader
+corpus is therefore strictly worse than the candidate subset and cannot be used
+as promoted release evidence; the candidate-scoped result remains the authoritative
+qualification boundary.
