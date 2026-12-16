@@ -34,6 +34,7 @@
     ,"gitleaks": "gitleaks 8.30.1 scanned approximately 193.91 MB with no leaks"
     ,"trivy_filesystem": "Trivy 0.76.1 filesystem scan passed with 0 vulnerabilities and 0 secrets after excluding generated caches"
     ,"trivy_image": "Initial exact candidate scan found 32 vulnerabilities and 0 secrets. After refreshing Alpine krb5/libcurl locks, the remediated TAR scan found 6 Docker CLI stdlib vulnerabilities (v1.27.4, fixed by 1.27.5) and 0 actual secrets; the candidate remains NO-GO because the pinned Docker CLI base image has no verified replacement available locally"
+    ,"docker_contract_tests": "84 passed after Alpine lock refresh"
   },
   "known_gates": {
     "active_families": 13,
