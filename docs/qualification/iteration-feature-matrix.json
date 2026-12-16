@@ -86,6 +86,11 @@
     {"iteration":3,"feature":22,"state":"COMPLETE","commit":"5ce251db3","command":"pytest I03 F22 Migration Studio API/runtime","result":"15 passed","evidence":"%TEMP%/ronin-i03-F22.log"},
     {"iteration":3,"feature":23,"state":"COMPLETE","commit":"5ce251db3","command":"pytest I03 F23 Cloud Studio/Floci","result":"60 passed","evidence":"%TEMP%/ronin-i03-F23.log"},
     {"iteration":3,"feature":24,"state":"COMPLETE","commit":"5ce251db3","command":"pytest I03 F24 Govern/Synthetic","result":"63 passed","evidence":"%TEMP%/ronin-i03-F24.log"},
-    {"iteration":3,"feature":25,"state":"COMPLETE","commit":"5ce251db3","command":"pytest I03 F25 performance suites","result":"5 passed","evidence":"%TEMP%/ronin-i03-F25.log"}
+    {"iteration":3,"feature":25,"state":"COMPLETE","commit":"5ce251db3","command":"pytest I03 F25 performance suites","result":"5 passed","evidence":"%TEMP%/ronin-i03-F25.log"},
+    {"iteration":3,"feature":26,"state":"COMPLETE","commit":"5ce251db3","command":"pytest I03 F26 CLI SDK API suites","result":"132 passed","evidence":"%TEMP%/ronin-i03-F26.log"},
+    {"iteration":3,"feature":27,"state":"COMPLETE","commit":"5ce251db3","command":"pytest I03 F27 plugin suites","result":"172 passed","evidence":"%TEMP%/ronin-i03-F27.log"},
+    {"iteration":3,"feature":28,"state":"COMPLETE","commit":"5ce251db3","command":"pytest I03 F28 Web Studio suites","result":"34 passed","evidence":"%TEMP%/ronin-i03-F28.log"},
+    {"iteration":3,"feature":29,"state":"COMPLETE","commit":"5ce251db3","command":"pytest I03 F29 publication/public status suites","result":"17 passed","evidence":"%TEMP%/ronin-i03-F29.log"},
+    {"iteration":3,"feature":30,"state":"COMPLETE","commit":"5ce251db3","command":"pytest I03 F30 installed/browser/package suites","result":"12 passed","evidence":"%TEMP%/ronin-i03-F30.log"}
   ]
 }
