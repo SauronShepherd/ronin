@@ -136,6 +136,8 @@ def classify(path: str) -> str | None:
         matches = ["qualification"]
     if not matches and normalized.startswith("tools/"):
         matches = ["qualification"]
+    if not matches and normalized.startswith("evidence/"):
+        matches = ["qualification"]
     if not matches and normalized.endswith(".md"):
         matches.append("documentation")
     if len(matches) != 1:
