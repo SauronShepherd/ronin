@@ -41,6 +41,7 @@
     ,"f03_connectors_checkpoints_focus": "164 passed across connector registry/capabilities/checkpoints, S3, JDBC, Azure JSON, HTTP boundaries and canonical JSON suites"
     ,"f04_sql_queryflux_lakehouse_focus": "162 passed, 1 Windows symlink skip across query engine, QueryFlux, SQL editor/wire and data-engineering SQLite suites"
     ,"f05_data_engineering_studio_focus": "105 passed across Data Engineering Studio, execution, lineage, IDE, notebooks, pipelines, workflows and publication suites"
+    ,"f06_scheduler_workflows_focus": "201 passed across scheduler, cron, events, branching, backfills, workflow pins, publication and plugin event suites"
   },
   "known_gates": {
     "active_families": 13,
