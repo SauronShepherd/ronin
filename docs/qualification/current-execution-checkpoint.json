@@ -62,6 +62,7 @@
     ,"second_pass_full_suite": "4908 passed, 92 skipped, 0 failed in full pytest suite; 925.40 seconds; skips are classified as opt-in external integrations, Windows capabilities or live qualification requirements"
     ,"second_pass_static_security": "Ruff passed; format check reports 3991 files already formatted; mypy passed 456 source files; gitleaks found no leaks; pip-audit found no known vulnerabilities"
     ,"second_pass_artifact_qualification": "Isolated pyronin sdist-to-wheel qualification passed; wheel sha256 9862f90b3e3c1b4298a9be2e606d8e40a5ac8ee04f45887fb9efb8d90efa3900; sdist sha256 050d6b597fc4c399865928c2c3ff3a022476388e3ec9220dabe1c757d5d19f54"
+    ,"second_pass_receipt_audit": "Candidate receipt audit: 68 valid, 0 invalid, 0 unresolved SHAs, 50 broken historical references; exit 1 remains correct and fail-closed"
   },
   "known_gates": {
     "active_families": 13,
