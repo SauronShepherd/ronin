@@ -57,6 +57,7 @@
     ,"f23_24_cloud_govern_synthetic_focus": "144 passed across Cloud Studio, Floci qualification, Govern Studio formats/application and synthetic data surfaces"
     ,"f25_performance_studio_focus": "5 passed across performance budgets, contention and benchmark contract suites"
     ,"f26_cli_sdk_api_focus": "132 passed across CLI surfaces, plugin routing/locks, OpenAPI snapshots, route consistency and HTTP/API contracts"
+    ,"f27_plugin_runtime_pro_focus": "187 passed across plugin runtime, lifecycle, registries, workers, clean-room, testkit, audit, skills and contribution surfaces"
   },
   "known_gates": {
     "active_families": 13,
