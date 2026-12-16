@@ -27,6 +27,7 @@
     ,"docker_qualification": "27/27 integration tests and strict v0.1 15/15 passed on image sha256:d908f2a810eb557d1adff8978816e1d2088b31186203d7304ee27bf8ad7daad3; cleanup passed"
     ,"license_inventory": "generated with the clean qualification interpreter"
     ,"license_policy": "blocked because 22 locked packages lack reviewed policy decisions"
+    ,"pip_audit": "requirements-dev.lock reports no known vulnerabilities after filelock 4.3.0 update"
   },
   "known_gates": {
     "active_families": 13,
@@ -40,7 +41,8 @@
     "Map the 50 broken historical paths to durable or irrecoverable evidence",
     "Read release evidence tool interfaces and build the current gate matrix",
     "Requalify only after candidate changes, preserving RF3 evidence boundaries",
-    "Run exact-candidate security scans and license inventory"
+    "Run exact-candidate security scans and license inventory",
+    "Re-run Docker qualification because the candidate changed after the previous Docker receipt"
   ],
   "human_dependencies": [
     "Durable retention or regeneration of expired historical evidence",
