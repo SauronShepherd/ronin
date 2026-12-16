@@ -49,6 +49,7 @@
     ,"f11_ml_mlops_focus": "309 passed across ML datasets/runtimes, execution, provenance, orchestration, plugins, remote backends, artifacts and provider contracts"
     ,"f12_semantic_metrics_focus": "38 passed across semantic store, runtime and join suites"
     ,"f13_streaming_kafka_focus": "62 passed across stream tables, scheduler bridge, windows, runtime, Kafka, health, contracts and bundle suites"
+    ,"f14_observability_finops_focus": "68 passed, 1 POSIX child-watcher skip across observability, anomaly, FinOps, Prometheus, OTLP and alert suites"
   },
   "known_gates": {
     "active_families": 13,
