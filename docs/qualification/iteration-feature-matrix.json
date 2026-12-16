@@ -30,7 +30,7 @@
     {"iteration":1,"feature":26,"state":"COMPLETE","commit":"6b8f4f54c","command":"pytest CLI SDK API OpenAPI suites","result":"132 passed","evidence":"checkpoint.verified.f26_cli_sdk_api_focus"},
     {"iteration":1,"feature":27,"state":"COMPLETE","commit":"7a5a4530e","command":"pytest plugin runtime suites","result":"187 passed","evidence":"checkpoint.verified.f27_plugin_runtime_pro_focus"},
     {"iteration":1,"feature":28,"state":"COMPLETE","commit":"82c3affdf","command":"pytest Web Studio package suites","result":"89 passed","evidence":"checkpoint.verified.f28_30_web_public_package_focus"},
-    {"iteration":1,"feature":29,"state":"COMPLETE","commit":"82c3affdf","command":"Playwright visual desktop/mobile","result":"4 passed","evidence":"checkpoint.verified.f28_30_web_public_package_focus"},
+    {"iteration":1,"feature":29,"state":"COMPLETE","commit":"82c3affdf","command":"Playwright visual desktop/mobile plus public publication package gate","result":"4 passed","evidence":"checkpoint.verified.f28_30_web_public_package_focus"},
     {"iteration":1,"feature":30,"state":"COMPLETE","commit":"82c3affdf","command":"pytest public package publication suites","result":"89 passed","evidence":"checkpoint.verified.f28_30_web_public_package_focus"},
     {"iteration":2,"feature":1,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F01 execution suites","result":"67 passed","evidence":"%TEMP%/ronin-i02-F01.log"},
     {"iteration":2,"feature":2,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F02 workspace source control suites","result":"179 passed, 3 platform skips","evidence":"%TEMP%/ronin-i02-F02.log"},
