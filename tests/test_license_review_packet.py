@@ -8,8 +8,8 @@ def test_packet_contains_only_unresolved_packages(tmp_path: Path):
     inventory = tmp_path / "inventory.json"
     policy = tmp_path / "policy.json"
     inventory.write_text(json.dumps({"packages": [
-        {"package": "approved", "version": "1", "declared_license_files": [], "installed_legal_files": [], "evidence_sha256": "a"},
-        {"package": "pending", "version": "2", "declared_license_files": ["LICENSE"], "installed_legal_files": ["LICENSE"], "evidence_sha256": "b"},
+        {"package": "approved", "version": "1", "declared_license_files": [], "license_files": [], "evidence_sha256": "a"},
+        {"package": "pending", "version": "2", "declared_license_files": ["LICENSE"], "license_files": [{"path": "LICENSE"}], "evidence_sha256": "b"},
     ]}))
     policy.write_text(json.dumps({"reviews": {"approved==1": {"allow": True}}}))
     packet = build(inventory, policy)

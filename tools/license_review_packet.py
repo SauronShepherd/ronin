@@ -19,9 +19,9 @@ def build(inventory: Path, policy: Path) -> dict:
             "package": package["package"],
             "version": package["version"],
             "source": package.get("source"),
-            "license": package.get("license"),
+            "license": package.get("declared_license"),
             "declared_license_files": package.get("declared_license_files", []),
-            "installed_legal_files": package.get("installed_legal_files", []),
+            "installed_legal_files": package.get("license_files", []),
             "evidence_sha256": package.get("evidence_sha256"),
             "decision": "pending",
         })
