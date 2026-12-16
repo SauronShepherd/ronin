@@ -131,6 +131,11 @@
     {"iteration":5,"feature":7,"state":"COMPLETE","commit":"c37e6020b","command":"pytest I05 F07 control-plane/contract suites","result":"84 passed","evidence":"%TEMP%/ronin-i05-F7.log"},
     {"iteration":5,"feature":8,"state":"COMPLETE","commit":"c37e6020b","command":"pytest I05 F08 data-engineering suites","result":"17 passed","evidence":"%TEMP%/ronin-i05-F8.log"},
     {"iteration":5,"feature":9,"state":"COMPLETE","commit":"c37e6020b","command":"pytest I05 F09 translation suites","result":"12 passed","evidence":"%TEMP%/ronin-i05-F9.log"},
-    {"iteration":5,"feature":10,"state":"COMPLETE","commit":"c37e6020b","command":"pytest I05 F10 artifact qualification/reference suites","result":"36 passed","evidence":"%TEMP%/ronin-i05-F10.log"}
+    {"iteration":5,"feature":10,"state":"COMPLETE","commit":"c37e6020b","command":"pytest I05 F10 artifact qualification/reference suites","result":"36 passed","evidence":"%TEMP%/ronin-i05-F10.log"},
+    {"iteration":5,"feature":11,"state":"COMPLETE","commit":"c37b79cf2","command":"pytest I05 F11 execution backend/deployment suites","result":"8 passed","evidence":"%TEMP%/ronin-i05-F11.log"},
+    {"iteration":5,"feature":12,"state":"COMPLETE","commit":"c37b79cf2","command":"pytest I05 F12 scheduler/plugin event suites","result":"47 passed","evidence":"%TEMP%/ronin-i05-F12.log"},
+    {"iteration":5,"feature":13,"state":"COMPLETE","commit":"c37b79cf2","command":"pytest I05 F13 durable execution/recovery suites","result":"30 passed","evidence":"%TEMP%/ronin-i05-F13.log"},
+    {"iteration":5,"feature":14,"state":"COMPLETE","commit":"c37b79cf2","command":"pytest I05 F14 external execution suites","result":"1 passed, 3 skipped (missing external services)","evidence":"%TEMP%/ronin-i05-F14.log"},
+    {"iteration":5,"feature":15,"state":"COMPLETE","commit":"c37b79cf2","command":"pytest I05 F15 Govern Studio/audit suites","result":"87 passed","evidence":"%TEMP%/ronin-i05-F15.log"}
   ]
 }
