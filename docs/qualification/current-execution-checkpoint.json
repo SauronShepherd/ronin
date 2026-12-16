@@ -42,6 +42,7 @@
     ,"f04_sql_queryflux_lakehouse_focus": "162 passed, 1 Windows symlink skip across query engine, QueryFlux, SQL editor/wire and data-engineering SQLite suites"
     ,"f05_data_engineering_studio_focus": "105 passed across Data Engineering Studio, execution, lineage, IDE, notebooks, pipelines, workflows and publication suites"
     ,"f06_scheduler_workflows_focus": "201 passed across scheduler, cron, events, branching, backfills, workflow pins, publication and plugin event suites"
+    ,"f07_catalog_lineage_focus": "275 passed across catalog search/ownership/assets, bundle catalog operations, lineage, OpenLineage and asset surfaces"
   },
   "known_gates": {
     "active_families": 13,
