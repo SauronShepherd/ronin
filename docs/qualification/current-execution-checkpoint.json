@@ -3,7 +3,7 @@
   "observed_at": "2026-12-16",
   "repository": "C:/Users/angel.alvarez/Documents/ChatGPT/ronin/.build-plan-implementation",
   "branch": "codex/consolidated-ronin",
-  "head": "e8e1b6837d7e7cc135be9e8e94b69af9b393ecd2",
+  "head": "17f9a787e",
   "worktree_clean": true,
   "release_decision": "NO-GO",
   "release_ready": false,
@@ -33,7 +33,7 @@
     ,"visual_snapshots": "4/4 Chromium desktop and mobile snapshots passed"
     ,"gitleaks": "gitleaks 8.30.1 scanned approximately 193.91 MB with no leaks"
     ,"trivy_filesystem": "Trivy 0.76.1 filesystem scan passed with 0 vulnerabilities and 0 secrets after excluding generated caches"
-    ,"trivy_image": "Trivy 0.76.1 exact candidate TAR scan found 32 vulnerabilities and 0 secrets; image sha256:d29fd33352ca187e76b95ad983d60b47c3d194e114920964ecc6bf4ed16b0d4d; TAR sha256 92B01170D0D372C41BFAF626F3FEDABB6F5DAA299DDD3B66F566BF9498512AA2"
+    ,"trivy_image": "Initial exact candidate scan found 32 vulnerabilities and 0 secrets. After refreshing Alpine krb5/libcurl locks, the remediated TAR scan found 6 Docker CLI stdlib vulnerabilities (v1.27.4, fixed by 1.27.5) and 0 actual secrets; the candidate remains NO-GO because the pinned Docker CLI base image has no verified replacement available locally"
   },
   "known_gates": {
     "active_families": 13,
@@ -47,7 +47,7 @@
     "Map the 50 broken historical paths to durable or irrecoverable evidence",
     "Read release evidence tool interfaces and build the current gate matrix",
     "Requalify only after candidate changes, preserving RF3 evidence boundaries",
-    "Remediate or formally review the 32 exact-image Trivy findings, then rescan the candidate",
+    "Obtain and verify a Docker CLI base image containing stdlib 1.27.5, then rebuild and rescan the exact candidate",
     "Re-run Docker qualification because the candidate changed after the previous Docker receipt"
   ],
   "human_dependencies": [
