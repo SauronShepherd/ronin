@@ -55,6 +55,7 @@
     ,"f17_bundle_artifact_portability_focus": "225 passed, 1 symlink capability skip across bundles, artifact stores/identity, portable evidence, backup, archive and release artifact suites"
     ,"f18_22_migration_studio_focus": "98 passed across Migration Studio, provider translations, validation, sessions, API, evidence and qualification suites"
     ,"f23_24_cloud_govern_synthetic_focus": "144 passed across Cloud Studio, Floci qualification, Govern Studio formats/application and synthetic data surfaces"
+    ,"f25_performance_studio_focus": "5 passed across performance budgets, contention and benchmark contract suites"
   },
   "known_gates": {
     "active_families": 13,
