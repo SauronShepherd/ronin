@@ -22,7 +22,8 @@
     "mypy": "456 source files passed",
     "release_contract_tests": "50 passed, 1 skipped because Windows symlinks are unavailable",
     "studio_surface": "131/242 published operations matched"
-    ,"supply_chain_diagnostic": "artifact identity, CycloneDX SBOM and local provenance generated and verified for existing dist wheel/sdist on HEAD 9852e96e0"
+    ,"supply_chain_diagnostic": "artifact identity, CycloneDX SBOM and local provenance generated and verified for rebuilt wheel/sdist on HEAD 79c39ece6"
+    ,"pyronin_artifact_qualification": "isolated sdist-to-wheel install passed 92 tests; evidence is under %TEMP%/ronin-artifact-qualification-current"
   },
   "known_gates": {
     "active_families": 13,
@@ -43,5 +44,5 @@
     "Security review of the exact candidate image and any remaining findings",
     "License and supply-chain approval for the exact release artifacts"
   ],
-  "supply_chain_limitation": "Existing dist artifacts were not rebuilt from this commit; no container image TAR or raw Trivy SBOM is bound yet"
+  "supply_chain_limitation": "Container image TAR and raw Trivy SBOM are not bound yet. The release evidence bundle is not complete until Docker, browser, accessibility, security, license and artifact identity gates run against one retained candidate"
 }
