@@ -79,7 +79,9 @@ def _record_reference(result: AuditResult, path: Path, field: str, value: str, r
     candidate = Path(value)
     if not candidate.is_absolute():
         candidate = repo / candidate
-    if not candidate.is_file():
+    is_directory = field.startswith("evidence.") and field.endswith("directory")
+    exists = candidate.is_dir() if is_directory else candidate.is_file()
+    if not exists:
         result.broken_references.append({"file": str(path), "field": field, "reference": value})
 
 

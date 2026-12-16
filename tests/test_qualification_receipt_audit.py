@@ -9,6 +9,22 @@ import tools.qualification_receipt_audit as receipt_audit
 from tools.qualification_receipt_audit import audit, build_archive_manifest
 
 
+def test_reference_requires_the_declared_path_type(tmp_path: Path) -> None:
+    result = receipt_audit.AuditResult()
+    receipt = tmp_path / "receipt.json"
+    receipt.touch()
+    for field, good, wrong in (
+        ("evidence.live_directory", ".", receipt.name),
+        ("evidence.junit.path", receipt.name, "."),
+    ):
+        for reference in (good, wrong, "missing"):
+            receipt_audit._record_reference(result, receipt, field, reference, tmp_path)
+        assert [r["reference"] for r in result.broken_references if r["field"] == field] == [
+            wrong,
+            "missing",
+        ]
+
+
 def test_audit_is_fail_closed_for_invalid_json_and_legacy_receipts(tmp_path: Path) -> None:
     root = tmp_path / "docs" / "qualification" / "daily"
     root.mkdir(parents=True)
