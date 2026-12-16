@@ -25,6 +25,8 @@
     ,"supply_chain_diagnostic": "artifact identity, CycloneDX SBOM and local provenance generated and verified for rebuilt wheel/sdist on HEAD 79c39ece6"
     ,"pyronin_artifact_qualification": "isolated sdist-to-wheel install passed 92 tests; evidence is under %TEMP%/ronin-artifact-qualification-current"
     ,"docker_qualification": "27/27 integration tests and strict v0.1 15/15 passed on image sha256:d908f2a810eb557d1adff8978816e1d2088b31186203d7304ee27bf8ad7daad3; cleanup passed"
+    ,"license_inventory": "generated with the clean qualification interpreter"
+    ,"license_policy": "blocked because 22 locked packages lack reviewed policy decisions"
   },
   "known_gates": {
     "active_families": 13,
