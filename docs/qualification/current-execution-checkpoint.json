@@ -3,7 +3,7 @@
   "observed_at": "2026-12-16",
   "repository": "C:/Users/angel.alvarez/Documents/ChatGPT/ronin/.build-plan-implementation",
   "branch": "codex/consolidated-ronin",
-  "head": "17f9a787e",
+  "head": "d9c68e6a8",
   "worktree_clean": true,
   "release_decision": "NO-GO",
   "release_ready": false,
@@ -24,7 +24,7 @@
     "studio_surface": "131/242 published operations matched"
     ,"supply_chain_diagnostic": "artifact identity, CycloneDX SBOM and local provenance generated and verified for rebuilt wheel/sdist on HEAD 79c39ece6"
     ,"pyronin_artifact_qualification": "isolated sdist-to-wheel install passed 92 tests; evidence is under %TEMP%/ronin-artifact-qualification-current"
-    ,"docker_qualification": "27/27 integration tests and strict v0.1 15/15 passed on candidate 3d165b793, image sha256:2c1f2165e3c3560d7629d780f248a82a15a3565eab4168dd6091665483936fe9; cleanup passed"
+    ,"docker_qualification": "27/27 integration tests and strict v0.1 15/15 passed with zero skips/failures on exact candidate d9c68e6a8, image ronin@sha256:82251281b1ab73747c0d61cfde5db66f9ff6ae71a156e419a56d8bb30e212b9c; cleanup passed; evidence under %TEMP%/ronin-docker-current-d9c68e6a8-full"
     ,"license_inventory": "generated with the clean qualification interpreter"
     ,"license_policy": "blocked because 22 locked packages lack reviewed policy decisions"
     ,"pip_audit": "requirements-dev.lock reports no known vulnerabilities after filelock 4.3.0 update"
