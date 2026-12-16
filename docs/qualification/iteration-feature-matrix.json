@@ -36,6 +36,11 @@
     {"iteration":2,"feature":2,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F02 workspace source control suites","result":"179 passed, 3 platform skips","evidence":"%TEMP%/ronin-i02-F02.log"},
     {"iteration":2,"feature":3,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F03 connector checkpoint suites","result":"164 passed","evidence":"%TEMP%/ronin-i02-F03.log"},
     {"iteration":2,"feature":4,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F04 SQL QueryFlux suites","result":"162 passed, 1 platform skip","evidence":"%TEMP%/ronin-i02-F04.log"},
-    {"iteration":2,"feature":5,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F05 Data Engineering suites","result":"105 passed","evidence":"%TEMP%/ronin-i02-F05.log"}
+    {"iteration":2,"feature":5,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F05 Data Engineering suites","result":"105 passed","evidence":"%TEMP%/ronin-i02-F05.log"},
+    {"iteration":2,"feature":6,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F06 scheduler workflow suites","result":"201 passed","evidence":"%TEMP%/ronin-i02-F06.log"},
+    {"iteration":2,"feature":7,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F07 catalog lineage suites","result":"275 passed","evidence":"%TEMP%/ronin-i02-F07.log"},
+    {"iteration":2,"feature":8,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F08 ontology graph suites","result":"181 passed","evidence":"%TEMP%/ronin-i02-F08.log"},
+    {"iteration":2,"feature":9,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F09 graph intelligence RQL suites","result":"133 passed","evidence":"%TEMP%/ronin-i02-F09.log"},
+    {"iteration":2,"feature":10,"state":"COMPLETE","commit":"38063b1c9","command":"pytest I02 F10 quality contract suites","result":"379 passed","evidence":"%TEMP%/ronin-i02-F10.log"}
   ]
 }
