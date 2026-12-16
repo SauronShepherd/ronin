@@ -1,0 +1,38 @@
+{
+  "schema": "ronin.execution-checkpoint/v1",
+  "observed_at": "2026-12-16",
+  "repository": "C:/Users/angel.alvarez/Documents/ChatGPT/ronin/.build-plan-implementation",
+  "branch": "codex/consolidated-ronin",
+  "head": "1fc9243ca24b655f727a07b4dfaf80ad848d9df9",
+  "worktree_clean": true,
+  "release_decision": "NO-GO",
+  "release_ready": false,
+  "verified": {
+    "public_status_check": "passed",
+    "candidate_receipts_analyzed": 68,
+    "candidate_receipts_valid": 68,
+    "candidate_receipts_invalid": 0,
+    "candidate_unresolved_shas": 0,
+    "candidate_broken_references": 50,
+    "receipt_audit_exit": 1,
+    "receipt_audit_manifest": "docs/qualification/candidate-receipt-audit-2026-12-16.json",
+    "receipt_audit_tests": "5 passed"
+  },
+  "known_gates": {
+    "active_families": 13,
+    "qualified_families": 1,
+    "promoted_release_gates": 0,
+    "p11": "in_progress",
+    "p13": "blocked"
+  },
+  "next_actions": [
+    "Review and test skip classification in tools/run_live_product_qualification.ps1",
+    "Map the 50 broken historical paths to durable or irrecoverable evidence",
+    "Read release evidence tool interfaces and build the current gate matrix",
+    "Requalify only after candidate changes, preserving RF3 evidence boundaries"
+  ],
+  "human_dependencies": [
+    "Durable retention or regeneration of expired historical evidence",
+    "Provider and release approvals required by the official policy"
+  ]
+}
