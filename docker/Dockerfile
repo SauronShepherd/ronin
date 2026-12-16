@@ -8,7 +8,7 @@ COPY web ./web
 COPY agent-skills ./agent-skills
 RUN python -m pip wheel --no-deps --wheel-dir /wheels .
 
-FROM docker:29.10.0-rc.2-cli-alpine3.24@sha256:231dcc6a1ff0bf3e4b267ac308eafb19ae8d616839240ee03731a65c13525971 AS docker-cli
+FROM docker:29.10.2-cli-alpine3.25@sha256:ecf051c00bf817e3c992848bfbf239024020e83198fad7a304f2f5cb329c361e AS docker-cli
 
 FROM ${PYTHON_IMAGE} AS runtime
 

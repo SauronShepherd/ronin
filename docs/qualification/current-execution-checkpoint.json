@@ -33,7 +33,7 @@
     ,"visual_snapshots": "4/4 Chromium desktop and mobile snapshots passed"
     ,"gitleaks": "gitleaks 8.30.1 scanned approximately 193.91 MB with no leaks"
     ,"trivy_filesystem": "Trivy 0.76.1 filesystem scan passed with 0 vulnerabilities and 0 secrets after excluding generated caches"
-    ,"trivy_image": "Initial exact candidate scan found 32 vulnerabilities and 0 secrets. After refreshing Alpine krb5/libcurl locks, the remediated TAR scan found 6 Docker CLI stdlib vulnerabilities (v1.27.4, fixed by 1.27.5) and 0 actual secrets; the candidate remains NO-GO because the pinned Docker CLI base image has no verified replacement available locally"
+    ,"trivy_image": "Final exact candidate TAR scan with Docker CLI 29.10.2-alpine3.25 passed with 0 vulnerabilities and 0 secrets; image sha256:6e135711d002810e586892ca62aa42291bce52c2190d6ed7db097e6bdf30f065; TAR sha256 FC607F067647B9D521FAFC7CC48872F0DD7F5F11F9338587797F7461360C0544"
     ,"docker_contract_tests": "84 passed after Alpine lock refresh"
   },
   "known_gates": {
@@ -48,7 +48,7 @@
     "Map the 50 broken historical paths to durable or irrecoverable evidence",
     "Read release evidence tool interfaces and build the current gate matrix",
     "Requalify only after candidate changes, preserving RF3 evidence boundaries",
-    "Obtain and verify a Docker CLI base image containing stdlib 1.27.5, then rebuild and rescan the exact candidate",
+    "Re-run the complete promoted release qualification against this exact candidate and reconcile remaining license, historical-evidence and approval gates",
     "Re-run Docker qualification because the candidate changed after the previous Docker receipt"
   ],
   "human_dependencies": [
