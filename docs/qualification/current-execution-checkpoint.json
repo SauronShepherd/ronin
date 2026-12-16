@@ -47,6 +47,7 @@
     ,"f09_graph_intelligence_rql_focus": "133 passed across RQL, graph executor/runtime/HTTP and IR graph boundary suites"
     ,"f10_data_quality_contracts_focus": "379 passed across quality store/sandbox/runtime/observability/HTTP, quality validators, artifacts, alerts and contract boundary suites"
     ,"f11_ml_mlops_focus": "309 passed across ML datasets/runtimes, execution, provenance, orchestration, plugins, remote backends, artifacts and provider contracts"
+    ,"f12_semantic_metrics_focus": "38 passed across semantic store, runtime and join suites"
   },
   "known_gates": {
     "active_families": 13,
