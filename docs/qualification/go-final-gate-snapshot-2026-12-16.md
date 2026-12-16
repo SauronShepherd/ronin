@@ -12,8 +12,10 @@
 | Docker live | 27/27, 15/15 journey estricto |
 | Helm + Kind + SQLite | PASS |
 | Helm + Kind + PostgreSQL | PASS, recuperación tras reinicio |
-| Licencias | FAIL/CLOSED, 21 decisiones humanas pendientes |
+| Licencias | PASS, 56/56 distribuciones bloqueadas y decisiones conservadoras registradas |
+| P13 supply chain | PASS local: Trivy 0.68.1, 0 vulnerabilidades y 0 secretos; `pip-audit` sin vulnerabilidades conocidas |
+| P11 backpressure | PASS a 16.384 registros, cap/resume/reset/replay, 13/13 eventos y 0 errores; presupuesto 600 s |
 
 ## Veredicto
 
-La evidencia técnica local es reproducible y está preservada. El GO definitivo no se puede declarar porque el validador de licencias falla cerrado hasta que se incorporen las 21 decisiones exactas de `third_party/license-policy-v1.json`, junto con la revisión de NOTICE/atribución y las aprobaciones finales de release.
+La evidencia técnica local es reproducible y está preservada. Los bloqueos de licencia, supply-chain y backpressure que figuraban en snapshots anteriores están resueltos en el checkout actual. El GO definitivo aún requiere cerrar la promoción de release y cualquier gate externo que el contrato Public v1 mantenga separado de la cualificación local; no se reatribuyen históricos ni se declara publicación.
