@@ -621,8 +621,8 @@ def test_runtime_images_pin_current_bases_and_hash_lock_python_dependencies() ->
         "bb1d70c1df30d8ee1e05214dbe82d6cdfd29833c1f47ce917f20991aca93acaa"
     )
     docker_cli = (
-        "docker:29.10.0-rc.2-cli-alpine3.24@sha256:"
-        "231dcc6a1ff0bf3e4b267ac308eafb19ae8d616839240ee03731a65c13525971"
+        "docker:29.10.2-cli-alpine3.25@sha256:"
+        "ecf051c00bf817e3c992848bfbf239024020e83198fad7a304f2f5cb329c361e"
     )
 
     assert f"ARG PYTHON_IMAGE={python_image}" in dockerfile
