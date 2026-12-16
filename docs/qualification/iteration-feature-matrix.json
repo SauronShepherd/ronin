@@ -1,5 +1,36 @@
 {
   "schema": "ronin.iteration-feature-matrix/v1",
   "objective": "10 iterations x F01-F30",
-  "reviews": []
+  "reviews": [
+    {"iteration":1,"feature":1,"state":"COMPLETE","commit":"c31d09ff4","command":"pytest F01 execution suites","result":"67 passed","evidence":"checkpoint.verified.f01_execution_focus"},
+    {"iteration":1,"feature":2,"state":"COMPLETE","commit":"f5c4ecc34","command":"pytest F02 workspace source control suites","result":"179 passed, 3 platform skips","evidence":"checkpoint.verified.f02_workspace_source_control_focus"},
+    {"iteration":1,"feature":3,"state":"COMPLETE","commit":"7411d14d7","command":"pytest F03 connector checkpoint suites","result":"164 passed","evidence":"checkpoint.verified.f03_connectors_checkpoints_focus"},
+    {"iteration":1,"feature":4,"state":"COMPLETE","commit":"ddfa0419e","command":"pytest F04 SQL QueryFlux suites","result":"162 passed, 1 platform skip","evidence":"checkpoint.verified.f04_sql_queryflux_lakehouse_focus"},
+    {"iteration":1,"feature":5,"state":"COMPLETE","commit":"fb2a61780","command":"pytest F05 Data Engineering suites","result":"105 passed","evidence":"checkpoint.verified.f05_data_engineering_studio_focus"},
+    {"iteration":1,"feature":6,"state":"COMPLETE","commit":"e3dacf228","command":"pytest F06 scheduler workflow suites","result":"201 passed","evidence":"checkpoint.verified.f06_scheduler_workflows_focus"},
+    {"iteration":1,"feature":7,"state":"COMPLETE","commit":"902486979","command":"pytest F07 catalog lineage suites","result":"275 passed","evidence":"checkpoint.verified.f07_catalog_lineage_focus"},
+    {"iteration":1,"feature":8,"state":"COMPLETE","commit":"03d027d67","command":"pytest F08 ontology graph suites","result":"181 passed","evidence":"checkpoint.verified.f08_ontology_graph_focus"},
+    {"iteration":1,"feature":9,"state":"COMPLETE","commit":"9edccbe7a","command":"pytest F09 graph intelligence RQL suites","result":"133 passed","evidence":"checkpoint.verified.f09_graph_intelligence_rql_focus"},
+    {"iteration":1,"feature":10,"state":"COMPLETE","commit":"fd1f4e99e","command":"pytest F10 quality contract suites","result":"379 passed","evidence":"checkpoint.verified.f10_data_quality_contracts_focus"},
+    {"iteration":1,"feature":11,"state":"COMPLETE","commit":"1e9f108f0","command":"pytest F11 ML MLOps suites","result":"309 passed","evidence":"checkpoint.verified.f11_ml_mlops_focus"},
+    {"iteration":1,"feature":12,"state":"COMPLETE","commit":"316322179","command":"pytest F12 semantic suites","result":"38 passed","evidence":"checkpoint.verified.f12_semantic_metrics_focus"},
+    {"iteration":1,"feature":13,"state":"COMPLETE","commit":"2aa4eea3a","command":"pytest F13 streaming Kafka suites","result":"62 passed","evidence":"checkpoint.verified.f13_streaming_kafka_focus"},
+    {"iteration":1,"feature":14,"state":"COMPLETE","commit":"0c89cd699","command":"pytest F14 observability FinOps suites","result":"68 passed, 1 platform skip","evidence":"checkpoint.verified.f14_observability_finops_focus"},
+    {"iteration":1,"feature":15,"state":"COMPLETE","commit":"450ddd004","command":"pytest F15 security governance suites","result":"206 passed, 2 platform skips","evidence":"checkpoint.verified.f15_security_governance_focus"},
+    {"iteration":1,"feature":16,"state":"COMPLETE","commit":"e516173e3","command":"pytest F16 deployment operations suites","result":"79 passed","evidence":"checkpoint.verified.f16_deployment_operations_focus"},
+    {"iteration":1,"feature":17,"state":"COMPLETE","commit":"4cd7291aa","command":"pytest F17 bundle artifact suites","result":"225 passed, 1 platform skip","evidence":"checkpoint.verified.f17_bundle_artifact_portability_focus"},
+    {"iteration":1,"feature":18,"state":"COMPLETE","commit":"cbbb05002","command":"pytest test_fabric_translation.py","result":"4 passed","evidence":"checkpoint.verified.f18_fabric_focus"},
+    {"iteration":1,"feature":19,"state":"COMPLETE","commit":"cbbb05002","command":"pytest test_databricks_translation.py","result":"9 passed","evidence":"checkpoint.verified.f19_databricks_focus"},
+    {"iteration":1,"feature":20,"state":"COMPLETE","commit":"cbbb05002","command":"pytest test_foundry_translation.py","result":"5 passed","evidence":"checkpoint.verified.f20_foundry_focus"},
+    {"iteration":1,"feature":21,"state":"COMPLETE","commit":"cbbb05002","command":"pytest test_dataiku_translation.py","result":"3 passed","evidence":"checkpoint.verified.f21_dataiku_focus"},
+    {"iteration":1,"feature":22,"state":"COMPLETE","commit":"cbbb05002","command":"pytest migration studio API/runtime","result":"15 passed","evidence":"checkpoint.verified.f22_migration_studio_runtime_focus"},
+    {"iteration":1,"feature":23,"state":"COMPLETE","commit":"9d83ecc75","command":"pytest cloud studio and Floci suites","result":"60 passed","evidence":"checkpoint.verified.f23_cloud_studio_focus"},
+    {"iteration":1,"feature":24,"state":"COMPLETE","commit":"9d83ecc75","command":"pytest Govern Studio and synthetic suites","result":"63 passed","evidence":"checkpoint.verified.f24_govern_synthetic_focus"},
+    {"iteration":1,"feature":25,"state":"COMPLETE","commit":"110e78dd4","command":"pytest tests/perf","result":"5 passed","evidence":"checkpoint.verified.f25_performance_studio_focus"},
+    {"iteration":1,"feature":26,"state":"COMPLETE","commit":"6b8f4f54c","command":"pytest CLI SDK API OpenAPI suites","result":"132 passed","evidence":"checkpoint.verified.f26_cli_sdk_api_focus"},
+    {"iteration":1,"feature":27,"state":"COMPLETE","commit":"7a5a4530e","command":"pytest plugin runtime suites","result":"187 passed","evidence":"checkpoint.verified.f27_plugin_runtime_pro_focus"},
+    {"iteration":1,"feature":28,"state":"COMPLETE","commit":"82c3affdf","command":"pytest Web Studio package suites","result":"89 passed","evidence":"checkpoint.verified.f28_30_web_public_package_focus"},
+    {"iteration":1,"feature":29,"state":"COMPLETE","commit":"82c3affdf","command":"Playwright visual desktop/mobile","result":"4 passed","evidence":"checkpoint.verified.f28_30_web_public_package_focus"},
+    {"iteration":1,"feature":30,"state":"COMPLETE","commit":"82c3affdf","command":"pytest public package publication suites","result":"89 passed","evidence":"checkpoint.verified.f28_30_web_public_package_focus"}
+  ]
 }
