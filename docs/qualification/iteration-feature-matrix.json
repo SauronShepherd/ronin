@@ -201,6 +201,11 @@
     {"iteration":7,"feature":17,"state":"COMPLETE","commit":"078724bed","command":"pytest I07 F17 ML domain/runtime suites","result":"58 passed","evidence":"%TEMP%/ronin-i07-F17.log"},
     {"iteration":7,"feature":18,"state":"COMPLETE","commit":"078724bed","command":"pytest I07 F18 observability/quality suites","result":"33 passed","evidence":"%TEMP%/ronin-i07-F18.log"},
     {"iteration":7,"feature":19,"state":"COMPLETE","commit":"078724bed","command":"pytest I07 F19 notebook portability suites","result":"30 passed","evidence":"%TEMP%/ronin-i07-F19.log"},
-    {"iteration":7,"feature":20,"state":"COMPLETE","commit":"078724bed","command":"pytest I07 F20 security/policy suites","result":"26 passed","evidence":"%TEMP%/ronin-i07-F20.log"}
+    {"iteration":7,"feature":20,"state":"COMPLETE","commit":"078724bed","command":"pytest I07 F20 security/policy suites","result":"26 passed","evidence":"%TEMP%/ronin-i07-F20.log"},
+    {"iteration":7,"feature":21,"state":"COMPLETE","commit":"81ee64dd0","command":"pytest I07 F21 performance budget suites","result":"5 passed","evidence":"%TEMP%/ronin-i07-F21.log"},
+    {"iteration":7,"feature":22,"state":"COMPLETE","commit":"81ee64dd0","command":"pytest I07 F22 plugin runtime/worker suites","result":"8 passed","evidence":"%TEMP%/ronin-i07-F22.log"},
+    {"iteration":7,"feature":23,"state":"COMPLETE","commit":"81ee64dd0","command":"pytest I07 F23 Cloud Studio/observability suites","result":"65 passed","evidence":"%TEMP%/ronin-i07-F23.log"},
+    {"iteration":7,"feature":24,"state":"COMPLETE","commit":"81ee64dd0","command":"pytest I07 F24 synthetic/Govern Studio suites","result":"43 passed","evidence":"%TEMP%/ronin-i07-F24.log"},
+    {"iteration":7,"feature":25,"state":"COMPLETE","commit":"81ee64dd0","command":"pytest I07 F25 license/container qualification suites","result":"34 passed","evidence":"%TEMP%/ronin-i07-F25.log"}
   ]
 }
