@@ -296,6 +296,11 @@
     {"iteration":10,"feature":22,"state":"COMPLETE","commit":"5223a4ed2","command":"pytest I10 F22 plugin runtime/worker suites","result":"8 passed","evidence":"%TEMP%/ronin-i10-F22.log"},
     {"iteration":10,"feature":23,"state":"COMPLETE","commit":"5223a4ed2","command":"pytest I10 F23 Cloud Studio/observability suites","result":"65 passed","evidence":"%TEMP%/ronin-i10-F23.log"},
     {"iteration":10,"feature":24,"state":"COMPLETE","commit":"5223a4ed2","command":"pytest I10 F24 synthetic/Govern Studio suites","result":"43 passed","evidence":"%TEMP%/ronin-i10-F24.log"},
-    {"iteration":10,"feature":25,"state":"COMPLETE","commit":"5223a4ed2","command":"pytest I10 F25 license/container qualification suites","result":"34 passed","evidence":"%TEMP%/ronin-i10-F25.log"}
+    {"iteration":10,"feature":25,"state":"COMPLETE","commit":"5223a4ed2","command":"pytest I10 F25 license/container qualification suites","result":"34 passed","evidence":"%TEMP%/ronin-i10-F25.log"},
+    {"iteration":10,"feature":26,"state":"COMPLETE","commit":"0dabbd248","command":"pytest I10 F26 CLI/OpenAPI/routes suites","result":"38 passed","evidence":"%TEMP%/ronin-i10-F26.log"},
+    {"iteration":10,"feature":27,"state":"COMPLETE","commit":"0dabbd248","command":"pytest I10 F27 plugin runtime/testkit/audit suites","result":"7 passed","evidence":"%TEMP%/ronin-i10-F27.log"},
+    {"iteration":10,"feature":28,"state":"COMPLETE","commit":"0dabbd248","command":"pytest I10 F28 browser/Studio UI suites","result":"4 passed","evidence":"%TEMP%/ronin-i10-F28.log"},
+    {"iteration":10,"feature":29,"state":"COMPLETE","commit":"0dabbd248","command":"pytest I10 F29 publication/release/status suites","result":"39 passed","evidence":"%TEMP%/ronin-i10-F29.log"},
+    {"iteration":10,"feature":30,"state":"COMPLETE","commit":"0dabbd248","command":"pytest I10 F30 installed/package/public smoke suites","result":"34 passed","evidence":"%TEMP%/ronin-i10-F30.log"}
   ]
 }
