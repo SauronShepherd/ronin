@@ -1,0 +1,6 @@
+.sss                                                                     [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\e2e\test_data_engineering_external.py:46: SDP_STUDIO_COMMAND is not configured
+SKIPPED [1] tests\e2e\test_data_engineering_external.py:22: SPARK_CONNECT_ENDPOINT is not configured
+SKIPPED [1] tests\e2e\test_data_engineering_external.py:53: SDP_PROJECT_ID is not configured for the real SDP Studio CLI
+1 passed, 3 skipped in 4.15s

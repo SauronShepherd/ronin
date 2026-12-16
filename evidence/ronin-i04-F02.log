@@ -1,0 +1,8 @@
+...............................................s........................ [ 39%]
+..s..................................................................... [ 79%]
+................................s.....                                   [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_git_source.py:413: symlink creation requires Windows developer privileges
+SKIPPED [1] tests\test_vcs_git.py:65: executable mode is POSIX-specific
+SKIPPED [1] tests\test_source_control.py:49: symlink creation is unavailable: [WinError 1314] El cliente no dispone de un privilegio requerido: 'C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\pytest-of-angel.alvarez\\pytest-1685\\test_safe_checkout_path_reject0\\outside' -> 'C:\\Users\\angel.alvarez\\AppData\\Local\\Temp\\pytest-of-angel.alvarez\\pytest-1685\\test_safe_checkout_path_reject0\\worktree\\linked'
+179 passed, 3 skipped in 41.64s

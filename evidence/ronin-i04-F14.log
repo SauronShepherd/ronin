@@ -1,0 +1,4 @@
+.......s.............................................................    [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_container_resource_observation.py:184: POSIX child watchers reap child processes
+68 passed, 1 skipped in 11.52s

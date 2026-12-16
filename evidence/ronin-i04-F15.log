@@ -1,0 +1,7 @@
+........................................................................ [ 34%]
+...................s......s............................................. [ 69%]
+................................................................         [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_mounted_file_secrets.py:18: POSIX mode bits are not authoritative on Windows
+SKIPPED [1] tests\test_secret_resolvers.py:59: symlinks are unavailable on this platform
+206 passed, 2 skipped in 14.92s
