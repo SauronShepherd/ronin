@@ -116,6 +116,11 @@
     {"iteration":4,"feature":22,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F22 Migration Studio API/runtime","result":"15 passed","evidence":"%TEMP%/ronin-i04-F22.log"},
     {"iteration":4,"feature":23,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F23 Cloud Studio/Floci","result":"60 passed","evidence":"%TEMP%/ronin-i04-F23.log"},
     {"iteration":4,"feature":24,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F24 Govern/Synthetic","result":"63 passed","evidence":"%TEMP%/ronin-i04-F24.log"},
-    {"iteration":4,"feature":25,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F25 performance suites","result":"5 passed","evidence":"%TEMP%/ronin-i04-F25.log"}
+    {"iteration":4,"feature":25,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F25 performance suites","result":"5 passed","evidence":"%TEMP%/ronin-i04-F25.log"},
+    {"iteration":4,"feature":26,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F26 CLI SDK API suites","result":"132 passed","evidence":"%TEMP%/ronin-i04-F26.log"},
+    {"iteration":4,"feature":27,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F27 plugin runtime suites","result":"172 passed","evidence":"%TEMP%/ronin-i04-F27.log"},
+    {"iteration":4,"feature":28,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F28 Web Studio suites","result":"34 passed","evidence":"%TEMP%/ronin-i04-F28.log"},
+    {"iteration":4,"feature":29,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F29 publication/public status suites","result":"17 passed","evidence":"%TEMP%/ronin-i04-F29.log"},
+    {"iteration":4,"feature":30,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F30 installed/browser/package suites","result":"12 passed","evidence":"%TEMP%/ronin-i04-F30.log"}
   ]
 }
