@@ -36,6 +36,7 @@
     ,"trivy_image": "Final exact candidate TAR scan with Docker CLI 29.10.2-alpine3.25 passed with 0 vulnerabilities and 0 secrets; image sha256:6e135711d002810e586892ca62aa42291bce52c2190d6ed7db097e6bdf30f065; TAR sha256 FC607F067647B9D521FAFC7CC48872F0DD7F5F11F9338587797F7461360C0544"
     ,"docker_contract_tests": "84 passed after Alpine lock refresh"
     ,"release_evidence_contract_tests": "65 passed after Docker base pin contract update"
+    ,"f01_execution_focus": "67 passed across durable execution, worker execution/runtime, cancellation, preparation, leases, fencing and scheduler cancellation suites"
   },
   "known_gates": {
     "active_families": 13,
