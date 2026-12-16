@@ -58,6 +58,7 @@
     ,"f25_performance_studio_focus": "5 passed across performance budgets, contention and benchmark contract suites"
     ,"f26_cli_sdk_api_focus": "132 passed across CLI surfaces, plugin routing/locks, OpenAPI snapshots, route consistency and HTTP/API contracts"
     ,"f27_plugin_runtime_pro_focus": "187 passed across plugin runtime, lifecycle, registries, workers, clean-room, testkit, audit, skills and contribution surfaces"
+    ,"f28_30_web_public_package_focus": "89 passed across Web Studio/static surface, publication, public capability/status, package, browser audit and web document contracts; Playwright visual snapshots 4/4 desktop/mobile passed"
   },
   "known_gates": {
     "active_families": 13,
