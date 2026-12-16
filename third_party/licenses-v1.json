@@ -1,6 +1,6 @@
 {
   "lock_file": "requirements-dev.lock",
-  "lock_sha256": "f1b904db278b805118f91044e667166282ac824cbb7346a32d939324655b80d0",
+  "lock_sha256": "e5c0416cc88bfc6e295ae45c7e31be8fc68f9159e9c38f54b2dc205116a71d2b",
   "packages": [
     {
       "declared_license": "BSD-2-Clause",
@@ -187,16 +187,16 @@
         "LICENSE"
       ],
       "direct": false,
-      "evidence_sha256": "54ec5c8fdf50a73e20ffba7cdf950a1fcb911d15a6ec6c0c2cd64a32173f5597",
+      "evidence_sha256": "653ac3ca65c133f5f75003ce7342af06b81ad25400011c98457891f4418af348",
       "license_files": [
         {
-          "path": "filelock-4.2.4.dist-info/licenses/LICENSE",
+          "path": "filelock-4.3.0.dist-info/licenses/LICENSE",
           "sha256": "608c89d5060ae9921adccf3236695bc654a9946e12323ef6c021dfa04e294d48"
         }
       ],
       "package": "filelock",
-      "source": "https://github.com/tox-dev/py-filelock",
-      "version": "4.2.4"
+      "source": "https://github.com/tox-dev/filelock",
+      "version": "4.3.0"
     },
     {
       "declared_license": "MIT AND PSF-2.0",
