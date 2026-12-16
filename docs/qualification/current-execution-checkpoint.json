@@ -24,6 +24,7 @@
     "studio_surface": "131/242 published operations matched"
     ,"supply_chain_diagnostic": "artifact identity, CycloneDX SBOM and local provenance generated and verified for rebuilt wheel/sdist on HEAD 79c39ece6"
     ,"pyronin_artifact_qualification": "isolated sdist-to-wheel install passed 92 tests; evidence is under %TEMP%/ronin-artifact-qualification-current"
+    ,"docker_qualification": "27/27 integration tests and strict v0.1 15/15 passed on image sha256:d908f2a810eb557d1adff8978816e1d2088b31186203d7304ee27bf8ad7daad3; cleanup passed"
   },
   "known_gates": {
     "active_families": 13,
@@ -36,7 +37,8 @@
     "Review and test skip classification in tools/run_live_product_qualification.ps1",
     "Map the 50 broken historical paths to durable or irrecoverable evidence",
     "Read release evidence tool interfaces and build the current gate matrix",
-    "Requalify only after candidate changes, preserving RF3 evidence boundaries"
+    "Requalify only after candidate changes, preserving RF3 evidence boundaries",
+    "Run exact-candidate security scans and license inventory"
   ],
   "human_dependencies": [
     "Durable retention or regeneration of expired historical evidence",
