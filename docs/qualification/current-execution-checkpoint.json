@@ -73,6 +73,7 @@
     ,"second_pass_installed_browser": "25 packaged Studio routes passed with no overflow, console errors, failed requests or CSP violations"
     ,"second_pass_installed_accessibility": "0 Axe violations and 0 layout failures on the installed wheel"
     ,"second_pass_docker_qualification": "27/27 integration tests and strict v0.1 15/15 passed with zero skips/failures on HEAD 1178c9c1d; image ronin@sha256:b58bb3c14714a37ce543523b5e015c5707647026535754c19a52f3e28270b0a2; cleanup passed"
+    ,"license_review_queue": "docs/qualification/license-review-queue-2026-12-16.md lists the 22 exact locked packages pending human decisions; no decisions were fabricated"
   },
   "known_gates": {
     "active_families": 13,
