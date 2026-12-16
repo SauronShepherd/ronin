@@ -91,6 +91,11 @@
     {"iteration":3,"feature":27,"state":"COMPLETE","commit":"5ce251db3","command":"pytest I03 F27 plugin suites","result":"172 passed","evidence":"%TEMP%/ronin-i03-F27.log"},
     {"iteration":3,"feature":28,"state":"COMPLETE","commit":"5ce251db3","command":"pytest I03 F28 Web Studio suites","result":"34 passed","evidence":"%TEMP%/ronin-i03-F28.log"},
     {"iteration":3,"feature":29,"state":"COMPLETE","commit":"5ce251db3","command":"pytest I03 F29 publication/public status suites","result":"17 passed","evidence":"%TEMP%/ronin-i03-F29.log"},
-    {"iteration":3,"feature":30,"state":"COMPLETE","commit":"5ce251db3","command":"pytest I03 F30 installed/browser/package suites","result":"12 passed","evidence":"%TEMP%/ronin-i03-F30.log"}
+    {"iteration":3,"feature":30,"state":"COMPLETE","commit":"5ce251db3","command":"pytest I03 F30 installed/browser/package suites","result":"12 passed","evidence":"%TEMP%/ronin-i03-F30.log"},
+    {"iteration":4,"feature":1,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F01 execution suites","result":"67 passed","evidence":"%TEMP%/ronin-i04-F01.log"},
+    {"iteration":4,"feature":2,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F02 workspace source control suites","result":"179 passed, 3 platform skips","evidence":"%TEMP%/ronin-i04-F02.log"},
+    {"iteration":4,"feature":3,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F03 connector checkpoint suites","result":"164 passed","evidence":"%TEMP%/ronin-i04-F03.log"},
+    {"iteration":4,"feature":4,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F04 SQL QueryFlux suites","result":"162 passed, 1 platform skip","evidence":"%TEMP%/ronin-i04-F04.log"},
+    {"iteration":4,"feature":5,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F05 Data Engineering suites","result":"105 passed","evidence":"%TEMP%/ronin-i04-F05.log"}
   ]
 }
