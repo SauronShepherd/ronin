@@ -16,7 +16,12 @@
     "candidate_broken_references": 50,
     "receipt_audit_exit": 1,
     "receipt_audit_manifest": "docs/qualification/candidate-receipt-audit-2026-12-16.json",
-    "receipt_audit_tests": "5 passed"
+    "receipt_audit_tests": "5 passed",
+    "ruff": "passed",
+    "ruff_format": "3991 files already formatted",
+    "mypy": "456 source files passed",
+    "release_contract_tests": "50 passed, 1 skipped because Windows symlinks are unavailable",
+    "studio_surface": "131/242 published operations matched"
   },
   "known_gates": {
     "active_families": 13,
@@ -33,6 +38,8 @@
   ],
   "human_dependencies": [
     "Durable retention or regeneration of expired historical evidence",
-    "Provider and release approvals required by the official policy"
+    "Provider and release approvals required by the official policy",
+    "Security review of the exact candidate image and any remaining findings",
+    "License and supply-chain approval for the exact release artifacts"
   ]
 }
