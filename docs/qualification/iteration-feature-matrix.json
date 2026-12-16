@@ -101,6 +101,11 @@
     {"iteration":4,"feature":7,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F07 catalog lineage suites","result":"275 passed","evidence":"%TEMP%/ronin-i04-F07.log"},
     {"iteration":4,"feature":8,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F08 ontology graph suites","result":"181 passed","evidence":"%TEMP%/ronin-i04-F08.log"},
     {"iteration":4,"feature":9,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F09 graph intelligence RQL suites","result":"133 passed","evidence":"%TEMP%/ronin-i04-F09.log"},
-    {"iteration":4,"feature":10,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F10 quality contract suites","result":"379 passed","evidence":"%TEMP%/ronin-i04-F10.log"}
+    {"iteration":4,"feature":10,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F10 quality contract suites","result":"379 passed","evidence":"%TEMP%/ronin-i04-F10.log"},
+    {"iteration":4,"feature":11,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F11 ML MLOps suites","result":"309 passed","evidence":"%TEMP%/ronin-i04-F11.log"},
+    {"iteration":4,"feature":12,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F12 semantic suites","result":"38 passed","evidence":"%TEMP%/ronin-i04-F12.log"},
+    {"iteration":4,"feature":13,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F13 streaming Kafka suites","result":"62 passed","evidence":"%TEMP%/ronin-i04-F13.log"},
+    {"iteration":4,"feature":14,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F14 observability FinOps suites","result":"68 passed, 1 platform skip","evidence":"%TEMP%/ronin-i04-F14.log"},
+    {"iteration":4,"feature":15,"state":"COMPLETE","commit":"96bf977d9","command":"pytest I04 F15 security governance suites","result":"206 passed, 2 platform skips","evidence":"%TEMP%/ronin-i04-F15.log"}
   ]
 }
