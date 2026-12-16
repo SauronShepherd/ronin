@@ -31,6 +31,7 @@
     ,"installed_browser_smoke": "25 packaged Studio routes passed Chromium smoke with no overflow, console errors, failed requests or CSP violations"
     ,"installed_accessibility": "axe violations 0 and layout failures 0 on the installed wheel"
     ,"visual_snapshots": "4/4 Chromium desktop and mobile snapshots passed"
+    ,"gitleaks": "gitleaks 8.30.1 scanned approximately 193.91 MB with no leaks"
   },
   "known_gates": {
     "active_families": 13,
@@ -53,5 +54,5 @@
     "Security review of the exact candidate image and any remaining findings",
     "License and supply-chain approval for the exact release artifacts"
   ],
-  "supply_chain_limitation": "Container image TAR and raw Trivy SBOM are not bound yet. The release evidence bundle is not complete until Docker, browser, accessibility, security, license and artifact identity gates run against one retained candidate"
+  "supply_chain_limitation": "Container image TAR and raw Trivy SBOM are not bound yet. Trivy is unavailable as a local executable. The release evidence bundle is not complete until Docker, browser, accessibility, security, license and artifact identity gates run against one retained candidate"
 }
