@@ -2,7 +2,7 @@
 
 The current inventory is bound to `requirements-dev.lock` SHA256
 `e5c0416cc88bfc6e295ae45c7e31be8fc68f9159e9c38f54b2dc205116a71d2b`.
-The fail-closed license gate reports 22 exact locked distributions without a
+The fail-closed license gate reports 21 exact locked distributions without a
 review decision. This queue is an approval input, not an approval.
 
 | Package | Version | Decision | Reviewer | Evidence checked | Rationale |
