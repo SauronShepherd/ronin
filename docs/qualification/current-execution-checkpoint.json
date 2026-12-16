@@ -44,6 +44,7 @@
     ,"f06_scheduler_workflows_focus": "201 passed across scheduler, cron, events, branching, backfills, workflow pins, publication and plugin event suites"
     ,"f07_catalog_lineage_focus": "275 passed across catalog search/ownership/assets, bundle catalog operations, lineage, OpenLineage and asset surfaces"
     ,"f08_ontology_graph_focus": "181 passed across ontology runtime/HTTP/store/actions, graph runtime/executor/contracts and RQL suites"
+    ,"f09_graph_intelligence_rql_focus": "133 passed across RQL, graph executor/runtime/HTTP and IR graph boundary suites"
   },
   "known_gates": {
     "active_families": 13,
