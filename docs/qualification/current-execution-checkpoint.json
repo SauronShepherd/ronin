@@ -70,6 +70,8 @@
     ,"f22_migration_studio_runtime_focus": "15 passed across isolated Migration Studio API and runtime suites"
     ,"f23_cloud_studio_focus": "60 passed across isolated Cloud Studio and Floci qualification suites"
     ,"f24_govern_synthetic_focus": "63 passed across Govern Studio and synthetic data core/async/persistence/publication/plugin suites"
+    ,"second_pass_installed_browser": "25 packaged Studio routes passed with no overflow, console errors, failed requests or CSP violations"
+    ,"second_pass_installed_accessibility": "0 Axe violations and 0 layout failures on the installed wheel"
   },
   "known_gates": {
     "active_families": 13,
