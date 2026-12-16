@@ -6,18 +6,19 @@ import json
 from pathlib import Path
 
 EXPECTED = {
-    1: ("execution", "durable", "worker"), 2: ("workspace", "source", "git"),
-    3: ("connector", "ingestion"), 4: ("lakehouse", "sql"), 5: ("engineering", "studio"),
-    6: ("scheduler", "workflow"), 7: ("catalog", "lineage"), 8: ("ontology", "knowledge"),
-    9: ("graph", "rql"), 10: ("quality", "contract"), 11: ("ml", "mlops"),
-    12: ("semantic", "dashboard"), 13: ("stream", "realtime"), 14: ("observability", "finops"),
-    15: ("security", "audit", "governance"), 16: ("deployment", "operations"),
-    17: ("bundle", "portability"), 18: ("migration", "studio"), 19: ("fabric",),
-    20: ("databricks",), 21: ("foundry", "aip"), 22: ("dataiku",),
-    23: ("cloud", "floci"), 24: ("govern", "synthetic"), 25: ("performance",),
-    26: ("cli", "sdk", "api", "openapi"), 27: ("plugin", "pro"),
-    28: ("web", "browser", "ui"), 29: ("public", "publication", "package"),
-    30: ("qualification", "release", "test", "artifact"),
+    1: ("execution", "durable", "worker", "resource"), 2: ("workspace", "source", "git", "artifact", "store"),
+    3: ("connector", "ingestion", "bundle", "workflow"), 4: ("lakehouse", "sql", "catalog", "ownership", "diagnostics"),
+    5: ("engineering", "studio", "cli", "operator"), 6: ("scheduler", "workflow", "connector", "registry", "capability"),
+    7: ("catalog", "lineage", "control-plane", "contract", "reference"), 8: ("ontology", "knowledge", "data-engineering"),
+    9: ("graph", "rql", "translation"), 10: ("quality", "contract", "artifact", "qualification"), 11: ("ml", "mlops", "backend", "deployment"),
+    12: ("semantic", "dashboard", "scheduler", "plugin", "event"), 13: ("stream", "realtime", "durable", "recovery"), 14: ("observability", "finops", "external", "execution"),
+    15: ("security", "audit", "governance", "govern"), 16: ("deployment", "operations", "migration"),
+    17: ("bundle", "portability", "ml", "runtime"), 18: ("migration", "studio", "observability", "quality"), 19: ("fabric", "notebook", "portability"),
+    20: ("databricks", "security", "policy"), 21: ("foundry", "aip", "performance"), 22: ("dataiku", "plugin", "runtime", "worker"),
+    23: ("cloud", "floci", "observability"), 24: ("govern", "synthetic"), 25: ("performance", "license", "container"),
+    26: ("cli", "sdk", "api", "openapi", "route"), 27: ("plugin", "pro", "testkit", "audit"),
+    28: ("web", "browser", "ui", "studio"), 29: ("public", "publication", "package", "release", "status"),
+    30: ("qualification", "release", "test", "artifact", "installed", "smoke"),
 }
 
 def audit(path: Path) -> list[dict]:
