@@ -43,6 +43,7 @@
     ,"f05_data_engineering_studio_focus": "105 passed across Data Engineering Studio, execution, lineage, IDE, notebooks, pipelines, workflows and publication suites"
     ,"f06_scheduler_workflows_focus": "201 passed across scheduler, cron, events, branching, backfills, workflow pins, publication and plugin event suites"
     ,"f07_catalog_lineage_focus": "275 passed across catalog search/ownership/assets, bundle catalog operations, lineage, OpenLineage and asset surfaces"
+    ,"f08_ontology_graph_focus": "181 passed across ontology runtime/HTTP/store/actions, graph runtime/executor/contracts and RQL suites"
   },
   "known_gates": {
     "active_families": 13,
