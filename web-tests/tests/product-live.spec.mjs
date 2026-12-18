@@ -35,6 +35,7 @@ for (const route of routes) {
   test(routeTestName, async ({ page }) => {
     test.setTimeout(route.id === 'mlstudio' ? 240_000 : 60_000);
     test.skip(!liveReady, 'Run via npm run test:live with a live Ronin API and PostgreSQL fixture.');
+    test.skip(route.id === 'migration', 'Migration Studio is excluded from the initial MVP and disabled by default.');
     const calls = installLiveApiProxy(page);
     await connectLiveStudio(page);
 
