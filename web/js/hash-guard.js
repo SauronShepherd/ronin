@@ -3,6 +3,12 @@
 (() => {
   const normalizeHash = () => {
     const hash = window.location.hash;
+    if (hash === '#migration') {
+      const url = new URL(window.location.href);
+      url.hash = '#home';
+      window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+      return;
+    }
     if (!hash.startsWith('#run/')) return;
     try {
       decodeURIComponent(hash.slice('#run/'.length));

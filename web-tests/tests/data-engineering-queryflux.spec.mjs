@@ -110,7 +110,7 @@ test('Data Engineering Studio keeps QueryFlux capabilities human-readable before
 });
 
 test('Data Engineering Studio blocks QueryFlux execution while the provider is degraded', async ({ page }) => {
-  await page.route('**/v1/data-engineering/queryflux/capabilities', async route => {
+  await page.route('**/v1/data-engineering/queryflux/capabilities**', async route => {
     await route.fulfill({
       json: {
         status: 'degraded',
@@ -125,7 +125,7 @@ test('Data Engineering Studio blocks QueryFlux execution while the provider is d
   await page.locator('#de-sql-form [name="profile"]').selectOption('queryflux');
   await expect(page.getByRole('button', { name: 'Execute bounded query' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Execute bounded query' }))
-    .toHaveAttribute('title', 'QueryFlux provider is not healthy.');
+    .toHaveAttribute('title', 'QueryFlux is not ready with an authorized execution engine.');
 });
 
 test('Data Engineering Studio surfaces QueryFlux authorization errors', async ({ page }) => {

@@ -1486,6 +1486,9 @@ def test_local_composed_migration_route_is_authenticated_and_persists_sessions(
     monkeypatch: pytest.MonkeyPatch, tmp_path
 ) -> None:
     _environment(monkeypatch, tmp_path)
+    # Future-scope migration qualification is explicit opt-in. The MVP default
+    # leaves the migration router disabled.
+    monkeypatch.setenv("RONIN_ENABLE_MIGRATION", "1")
     monkeypatch.setenv("RONIN_HOST", "127.0.0.1")
     monkeypatch.setenv("RONIN_PORT", str(_unused_port()))
     monkeypatch.setenv("RONIN_CONTROL_PLANE_PORT", str(_unused_port()))
@@ -1540,6 +1543,31 @@ def test_local_composition_injects_the_shared_durable_job_service(
         assert isinstance(ml_plugin._dataset_resolver._catalog, SqliteCatalogStore)
         assert isinstance(ml_plugin._dataset_resolver._artifacts, LocalArtifactStore)
         assert ml_plugin._coordinator._store._artifact_store is ml_plugin._artifacts
+    finally:
+        composition.stop()
+
+
+def test_local_composed_migration_route_is_disabled_by_default(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    _environment(monkeypatch, tmp_path)
+    monkeypatch.delenv("RONIN_ENABLE_MIGRATION", raising=False)
+    monkeypatch.setenv("RONIN_HOST", "127.0.0.1")
+    monkeypatch.setenv("RONIN_PORT", str(_unused_port()))
+    monkeypatch.setenv("RONIN_CONTROL_PLANE_PORT", str(_unused_port()))
+    composition = build_local_composed_from_env()
+    try:
+        composition.start()
+        connection = http.client.HTTPConnection(*composition.job_server.server_address, timeout=5)
+        connection.request(
+            "GET",
+            "/v1/workspaces/workspace-1/projects/project-1/migration/sessions",
+            headers={"Authorization": "Bearer job-token"},
+        )
+        response = connection.getresponse()
+        response.read()
+        connection.close()
+        assert response.status == 404
     finally:
         composition.stop()
 

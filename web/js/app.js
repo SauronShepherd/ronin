@@ -9,7 +9,7 @@ let viewGeneration=0;let viewAbortController=null;
 function invalidateView(){viewAbortController?.abort();viewAbortController=null;viewGeneration+=1}
 function beginViewRequest(){invalidateView();viewAbortController=new AbortController();return {generation:viewGeneration,signal:viewAbortController.signal}}
 function viewIsCurrent(generation,route){return generation===viewGeneration&&state.route===route}
-const disabled=new Set([]);
+const disabled=new Set(['migration']);
 const navigationGroups=[
   {title:'Overview',items:['home']},
   {title:'Workspace',items:['workspaces','projects','environments']},

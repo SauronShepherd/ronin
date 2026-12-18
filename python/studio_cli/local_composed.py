@@ -637,6 +637,12 @@ def build_local_composed_from_env() -> LocalServerComposition:
                 plugin_host.stop()
             raise ValueError(f"RONIN_PLUGIN_LOCK validation failed: {exc}") from exc
 
+    migration_router = None
+    if os.environ.get("RONIN_ENABLE_MIGRATION", "0").strip().lower() in {"1", "true", "yes"}:
+        migration_router = MigrationAPIRouter(
+            MigrationSessionService(SQLiteMigrationSessionStore(database))
+        )
+
     try:
         job_server = RoninHTTPServer(
             (host, job_port),
@@ -644,9 +650,7 @@ def build_local_composed_from_env() -> LocalServerComposition:
             token=_env("RONIN_TOKEN"),
             grants=job_grants,
             readiness_probe=readiness_probe,
-            migration_router=MigrationAPIRouter(
-                MigrationSessionService(SQLiteMigrationSessionStore(database))
-            ),
+            migration_router=migration_router,
         )
     except Exception:
         with suppress(Exception):

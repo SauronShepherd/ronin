@@ -132,9 +132,9 @@ test.describe('home control plane', () => {
     await page.locator('a[href="#sql"]').first().click();
     await expect(page.locator('#sql-workspace')).toHaveValue('team-a');
     await expect(page.locator('#sql-project')).toHaveValue('project-z');
-    await page.locator('a[href="#migration"]').first().click();
-    await expect(page.locator('#migration-cockpit-workspace')).toHaveValue('team-a');
-    await expect(page.locator('#migration-cockpit-project')).toHaveValue('project-z');
+    const migration = page.locator('a[href="#migration"]').first();
+    await expect(migration).toHaveAttribute('aria-disabled', 'true');
+    await expect(migration).toContainText('planned');
   });
 
   test('remembers safe recent contexts for fast cross-studio switching', async ({ page }) => {
