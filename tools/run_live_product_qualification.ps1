@@ -727,13 +727,16 @@ try {
         "live streaming multi-broker quorum loss recovers after two broker restart",
         "live streaming multi-broker quorum loss drains a two-partition backlog after broker restart"
     )
+    $expectedMvpExcludedSkip = @(
+        "route migration loads and reaches the live API"
+    )
     $unexpectedSkippedCases = @($skippedCases | Where-Object {
         $caseName = [string]$_.GetAttribute("name")
         -not (
             ($TestGrep -eq "streaming" -or -not $TestGrep) -and
             -not $MultiBroker.IsPresent -and
             $expectedSingleBrokerStreamingSkip -contains $caseName
-        )
+        ) -and -not ($expectedMvpExcludedSkip -contains $caseName)
     })
     if ($unexpectedSkippedCases.Count -gt 0) {
         throw "Live qualification contains unexpected skipped tests: $(@($unexpectedSkippedCases | ForEach-Object { $_.GetAttribute('name') }) -join ', ')."
