@@ -140,7 +140,11 @@ def qualify(artifact: Path) -> dict[str, object]:
                 + ", ".join(str(path) for path in missing)
             )
         routes_manifest = json.loads((web_root / "routes.json").read_text(encoding="utf-8"))
-        routes = tuple(item["id"] for item in routes_manifest)
+        # Migration Studio is explicitly excluded from the initial MVP and is
+        # rendered as a planned/disabled surface by the app. Keep it in the
+        # manifest and route contract, but do not require its active-workbench
+        # selector in the installed active-route smoke.
+        routes = tuple(item["id"] for item in routes_manifest if item["id"] != "migration")
         route_contracts = {item["id"]: item for item in routes_manifest}
 
         class QuietHandler(SimpleHTTPRequestHandler):
