@@ -540,6 +540,17 @@ try {
         [Environment]::SetEnvironmentVariable($name, $savedFlociEnvironment[$name], "Process")
     }
     Stop-Transcript | Out-Null
+    # PowerShell transcription does not reliably capture Write-Output emitted
+    # immediately after Start-Transcript on all hosted runtimes. Helm consumes
+    # this receipt as the identity boundary, so append the binding fields after
+    # releasing the transcript handle.
+    Add-Content -LiteralPath $transcript -Value @(
+        "Source HEAD: $candidateSha",
+        "Qualification mode: $qualificationMode",
+        $(if ($failed -eq 0 -and $skipped -eq 0 -and $imageWasBuiltFromCheckout) {
+            "Docker integration acceptance: PASS; $testCount tests, 0 skipped, 0 failed; Ronin image $resolvedImageId (built from checkout); selected fixtures: $fixtureSummary; pytest $([Math]::Round($junitDuration, 2))s; cleanup pending."
+        })
+    ) -Encoding utf8
 }
 
 if ($cleanupFailures.Count -gt 0) {

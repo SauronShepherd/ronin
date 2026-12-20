@@ -1,12 +1,14 @@
 """Audit whether each iteration-matrix row points to recoverable evidence."""
+
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
 
-def audit(matrix: Path, root: Path) -> list[dict]:
+def audit(matrix: Path, root: Path) -> list[dict[str, Any]]:
     rows = json.loads(matrix.read_text(encoding="utf-8"))["reviews"]
     missing = []
     for row in rows:
@@ -17,7 +19,9 @@ def audit(matrix: Path, root: Path) -> list[dict]:
         if not candidate.is_absolute():
             candidate = root / candidate
         if not candidate.exists():
-            missing.append({"iteration": row["iteration"], "feature": row["feature"], "evidence": evidence})
+            missing.append(
+                {"iteration": row["iteration"], "feature": row["feature"], "evidence": evidence}
+            )
     return missing
 
 

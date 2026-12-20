@@ -1,12 +1,14 @@
 """Emit a maintainer-ready packet for unresolved exact license reviews."""
+
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
 
-def build(inventory: Path, policy: Path) -> dict:
+def build(inventory: Path, policy: Path) -> dict[str, Any]:
     inv = json.loads(inventory.read_text(encoding="utf-8"))
     pol = json.loads(policy.read_text(encoding="utf-8"))
     reviews = pol.get("reviews", {})
@@ -15,17 +17,23 @@ def build(inventory: Path, policy: Path) -> dict:
         key = f"{package['package']}=={package['version']}"
         if key in reviews:
             continue
-        unresolved.append({
-            "package": package["package"],
-            "version": package["version"],
-            "source": package.get("source"),
-            "license": package.get("declared_license"),
-            "declared_license_files": package.get("declared_license_files", []),
-            "installed_legal_files": package.get("license_files", []),
-            "evidence_sha256": package.get("evidence_sha256"),
-            "decision": "pending",
-        })
-    return {"schema": "ronin.license-review-packet/v1", "count": len(unresolved), "packages": unresolved}
+        unresolved.append(
+            {
+                "package": package["package"],
+                "version": package["version"],
+                "source": package.get("source"),
+                "license": package.get("declared_license"),
+                "declared_license_files": package.get("declared_license_files", []),
+                "installed_legal_files": package.get("license_files", []),
+                "evidence_sha256": package.get("evidence_sha256"),
+                "decision": "pending",
+            }
+        )
+    return {
+        "schema": "ronin.license-review-packet/v1",
+        "count": len(unresolved),
+        "packages": unresolved,
+    }
 
 
 def main() -> int:

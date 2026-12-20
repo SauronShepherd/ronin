@@ -28,14 +28,16 @@ def audit(payload: Any) -> dict[str, Any]:
             continue
         iteration = review.get("iteration")
         feature = review.get("feature")
-        pair = (iteration, feature)
+        pair: tuple[int, int] | None = None
         if not isinstance(iteration, int) or iteration not in ITERATIONS:
             invalid.append(f"reviews[{index}] has invalid iteration")
         if not isinstance(feature, int) or feature not in FEATURES:
             invalid.append(f"reviews[{index}] has invalid feature")
-        if pair in seen:
-            invalid.append(f"duplicate pair I{iteration:02d}-F{feature:02d}")
-        seen.add(pair)
+        if isinstance(iteration, int) and isinstance(feature, int):
+            pair = (iteration, feature)
+            if pair in seen:
+                invalid.append(f"duplicate pair I{iteration:02d}-F{feature:02d}")
+            seen.add(pair)
         if review.get("state") not in VALID_STATES:
             invalid.append(f"I{iteration:02d}-F{feature:02d} has incomplete state")
         for field in ("commit", "command", "result", "evidence"):
