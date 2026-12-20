@@ -627,15 +627,15 @@ def test_runtime_images_pin_current_bases_and_hash_lock_python_dependencies() ->
 
     assert f"ARG PYTHON_IMAGE={python_image}" in dockerfile
     assert "https://dl-cdn.alpinelinux.org/alpine/edge/main" in dockerfile
-    assert "busybox=1.38.0-r9" in apk_runtime_lock
-    assert "busybox-binsh=1.38.0-r9" in apk_runtime_lock
-    assert "busybox=1.38.0-r9" in apk_probe_lock
-    assert "busybox-binsh=1.38.0-r9" in apk_probe_lock
+    assert "busybox=1.38.0-r13" in apk_runtime_lock
+    assert "busybox-binsh=1.38.0-r13" in apk_runtime_lock
+    assert "busybox=1.38.0-r13" in apk_probe_lock
+    assert "busybox-binsh=1.38.0-r13" in apk_probe_lock
     assert "libcrypto3=3.5.10-r0" in apk_runtime_lock
     assert "libssl3=3.5.10-r0" in apk_runtime_lock
     assert "musl=1.2.6-r7" in apk_runtime_lock
     assert "musl-utils=1.2.6-r7" in apk_runtime_lock
-    assert "sqlite-libs=3.54.1-r0" in apk_runtime_lock
+    assert "sqlite-libs=3.55.0-r0" in apk_runtime_lock
     assert "libcrypto3=3.5.10-r0" in apk_probe_lock
     assert "libssl3=3.5.10-r0" in apk_probe_lock
     assert "zlib=1.4-r0" in apk_probe_lock
@@ -673,7 +673,7 @@ def test_runtime_images_pin_current_bases_and_hash_lock_python_dependencies() ->
         assert all("=" in package for package in packages)
         assert all(
             package.rsplit("=", maxsplit=1)[1].endswith(
-                ("-r0", "-r1", "-r2", "-r3", "-r6", "-r7", "-r9")
+                ("-r0", "-r1", "-r2", "-r3", "-r5", "-r6", "-r7", "-r9", "-r13")
             )
             for package in packages
         )
