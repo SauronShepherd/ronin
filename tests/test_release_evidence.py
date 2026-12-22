@@ -595,7 +595,7 @@ def test_emit_release_evidence_hashes_artifacts(tmp_path: Path) -> None:
     assert result.returncode == 0
     bundle = json.loads(output.read_text(encoding="utf-8"))
     assert len(bundle["records"]) == 1
-    assert len(bundle["records"][0]["artifact_digests"][str(artifact)]) == 64
+    assert len(bundle["records"][0]["artifact_digests"]["evidence.txt"]) == 64
 
 
 def test_release_evidence_cli_validates_merges_and_verifies_exact_candidate(

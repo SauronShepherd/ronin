@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import argparse
 from pathlib import Path
 
 OPENAPI = Path("api/openapi-v1.json")
@@ -111,7 +112,36 @@ def unpublished_operations(published: set[str], invoked: set[str]) -> tuple[str,
     )
 
 
-def check() -> None:
+def build_report() -> dict[str, object]:
+    operations = published_operations() | plugin_operations()
+    invoked = ui_operations()
+    matched = {
+        published
+        for published in operations
+        if any(
+            operation.split(" ", 1)[0] == published.split(" ", 1)[0]
+            and _operation_paths_match(operation, published)
+            for operation in invoked
+        )
+    }
+    unmatched = sorted(operations - matched)
+    return {
+        "schema_version": 1,
+        "published_operations": len(operations),
+        "studio_matched": len(matched),
+        "unmatched": len(unmatched),
+        "operations": [
+            {
+                "operation": operation,
+                "classification": "studio_implemented" if operation in matched else "api_only_candidate",
+                "evidence": "static Studio invocation scan" if operation in matched else "requires explicit API-only justification",
+            }
+            for operation in sorted(operations)
+        ],
+    }
+
+
+def check(report_path: Path | None = None) -> None:
     operations = published_operations() | plugin_operations()
     invoked = ui_operations()
     unknown = unpublished_operations(operations, invoked)
@@ -126,22 +156,19 @@ def check() -> None:
     )
     if not all(route in declared_map() for route in required):
         raise SystemExit("SCREEN_API_MAP.md is missing a required first-slice operation")
-    matched = {
-        operation
-        for operation in invoked
-        if any(
-            operation.split(" ", 1)[0] == published.split(" ", 1)[0]
-            and _operation_paths_match(operation, published)
-            for published in operations
-        )
-    }
+    matched = build_report()["studio_matched"]
     print(
-        f"Studio surface check passed: {len(matched)}/{len(operations)} "
+        f"Studio surface check passed: {matched}/{len(operations)} "
         "published operations matched"
     )
-    if len(matched) < 24:
-        raise SystemExit(f"Studio surface ratchet below target: {len(matched)}/26")
+    if matched < 24:
+        raise SystemExit(f"Studio surface ratchet below target: {matched}/26")
+    if report_path is not None:
+        report_path.write_text(json.dumps(build_report(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    check()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--report", type=Path)
+    args = parser.parse_args()
+    check(args.report)

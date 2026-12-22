@@ -401,11 +401,9 @@ def test_semantic_live_diagnostic_skips_unrelated_postgres_and_kafka_containers(
         'Write-Output "$diagnosticName-only diagnostic: SQLite product routes do not require '
         'PostgreSQL or Kafka containers."' in script
     )
-    assert (
-        "$sqliteOnlyDiagnostic = $semanticOnlyDiagnostic -or $mlOnlyDiagnostic -or "
-        '$syntheticOnlyDiagnostic -or ($qualityOnlyDiagnostic -and $StorageBackend -eq "sqlite")'
-        in script
-    )
+    assert "$sqliteOnlyDiagnostic = $StorageBackend -eq \"sqlite\" -and (" in script
+    assert "$semanticOnlyDiagnostic -or $mlOnlyDiagnostic -or $syntheticOnlyDiagnostic" in script
+    assert "$qualityOnlyDiagnostic" in script
     assert "$postgresStarted = $postgresRequired" in script
     assert "$kafkaStarted = -not $sqliteOnlyDiagnostic" in script
     assert (
@@ -429,7 +427,7 @@ def test_quality_live_postgres_diagnostic_keeps_real_postgres_services() -> None
     script = (ROOT / "tools" / "run_live_product_qualification.ps1").read_text(encoding="utf-8")
 
     assert '$qualityOnlyDiagnostic = $TestGrep -eq "quality"' in script
-    assert '($qualityOnlyDiagnostic -and $StorageBackend -eq "sqlite")' in script
+    assert '$StorageBackend -eq "sqlite" -and (' in script
     assert (
         "$env:RONIN_LIVE_REQUIRE_POSTGRES = if ($streamingOnlyDiagnostic -or $sqliteOnlyDiagnostic)"
         in script

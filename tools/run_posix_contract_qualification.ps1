@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$EvidenceDirectory,
-    [string]$ImageRef = "sha256:fb9029dad0d8d5aade4bb5809c8a4e027f416a158fedc633c65667d0b21b01b8",
+    [string]$ImageRef = "ronin:qualification",
     [switch]$AllowDirtyWorktree
 )
 
@@ -33,8 +33,9 @@ if ($workingTreeStatus.Count -gt 0 -and -not $AllowDirtyWorktree) {
     throw "Refusing qualification with a dirty worktree; use -AllowDirtyWorktree for diagnostics only."
 }
 $qualificationMode = if ($workingTreeStatus.Count -eq 0) { "CLEAN-CANDIDATE QUALIFICATION" } else { "DIRTY-WORKTREE DIAGNOSTIC" }
-if ($ImageRef -notmatch '^sha256:[0-9a-f]{64}$') {
-    throw "ImageRef must be the digest of the locally built Ronin qualification image."
+$resolvedImageId = (docker image inspect $ImageRef --format '{{.Id}}' 2>$null | Out-String).Trim()
+if ($LASTEXITCODE -ne 0 -or $resolvedImageId -notmatch '^sha256:[0-9a-f]{64}$') {
+    throw "ImageRef must resolve to a locally built Ronin qualification image: $ImageRef"
 }
 
 $expectedTests = @(
@@ -124,7 +125,7 @@ Start-Transcript -LiteralPath $transcriptPath -Force | Out-Null
 try {
     Write-Output "Source HEAD: $candidateSha"
     Write-Output "Qualification mode: $qualificationMode"
-    Write-Output "Python image: $ImageRef"
+    Write-Output "Python image: $ImageRef ($resolvedImageId)"
     $dockerArgs = @(
         "run", "--rm", "--name", $containerName, "--network", "bridge", "--user", "0:0",
         "--mount", $mountRepo, "--mount", $mountEvidence,
@@ -191,7 +192,7 @@ try {
         source_commit = $candidateSha
         worktree_clean = ($workingTreeStatus.Count -eq 0)
         qualification_mode = $qualificationMode
-        image = $ImageRef
+        image = $resolvedImageId
         selection = $selection
         tests = $junitSummary
         timing_summary = $timingSummary

@@ -294,7 +294,13 @@ try {
     $env:RONIN_LIVE_WORKER_ENABLED = if ($WorkerImage) { "1" } else { "0" }
     $env:RONIN_RUNNER_BROKER_TOKEN = [guid]::NewGuid().ToString("N")
     $env:RONIN_TOKEN_SCOPES = '{"version":1,"grants":[{"version":1,"actions":["read","list","events","submit","execute","cancel","evidence:read"],"resource":{"kind":"project","identifier":"examples/demo"},"constraints":{}}]}'
-    $sqliteOnlyDiagnostic = $semanticOnlyDiagnostic -or $mlOnlyDiagnostic -or $syntheticOnlyDiagnostic -or ($qualityOnlyDiagnostic -and $StorageBackend -eq "sqlite")
+    # The explicitly requested storage backend takes precedence over the
+    # filtered route.  ML/semantic/synthetic diagnostics may use SQLite by
+    # default, but must provision PostgreSQL when -StorageBackend postgres is
+    # selected so their seeders and persistence tests exercise the real store.
+    $sqliteOnlyDiagnostic = $StorageBackend -eq "sqlite" -and (
+        $semanticOnlyDiagnostic -or $mlOnlyDiagnostic -or $syntheticOnlyDiagnostic -or $qualityOnlyDiagnostic
+    )
     # Streaming diagnostics normally omit PostgreSQL, but an explicit
     # postgres backend request must still provision and seed it. Otherwise
     # the seeder receives a DSN for a service the mode intentionally skipped.
@@ -514,6 +520,7 @@ try {
                 "tests/live-runs.spec.mjs",
                 "tests/ingestion-live.spec.mjs",
                 "tests/product-live.spec.mjs",
+                "tests/live-infrastructure.spec.mjs",
                 "--workers=1",
                 "--grep=$TestGrep"
             )

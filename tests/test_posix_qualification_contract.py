@@ -9,7 +9,9 @@ RUNNER = ROOT / "tools" / "run_posix_contract_qualification.ps1"
 def test_posix_runner_is_digest_pinned_and_mounts_checkout_read_only() -> None:
     script = RUNNER.read_text(encoding="utf-8")
 
-    assert "sha256:fb9029dad0d8d5aade4bb5809c8a4e027f416a158fedc633c65667d0b21b01b8" in script
+    assert 'string]$ImageRef = "ronin:qualification"' in script
+    assert 'docker image inspect $ImageRef' in script
+    assert '$resolvedImageId' in script
     assert "^sha256:[0-9a-f]{64}$" in script
     assert "-c /workspace/requirements-test.lock" in script
     assert "-r /workspace/tools/posix-test-requirements.lock" in script

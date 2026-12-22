@@ -11,6 +11,7 @@ from statistics import median
 from threading import Event, Thread
 
 import pytest
+import psutil
 from pyronin import HTTPTransport, Ronin
 from studio_core import Grant, GrantSet, ResourceScope
 from studio_execution import DurableExecutionService
@@ -81,10 +82,22 @@ def _write_performance_artifact(samples: dict[str, list[float]]) -> None:
         text=True,
         check=True,
     ).stdout.strip()
+    process = psutil.Process()
+    children = process.children(recursive=True)
+    io_counters = process.io_counters()
     artifact = build_artifact(
         samples,
         sha=sha,
         measured_at=datetime.now(UTC).isoformat(timespec="seconds"),
+        resources={
+            "cpu_percent_process": process.cpu_percent(interval=0.1),
+            "memory_rss_bytes": process.memory_info().rss,
+            "io_read_bytes": io_counters.read_bytes,
+            "io_write_bytes": io_counters.write_bytes,
+            "connections_process": len(process.net_connections()),
+            "handles_process": getattr(process, "num_handles", lambda: None)(),
+            "child_processes": len(children),
+        },
     )
     path = Path(destination)
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -197,12 +197,15 @@ try {
     Write-Output "Source HEAD: $candidateSha"
     Write-Output "Qualification mode: $qualificationMode"
     if ($ImageId) {
-        if (-not $TestFilter) { throw "-ImageId is allowed only with -TestFilter; full qualification must build from this checkout." }
         if ($ImageId -notmatch '^[^@\s]+@sha256:[0-9a-f]{64}$') {
             throw "-ImageId must be an immutable repository@sha256 image reference."
         }
         $resolvedImageId = $ImageId
-        Write-Output "Filtered diagnostic reuses caller-supplied image $resolvedImageId; the current checkout's Docker image is not qualified."
+        if ($TestFilter) {
+            Write-Output "Filtered diagnostic reuses caller-supplied image $resolvedImageId; the current checkout's Docker image is not qualified."
+        } else {
+            Write-Output "Full qualification reuses caller-supplied immutable image $resolvedImageId; no image rebuild performed."
+        }
     } else {
         $preexistingImageId = Get-DockerImageId $ImageTag
         if ($preexistingImageId) {

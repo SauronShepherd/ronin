@@ -19,7 +19,8 @@ def percentile(samples_ms: list[float], fraction: float) -> float:
 
 
 def build_artifact(
-    samples: dict[str, list[float]], *, sha: str, measured_at: str
+    samples: dict[str, list[float]], *, sha: str, measured_at: str,
+    resources: dict[str, object] | None = None,
 ) -> dict[str, object]:
     if not sha or len(sha) != 40 or any(char not in "0123456789abcdef" for char in sha):
         raise ValueError("sha must be a 40-character lowercase Git SHA")
@@ -32,6 +33,7 @@ def build_artifact(
             "sample_count": len(values),
             "p50_ms": round(percentile(values, 0.50) * 1000, 3),
             "p95_ms": round(percentile(values, 0.95) * 1000, 3),
+            "p99_ms": round(percentile(values, 0.99) * 1000, 3),
             "max_ms": round(max(values) * 1000, 3),
             "throughput_per_second": round(len(values) / duration, 3) if duration else None,
         }
@@ -41,7 +43,7 @@ def build_artifact(
         "measured_at": measured_at,
         "environment": {"platform": platform.platform(), "python": platform.python_version()},
         "metrics": metrics,
-        "resources": {"cpu": None, "memory_bytes": None, "io_bytes": None},
+        "resources": resources or {"cpu": None, "memory_bytes": None, "io_bytes": None},
     }
 
 

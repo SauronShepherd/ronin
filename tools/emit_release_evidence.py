@@ -100,6 +100,28 @@ def main() -> int:
             started_at=args.started_at,
             ended_at=args.ended_at,
         )
+        # Bundles are transportable only when artifact references are relative
+        # to their bundle directory. Keep emission fail-closed for artifacts
+        # outside that directory instead of serializing absolute host paths.
+        if record.get("artifacts"):
+            bundle_root = args.output.parent.resolve()
+            normalized: list[str] = []
+            digests: dict[str, str] = {}
+            for raw_path, digest in record["artifact_digests"].items():
+                artifact_path = Path(raw_path).resolve()
+                try:
+                    relative = artifact_path.relative_to(bundle_root)
+                except ValueError as exc:
+                    raise EvidenceError(
+                        f"artifact is outside bundle root: {artifact_path}"
+                    ) from exc
+                if not relative.parts or any(part in {".", ".."} for part in relative.parts):
+                    raise EvidenceError(f"artifact path is not a safe bundle-relative path: {relative}")
+                value = relative.as_posix()
+                normalized.append(value)
+                digests[value] = digest
+            record["artifacts"] = normalized
+            record["artifact_digests"] = digests
         bundle: dict[str, Any] = {
             "schema": SCHEMA,
             "commit": args.commit,
