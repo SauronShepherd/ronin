@@ -9,6 +9,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+if ($ImageId -and -not $TestFilter) {
+    throw "-ImageId is allowed only with -TestFilter"
+}
 Import-Module (Join-Path $PSScriptRoot "qualification_python.psm1") -Force
 Remove-RoninGitConfigEnvironment
 
