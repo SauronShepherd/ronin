@@ -26,6 +26,22 @@ def test_public_v1_ledgers_share_observed_sha() -> None:
     assert all(character in "0123456789abcdef" for character in machine_sha)
 
 
+def test_local_status_uses_current_checkout(monkeypatch) -> None:
+    tool = _status_tool()
+    monkeypatch.delenv("GITHUB_EVENT_NAME", raising=False)
+    calls = []
+    run = tool.subprocess.run
+
+    def record(args, **kwargs):
+        calls.append(args)
+        return run(args, **kwargs)
+
+    monkeypatch.setattr(tool.subprocess, "run", record)
+    tool.check()
+    assert ["git", "rev-parse", "HEAD"] in calls
+    assert all("refs/remotes/origin/main" not in args for args in calls)
+
+
 def test_status_check_is_fail_closed_for_divergence() -> None:
     tool = _status_tool()
     tool.check()
