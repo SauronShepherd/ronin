@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const externalBaseURL = process.env.RONIN_STUDIO_E2E_URL;
 const inheritedStaticServerURL = process.env.RONIN_STATIC_SERVER_URL;
-const liveSpecPattern = /(?:product-live|live-runs|ingestion-live)\.spec\.mjs$/;
+const liveSpecPattern = /(?:product-live|live-runs|ingestion-live|live-infrastructure)\.spec\.mjs$/;
 const coverageSpecPattern = /coverage-critical\.spec\.mjs$/;
 const visualSnapshotSpecPattern = /visual-snapshots\.spec\.mjs$/;
 const inheritedStaticServerPort = inheritedStaticServerURL
